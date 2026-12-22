@@ -12,9 +12,14 @@ Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erste Auf
 
 ## Nächste Aufgaben
 
-1. Phase 1: `scripts/build/check-stories.mjs` in `npm run check` (§7.4): Verweise, Texte in allen Sprachen, Karten, Farben,
-   Bilder; Suche nach Story-Ids in `src/`. Packs lesen mit `readPack`/`packDirs` aus `scripts/lib/stories.mjs`.
-2. Phase 1: Phaser-Szene mit der Karte aus der Story (§3, §7.3), Farben aus `theme.ts`: schieben, zoomen, Feld wählen.
+Ein Paket pro Session, ein Commit pro Aufgabe.
+
+1. **Prüfung und Karte:** `scripts/build/check-stories.mjs` in `npm run check` (§7.4): Verweise, Texte in allen Sprachen, Karten,
+   Farben, Bilder; Suche nach Story-Ids in `src/`. Packs lesen mit `readPack`/`packDirs` aus `scripts/lib/stories.mjs`.
+   Danach Phaser-Szene mit der Karte aus der Story (§3, §7.3), Farben aus `theme.ts`: schieben, zoomen, Feld wählen.
+2. **Oberfläche:** HTML-Schicht mit `el()` und `t()` (de/en), Titelbild, Farben als Variablen; `npm run shot`.
+3. **Auslieferung:** Service Worker, Manifest, Icons, `stamp-sw.mjs`, CSP (§14); `ci.yml`, `pages.yml`, `dependabot.yml`;
+   `check-size.mjs`, `release-push.mjs`.
 
 ## Wartet auf den Maintainer
 

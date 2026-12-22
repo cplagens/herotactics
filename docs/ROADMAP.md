@@ -1,6 +1,7 @@
 # Roadmap
 
-`[x]` done · `[ ]` open. Each item is meant to fit into one agent session; split it if it doesn't. § without a file name =
+`[x]` done · `[ ]` open. One agent session takes one package: a group of items under a
+**Package** line, otherwise a single item. § without a file name =
 [ARCHITECTURE.md](ARCHITECTURE.md), GD = [GAME_DESIGN.md](GAME_DESIGN.md),
 Ebb = [stories/great-ebb.md](stories/great-ebb.md). Agents tick items in skill `session-end`.
 
@@ -23,12 +24,24 @@ goes on instead of the next one starting.
 - [x] `package.json`, `tsconfig.json`, Vite, Biome with import rules (§4), `.gitignore`; `npm run dev`, `check`, `build`
 - [x] `core/hex.ts` and `core/rng.ts` with tests
 - [x] Story packs (§7): types in `src/story/`, build to JSON, loading; skeletons `stories/great-ebb` and `test/fixtures/stories/mini`
+
+**Package 1 – check and map**
+
 - [ ] `check-stories.mjs`, including the search for story names in `src/`
 - [ ] Phaser scene with a hex map from the story, colours and terrain from its `theme.ts`: pan, zoom, pick a hex with mouse and touch
+
+**Package 2 – interface**
+
 - [ ] HTML layer over it: `el()`, `t()` with `de` + `en`, title screen, colours as variables
 - [ ] `npm run shot`: headless screenshot
+
+**Package 3 – delivery**
+
 - [ ] Service worker, manifest, icons; `stamp-sw.mjs`; settle the Content Security Policy (§14)
 - [ ] `ci.yml`, `pages.yml`, `dependabot.yml`; `check-size.mjs`, `release-push.mjs`
+
+**Afterwards**
+
 - [ ] Maintainer: switch on Pages (source: GitHub Actions); release v0.1.0
 
 **Exit:** does it run offline on the Mac and on one phone? Does the same build show `mini` with a different look?

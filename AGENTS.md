@@ -23,7 +23,9 @@ Skills live in `.claude/skills/<name>/SKILL.md`; agents without skill support op
 Pick by folder: `src/core`, `src/ai` → `gameplay` · `stories/` → `content` · `src/view`, `src/ui`, `src/i18n` → `frontend`.
 
 ## Token discipline
-- One task per session. Afterwards suggest `/clear`: every call re-sends the whole conversation.
+- One package per session: related tasks up to the next point where the maintainer can try or decide something. One commit
+  per task. Afterwards suggest `/clear`: every call re-sends the whole conversation.
+- Keep packages small (one task) for battle rules, AI and save format, and never bundle topics that share no code.
 - Grep first, then read line ranges. Don't re-read what is already in context.
 - Independent tool calls in one turn. Keep output small (`head`, `--stat`, `-q`); summarize logs, don't paste them.
 - **Text before pictures:** check rules with tests and `npm run battle` (ASCII board). Screenshot only when the look itself changed;

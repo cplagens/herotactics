@@ -12,7 +12,7 @@ description: Close a Herotactics work session so that a fresh one can continue c
 5. **STATUS.md:** replace, same headings, ≤ 30 lines, German. "Nächste Aufgaben": at most 3, each startable without
    further context (file, §, goal). "Hinweise": only traps the next session would otherwise fall into. Finished things don't belong
    here, git knows them.
-6. **Commit:** propose message and files. The body holds what a later reader needs to know and the diff doesn't show. Commit only
+6. **Commit:** propose message and files, one commit per task of the package. The body holds what a later reader needs to know and the diff doesn't show. Commit only
    when the user says so, never push unasked.
 7. **Report** (German, ≤ 8 lines): what works now, how it was checked, what is open, what the maintainer should try out.
    Suggest `/clear`.
