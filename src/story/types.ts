@@ -1,0 +1,63 @@
+// What a story pack contains (ARCHITECTURE §7.1). Data only: a pack becomes JSON, so no functions, no undefined.
+// Grows with the rules: units, spells, modules and victory conditions get their types together with the code using them.
+
+// Raise it when old packs no longer load. The loader accepts exactly this number.
+export type EngineVersion = 1;
+
+export type StoryPack = {
+  readonly id: string;
+  readonly version: string;
+  readonly engine: EngineVersion;
+  readonly resources: readonly ResourceDef[];
+  readonly terrain: readonly TerrainDef[];
+  readonly factions: readonly FactionDef[];
+  readonly maps: readonly MapDef[];
+  readonly texts: StoryTexts;
+  readonly look: StoryLook;
+};
+
+// GAME_DESIGN §4.4: each resource has exactly one role, `money` is required
+export type ResourceRole = "money" | "build" | "upkeep" | "rare";
+export type ResourceDef = { readonly id: string; readonly role: ResourceRole };
+
+// moveCost: points to enter the hex, null = nobody can
+export type TerrainDef = { readonly id: string; readonly moveCost: number | null };
+
+export type FactionDef = { readonly id: string };
+
+// One string per row, one token per hex: legend letter + height 0–3, e.g. "s0 s0 c1".
+// Every second row (index 1, 3, …) is drawn half a hex to the right.
+export type MapDef = {
+  readonly id: string;
+  readonly legend: Readonly<Record<string, string>>;
+  readonly rows: readonly string[];
+};
+
+// Keys: "story.name", "<kind>.<id>", e.g. "terrain.sand". English is required, it stands in for missing languages.
+export type TextTable = Readonly<Record<string, string>>;
+export type StoryTexts = { readonly en: TextTable; readonly [language: string]: TextTable };
+
+export type StoryLook = {
+  readonly theme: Theme;
+  // Look key → file in the pack's look/ folder. A key without a file gets a neutral token.
+  readonly assets: Readonly<Record<string, string>>;
+};
+
+// Colours as "#rrggbb": CSS and Phaser both read them
+export type Colour = `#${string}`;
+export type Theme = {
+  readonly font: string;
+  readonly colours: Readonly<Record<"background" | "surface" | "text" | "muted" | "accent", Colour>>;
+  // By terrain id and faction id
+  readonly terrain: Readonly<Record<string, { readonly fill: Colour; readonly line: Colour }>>;
+  readonly factions: Readonly<Record<string, { readonly colour: Colour }>>;
+};
+
+// stories/index.json: enough for a menu, without loading a story
+export type StoryIndexEntry = {
+  readonly id: string;
+  readonly version: string;
+  readonly name: Readonly<Record<string, string>>;
+  // Folder of story.json and its files, relative to stories/. Contains a hash, so it can be cached for good.
+  readonly path: string;
+};

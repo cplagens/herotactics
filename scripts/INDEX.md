@@ -14,7 +14,7 @@ documentation (`helpFrom`). Output stays small, errors go through `fail()`. Logi
 | `agent/md-outline.mjs` | Headings of a Markdown file with line numbers | `node scripts/agent/md-outline.mjs docs/ARCHITECTURE.md` | ✅ |
 | `agent/md-section.mjs` | One section of a Markdown file | `node scripts/agent/md-section.mjs docs/ARCHITECTURE.md "6."` | ✅ |
 | `build/stamp-sw.mjs` | Precache list + content hash into `dist/sw.js` (port from free-language-learning-app `lib/build.mjs`) | `npm run build` | 🗓️ 1 |
-| `build/build-stories.mjs` | Story packs from TypeScript to JSON + files with hash (ARCHITECTURE §7.1) | `npm run build` | 🗓️ 1 |
+| `lib/stories.mjs` | Story packs from TypeScript to JSON + files with hash, as a Vite plugin; `readPack`, `packDirs` for other scripts (ARCHITECTURE §7.1) | runs in `npm run build` and `npm run dev` | ✅ |
 | `build/check-stories.mjs` | References, texts, values, images of all packs; no story names in `src/` (§7.4) | `npm run check` | 🗓️ 1 |
 | `build/check-size.mjs` | Size budgets of `dist/` (ARCHITECTURE §12) | `npm run size` | 🗓️ 1 |
 | `build/shot.mjs` | Headless screenshot of a scene or fixture state | `npm run shot -- "?fixture=battle-basic" --width 844` | 🗓️ 1 |

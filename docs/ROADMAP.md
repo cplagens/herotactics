@@ -22,7 +22,7 @@ goes on instead of the next one starting.
 
 - [x] `package.json`, `tsconfig.json`, Vite, Biome with import rules (§4), `.gitignore`; `npm run dev`, `check`, `build`
 - [x] `core/hex.ts` and `core/rng.ts` with tests
-- [ ] Story packs (§7): types in `src/story/`, build to JSON, loading; skeletons `stories/great-ebb` and `test/fixtures/stories/mini`
+- [x] Story packs (§7): types in `src/story/`, build to JSON, loading; skeletons `stories/great-ebb` and `test/fixtures/stories/mini`
 - [ ] `check-stories.mjs`, including the search for story names in `src/`
 - [ ] Phaser scene with a hex map from the story, colours and terrain from its `theme.ts`: pan, zoom, pick a hex with mouse and touch
 - [ ] HTML layer over it: `el()`, `t()` with `de` + `en`, title screen, colours as variables

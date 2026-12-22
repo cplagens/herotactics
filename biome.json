@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!package-lock.json", "!**/*.md"] },
+  "files": { "includes": ["**", "!package-lock.json", "!**/*.md", "!**/look/**/*.svg"] },
   "plugins": [
     "./scripts/lint/layers.grit",
     "./scripts/lint/determinism.grit",

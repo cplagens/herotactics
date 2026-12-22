@@ -1,0 +1,22 @@
+import type { Theme } from "../../../../../src/story/types.ts";
+
+// Neon on black: as far from a paper chart as possible
+export const theme = {
+  font: "ui-monospace, Menlo, Consolas, monospace",
+  colours: {
+    background: "#0b0d17",
+    surface: "#171b2e",
+    text: "#e8ecff",
+    muted: "#98a0c4",
+    accent: "#3df0c8",
+  },
+  terrain: {
+    deck: { fill: "#1f2540", line: "#3df0c8" },
+    rubble: { fill: "#3a3350", line: "#8f7bd6" },
+    bulkhead: { fill: "#05060b", line: "#56608a" },
+  },
+  factions: {
+    amber: { colour: "#ffb020" },
+    violet: { colour: "#b06bff" },
+  },
+} satisfies Theme;

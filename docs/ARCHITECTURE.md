@@ -236,8 +236,8 @@ export const harpooner = {
 } satisfies UnitDef;
 ```
 
-**Data only, no functions.** The build turns each pack into `dist/stories/<id>/<hash>/story.json` plus its files. The app loads only
-the chosen story. So stories can be added and downloaded separately, and the program does not grow with them.
+**Data only, no functions.** The build (Vite plugin in `scripts/lib/stories.mjs`) turns each pack into `dist/stories/<id>/<hash>/story.json` plus its files;
+`dist/stories/index.json` lists all packs with name and path. The app loads only the chosen story. The dev server serves the same paths, plus `mini`. So stories can be added and downloaded separately, and the program does not grow with them.
 
 ### 7.2 Generic building blocks
 

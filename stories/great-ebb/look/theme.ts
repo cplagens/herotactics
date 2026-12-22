@@ -1,0 +1,25 @@
+import type { Theme } from "../../../src/story/types.ts";
+
+// An old nautical chart: ink on paper, one signal colour per faction
+export const theme = {
+  font: "Georgia, 'Times New Roman', serif",
+  colours: {
+    background: "#e9dfc7",
+    surface: "#f6efdd",
+    text: "#2b2a33",
+    muted: "#625c50",
+    accent: "#8a3b1e",
+  },
+  terrain: {
+    salt: { fill: "#f3eee0", line: "#b9ae94" },
+    sand: { fill: "#e3cf9f", line: "#a98f58" },
+    coral: { fill: "#dba491", line: "#96543f" },
+    reef: { fill: "#a9a08c", line: "#5f5848" },
+    silt: { fill: "#a8b39a", line: "#66735a" },
+    trench: { fill: "#3f5566", line: "#22313d" },
+  },
+  factions: {
+    league: { colour: "#a8321f" },
+    deepfolk: { colour: "#12677a" },
+  },
+} satisfies Theme;

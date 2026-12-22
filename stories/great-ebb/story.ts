@@ -1,0 +1,23 @@
+// The Great Ebb. World, names and reasons: docs/stories/great-ebb.md
+import type { StoryPack } from "../../src/story/types.ts";
+import { deepfolk } from "./factions/deepfolk.ts";
+import { league } from "./factions/league.ts";
+import { assets } from "./look/assets.ts";
+import { theme } from "./look/theme.ts";
+import { shoals } from "./maps/shoals.ts";
+import { resources } from "./resources.ts";
+import { terrain } from "./terrain.ts";
+import { de } from "./texts/de.ts";
+import { en } from "./texts/en.ts";
+
+export default {
+  id: "great-ebb",
+  version: "0.1.0",
+  engine: 1,
+  resources,
+  terrain,
+  factions: [league, deepfolk],
+  maps: [shoals],
+  texts: { en, de },
+  look: { theme, assets },
+} satisfies StoryPack;
