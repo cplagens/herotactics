@@ -210,7 +210,7 @@ Same approach as free-language-learning-app, one size smaller:
 - **Shared origin:** all projects under `cplagens.github.io` share browser storage. All names therefore start with
   `herotactics-`, and the service worker is limited to `/herotactics/`.
 
-**Prerequisite:** the repository is currently private. With GitHub Free, Pages works only for public repositories; private
+**Prerequisite:** the repository must be public (D10). With GitHub Free, Pages works only for public repositories; private
 ones need at least GitHub Pro, and the site itself is public either way [4].
 
 ## 10. Other platforms
@@ -281,12 +281,13 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D7 | No randomness in combat | Readable, less frustrating, AI can plan ahead (GAME_DESIGN §6) |
 | D8 | Deploy only on tags `v*` | Live game changes only deliberately (§9) |
 | D9 | Agent log is `docs/STATUS.md` + git, no session folders | Less to read and write per session |
+| D10 | Public repository | Open source, and free GitHub Pages needs it (§9) |
+| D11 | Apache-2.0 for code, CC BY 4.0 for our own images, sounds, story and game texts | Free to reuse with credit; same code license as free-language-learning-app |
+| D12 | The name is "Herotactics" | Web address and save names depend on it (§9) |
 
 ## 16. Open questions for the maintainer
 
-1. **Make the repository public**, or use GitHub Pro? Blocks the first deploy in Phase 1.
-2. **License:** suggestion Apache-2.0 for code (as in free-language-learning-app) and CC BY 4.0 for own images and texts.
-3. **Name:** is "Herotactics" final, or a working title? Saves and web address depend on it, so decide before Phase 1.
+None at the moment.
 
 ## 17. Sources
 

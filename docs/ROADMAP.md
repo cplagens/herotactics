@@ -11,8 +11,9 @@ goes on instead of the next one starting.
 
 - [x] Game design, architecture, roadmap
 - [x] `AGENTS.md`, `CLAUDE.md`, skills, helper scripts
-- [ ] Maintainer: answer the open questions (§16: public repo, license, name)
-- [ ] `LICENSE`, short `README.md` (what, status, how to start)
+- [x] Decisions on public repo, license and name (D10–D12)
+- [x] `LICENSE`, short `README.md`
+- [x] Maintainer: set the repository to public
 
 ## Phase 1 – Skeleton, live on the web → v0.1
 

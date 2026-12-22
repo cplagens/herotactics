@@ -6,6 +6,7 @@ Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erste Auf
 ## Wo wir stehen
 
 - Spielkonzept, Architektur, Roadmap, Agent-Regeln und Skills stehen (Entwurf 0.1).
+- Entschieden: Repo öffentlich, Apache-2.0 + CC BY 4.0, Name „Herotactics“ (D10–D12). `LICENSE` und `README.md` liegen vor.
 - Skripte: `context`, `md-outline`, `md-section`. Alle weiteren in `scripts/INDEX.md` sind geplant.
 
 ## Nächste Aufgaben
@@ -16,9 +17,7 @@ Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erste Auf
 
 ## Wartet auf den Maintainer
 
-- Repo öffentlich machen oder GitHub Pro? Nötig für den ersten Deploy (ARCHITECTURE §16).
-- Lizenz: Vorschlag Apache-2.0 für Code, CC BY 4.0 für eigene Bilder und Texte.
-- Name „Herotactics“ endgültig? Vor Aufgabe 1 klären, wenn möglich.
+- Nichts. Am Ende von Phase 1: Pages einschalten (Quelle: GitHub Actions).
 
 ## Hinweise
 
