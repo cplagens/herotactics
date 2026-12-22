@@ -84,7 +84,7 @@ src/
   platform/   saves, service worker, audio unlock, file export
   main.ts     wires everything up
   sw.js       offline cache
-host/         LAN host, a Node program (§5.1)
+host/         LAN relay, a Go program without game rules (§5.1)
 stories/      one folder per story (§7): data, texts, look
 public/       app icons, manifest
 test/         mirrors src/; fixtures/ = small game states
@@ -102,7 +102,7 @@ scripts/      see scripts/INDEX.md
 | `session` | `core`, `ai`, types from `story` |
 | `view`, `ui` | `core` (read only), `story`, `i18n`, types from `session` |
 | `platform` | types from `core` |
-| `host` | `core`, `ai`, `story`, `session`; never `view` or `ui` |
+| `host` | nothing from `src/`: Go, standard library only |
 
 `core`, `story` and `ai` never use the DOM, `Date.now()`, `Math.random()` or timers.
 
@@ -159,22 +159,26 @@ the interface does not care where the rules run:
 | Session | Rules run | Players |
 |---|---|---|
 | **Local** | in the browser | One, or several in turn on one device (hot seat). A handover screen hides the map between two people |
-| **LAN** | in the host program on one player's computer | Each on their own device, in the browser |
+| **LAN** | in the browser of the hosting player; a relay connects the others | Each on their own device, in the browser |
 
-**LAN host.** A web page cannot accept connections, so the host is a small Node program (`npm run host`) that runs the same
-`core` and `ai`. It works without internet.
+**LAN host.** A web page cannot accept connections, so the host starts a small Go program (`host/`, D17). It is a **relay and knows
+no rules**: it delivers the game, manages the seats and passes messages on. Rules and AI run in the browser of the hosting
+player, with the same code as in a local game. It works without internet.
 
-- **Joining:** the host shows an address and a QR code with a join code. The others open it in the browser and pick a free
+- **Joining:** the program shows an address and a QR code with a join code. The others open it in the browser and pick a free
   faction; nothing to install. Only computers can host; phones and tablets can join.
-- **The host also delivers the game**, over `http` in the LAN. The page on GitHub Pages is not used for this: browsers restrict or block
+- **The program also delivers the game**, over `http` in the LAN. The page on GitHub Pages is not used for this: browsers restrict or block
   access from an `https` page to an unencrypted address in the LAN. Everyone thereby has the same version and story too.
-- **Transport:** commands by `POST`, views and events by server-sent events. That is enough for turn-based play, and Node has
-  all of it built in, so no new dependency.
-- **The host decides:** it checks each command with `apply` and that it comes from the right player, and sends everyone only
-  their own view. Players cannot look at hidden things in the browser; whoever runs the host could.
+- **Transport:** messages by `POST` to the relay, and by server-sent events from it. That is enough for turn-based play, and Go's
+  standard library covers it, so no dependencies. Message contents are opaque to the relay.
+- **The hosting browser decides:** it checks each command with `apply`. The relay stamps every message with the seat it came
+  from, so nobody can play for others. Each player is sent only their own view and cannot look at hidden things; the hosting
+  player could.
 - **Dropped connection:** each player's browser keeps a secret seat key and gets the current view on reconnecting. The game waits, or
   the host lets the AI take over.
-- **Saves** are files on the host. Over `http` there is no service worker, so clients neither install nor store the game.
+- **The host's tab must stay open**, otherwise the game pauses. After reopening it, the game continues from the last save.
+- **Saves** are in the hosting browser, as in a local game. Browser storage belongs to address and port, so the port is fixed, and
+  games move to and from the web version by export and import (§8).
 
 ## 6. AI
 
@@ -363,8 +367,8 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
   (probably `data:` and `blob:` for images) is settled in Phase 1.
 - No `innerHTML`, no `eval`. Text goes into the page through `textContent`.
 - **Imported saves are untrusted:** size limit, structure check, unknown ids rejected.
-- **The LAN host treats every request as untrusted:** join code and seat key, size limit, structure check, `Host` and `Origin` checked, only
-  files from the build are delivered. It runs only while started by hand. Traffic is unencrypted: meant for home
+- **The LAN relay treats every request as untrusted:** join code and seat key, size limit, `Host` and `Origin` checked, only
+  files from the build are delivered. The hosting browser checks the structure of every message before using it. It runs only while started by hand. Traffic is unencrypted: meant for home
   networks, not for the internet.
 - Every third-party image or sound is listed in `docs/ASSETS.md` with source and license, before it is committed.
 
@@ -389,7 +393,8 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D13 | Program = engine, every story = data pack with its own factions, units, rules in detail and look | Different stories with the same program (§7) |
 | D14 | AI is ordinary code, no language model | Offline, free, no API key, repeatable (§6) |
 | D15 | Each faction is controlled by a human or the AI; hot seat on one device | Needs no server; the AI can fill in for anyone (§5.1) |
-| D16 | LAN play through a Node host program that also delivers the game | Browsers cannot accept connections. WebRTC without a server would need codes exchanged by hand for every player (§5.1) |
+| D16 | LAN play through a host program that also delivers the game. In Node with the rules inside: replaced by D17 | Browsers cannot accept connections. WebRTC without a server would need codes exchanged by hand for every player (§5.1) |
+| D17 | The LAN host is a relay in Go; rules and AI stay in the hosting player's browser | One small file per system, nothing to install, and the rules exist only once, in TypeScript (§5.1) |
 
 ## 16. Open questions for the maintainer
 

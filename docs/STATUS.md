@@ -8,8 +8,8 @@ Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erste Auf
 - Spielkonzept, Architektur, Roadmap, Agent-Regeln und Skills stehen (Entwurf 0.1).
 - Entschieden: Repo öffentlich, Apache-2.0 + CC BY 4.0, Name „Herotactics“ (D10–D12). `LICENSE` und `README.md` liegen vor.
 - **Programm = Engine, jede Story = Datenpaket** (D13, ARCHITECTURE §7). Erste Story: `docs/stories/great-ebb.md`.
-- **Mehrere Spieler:** jede Fraktion Mensch oder KI, Hot Seat (Phase 4), LAN mit Host-Programm (Phase 5). KI ohne Sprachmodell
-  (D14–D16, ARCHITECTURE §5.1, GAME_DESIGN §4.8).
+- **Mehrere Spieler:** jede Fraktion Mensch oder KI, Hot Seat (Phase 4), LAN über einen Vermittler in Go ohne Spielregeln, erst
+  in Phase 5 bauen. KI ohne Sprachmodell (D14–D17, ARCHITECTURE §5.1, GAME_DESIGN §4.8).
 - Skripte: `context`, `md-outline`, `md-section`. Alle weiteren in `scripts/INDEX.md` sind geplant.
 
 ## Nächste Aufgaben

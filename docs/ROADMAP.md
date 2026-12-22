@@ -108,10 +108,11 @@ Then the first story in full:
 
 Then playing together in the LAN (§5.1, GD §4.8):
 
-- [ ] Host program: deliver the game, join code, seats, commands and filtered views; tests with several clients in Node
+- [ ] Relay in Go (`host/`): deliver the game, join code, seats, pass messages on; Go tests with several clients
+- [ ] Hosting session in the browser: check commands from the others, send each their filtered view, continue after a reload
 - [ ] LAN session in the browser: join, pick a faction, waiting display, reconnect, AI takes over
 - [ ] Try it on real devices: Mac as host, iPhone and Android phone as players; macOS and Windows firewall prompts
-- [ ] Hosting without a developer setup: a ready-made download with the release (decide together with §10)
+- [ ] Builds of the relay with the game inside for macOS, Windows and Linux, attached to the release; explain the warning for unsigned programs
 
 **Exit:** GD §10, question 5. Have at least 3 people who are not the maintainer finished a game? Do both stories run without story-specific code in `src/`?
 
