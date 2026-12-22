@@ -1,0 +1,19 @@
+/* The page is one fixed screen: it never scrolls, the map does. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+#app canvas {
+  display: block;
+  /* Leaves pinching and dragging to the map */
+  touch-action: none;
+}

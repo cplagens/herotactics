@@ -1,0 +1,235 @@
+// Checks of story packs (ARCHITECTURE §7.4). Every function returns a list of problems as text, empty = fine.
+// The compiler has checked the shape already; here is what types cannot express.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, extname, isAbsolute, join, normalize } from "node:path";
+import { ENGINE_VERSION } from "../../src/story/load.ts";
+
+const ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
+const COLOUR = /^#[0-9a-f]{6}$/;
+const ROLES = ["money", "build", "upkeep", "rare"];
+const ASSET_TYPES = [".svg", ".png", ".webp"];
+const MAX_HEIGHT = 3;
+const MAX_SVG_BYTES = 8 * 1024;
+const MAX_STORY_BYTES = 15 * 1024 * 1024; // ARCHITECTURE §12
+const MIN_CONTRAST = 4.5; // WCAG AA for text (§11)
+
+// Everything with an id, by the prefix of its text and look keys. A new kind of content needs a line here.
+export function contentIds(pack) {
+  const ids = (list) => list.map((entry) => entry.id);
+  return {
+    resource: ids(pack.resources),
+    terrain: ids(pack.terrain),
+    faction: ids(pack.factions),
+    map: ids(pack.maps),
+  };
+}
+
+export function checkPack(pack, dir) {
+  return [
+    ...checkIds(pack, dir),
+    ...checkValues(pack),
+    ...pack.maps.flatMap((map) => checkMap(map, new Set(pack.terrain.map((terrain) => terrain.id)))),
+    ...checkTexts(pack),
+    ...checkTheme(pack),
+    ...checkAssets(pack, dir),
+  ];
+}
+
+function checkIds(pack, dir) {
+  const problems = [];
+  if (pack.id !== basename(dir)) problems.push(`id "${pack.id}" differs from the folder name`);
+  if (!/^\d+\.\d+\.\d+$/.test(pack.version)) problems.push(`version "${pack.version}" is not x.y.z`);
+  if (pack.engine !== ENGINE_VERSION) problems.push(`engine ${pack.engine}, expected ${ENGINE_VERSION}`);
+  const seen = new Set();
+  for (const id of [pack.id, ...Object.values(contentIds(pack)).flat()]) {
+    if (!ID.test(id)) problems.push(`id "${id}": only lower case letters, digits, "-" and "."`);
+    if (seen.has(id)) problems.push(`id "${id}" is used twice`);
+    seen.add(id);
+  }
+  return problems;
+}
+
+function checkValues(pack) {
+  const problems = [];
+  const { resources, terrain, factions, maps } = pack;
+  if (resources.length < 2 || resources.length > 5)
+    problems.push(`${resources.length} resources, allowed: 2–5`);
+  if (!resources.some(({ role }) => role === "money")) problems.push('no resource with the role "money"');
+  for (const { id, role } of resources) {
+    if (!ROLES.includes(role)) problems.push(`resource.${id}: unknown role "${role}"`);
+  }
+  for (const { id, moveCost } of terrain) {
+    if (moveCost !== null && !(Number.isSafeInteger(moveCost) && moveCost > 0)) {
+      problems.push(`terrain.${id}: moveCost ${moveCost} is neither a positive integer nor null`);
+    }
+  }
+  if (factions.length < 2) problems.push("fewer than 2 factions");
+  if (maps.length === 0) problems.push("no map");
+  return problems;
+}
+
+function checkMap(map, terrainIds) {
+  const problems = [];
+  const at = `map.${map.id}`;
+  for (const [letter, terrain] of Object.entries(map.legend)) {
+    if (!/^[a-z]$/.test(letter)) problems.push(`${at}: legend "${letter}" is not a single lower case letter`);
+    if (!terrainIds.has(terrain))
+      problems.push(`${at}: legend "${letter}" names unknown terrain "${terrain}"`);
+  }
+  if (map.rows.length === 0) problems.push(`${at}: no rows`);
+  const width = map.rows[0]?.split(" ").length;
+  map.rows.forEach((row, index) => {
+    const tokens = row.split(" ");
+    if (tokens.length !== width)
+      problems.push(`${at}, row ${index}: ${tokens.length} hexes, expected ${width}`);
+    for (const token of tokens) {
+      const known = /^[a-z]\d$/.test(token) && Object.hasOwn(map.legend, token[0]);
+      if (!known || Number(token[1]) > MAX_HEIGHT) {
+        problems.push(`${at}, row ${index}: "${token}" is not a legend letter + height 0–${MAX_HEIGHT}`);
+      }
+    }
+  });
+  return problems;
+}
+
+function checkTexts(pack) {
+  const problems = [];
+  const required = ["story.name", "story.intro", ...contentKeys(pack)];
+  for (const [language, table] of Object.entries(pack.texts)) {
+    for (const key of required) {
+      if (!table[key]?.trim()) problems.push(`texts/${language}: "${key}" is missing`);
+    }
+    for (const key of Object.keys(table)) {
+      if (!required.includes(key)) problems.push(`texts/${language}: "${key}" belongs to nothing`);
+    }
+  }
+  for (const language of ["en", "de"]) {
+    if (!pack.texts[language]) problems.push(`texts/${language} is missing`);
+  }
+  return problems;
+}
+
+function checkTheme(pack) {
+  const { colours, terrain, factions } = pack.look.theme;
+  const ids = contentIds(pack);
+  const problems = [
+    ...sameKeys("theme.terrain", Object.keys(terrain), ids.terrain),
+    ...sameKeys("theme.factions", Object.keys(factions), ids.faction),
+  ];
+  const groups = { colours };
+  for (const [id, value] of Object.entries(terrain)) groups[`terrain.${id}`] = value;
+  for (const [id, value] of Object.entries(factions)) groups[`factions.${id}`] = value;
+  let readable = true;
+  for (const [group, values] of Object.entries(groups)) {
+    for (const [name, colour] of Object.entries(values)) {
+      if (COLOUR.test(colour)) continue;
+      readable = false;
+      problems.push(`theme.${group}.${name}: "${colour}" is not #rrggbb in lower case`);
+    }
+  }
+  if (!readable) return problems;
+  for (const front of ["text", "muted"]) {
+    for (const back of ["background", "surface"]) {
+      const ratio = contrast(colours[front], colours[back]);
+      if (ratio < MIN_CONTRAST) {
+        problems.push(`theme: ${front} on ${back} has contrast ${ratio.toFixed(1)}, needed: ${MIN_CONTRAST}`);
+      }
+    }
+  }
+  return problems;
+}
+
+function checkAssets(pack, dir) {
+  const problems = [];
+  const look = join(dir, "look");
+  const keys = contentKeys(pack);
+  const used = new Set();
+  let bytes = 0;
+  for (const [key, file] of Object.entries(pack.look.assets)) {
+    if (!keys.includes(key)) problems.push(`assets: "${key}" belongs to nothing`);
+    if (isAbsolute(file) || normalize(file).startsWith("..")) {
+      problems.push(`assets: ${file} is outside look/`);
+      continue;
+    }
+    if (used.has(normalize(file))) continue;
+    used.add(normalize(file));
+    if (!existsSync(join(look, file))) {
+      problems.push(`assets: look/${file} is missing`);
+      continue;
+    }
+    if (!ASSET_TYPES.includes(extname(file)))
+      problems.push(`assets: ${file} is not ${ASSET_TYPES.join(", ")}`);
+    const size = statSync(join(look, file)).size;
+    bytes += size;
+    if (extname(file) === ".svg")
+      problems.push(...checkSvg(file, size, readFileSync(join(look, file), "utf8")));
+  }
+  if (bytes > MAX_STORY_BYTES) problems.push(`look/: ${bytes} bytes, allowed: ${MAX_STORY_BYTES}`);
+  // Left-over images: nobody would notice that they are never shipped
+  for (const entry of existsSync(look) ? readdirSync(look, { recursive: true, withFileTypes: true }) : []) {
+    const file = join(entry.parentPath, entry.name).slice(look.length + 1);
+    if (entry.isFile() && ASSET_TYPES.includes(extname(file)) && !used.has(file)) {
+      problems.push(`look/${file} is not in assets`);
+    }
+  }
+  return problems;
+}
+
+function checkSvg(file, size, source) {
+  const problems = [];
+  if (size > MAX_SVG_BYTES) problems.push(`look/${file}: ${size} bytes, allowed: ${MAX_SVG_BYTES}`);
+  if (!/\sviewBox=/.test(source)) problems.push(`look/${file}: no viewBox`);
+  const forbidden = source.match(/<(?:script|text|image|foreignObject)\b/);
+  if (forbidden) problems.push(`look/${file}: ${forbidden[0]}> is not allowed`);
+  return problems;
+}
+
+const contentKeys = (pack) =>
+  Object.entries(contentIds(pack)).flatMap(([kind, ids]) => ids.map((id) => `${kind}.${id}`));
+
+function sameKeys(where, actual, expected) {
+  return [
+    ...expected.filter((id) => !actual.includes(id)).map((id) => `${where}: "${id}" is missing`),
+    ...actual.filter((id) => !expected.includes(id)).map((id) => `${where}: "${id}" belongs to nothing`),
+  ];
+}
+
+function contrast(a, b) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+// WCAG 2 relative luminance
+function luminance(colour) {
+  const [red, green, blue] = [1, 3, 5].map((start) => {
+    const value = Number.parseInt(colour.slice(start, start + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+// Names of a story in program code. Story and faction ids: anywhere outside comments, in any spelling. The other
+// ids are everyday words ("parts", "water"), so they only count as a string or as a part of a key ("terrain.sand").
+export function findStoryNames(source, packs) {
+  const names = packs.flatMap((pack) => [pack.id, ...contentIds(pack).faction]);
+  const others = new Set(packs.flatMap((pack) => Object.values(contentIds(pack)).flat()));
+  const anywhere = names.map((name) => ({
+    name,
+    pattern: new RegExp(`(?<![a-z])${name.replaceAll(/[.-]/g, "[-_. ]?")}(?![a-z])`, "i"),
+  }));
+  const hits = [];
+  // Replaces comments with spaces, so that the line numbers stay right
+  const code = source.replace(
+    /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+    (match, string) => string ?? match.replace(/[^\n]/g, " "),
+  );
+  code.split("\n").forEach((line, index) => {
+    const found = new Set(anywhere.filter(({ pattern }) => pattern.test(line)).map(({ name }) => name));
+    for (const [, , string] of line.matchAll(/(["'`])((?:\\.|(?!\1).)*)\1/g)) {
+      if (others.has(string)) found.add(string);
+      for (const part of string.split(/[.:/]/)) if (others.has(part)) found.add(part);
+    }
+    for (const name of found) hits.push({ line: index + 1, name });
+  });
+  return hits;
+}

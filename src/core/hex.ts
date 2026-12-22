@@ -24,6 +24,14 @@ export function sameHex(a: Hex, b: Hex): boolean {
   return a.q === b.q && a.r === b.r;
 }
 
+/**
+ * Position in a map written as rows, where every second row (1, 3, …) is shifted half a hex to the right.
+ * Only for reading maps: everything else uses axial coordinates.
+ */
+export function fromOffset(column: number, row: number): Hex {
+  return { q: column - Math.floor(row / 2), r: row };
+}
+
 /** The six hexes around `hex`, in the order of DIRECTIONS. May lie outside the map. */
 export function neighbours(hex: Hex): Hex[] {
   return DIRECTIONS.map((step) => ({ q: hex.q + step.q, r: hex.r + step.r }));
@@ -57,7 +65,7 @@ export function line(a: Hex, b: Hex): Hex[] {
 }
 
 /** The hex that contains the point (q / unit, r / unit). */
-function roundHex(q: number, r: number, unit: number): Hex {
+export function roundHex(q: number, r: number, unit: number): Hex {
   const s = -q - r;
   const round = (value: number) => Math.floor((2 * value + unit) / (2 * unit));
   const [rq, rr, rs] = [round(q), round(r), round(s)];

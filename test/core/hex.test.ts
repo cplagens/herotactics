@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   distance,
   findPath,
+  fromOffset,
   type Hex,
   hexKey,
   line,
@@ -124,4 +125,17 @@ test("reachable and findPath agree on mixed ground", () => {
     }
     assert.equal(sum, cost);
   }
+});
+
+test("rows of a map become neighbouring hexes, odd rows shifted to the right", () => {
+  assert.deepEqual(fromOffset(0, 0), at(0, 0));
+  assert.deepEqual(fromOffset(3, 0), at(3, 0));
+  // Below (1, 0) lie column 0 and 1 of the shifted row 1
+  assert.equal(distance(fromOffset(1, 0), fromOffset(0, 1)), 1);
+  assert.equal(distance(fromOffset(1, 0), fromOffset(1, 1)), 1);
+  assert.equal(distance(fromOffset(1, 0), fromOffset(2, 1)), 2);
+  // Below (1, 1) lie column 1 and 2 of row 2
+  assert.equal(distance(fromOffset(1, 1), fromOffset(1, 2)), 1);
+  assert.equal(distance(fromOffset(1, 1), fromOffset(2, 2)), 1);
+  assert.equal(distance(fromOffset(1, 1), fromOffset(0, 2)), 2);
 });

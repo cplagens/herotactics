@@ -1,20 +1,19 @@
 # Status – Einstieg für jede Session
 
-Stand: 2026-12-23 · Phase 1 (Grundgerüst) · Gerüst, Hexfelder, Zufall und Story-Pakete stehen, noch keine Spielregeln
+Stand: 2026-12-23 · Phase 1 (Grundgerüst) · Karte einer Story ist zu sehen, noch keine Menüs und Spielregeln
 Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (Einzelheiten: ROADMAP), das nicht auf den Maintainer wartet.
 
 ## Wo wir stehen
 
-- **Gerüst steht:** `npm run dev`, `check`, `build`. Schichtregeln (§4) als Biome-Plugins in `scripts/lint/` mit Test. Ohne Phaser.
-- **`src/core/`:** `hex.ts` (Abstand, Linie, Wegfindung mit Kostenfunktion) und `rng.ts` (ein Generator je Bereich).
-- **Story-Pakete:** Typen und Laden in `src/story/`, Build als Vite-Plugin (`scripts/lib/stories.mjs`). Fraktionen bisher nur als Id.
+- **Karte:** `src/view/` zeigt die erste Karte der Story: schieben, zoomen, Feld wählen (Maus, Touch; Pfeile und +/−). Start über
+  `showMap()` in `game.ts`. Karte lesen: `src/core/map.ts`. Rechnen ohne Phaser: `hexLayout.ts`, `viewport.ts`, `gestures.ts`. Höhe = Linien im Feld.
+- **Story-Pakete:** Typen und Laden in `src/story/`, Build in `scripts/lib/stories.mjs`, Prüfung `npm run stories` (Teil von `check`).
 
 ## Nächste Aufgaben
 
-1. **Prüfung und Karte:** `scripts/build/check-stories.mjs` in `npm run check` (§7.4), Packs lesen mit `readPack`/`packDirs` aus
-   `scripts/lib/stories.mjs`. Danach Phaser-Szene mit der Karte aus der Story (§3, §7.3): schieben, zoomen, Feld wählen.
-2. **Oberfläche:** HTML-Schicht mit `el()` und `t()` (de/en), Titelbild, Farben als Variablen; `npm run shot`.
-3. **Auslieferung:** Service Worker, Manifest, Icons, CSP (§14), Workflows, Größenprüfung, Release-Skript.
+1. **Oberfläche:** HTML-Schicht mit `el()` und `t()` (de/en), Titelbild mit Story-Auswahl (ersetzt `?story=<id>` in `main.ts`), Farben als
+   CSS-Variablen, Anzeige des gewählten Felds über `onPick` (§7.3, §11); `npm run shot`.
+2. **Auslieferung:** Service Worker, Manifest, Icons, CSP (§14), Workflows, Größenprüfung, Release-Skript.
 
 ## Wartet auf den Maintainer
 
@@ -27,4 +26,5 @@ Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Pa
   (`scripts/lib/build.mjs`, `.github/workflows/`, `scripts/agent/release-push.mjs`).
 - Neuer Ordner unter `src/` braucht eine Zeile in `scripts/lint/layers.grit`. Biome-Grit kennt nur `(?:…)`-Gruppen und kein `r#"…"#`.
 - `rng.ts`: Nach dem Ziehen `rng.state()` in den Spielzustand zurückschreiben. Algorithmus und Ziehweise sind Teil des Speicherformats.
-- Kartenformat steht in `src/story/types.ts` (`MapDef`): versetzte Zeilen. Die Umrechnung nach `(q, r)` fehlt noch, gehört nach `core/hex.ts`.
+- Neue Inhaltsart in `StoryPack`: Zeile in `contentIds()` (`scripts/lib/story-checks.mjs`), sonst gelten ihre Texte und Bilder als überzählig.
+- Phaser läuft in Gerätepixeln (`pixelRatio` in `game.ts`), `MapScene` rechnet in CSS-Pixeln: Zeigerpositionen umrechnen.

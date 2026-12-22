@@ -27,8 +27,8 @@ goes on instead of the next one starting.
 
 **Package 1 – check and map**
 
-- [ ] `check-stories.mjs`, including the search for story names in `src/`
-- [ ] Phaser scene with a hex map from the story, colours and terrain from its `theme.ts`: pan, zoom, pick a hex with mouse and touch
+- [x] `check-stories.mjs`, including the search for story names in `src/`
+- [x] Phaser scene with a hex map from the story, colours and terrain from its `theme.ts`: pan, zoom, pick a hex with mouse and touch
 
 **Package 2 – interface**
 

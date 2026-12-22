@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fixturesRoot, readPack } from "../../scripts/lib/stories.mjs";
+import { checkPack, findStoryNames } from "../../scripts/lib/story-checks.mjs";
+
+const dir = join(fixturesRoot, "mini");
+const mini = await readPack(dir);
+
+// Problems of `mini` after a change to a copy of it
+function problemsAfter(change) {
+  const pack = structuredClone(mini);
+  change(pack);
+  return checkPack(pack, dir).join("\n");
+}
+
+test("the fixture story has no problems", () => {
+  assert.equal(
+    problemsAfter(() => {}),
+    "",
+  );
+});
+
+const broken = {
+  "folder name": [(p) => (p.id = "other"), /differs from the folder/],
+  "double id": [(p) => (p.factions[1].id = "deck"), /"deck" is used twice/],
+  "no money": [(p) => (p.resources[0].role = "rare"), /no resource with the role "money"/],
+  "free terrain": [(p) => (p.terrain[0].moveCost = 0), /terrain\.deck: moveCost 0/],
+  "unknown terrain": [(p) => (p.maps[0].legend.d = "lava"), /unknown terrain "lava"/],
+  "short row": [(p) => (p.maps[0].rows[1] = "d0 d0"), /row 1: 2 hexes, expected 5/],
+  "too high": [(p) => (p.maps[0].rows[0] = "d4 d0 d0 d0 d0"), /row 0: "d4"/],
+  "unknown letter": [(p) => (p.maps[0].rows[0] = "x0 d0 d0 d0 d0"), /row 0: "x0"/],
+  "missing text": [(p) => delete p.texts.de["terrain.deck"], /texts\/de: "terrain\.deck" is missing/],
+  "left-over text": [(p) => (p.texts.en["terrain.lava"] = "Lava"), /"terrain\.lava" belongs to nothing/],
+  "missing language": [(p) => delete p.texts.de, /texts\/de is missing/],
+  "missing colour": [(p) => delete p.look.theme.terrain.deck, /theme\.terrain: "deck" is missing/],
+  "bad colour": [(p) => (p.look.theme.colours.text = "red"), /colours\.text: "red"/],
+  "low contrast": [(p) => (p.look.theme.colours.text = "#171b2e"), /text on surface has contrast 1\.0/],
+  "missing image": [(p) => (p.look.assets["faction.violet"] = "no.svg"), /look\/no\.svg is missing/],
+  "left-over image": [(p) => (p.look.assets = {}), /look\/amber\.svg is not in assets/],
+  "image outside": [(p) => (p.look.assets["faction.violet"] = "../story.ts"), /outside look/],
+};
+for (const [name, [change, expected]] of Object.entries(broken)) {
+  test(`finds: ${name}`, () => assert.match(problemsAfter(change), expected));
+}
+
+test("finds story names in code, but neither in comments nor as everyday words", () => {
+  const names = (source) => findStoryNames(source, [mini]).map(({ line, name }) => `${line} ${name}`);
+  assert.deepEqual(names('/* mini\n */ const a = 1; // amber\nif (id === "violet") amber();'), [
+    "3 amber",
+    "3 violet",
+  ]);
+  assert.deepEqual(names('t("terrain.deck"); f("deck")'), ["1 deck"]);
+  assert.deepEqual(names('const parts = "spare parts here"; minimum(); "http://x" + mini'), ["1 mini"]);
+});
