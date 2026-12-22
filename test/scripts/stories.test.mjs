@@ -13,8 +13,8 @@ test("every pack builds: index, story.json and its files", async () => {
   const files = await buildStories(dirs);
   const index = JSON.parse(files.get("index.json"));
   assert.equal(index.length, dirs.length);
-  for (const { id, name, path } of index) {
-    assert.ok(name.en);
+  for (const { id, name, intro, theme, path } of index) {
+    assert.ok(name.en && intro.en && theme.font && theme.colours.accent);
     assert.equal(JSON.parse(files.get(`${path}/story.json`)).id, id);
   }
 });

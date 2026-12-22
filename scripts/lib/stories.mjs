@@ -45,10 +45,17 @@ export async function buildStories(dirs, importModule) {
     for (const [name, content] of own) hash.update(`${name}\0${content.length}\0`).update(content);
     const path = `${pack.id}/${hash.digest("hex").slice(0, 12)}`;
     for (const [name, content] of own) files.set(`${path}/${name}`, content);
-    const name = Object.fromEntries(
-      Object.entries(pack.texts).map(([language, texts]) => [language, texts["story.name"]]),
-    );
-    index.push({ id: pack.id, version: pack.version, name, path });
+    const byLanguage = (key) =>
+      Object.fromEntries(Object.entries(pack.texts).map(([language, texts]) => [language, texts[key]]));
+    const { font, colours } = pack.look.theme;
+    index.push({
+      id: pack.id,
+      version: pack.version,
+      name: byLanguage("story.name"),
+      intro: byLanguage("story.intro"),
+      theme: { font, colours },
+      path,
+    });
   }
   files.set("index.json", Buffer.from(JSON.stringify(index)));
   return files;

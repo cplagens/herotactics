@@ -17,7 +17,7 @@ documentation (`helpFrom`). Output stays small, errors go through `fail()`. Logi
 | `lib/stories.mjs` | Story packs from TypeScript to JSON + files with hash, as a Vite plugin; `readPack`, `packDirs` for other scripts (ARCHITECTURE §7.1) | runs in `npm run build` and `npm run dev` | ✅ |
 | `build/check-stories.mjs` | References, texts, values, images of all packs; no story names in `src/` (§7.4); logic in `lib/story-checks.mjs` | `npm run stories`, part of `npm run check` | ✅ |
 | `build/check-size.mjs` | Size budgets of `dist/` (ARCHITECTURE §12) | `npm run size` | 🗓️ 1 |
-| `build/shot.mjs` | Headless screenshot of a scene or fixture state | `npm run shot -- "?fixture=battle-basic" --width 844` | 🗓️ 1 |
+| `build/shot.mjs` | Headless screenshot as a phone, `mini` included; reports page errors. `--tap x,y`, `--run <js>`, `--lang`; `?fixture=` from phase 2 | `npm run shot -- "#story=mini" --width 844` | ✅ |
 | `agent/release-push.mjs` | Push main + tag, wait for the Pages run and the live version | `node scripts/agent/release-push.mjs` | 🗓️ 1 |
 | `agent/battle-text.mjs` | Battle fixture or replay as ASCII board + event list; replaces most screenshots | `npm run battle -- <fixture> [--turns 3]` | 🗓️ 2 |
 | `agent/sim.mjs` | AI vs. AI in bulk: win rates, length, damage per unit | `npm run sim -- --story great-ebb --battles 200` | 🗓️ 2 |

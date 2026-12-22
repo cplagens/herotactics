@@ -1,4 +1,21 @@
-/* The page is one fixed screen: it never scrolls, the map does. */
+/* Colours and fonts only through variables: a story replaces them (ui/theme.ts). These are for screens without one. */
+:root {
+  --font: system-ui, sans-serif;
+  --background: #1b1f27;
+  --surface: #272d38;
+  --text: #f0f1f4;
+  --muted: #b3bac7;
+  --accent: #f0c36a;
+  --gap: 12px;
+  --radius: 6px;
+  --touch: 44px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The page is one fixed screen: it never scrolls, the map or a screen in it does. */
 html,
 body {
   height: 100%;
@@ -10,10 +27,208 @@ body {
 #app {
   position: fixed;
   inset: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1rem / 1.45 var(--font);
 }
 
-#app canvas {
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--surface);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.button,
+select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0 16px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.panel {
+  padding: 8px 14px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* Title */
+.title-screen,
+.message-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  height: 100%;
+  overflow-y: auto;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+
+.title-screen > * {
+  flex-shrink: 0;
+  width: min(100%, 860px);
+  margin-inline: auto;
+}
+
+.title-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.title-screen h1 {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.title-screen h2 {
+  font-size: 1.1rem;
+}
+
+.tagline {
+  color: var(--muted);
+}
+
+.stories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--gap);
+}
+
+.story-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 18px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font);
+  text-decoration: none;
+}
+
+.story-card:hover {
+  border-color: var(--accent);
+}
+
+.story-name {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.story-card .button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.message-screen {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Map */
+.map-screen,
+.map-area {
+  position: absolute;
+  inset: 0;
+}
+
+.map-area canvas {
   display: block;
   /* Leaves pinching and dragging to the map */
   touch-action: none;
+}
+
+.map-header {
+  position: absolute;
+  top: max(var(--gap), env(safe-area-inset-top));
+  left: max(var(--gap), env(safe-area-inset-left));
+  right: max(var(--gap), env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  /* The gaps belong to the map */
+  pointer-events: none;
+}
+
+.map-header a {
+  pointer-events: auto;
+}
+
+.map-header h1 {
+  font-size: 1.1rem;
+}
+
+.field-panel {
+  position: absolute;
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
+  left: max(var(--gap), env(safe-area-inset-left));
+  max-width: min(320px, calc(100% - 2 * var(--gap)));
+  pointer-events: none;
+}
+
+.field-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--fill);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  color: var(--muted);
 }

@@ -45,9 +45,12 @@ export type StoryLook = {
 
 // Colours as "#rrggbb": CSS and Phaser both read them
 export type Colour = `#${string}`;
-export type Theme = {
+// What menus need. Buttons write `surface` on `accent`.
+export type ThemeBasics = {
   readonly font: string;
   readonly colours: Readonly<Record<"background" | "surface" | "text" | "muted" | "accent", Colour>>;
+};
+export type Theme = ThemeBasics & {
   // By terrain id and faction id
   readonly terrain: Readonly<Record<string, { readonly fill: Colour; readonly line: Colour }>>;
   readonly factions: Readonly<Record<string, { readonly colour: Colour }>>;
@@ -57,7 +60,10 @@ export type Theme = {
 export type StoryIndexEntry = {
   readonly id: string;
   readonly version: string;
+  // By language
   readonly name: Readonly<Record<string, string>>;
+  readonly intro: Readonly<Record<string, string>>;
+  readonly theme: ThemeBasics;
   // Folder of story.json and its files, relative to stories/. Contains a hash, so it can be cached for good.
   readonly path: string;
 };

@@ -3,7 +3,14 @@ import { test } from "node:test";
 import { loadStory, loadStoryIndex } from "../../src/story/load.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 
-const entry = { id: "mini", version: "1.0.0", name: { en: "Mini" }, path: "mini/abc" };
+const entry = {
+  id: "mini",
+  version: "1.0.0",
+  name: { en: "Mini" },
+  intro: { en: "Two crews." },
+  theme: mini.look.theme,
+  path: "mini/abc",
+};
 const readFrom = (files: Record<string, unknown>) => async (path: string) => files[path];
 
 test("loads the index, then the story it points to", async () => {

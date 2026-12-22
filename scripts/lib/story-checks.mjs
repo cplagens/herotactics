@@ -128,7 +128,7 @@ function checkTheme(pack) {
     }
   }
   if (!readable) return problems;
-  for (const front of ["text", "muted"]) {
+  for (const front of ["text", "muted", "accent"]) {
     for (const back of ["background", "surface"]) {
       const ratio = contrast(colours[front], colours[back]);
       if (ratio < MIN_CONTRAST) {

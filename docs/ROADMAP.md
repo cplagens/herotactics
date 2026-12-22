@@ -32,8 +32,8 @@ goes on instead of the next one starting.
 
 **Package 2 – interface**
 
-- [ ] HTML layer over it: `el()`, `t()` with `de` + `en`, title screen, colours as variables
-- [ ] `npm run shot`: headless screenshot
+- [x] HTML layer over it: `el()`, `t()` with `de` + `en`, title screen, colours as variables
+- [x] `npm run shot`: headless screenshot
 
 **Package 3 – delivery**
 
