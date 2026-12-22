@@ -309,9 +309,9 @@ Same approach as free-language-learning-app, one size smaller:
 - **`ci.yml`** on pull requests and `main`: `npm ci --ignore-scripts`, `npm run check`.
 - **`pages.yml`** only on tags `v*` and by hand: check, build, deploy `dist/`. An ordinary push never changes the live game.
 - Actions pinned to commit hashes, minimal permissions, only the deploy job may write.
-- Address: `https://freeheroes.github.io/herotactics/`. Vite uses **relative paths** (`base: "./"`), so the same build
+- Address: `https://herotactics.github.io/herotactics/`. Vite uses **relative paths** (`base: "./"`), so the same build
   also runs in a native shell or on itch.io.
-- **Shared origin:** all projects under `freeheroes.github.io` share browser storage. All names therefore start with
+- **Shared origin:** all projects under `herotactics.github.io` share browser storage. All names therefore start with
   `herotactics-`, and the service worker is limited to `/herotactics/`.
 
 **Prerequisite:** the repository must be public (D10). With GitHub Free, Pages works only for public repositories; private
@@ -399,7 +399,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D16 | LAN play through a host program that also delivers the game. In Node with the rules inside: replaced by D17 | Browsers cannot accept connections. WebRTC without a server would need codes exchanged by hand for every player (§5.1) |
 | D17 | The LAN host is a relay in Go; rules and AI stay in the hosting player's browser | One small file per system, nothing to install, and the rules exist only once, in TypeScript (§5.1) |
 | D18 | Difficulty is set separately for world map and battles; battles get no bonuses on values | Players differ in what they find hard; the exact preview stays true (§6, GAME_DESIGN §7) |
-| D19 | Repository and game live in the GitHub organization `freeheroes` | Own web address, so storage is no longer shared with the maintainer's other projects (§9) |
+| D19 | Repository and game live in the GitHub organization `herotactics` | Own web address, so storage is no longer shared with the maintainer's other projects (§9) |
 
 ## 16. Open questions for the maintainer
 

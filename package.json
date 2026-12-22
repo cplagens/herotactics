@@ -4,10 +4,10 @@
   "private": true,
   "description": "Offline-capable, turn-based strategy game for the browser. The program is an engine, every story is a data pack.",
   "license": "Apache-2.0",
-  "homepage": "https://freeheroes.github.io/herotactics/",
+  "homepage": "https://herotactics.github.io/herotactics/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/freeheroes/herotactics.git"
+    "url": "git+https://github.com/herotactics/herotactics.git"
   },
   "type": "module",
   "engines": {

@@ -1,6 +1,6 @@
 # Status – Einstieg für jede Session
 
-Stand: 2026-12-23 · v0.1.0 ist live (https://freeheroes.github.io/herotactics/) · Phase 1 fertig bis auf die Abnahme · noch keine Spielregeln
+Stand: 2026-12-23 · v0.1.0 ist live (https://herotactics.github.io/herotactics/) · Phase 1 fertig bis auf die Abnahme · noch keine Spielregeln
 Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (Einzelheiten: ROADMAP), das nicht auf den Maintainer wartet.
 
 ## Wo wir stehen
