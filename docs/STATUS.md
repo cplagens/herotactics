@@ -1,25 +1,20 @@
 # Status – Einstieg für jede Session
 
 Stand: 2026-12-23 · Phase 1 (Grundgerüst) · Gerüst, Hexfelder, Zufall und Story-Pakete stehen, noch keine Spielregeln
-Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erste Aufgabe unten, die nicht auf den Maintainer wartet.
+Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (Einzelheiten: ROADMAP), das nicht auf den Maintainer wartet.
 
 ## Wo wir stehen
 
 - **Gerüst steht:** `npm run dev`, `check`, `build`. Schichtregeln (§4) als Biome-Plugins in `scripts/lint/` mit Test. Ohne Phaser.
 - **`src/core/`:** `hex.ts` (Abstand, Linie, Wegfindung mit Kostenfunktion) und `rng.ts` (ein Generator je Bereich).
-- **Story-Pakete:** Typen und Laden in `src/story/`, Build als Vite-Plugin (`scripts/lib/stories.mjs`). `great-ebb` und
-  `test/fixtures/stories/mini` haben Ressourcen, Gelände, Fraktionen (nur Id), Karte, Texte, Farben.
+- **Story-Pakete:** Typen und Laden in `src/story/`, Build als Vite-Plugin (`scripts/lib/stories.mjs`). Fraktionen bisher nur als Id.
 
 ## Nächste Aufgaben
 
-Ein Paket pro Session, ein Commit pro Aufgabe.
-
-1. **Prüfung und Karte:** `scripts/build/check-stories.mjs` in `npm run check` (§7.4): Verweise, Texte in allen Sprachen, Karten,
-   Farben, Bilder; Suche nach Story-Ids in `src/`. Packs lesen mit `readPack`/`packDirs` aus `scripts/lib/stories.mjs`.
-   Danach Phaser-Szene mit der Karte aus der Story (§3, §7.3), Farben aus `theme.ts`: schieben, zoomen, Feld wählen.
+1. **Prüfung und Karte:** `scripts/build/check-stories.mjs` in `npm run check` (§7.4), Packs lesen mit `readPack`/`packDirs` aus
+   `scripts/lib/stories.mjs`. Danach Phaser-Szene mit der Karte aus der Story (§3, §7.3): schieben, zoomen, Feld wählen.
 2. **Oberfläche:** HTML-Schicht mit `el()` und `t()` (de/en), Titelbild, Farben als Variablen; `npm run shot`.
-3. **Auslieferung:** Service Worker, Manifest, Icons, `stamp-sw.mjs`, CSP (§14); `ci.yml`, `pages.yml`, `dependabot.yml`;
-   `check-size.mjs`, `release-push.mjs`.
+3. **Auslieferung:** Service Worker, Manifest, Icons, CSP (§14), Workflows, Größenprüfung, Release-Skript.
 
 ## Wartet auf den Maintainer
 
