@@ -1,6 +1,6 @@
 # Status – Einstieg für jede Session
 
-Stand: 2026-12-23 · Phase 1 (Grundgerüst) fertig bis auf Pages-Umstellung und Release v0.1.0 · noch keine Spielregeln
+Stand: 2026-12-23 · v0.1.0 ist live (https://cplagens.github.io/herotactics/) · Phase 1 fertig bis auf die Abnahme · noch keine Spielregeln
 Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (Einzelheiten: ROADMAP), das nicht auf den Maintainer wartet.
 
 ## Wo wir stehen
@@ -16,7 +16,7 @@ Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Pa
 
 ## Wartet auf den Maintainer
 
-- Pages: Quelle von „Branch main“ auf „GitHub Actions“ umstellen (Settings → Pages), danach Release v0.1.0 (Skill `release`).
+- Abnahme Phase 1 (ROADMAP, „Exit“): läuft v0.1.0 offline auf dem Mac und einem Handy?
 - Thema der zweiten Story (ARCHITECTURE §16), nötig in Phase 5.
 
 ## Hinweise

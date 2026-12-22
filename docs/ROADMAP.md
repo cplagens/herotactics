@@ -42,7 +42,7 @@ goes on instead of the next one starting.
 
 **Afterwards**
 
-- [ ] Maintainer: switch the source of Pages from the branch to GitHub Actions; release v0.1.0
+- [x] Maintainer: switch the source of Pages from the branch to GitHub Actions; release v0.1.0
 
 **Exit:** does it run offline on the Mac and on one phone? Does the same build show `mini` with a different look?
 
