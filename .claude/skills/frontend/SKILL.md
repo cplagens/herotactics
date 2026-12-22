@@ -6,7 +6,10 @@ description: Display and controls of Herotactics – Phaser scenes, animation, H
 # Display and controls
 
 Map and board → Phaser in `src/view/`. Everything with text or buttons → HTML in `src/ui/`. When in doubt, HTML.
-Read: ARCHITECTURE §11, plus GAME_DESIGN §9 for artwork.
+Read: ARCHITECTURE §11, for artwork §7.3 and the "Look" section in `docs/stories/<id>.md`.
+
+**The display knows no story.** Images through `look` keys, colours and fonts through the theme, names of resources and units from the pack.
+It has to work with `mini` as well.
 
 ## Phaser
 - Version 4. Much knowledge online and from training is about version 3: grep `node_modules/phaser/skills/<topic>/SKILL.md` before
@@ -23,13 +26,13 @@ Read: ARCHITECTURE §11, plus GAME_DESIGN §9 for artwork.
 - Nothing works only by hovering. Touch: first tap shows, second confirms.
 
 ## Text
-Key in `en.ts` and `de.ts` (grep the prefix, append to the group). Buttons ≤ 20 characters. Address the player with "du".
+Menus: key in `src/i18n/en.ts` and `de.ts`, story texts: in the pack (grep the prefix, append to the group). Buttons ≤ 20 characters. Address the player with "du".
 Error messages say what to do, not just what is wrong.
 
 ## Artwork
-Nautical-chart style as SVG: ink lines, few colours, clear silhouette at 48 px. `viewBox` set, no text, no embedded images, ≤ 8 KB.
+In the style of the story, stored in `stories/<id>/look/`. Prefer SVG, clear silhouette at 48 px. `viewBox` set, no text, no embedded images, ≤ 8 KB.
 Faction recognizable by shape too, not just by colour. Third-party material: line in `docs/ASSETS.md` first.
 
 ## Check
-`npm run check`. Look changed: one `npm run shot` with a fixture, phone landscape width (844), read the picture once.
+`npm run check`. Look changed: one `npm run shot` with a fixture (theme code changed: one per story), phone landscape width (844), read the picture once.
 Behaviour: test with a fixture instead of clicking through. Changed the service worker or build: test offline reload.

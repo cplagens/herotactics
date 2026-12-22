@@ -1,14 +1,15 @@
 # AGENTS.md – Herotactics
 
 Offline-capable, turn-based strategy game for the browser (PWA): world map with active AI rivals plus tactical hex
-battles. TypeScript, Phaser 4, HTML menus, GitHub Pages. Name prefix for storage and caches: `herotactics-`.
+battles. **The program is an engine; every story is a data pack** with its own factions, units and look. TypeScript, Phaser 4, HTML menus, GitHub Pages. Name prefix for storage and caches: `herotactics-`.
 
 | Doc | Content |
 |---|---|
 | `docs/STATUS.md` | where we are, next tasks (German, ≤ 30 lines) |
 | `docs/ROADMAP.md` | phases and tasks |
 | `docs/ARCHITECTURE.md` | tech, layers, decisions (§15) |
-| `docs/GAME_DESIGN.md` | rules, factions, story |
+| `docs/GAME_DESIGN.md` | rules for all stories |
+| `docs/stories/<id>.md` | world, factions, units, look of one story |
 
 Never read ARCHITECTURE, GAME_DESIGN or ROADMAP whole: `node scripts/agent/md-outline.mjs <file>`, then
 `node scripts/agent/md-section.mjs <file> "<§ or heading>"`.
@@ -19,7 +20,7 @@ Never read ARCHITECTURE, GAME_DESIGN or ROADMAP whole: `node scripts/agent/md-ou
 3. Files changed and task done → skill `session-end`, before the commit.
 
 Skills live in `.claude/skills/<name>/SKILL.md`; agents without skill support open the file and follow it.
-Pick by folder: `src/core`, `src/ai` → `gameplay` · `src/content` → `content` · `src/view`, `src/ui`, `src/i18n` → `frontend`.
+Pick by folder: `src/core`, `src/ai` → `gameplay` · `stories/` → `content` · `src/view`, `src/ui`, `src/i18n` → `frontend`.
 
 ## Token discipline
 - One task per session. Afterwards suggest `/clear`: every call re-sends the whole conversation.
@@ -40,14 +41,17 @@ Now: `node --test`. From Phase 1 (see `package.json`): `npm run dev` · `npm run
 From Phase 2: `npm run battle` · `npm run sim`.
 
 ## Code rules
-- Layers (ARCHITECTURE §4): `core` imports nothing else; only `src/view/` imports Phaser. New rules go into `core` with a test first.
-- `core`, `content`, `ai`: no DOM, no `Date.now()`, no `Math.random()`, no timers. Integers only. Random numbers through `core/rng.ts`.
+- Layers (ARCHITECTURE §4): `core` imports only types from `src/story/`; only `src/view/` imports Phaser. New rules go into `core` with a test first.
+- **No story in `src/`:** no names, ids or special cases of a story or faction there, and neutral terms (`terrainCycle`, not `tide`).
+  Does a story need new behaviour? Add a generic block to a catalogue (ARCHITECTURE §7.2).
+- `view` and `ui` reach the game only through a session, never assume a single human player (ARCHITECTURE §5.1).
+- `core`, `story`, `ai`: no DOM, no `Date.now()`, no `Math.random()`, no timers. Integers only. Random numbers through `core/rng.ts`.
 - Every game action is a command through `apply()`. `view` and `ui` never change the state themselves.
 - AI and interface see only `viewFor(state, faction)`. The AI does not cheat.
 - TypeScript `strict`, no `any`, no `enum` or `namespace` (Node runs the files directly), imports with `.ts` ending.
-- No visible text in code: `t("key")`, key in `en.ts` **and** `de.ts`.
+- No visible text in code: `t("key")`, key in `en.ts` **and** `de.ts`. Menus: `src/i18n/`, story texts: in the pack.
 - No `innerHTML`, no `eval`. No requests to third parties at runtime.
-- **Content ids and save format are permanent:** a change needs a migration or an entry in `content/retired.ts`.
+- **Content ids and save format are permanent:** a change needs a migration or an entry in the pack's `retired.ts`.
 - New runtime dependency only with a decision in ARCHITECTURE §15.
 - Third-party images and sound only with a line in `docs/ASSETS.md` (source, license). No material from HOMM, Disciples or other games.
 - Code, comments and commits in English. Comments explain *why*.

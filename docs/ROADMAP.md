@@ -1,7 +1,8 @@
 # Roadmap
 
 `[x]` done · `[ ]` open. Each item is meant to fit into one agent session; split it if it doesn't. § without a file name =
-[ARCHITECTURE.md](ARCHITECTURE.md), GD = [GAME_DESIGN.md](GAME_DESIGN.md). Agents tick items in skill `session-end`.
+[ARCHITECTURE.md](ARCHITECTURE.md), GD = [GAME_DESIGN.md](GAME_DESIGN.md),
+Ebb = [stories/great-ebb.md](stories/great-ebb.md). Agents tick items in skill `session-end`.
 
 **Order:** biggest risk first. Whether the battle is fun decides about the whole game, so it comes before the world map.
 Every phase ends with something playable, a green `npm run check` and an exit question. If the answer is no, the phase
@@ -21,14 +22,16 @@ goes on instead of the next one starting.
 
 - [ ] `package.json`, `tsconfig.json`, Vite, Biome with import rules (§4), `.gitignore`; `npm run dev`, `check`, `build`
 - [ ] `core/hex.ts` and `core/rng.ts` with tests
-- [ ] Phaser scene with a hex map from data: pan, zoom, pick a hex with mouse and touch
+- [ ] Story packs (§7): types in `src/story/`, build to JSON, loading; skeletons `stories/great-ebb` and `test/fixtures/stories/mini`
+- [ ] `check-stories.mjs`, including the search for story names in `src/`
+- [ ] Phaser scene with a hex map from the story, colours and terrain from its `theme.ts`: pan, zoom, pick a hex with mouse and touch
 - [ ] HTML layer over it: `el()`, `t()` with `de` + `en`, title screen, colours as variables
 - [ ] `npm run shot`: headless screenshot
 - [ ] Service worker, manifest, icons; `stamp-sw.mjs`; settle the Content Security Policy (§14)
 - [ ] `ci.yml`, `pages.yml`, `dependabot.yml`; `check-size.mjs`, `release-push.mjs`
 - [ ] Maintainer: switch on Pages (source: GitHub Actions); release v0.1.0
 
-**Exit:** does it run offline on the Mac and on one phone?
+**Exit:** does it run offline on the Mac and on one phone? Does the same build show `mini` with a different look?
 
 ## Phase 2 – The battle → v0.2
 
@@ -37,8 +40,9 @@ goes on instead of the next one starting.
 - [ ] `apply`, commands, events, battle state; initiative, move, attack, counterattack (§5, GD §6)
 - [ ] `npm run battle`: battle as ASCII text
 - [ ] Terrain: height, water, cover, flanking, zones of control
-- [ ] Abilities: pull, push, flood, shield, heal, poison
-- [ ] 4 units per faction at tiers 1 and 2; one hero each with 2 spells
+- [ ] Catalogue of abilities: pull, push, change terrain, shield, heal, poison (§7.2)
+- [ ] Ebb: 4 units per faction at tiers 1 and 2, one hero each with 2 spells; all battle tests also run with `mini`
+- [ ] `session` interface with the local session (§5.1); view and interface use nothing else
 - [ ] Battle scene: board, tokens, order bar, exact preview
 - [ ] `director`: events as animation, speed, skip
 - [ ] Battle AI in a worker (§6); `npm run sim`
@@ -52,14 +56,14 @@ goes on instead of the next one starting.
 
 *Explore, build, recruit and fight against neutral guards and the Drowned. No rivals yet.*
 
-- [ ] World state, rounds, hero movement with pathfinding, fog of war and `viewFor`
+- [ ] World state with `controllers` (§5.1), rounds, hero movement with pathfinding, fog of war and `viewFor`
 - [ ] A hand-made map of 40 × 30 with regions and outposts
-- [ ] Four resources, income, upkeep in fresh water
+- [ ] Resources by role, income, upkeep
 - [ ] City: slots, buildings, recruiting; city screen in HTML
 - [ ] Heroes: experience, skill choice; squads: experience, evolution
 - [ ] World map → battle → back, with losses, routed squads and returning heroes
-- [ ] Tide calendar, flooding, wrecks afterwards
-- [ ] Wrecks, ruins with choices, neutral guards, the Drowned
+- [ ] Rule modules with hooks (§7.2); first module: terrain cycle. Ebb: tide calendar, flooding, wrecks afterwards
+- [ ] Places to find with choices, neutral guards; module: neutral spawns (Ebb: the Drowned)
 - [ ] Saves: IndexedDB, 10 turns back, export and import, first migration test; `npm run replay`
 - [ ] Check frame rate and storage on a real iPhone and Android phone (§2 "Reconsider if")
 
@@ -71,10 +75,11 @@ goes on instead of the next one starting.
 
 - [ ] Faction turns one after another, including an attack in the middle of a rival's turn
 - [ ] World AI: expand, build up, defend
-- [ ] World AI: attack, retreat, plan for the tide
+- [ ] World AI: attack, retreat, plan with module forecasts
 - [ ] Show rivals' turns, scout reports, rumours
 - [ ] War, truce and peace with visible reasons
 - [ ] Quick battle with forecast
+- [ ] Hot seat: choose person or AI per faction, handover screen, battle between two people (§5.1, GD §4.8)
 - [ ] Victory by domination, defeat, offer of surrender, end screen
 - [ ] AI vs. AI over whole games: every game ends, none crashes
 
@@ -82,24 +87,39 @@ goes on instead of the next one starting.
 
 ## Phase 5 – Breadth and balance → v0.5 to v0.8
 
+First the second story, because errors in the pack format get more expensive with every faction:
+
+- [ ] Maintainer: topic of the second story (§16); then its design document
+- [ ] Second story, small: 2 factions, 1 map, own look. Every change it needs in `src/` is made generic
+- [ ] Story choice on the title screen, download and offline storage per story
+
+Then the first story in full:
+
 - [ ] Salt Order: units, buildings, salt lines, AI weights
 - [ ] Reefgrowth: units, buildings, growth, split and merge, AI weights
 - [ ] Tier 3 with forks for all factions
 - [ ] Alliances, tribute, trade
-- [ ] Tidal Heart victory
+- [ ] Victory condition: ritual (Ebb: Tidal Heart)
 - [ ] Map generator from a seed, with a fairness check of start positions
 - [ ] Four difficulty levels
-- [ ] Final artwork in nautical-chart style, `docs/ASSETS.md`
+- [ ] Final artwork for Ebb (Ebb §5), `docs/ASSETS.md`
 - [ ] Sound and music
 - [ ] Full keyboard control, contrast, reduced motion (§11)
 
-**Exit:** have at least 3 people who are not the maintainer finished a game?
+Then playing together in the LAN (§5.1, GD §4.8):
+
+- [ ] Host program: deliver the game, join code, seats, commands and filtered views; tests with several clients in Node
+- [ ] LAN session in the browser: join, pick a faction, waiting display, reconnect, AI takes over
+- [ ] Try it on real devices: Mac as host, iPhone and Android phone as players; macOS and Windows firewall prompts
+- [ ] Hosting without a developer setup: a ready-made download with the release (decide together with §10)
+
+**Exit:** GD §10, question 5. Have at least 3 people who are not the maintainer finished a game? Do both stories run without story-specific code in `src/`?
 
 ## Phase 6 – Story → v0.9
 
 - [ ] Script for events, dialogue and mission goals as data
 - [ ] World map tutorial as the first mission
-- [ ] Campaign Act 1 (Harbour League, 4–5 missions, GD §2)
+- [ ] Campaign Act 1 (Harbour League, 4–5 missions, Ebb §1)
 - [ ] Event texts in German and English
 
 **Exit:** does someone who has never played such a game understand the first mission without help?
@@ -114,5 +134,5 @@ goes on instead of the next one starting.
 
 ## Later (unordered)
 
-Wreckwalkers · Deepfolk, Salt Order and Reefgrowth campaigns · alliance victory and the Undertow as final battle · hot seat ·
+More stories · guide and check for stories by others · Wreckwalkers · Deepfolk, Salt Order and Reefgrowth campaigns · alliance victory and the Undertow as final battle ·
 scenario editor · daily puzzle battle · chronicle export · more languages · app stores

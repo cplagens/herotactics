@@ -8,9 +8,11 @@ Agents: don't read this file whole. `node scripts/agent/md-outline.mjs docs/ARCH
 ## 1. Goals and constraints
 
 - Playable offline on macOS first, then Windows, Linux, Android and iOS, from **one** code base.
-- Free and open source, no running costs, no server, no account, no tracking.
+- Free and open source, no running costs, no server of ours, no account, no tracking. For a game in the LAN, a player's own
+  computer is the host (§5.1).
 - Built by one maintainer together with coding agents: everything is text, testable without a screen, and split so that
   a task needs only a few files.
+- **One program, many stories:** factions, units, rules in detail and look come from exchangeable packs (§7).
 - Turn-based 2D. There are no demanding frame rates or physics, but a lot of rules, AI and interface.
 
 ## 2. Browser game or installed game?
@@ -72,16 +74,19 @@ Runtime dependency: only `phaser`. Any other needs an entry in §15.
 
 ```text
 src/
-  core/       rules as pure functions: hex, rng, commands, world/, battle/, city/, tide, visibility
-  content/    data: factions/, units, buildings, spells, events, maps/ (typed .ts, no logic)
+  core/       rules as pure functions: hex, rng, commands, world/, battle/, city/, modules/, visibility
+  story/      types of a pack, loading and checking
   ai/         strategy/ (world), battle/, worker.ts
+  session/    who plays which faction; local or LAN game behind one interface (§5.1)
   view/       Phaser: scenes, sprites, director (plays events as animation)
   ui/         HTML: city, diplomacy, menus, HUD; el() helper, no framework
-  i18n/       de.ts, en.ts
+  i18n/       de.ts, en.ts: menus only; story texts are in the pack
   platform/   saves, service worker, audio unlock, file export
   main.ts     wires everything up
   sw.js       offline cache
-public/       icons, manifest, images, sound
+host/         LAN host, a Node program (§5.1)
+stories/      one folder per story (§7): data, texts, look
+public/       app icons, manifest
 test/         mirrors src/; fixtures/ = small game states
 scripts/      see scripts/INDEX.md
 ```
@@ -90,13 +95,16 @@ scripts/      see scripts/INDEX.md
 
 | Layer | may import |
 |---|---|
-| `core` | nothing except itself; content comes in as the `rules` parameter |
-| `content` | types from `core` |
+| `core` | types from `story`; the data comes in as the `rules` parameter |
+| `story` | nothing |
+| `stories/*` | types from `story`, never another story |
 | `ai` | `core` |
-| `view`, `ui` | `core` (read only), `i18n`, `content` for display |
+| `session` | `core`, `ai`, types from `story` |
+| `view`, `ui` | `core` (read only), `story`, `i18n`, types from `session` |
 | `platform` | types from `core` |
+| `host` | `core`, `ai`, `story`, `session`; never `view` or `ui` |
 
-`core`, `content` and `ai` never use the DOM, `Date.now()`, `Math.random()` or timers.
+`core`, `story` and `ai` never use the DOM, `Date.now()`, `Math.random()` or timers.
 
 ## 5. The core: state, command, event
 
@@ -109,11 +117,12 @@ apply(rules: Rules, state: GameState, command: Command): Result;
 legalCommands(rules: Rules, state: GameState, actor: ActorId): Command[];
 ```
 
-- **State** is plain JSON: turn, active faction, random state, heroes, cities, regions, diplomacy, and `battle` while one is
+- **Rules** is the loaded story without its look: units, terrain, modules, values.
+- **State** is plain JSON: story id, turn, active faction, who controls each faction (§5.1), random state, heroes, cities, regions, diplomacy, and `battle` while one is
   running. Entities refer to each other by id. The terrain does not change and is stored separately.
 - **Commands** are intentions: `{ type: "moveHero", hero: "h3", path: [...] }`. Player and AI use the same ones, so the AI
   cannot cheat.
-- **Events** say what happened: `heroMoved`, `squadHit`, `tideRose`. The `director` turns them into animation. Skipping
+- **Events** say what happened: `heroMoved`, `squadHit`, `terrainChanged`. The `director` turns them into animation. Skipping
   just means not playing events.
 - `apply` never changes its input. An illegal command returns a reason that the interface can display.
 
@@ -136,10 +145,40 @@ until the battle is over. This interruption is the trickiest part of the flow an
 **Hexes:** axial coordinates `(q, r)`, pointy top; `core/hex.ts` holds distance, neighbours, line and pathfinding. Nobody
 computes hexes elsewhere.
 
-**Visibility:** `viewFor(state, faction)` removes everything a faction cannot see. The interface and AI only get this
-view.
+**Visibility:** `viewFor(state, faction)` removes everything a faction cannot see, and the random state. Events are filtered the
+same way. The interface and AI only get this view.
+
+### 5.1 Several players
+
+The state holds `controllers`: for each faction `human` or `ai`. It is in the save format from the first version on. Changing it is a
+command too, so the AI can take over in the middle of a game when someone leaves, and hand back later.
+
+`view` and `ui` talk only to a **session**: send a command, receive view and events. Sending is asynchronous from the start, so
+the interface does not care where the rules run:
+
+| Session | Rules run | Players |
+|---|---|---|
+| **Local** | in the browser | One, or several in turn on one device (hot seat). A handover screen hides the map between two people |
+| **LAN** | in the host program on one player's computer | Each on their own device, in the browser |
+
+**LAN host.** A web page cannot accept connections, so the host is a small Node program (`npm run host`) that runs the same
+`core` and `ai`. It works without internet.
+
+- **Joining:** the host shows an address and a QR code with a join code. The others open it in the browser and pick a free
+  faction; nothing to install. Only computers can host; phones and tablets can join.
+- **The host also delivers the game**, over `http` in the LAN. The page on GitHub Pages is not used for this: browsers restrict or block
+  access from an `https` page to an unencrypted address in the LAN. Everyone thereby has the same version and story too.
+- **Transport:** commands by `POST`, views and events by server-sent events. That is enough for turn-based play, and Node has
+  all of it built in, so no new dependency.
+- **The host decides:** it checks each command with `apply` and that it comes from the right player, and sends everyone only
+  their own view. Players cannot look at hidden things in the browser; whoever runs the host could.
+- **Dropped connection:** each player's browser keeps a secret seat key and gets the current view on reconnecting. The game waits, or
+  the host lets the AI take over.
+- **Saves** are files on the host. Over `http` there is no service worker, so clients neither install nor store the game.
 
 ## 6. AI
+
+Ordinary program code that searches and rates moves. **No language model, no API key, no network** (D14).
 
 Runs in a web worker so the interface never freezes. Limits are counted in **evaluated states, not milliseconds**;
 otherwise a fast computer would play differently from a slow one, and replays would break.
@@ -149,42 +188,100 @@ the best few and checks the strongest reply to each. The rating covers health, t
 
 **World map**, in three steps per turn:
 
-1. **Goals** are scored: expand, defend, attack, build up, pursue victory, reach high ground before the flood.
+1. **Goals** are scored: expand, defend, attack, build up, pursue victory, avoid announced dangers.
 2. **Assign** heroes and money to the best goals.
 3. **Carry out** as normal commands; after each, check whether the situation has changed.
 
-Character comes from weights per faction (the League values trade, the Deepfolk low ground). Difficulty changes the search budget
+Character comes from weights per faction, which are part of the story. The AI knows roles and forecasts, no faction names. Difficulty changes the search budget
 and error rate (GAME_DESIGN §7).
 
 Every AI command carries a `reason`. It helps with debugging and feeds the scout reports for the player.
 
 Battles between AI factions use the same battle AI without display.
 
-## 7. Content
+## 7. Story packs
 
-Units, buildings, spells and events are **typed TypeScript data** (D5), not YAML or JSON: the compiler checks every field, no
-loader or schema is needed, and comments are possible.
+**Decision (D13): the program is an engine without a story. Everything that makes up a story sits in a pack** under
+`stories/<id>/`. What is fixed and what a story decides: GAME_DESIGN §3.
+
+### 7.1 Contents of a pack
+
+```text
+stories/great-ebb/
+  story.ts        id, version, engine version, name, modules with values, victory conditions, difficulty names
+  resources.ts    2–5 resources with roles
+  terrain.ts      terrain types as properties
+  factions/       one file per faction: traits, heroes, units, buildings, AI weights
+  spells.ts  events.ts
+  maps/  campaign/
+  texts/          en.ts, de.ts: all names and texts of the story
+  look/           theme.ts (colours, font, map style, effects), assets.ts (key → file), images, sound
+  retired.ts      replacements for removed ids
+```
+
+A pack is written as **typed TypeScript data** (D5): the compiler checks every field, and comments are possible.
 
 ```ts
 export const harpooner = {
   id: "league.harpooner", tier: 1, health: 28, attack: 9, armour: 2, speed: 4, initiative: 11,
-  range: 4, abilities: ["pull"], cost: { gold: 60 }, upkeep: { water: 1 },
-  evolvesTo: ["league.whaler"],
+  range: 4, abilities: [{ use: "pull", distance: 1 }], cost: { gold: 60 }, upkeep: { water: 1 },
+  evolvesTo: ["league.whaler"], look: "league.harpooner",
 } satisfies UnitDef;
 ```
 
-- **Ids are permanent**, because saves contain them. Whoever removes one adds a replacement in `content/retired.ts`.
-- Behaviour sits in a small set of **abilities** in `core/battle/abilities.ts` (pull, push, flood, shield …). Units
-  combine them; new units usually need no new code.
-- One test checks all references, translations and value ranges.
-- Every visible text comes from `t("key")`. The key type is derived from `en.ts`, so a missing German text is a
-  compile error.
+**Data only, no functions.** The build turns each pack into `dist/stories/<id>/<hash>/story.json` plus its files. The app loads only
+the chosen story. So stories can be added and downloaded separately, and the program does not grow with them.
 
-If players are to bring their own content one day, a checked JSON format is added for it. Foreign code is never loaded.
+### 7.2 Generic building blocks
+
+Behaviour is in the engine as a catalogue; stories choose from it and set values:
+
+| Catalogue | Where | Examples |
+|---|---|---|
+| Abilities | `core/battle/abilities.ts` | pull, push, change terrain, shield, heal, split |
+| Faction traits | `core/world/traits.ts` | buy squads at once, better trade rates |
+| Rule modules | `core/modules/` | terrain cycle, neutral spawns, spreading territory, mobile city |
+| Victory conditions | `core/world/victory.ts` | domination, ritual, alliance |
+| Event effects | `core/world/effects.ts` | give resource, change attitude, start battle |
+
+A **rule module** has a fixed set of hooks (start of round, movement cost, start of battle, forecast), its own state under
+`state.modules.<name>`, and values from the story. The order is the one in `story.ts`, so the result stays reproducible.
+Through the forecast hook the AI learns "this hex will be dangerous in 3 days" without knowing whether that means a flood or
+something else.
+
+**Names in the engine are neutral:** `terrainCycle`, not `tide`; `role: "upkeep"`, not `water`.
+
+### 7.3 Look
+
+`view` and `ui` know only keys: `look: "league.harpooner"` leads through `assets.ts` to an image, a token or an
+animated figure. `theme.ts` sets the CSS variables, which Phaser uses too, plus font, terrain drawing, effects
+per ability, music and title screen. A missing image is replaced by a neutral token.
+
+This lets one story look like an ink-drawn nautical chart and another like a neon space station. Fixed: the arrangement of the controls and the
+minimum requirements for legibility (§11).
+
+### 7.4 Keeping it generic
+
+Without checks, the first story would creep into the program. Therefore:
+
+1. **No story name in `src/`.** A test searches for ids from all packs and fails on a hit.
+2. **A second story from the start:** `test/fixtures/stories/mini` has 2 factions, 2 resources, different terrain and no module.
+   Rules, AI and display are tested with it too.
+3. **A real second story in Phase 5,** before the first one is expanded. It must work without story-specific changes in `src/`.
+4. `check-stories` checks every pack: references, texts in all languages, value ranges, missing images, size, start balance.
+
+**Limit:** we generalize what two stories need, not everything imaginable. Other genres (real time, no heroes,
+square grid) are not a goal.
+
+### 7.5 Ids and stories by others
+
+- **Ids are permanent**, because saves contain them. They only have to be unique within a story.
+- Stories by others are possible later, since a finished pack is only JSON and files. That needs a check at load time (structure,
+  size, allowed file types). Code from others is never loaded.
 
 ## 8. Saves and offline
 
-**Saves:** IndexedDB behind an interface in `platform/`, compressed, with `saveVersion`. Migrations go step by step and are
+**Saves:** IndexedDB behind an interface in `platform/`, compressed, with `saveVersion`, story id and story version. Each story has its own save list. Migrations go step by step and are
 tested with stored old saves. Automatic: the last 10 turns plus the start of each battle. Manual slots on top.
 
 **Protection against loss.** WebKit limits script-writable storage for websites that go unused; apps on the home screen are
@@ -194,8 +291,8 @@ counted separately, and their counter restarts with every use [3]. Therefore:
 - on iPhone and iPad, recommend adding the game to the home screen,
 - **export and import saves as a file**, with a reminder on longer games. This is also how you move to another device.
 
-**Offline:** `sw.js` stores all files of a version. The build writes the list and a hash over the content into it (approach from
-free-language-learning-app). The game shows "ready for offline play" only once everything is there. New versions load in the background and
+**Offline:** `sw.js` stores all files of the program; each story is stored separately with its own hash. The build writes the list and a hash over the content into it (approach from
+free-language-learning-app). The game shows "ready for offline play" per story, only once everything of it is there. New versions load in the background and
 are applied **only from the title screen**, never in the middle of a game.
 
 ## 9. Publishing on GitHub Pages
@@ -241,7 +338,8 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
 |---|---|
 | Code incl. Phaser (gzip) | 700 KB |
 | Start until title screen, 4G | 3 s |
-| Everything for offline play | 15 MB |
+| Program for offline play, without stories | 2 MB |
+| One story with images and sound | 15 MB |
 | Frame rate on a mid-range phone | 30 fps, desktop 60 |
 | All AI turns of a round, mid-range phone | 2 s, without display |
 | `npm run check` | 30 s, or agents stop running it |
@@ -251,10 +349,11 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
 
 | Level | What | When |
 |---|---|---|
-| Rules | Pure functions with small states from `test/fixtures/` | every change |
+| Rules | Pure functions with small states and the story `mini` from `test/fixtures/` | every change |
+| Stories | `check-stories` (§7.4) | every change |
 | Invariants | Random legal commands over many seeds: no negative values, no two squads on one hex, every game ends | every change, few seeds |
 | Replays | Recorded games end in the same state. Deliberate rule change = record again | every change |
-| Balance | `npm run sim`: win rate per faction 45–55 %, battle length 5–8 rounds | content changes |
+| Balance | `npm run sim`: per story: win rate per faction 45–55 %, battle length 5–8 rounds | story changes |
 | Interface | One pass in headless Chrome: start, battle, save, offline reload | before a release |
 | Feel | The maintainer plays | end of each phase |
 
@@ -264,6 +363,9 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
   (probably `data:` and `blob:` for images) is settled in Phase 1.
 - No `innerHTML`, no `eval`. Text goes into the page through `textContent`.
 - **Imported saves are untrusted:** size limit, structure check, unknown ids rejected.
+- **The LAN host treats every request as untrusted:** join code and seat key, size limit, structure check, `Host` and `Origin` checked, only
+  files from the build are delivered. It runs only while started by hand. Traffic is unencrypted: meant for home
+  networks, not for the internet.
 - Every third-party image or sound is listed in `docs/ASSETS.md` with source and license, before it is committed.
 
 ## 15. Decisions
@@ -284,10 +386,15 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D10 | Public repository | Open source, and free GitHub Pages needs it (§9) |
 | D11 | Apache-2.0 for code, CC BY 4.0 for our own images, sounds, story and game texts | Free to reuse with credit; same code license as free-language-learning-app |
 | D12 | The name is "Herotactics" | Web address and save names depend on it (§9) |
+| D13 | Program = engine, every story = data pack with its own factions, units, rules in detail and look | Different stories with the same program (§7) |
+| D14 | AI is ordinary code, no language model | Offline, free, no API key, repeatable (§6) |
+| D15 | Each faction is controlled by a human or the AI; hot seat on one device | Needs no server; the AI can fill in for anyone (§5.1) |
+| D16 | LAN play through a Node host program that also delivers the game | Browsers cannot accept connections. WebRTC without a server would need codes exchanged by hand for every player (§5.1) |
 
 ## 16. Open questions for the maintainer
 
-None at the moment.
+1. **Topic of the second story** (needed in Phase 5). It should differ as much as possible. Suggestion: a damaged space station, two
+   crews, energy instead of fresh water. Sections lose their air on a calendar: the same module as the tide, with a completely different effect.
 
 ## 17. Sources
 

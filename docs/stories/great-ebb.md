@@ -1,0 +1,118 @@
+# Story: The Great Ebb (Die Große Ebbe)
+
+Story id: `great-ebb`. Status: draft 0.2 (2026-12-22). First story for Herotactics. The general rules are in
+[GAME_DESIGN.md](../GAME_DESIGN.md) (GD); this document holds only what belongs to this story. Contains spoilers.
+
+**The sea has vanished. On the bare seabed, five peoples race for a new continent, and the water is coming back.**
+
+## 1. World and story
+
+### 1.1 Premise
+
+Seven years ago the sea withdrew in a single night: **the Great Ebb** (*die Große Ebbe*). It left behind
+**the Bed** (*der Grund*): plains of salt, coral forests, trenches, thousands of wrecks and the ruins of cities no
+one had known about. The old coasts are dying. Whoever wants to live moves down.
+
+But the tide still breathes. Every few weeks the **spring tide** (*Springflut*) covers the lowlands, and each one
+reaches a little higher than the last.
+
+Why this instead of classic fantasy: it explains on its own why everyone starts at the same time, why the map is
+unexplored, why ruins and treasure lie around, and why the game has a natural end. It leaves room for magic,
+monsters and heroes, and it looks different from its models.
+
+### 1.2 The secret (spoiler, revealed over the campaign)
+
+- In the deepest trench lies **the Undertow** (*der Sog*), which has fed on everything that drowned since the beginning.
+  The sea was not its home but its **lock**.
+- Deepfolk priests used the **Tidal Heart** (*das Gezeitenherz*) to pull the sea away and dry the Undertow out.
+  It half worked. Now it is starving, and it sends **the Drowned** (*die Ertrunkenen*) ashore to feed.
+- The rising spring tides are the Heart failing.
+
+Each faction knows a different piece and draws a different, understandable conclusion. There is no evil faction,
+only the Undertow.
+
+### 1.3 Three endings
+
+| Ending | What happens | Price | Path |
+|---|---|---|---|
+| **The sea returns** | The Undertow is locked in again | The new cities on the Bed are lost | Tidal Heart |
+| **The Bed stays dry** | The new continent remains | The Undertow must be killed; the old coasts die | Domination |
+| **The shared tide** | Sea and land alternate, both can live | Needs allies you did not destroy | Alliance |
+
+### 1.4 How it can grow
+
+One campaign per faction tells the same months from another side. Later chapters: the trench, the old coasts,
+the first city below. Stand-alone scenarios and events need only content files, no code.
+
+## 2. Factions
+
+| Faction | Who | Wants | Signature mechanic | Weakness | Difficulty |
+|---|---|---|---|---|---|
+| **Harbour League** (*Hafenbund*) | People of the stranded ports: traders, whalers, gunners | Trade routes, land | **Trading posts:** buys squads at once with gold, trades resources at good rates | Expensive upkeep, no healing in the field | easy |
+| **Deepfolk** (*Tiefenvolk*) | The people who lived in the sea | The water back | **Call water:** floods single hexes in battle and on the map, heals and moves fast there | Slow and fragile on dry, high ground | medium |
+| **Salt Order** (*Salzorden*) | Monks who see the Ebb as a judgement | To guard the Bed, fend off everyone | **Salt lines:** draws barriers in battle; its constructs do not tire but need repairs | Slow, few squads | easy–medium |
+| **Reefgrowth** (*Riffwuchs*) | A shared mind of coral and fungus, adapting to dry land | To grow | **Growth:** its territory spreads as terrain; squads can split and merge | Weak away from its growth, fire | hard |
+| **Wreckwalkers** (*Wrackläufer*) | Nomads in walking ship hulls | To find the way home | **Walking city:** the base itself moves | One base, few reserves | hard |
+
+**The Drowned** are the neutral threat: they rise from wrecks after every spring tide and are drawn to the strongest
+faction. That slows down a runaway leader within the story. Playable later, if at all.
+
+- **First playable version:** Harbour League against Deepfolk (dry against wet, the clearest contrast), plus the Drowned.
+- **Version 1.0:** adds Salt Order and Reefgrowth. **After 1.0:** Wreckwalkers, because a moving base needs its own rule module.
+
+## 3. Units
+
+Unit lines of the first two factions (tier 1 → 2 → 3a / 3b):
+
+| Harbour League | Role | Deepfolk | Role |
+|---|---|---|---|
+| Dockhand → Pikeman → Wavebreaker / Boarder | Front, holds hexes | Tideguard → Shellguard → Reef Wall / Breaker | Front, stronger in water |
+| Harpooner → Whaler → Chain Thrower / Hunter | Ranged, **pulls** 1 hex | Eel → Stormeel → Lightning Coil / Hunting Eel | Fast, flanks |
+| Gunner → Cannoneer → Mortar / Broadside | Area, needs reloading | Singer → Tidecaller → Maelstrom / Lullaby | **Pushes**, floods hexes |
+| Ship's Doctor → Barber → Surgeon / Quartermaster | Support | Jellyfish → Drifter → Veil / Bloom | Poison, blocks space |
+
+## 4. World rules and resources
+
+Terrain: salt plain, sand, coral forest, reef, silt, trench. To find: wrecks, ruins, springs, old roads.
+
+### 4.1 Tide calendar (module: terrain cycle)
+
+Always visible at the edge of the screen, 12 days ahead.
+
+- Every **12 days** a spring tide floods the lowlands for **2 days**. At first only height 0; the line rises in later cycles.
+- Flooded: paths close, Deepfolk get faster, others must reach high ground or lose movement and some health.
+  Cities on low ground need a dam. When the water falls, new wrecks lie on the Bed.
+- From about day 100 the tide reaches height 2: the endgame. That gives a game a foreseeable length.
+
+Planning around it (raid while the ford is dry, trap an army on an island) is the most distinctive thing about the game.
+
+### 4.2 Resources
+
+Four, each with one clear job:
+
+| Resource | For | From |
+|---|---|---|
+| **Gold** (`money`) | Recruiting, trade, diplomacy | Cities, trade |
+| **Salvage** (*Treibgut*, `build`) | Buildings, repairs | Wrecks, outposts |
+| **Fresh water** (*Süßwasser*, `upkeep`) | Upkeep of squads, city growth | Springs, cisterns |
+| **Pearls** (*Perlen*, `rare`) | Magic, top-tier squads | Rare sites, ruins |
+
+Fresh water limits army size: whoever wants more must hold springs. That creates places worth fighting over.
+
+### 4.3 Victory conditions
+
+- **Domination** as in GD §4.7.
+- **Tidal Heart** (ritual): hold 3 of 5 relics, then protect the ritual for 8 days.
+- **Alliance:** all surviving factions defeat the Undertow together.
+
+Spell power is called *breath* (*Atem*). On lowland boards the water rises from battle round 8.
+Difficulty levels: *Flaute*, *Brise*, *Sturm*, *Orkan*.
+
+## 5. Look and sound
+
+- **Style: an old nautical chart come to life.** Ink lines, contour lines, paper tone, one signal colour per faction;
+  squads as clear silhouettes on tokens. It fits the theme, is drawn as SVG, stays legible on a phone and
+  can be made without a big art team.
+- Colour is never the only signal: every faction also has a crest and a token shape.
+- Short, dry humour in event texts; the world itself is taken seriously.
+- Sound: wind, creaking wood, distant surf; music sparse.

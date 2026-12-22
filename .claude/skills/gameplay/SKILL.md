@@ -1,6 +1,6 @@
 ---
 name: gameplay
-description: Rules and AI of Herotactics – commands, battle, world map, cities, tide, visibility, saves, battle and strategy AI. Use for any change under src/core/ or src/ai/, for a new ability or rule, a rule bug, or a replay that no longer matches.
+description: Rules and AI of Herotactics – commands, battle, world map, cities, tide, visibility, saves, battle and strategy AI. Use for any change under src/core/ or src/ai/, for a new ability, rule or rule module, a rule bug, or a replay that no longer matches.
 ---
 
 # Rules and AI
@@ -20,11 +20,16 @@ command or ability instead of opening whole folders.
 In `core/battle/abilities.ts`: target selection, effect, events. Check whether two existing abilities combined would do.
 Always test: board edge, occupied hex, water, height difference, own squad, squad that dies on the way.
 
+## New rule module, trait or victory condition
+Catalogues and hooks: ARCHITECTURE §7.2. Neutral name, values from the story, state under `state.modules.<name>`, a `forecast` for the AI.
+Ask: could a completely different story use it too? If not, cut it differently. Test with `mini` and with values that
+the current story does not use.
+
 ## AI
 - Only through `viewFor` and commands. Budget in evaluated states, never in time. Ties broken through `core/rng.ts`.
 - Fill in `reason` on every world command.
 - Bad move? Turn the situation into a fixture and a test ("does not walk into the flood") first, then adjust the weights.
-- Weights in one place per faction, no special cases by faction id in the code.
+- Weights come from the story, no special cases by faction id in the code.
 
 ## Bugs
 Get a replay or state → smallest fixture that shows it → failing test → fix. Don't guess from the description.
