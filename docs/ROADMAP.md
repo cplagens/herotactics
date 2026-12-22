@@ -37,12 +37,12 @@ goes on instead of the next one starting.
 
 **Package 3 – delivery**
 
-- [ ] Service worker, manifest, icons; `stamp-sw.mjs`; settle the Content Security Policy (§14)
-- [ ] `ci.yml`, `pages.yml`, `dependabot.yml`; `check-size.mjs`, `release-push.mjs`
+- [x] Service worker, manifest, icons; `stamp-sw.mjs`; settle the Content Security Policy (§14)
+- [x] `ci.yml`, `pages.yml`, `dependabot.yml`; `check-size.mjs`, `release-push.mjs`
 
 **Afterwards**
 
-- [ ] Maintainer: switch on Pages (source: GitHub Actions); release v0.1.0
+- [ ] Maintainer: switch the source of Pages from the branch to GitHub Actions; release v0.1.0
 
 **Exit:** does it run offline on the Mac and on one phone? Does the same build show `mini` with a different look?
 

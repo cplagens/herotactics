@@ -8,10 +8,20 @@ import { themeVars } from "./theme.ts";
 export type TitleOptions = {
   readonly stories: readonly StoryIndexEntry[];
   readonly onLanguage: (language: Language) => void;
+  readonly onUpdate: () => void;
 };
 
-export function titleScreen({ stories, onLanguage }: TitleOptions): HTMLElement {
-  return el(
+export type TitleScreen = {
+  readonly element: HTMLElement;
+  readonly showOffline: (storyId: string) => void;
+  readonly showUpdate: () => void;
+};
+
+export function titleScreen({ stories, onLanguage, onUpdate }: TitleOptions): TitleScreen {
+  // Empty at first: a live region announces only what appears in it later
+  const update = el("div", { class: "update", attrs: { role: "status" } });
+  const cards = new Map(stories.map((story) => [story.id, storyCard(story)]));
+  const element = el(
     "div",
     { class: "title-screen" },
     el(
@@ -20,20 +30,43 @@ export function titleScreen({ stories, onLanguage }: TitleOptions): HTMLElement 
       el("div", {}, el("h1", {}, "Herotactics"), el("p", { class: "tagline" }, t("title.tagline"))),
       languageChoice(onLanguage),
     ),
+    update,
     el("h2", {}, t("title.stories")),
-    el("ul", { class: "stories" }, ...stories.map((story) => el("li", {}, storyCard(story)))),
+    el("ul", { class: "stories" }, ...[...cards.values()].map((card) => el("li", {}, card.element))),
   );
+  return {
+    element,
+    showOffline: (storyId) => cards.get(storyId)?.showOffline(),
+    showUpdate() {
+      if (update.hasChildNodes()) return;
+      update.append(
+        el("p", {}, t("title.update")),
+        el(
+          "button",
+          { class: "button", attrs: { type: "button" }, on: { click: onUpdate } },
+          t("title.updateNow"),
+        ),
+      );
+    },
+  };
 }
 
 // One link around everything: the whole card is the touch target
-function storyCard({ id, name, intro, theme }: StoryIndexEntry): HTMLElement {
-  return el(
+function storyCard({ id, name, intro, theme }: StoryIndexEntry) {
+  const offline = el("span", { class: "muted" });
+  const element = el(
     "a",
     { class: "story-card", vars: themeVars(theme), attrs: { href: storyHash(id) } },
     el("strong", { class: "story-name" }, localized(name) ?? id),
     el("span", { class: "story-intro" }, localized(intro) ?? ""),
-    el("span", { class: "button primary" }, t("title.play")),
+    el("span", { class: "story-start" }, el("span", { class: "button primary" }, t("title.play")), offline),
   );
+  return {
+    element,
+    showOffline() {
+      offline.textContent = t("title.offline");
+    },
+  };
 }
 
 function languageChoice(onLanguage: (language: Language) => void): HTMLElement {

@@ -1,6 +1,7 @@
 // Entry point: wires the layers together and changes between the screens.
 import "./style.css";
 import { chooseLanguage, type language, setLanguage, storyText } from "./i18n/i18n.ts";
+import { type Offline, startOffline } from "./platform/offline.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
 import type { StoryIndexEntry, StoryPack } from "./story/types.ts";
@@ -9,7 +10,7 @@ import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
 import { storyFrom } from "./ui/route.ts";
 import { themeVars } from "./ui/theme.ts";
-import { titleScreen } from "./ui/titleScreen.ts";
+import { type TitleScreen, titleScreen } from "./ui/titleScreen.ts";
 import { showMap } from "./view/game.ts";
 
 const root = document.querySelector<HTMLElement>("#app");
@@ -23,15 +24,17 @@ const readStoryFile: ReadJson = async (path) => {
 };
 
 let stories: readonly StoryIndexEntry[] | null = null;
+let title: { readonly screen: TitleScreen; readonly entries: readonly StoryIndexEntry[] } | null = null;
 let leaveScreen = () => {};
 let visit = 0;
 
-function show(screen: HTMLElement, title = "Herotactics"): void {
+function show(screen: HTMLElement, heading = "Herotactics"): void {
   leaveScreen();
   leaveScreen = () => {};
+  title = null;
   app.removeAttribute("style"); // back to the neutral look
   app.replaceChildren(screen);
-  document.title = title;
+  document.title = heading;
 }
 
 function showTitle(entries: readonly StoryIndexEntry[]): void {
@@ -42,7 +45,21 @@ function showTitle(entries: readonly StoryIndexEntry[]): void {
     // The list was rebuilt: keyboard users stay where they were
     app.querySelector("select")?.focus();
   };
-  show(titleScreen({ stories: entries, onLanguage }));
+  const screen = titleScreen({ stories: entries, onLanguage, onUpdate: () => offline?.update() });
+  show(screen.element);
+  title = { screen, entries };
+  void showOfflineState();
+}
+
+// Versions change only here on the title screen, never in the middle of a game (ARCHITECTURE §8)
+async function showOfflineState(): Promise<void> {
+  if (!title || !offline) return;
+  if (offline.outdated()) return location.reload();
+  const { screen, entries } = title;
+  if (offline.updateWaits()) screen.showUpdate();
+  for (const { id, path } of entries) {
+    if (await offline.hasStory(path)) screen.showOffline(id);
+  }
 }
 
 function showStory(story: StoryPack): void {
@@ -72,6 +89,7 @@ async function openAddress(): Promise<void> {
       showStory(story);
     } else {
       showTitle(stories);
+      offline?.lookForUpdate();
     }
   } catch (error) {
     if (mine !== visit) return;
@@ -85,6 +103,9 @@ function useLanguage(next: ReturnType<typeof language>): void {
   setLanguage(next);
   document.documentElement.lang = next;
 }
+
+// Not in dev: stored files would hide every edit
+const offline: Offline | null = import.meta.env.PROD ? startOffline(() => void showOfflineState()) : null;
 
 useLanguage(chooseLanguage([readSetting("language"), ...navigator.languages]));
 window.addEventListener("hashchange", () => void openAddress());

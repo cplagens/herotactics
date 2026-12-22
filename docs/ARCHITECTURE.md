@@ -298,9 +298,9 @@ counted separately, and their counter restarts with every use [3]. Therefore:
 - on iPhone and iPad, recommend adding the game to the home screen,
 - **export and import saves as a file**, with a reminder on longer games. This is also how you move to another device.
 
-**Offline:** `sw.js` stores all files of the program; each story is stored separately with its own hash. The build writes the list and a hash over the content into it (approach from
+**Offline:** `sw.js` stores all files of the program; each story is stored separately with its own hash, so an update loads only changed ones. The build writes the list and a hash over the content into it (approach from
 free-language-learning-app). The game shows "ready for offline play" per story, only once everything of it is there. New versions load in the background and
-are applied **only from the title screen**, never in the middle of a game.
+are applied **only from the title screen**, never in the middle of a game. `npm run offline` plays through all of this.
 
 ## 9. Publishing on GitHub Pages
 
@@ -366,8 +366,8 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
 
 ## 14. Security
 
-- No requests to third parties at runtime. Content Security Policy with `default-src 'self'`; which exceptions Phaser needs
-  (probably `data:` and `blob:` for images) is settled in Phase 1.
+- No requests to third parties at runtime. Content Security Policy with `default-src 'self'`; the one exception is
+  `data:` and `blob:` for images, which Phaser needs. A tag in the built page (`vite.config.mjs`); `npm run offline` reports violations.
 - No `innerHTML`, no `eval`. Text goes into the page through `textContent`.
 - **Imported saves are untrusted:** size limit, structure check, unknown ids rejected.
 - **The LAN relay treats every request as untrusted:** join code and seat key, size limit, `Host` and `Origin` checked, only

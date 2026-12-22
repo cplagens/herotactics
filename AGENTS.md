@@ -40,7 +40,7 @@ Pick by folder: `src/core`, `src/ai` → `gameplay` · `stories/` → `content` 
 
 ## Commands
 `npm run dev` · `npm run check` (types, lint, tests, build; **before reporting done**) · `npm run format` ·
-`node --test test/core/hex.test.ts` (one file while working). Later in Phase 1: `npm run size` · `npm run shot`.
+`node --test test/core/hex.test.ts` (one file while working). `npm run shot` · `npm run offline` (after a build; for changes to `sw.js`, `offline.ts` or the CSP).
 From Phase 2: `npm run battle` · `npm run sim`.
 
 ## Code rules

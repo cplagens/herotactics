@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Herotactics</title>
+  <rect width="512" height="512" rx="96" fill="#1b1f27"/>
+  <path d="M256 72 415 164v184L256 440 97 348V164Z" fill="#272d38" stroke="#f0c36a" stroke-width="20" stroke-linejoin="round"/>
+  <path d="M97 348l159-68 159 68-159 92Z" fill="#4d7a68" stroke="#f0c36a" stroke-width="20" stroke-linejoin="round"/>
+  <path d="M222 146l122 48-122 50Z" fill="#d8573f"/>
+  <path d="M216 138v206" stroke="#f0f1f4" stroke-width="18" stroke-linecap="round"/>
+</svg>

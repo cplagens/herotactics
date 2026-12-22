@@ -153,9 +153,27 @@ select {
   line-height: 1.2;
 }
 
-.story-card .button {
-  align-self: flex-start;
+.story-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap);
   margin-top: auto;
+}
+
+.update:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.update:empty {
+  display: none;
 }
 
 .language {

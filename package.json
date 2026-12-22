@@ -15,15 +15,18 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build/stamp-sw.mjs",
     "preview": "vite preview",
     "types": "tsc && tsc -p tsconfig.rules.json && tsc -p test",
     "lint": "biome check .",
     "format": "biome check --write .",
     "stories": "node scripts/build/check-stories.mjs",
+    "size": "node scripts/build/check-size.mjs",
+    "icons": "node scripts/build/icons.mjs",
+    "offline": "node scripts/build/check-offline.mjs",
     "shot": "node scripts/build/shot.mjs",
     "test": "node --test \"test/**/*.test.{mjs,ts}\"",
-    "check": "npm run types && npm run lint && npm run stories && npm test && npm run build"
+    "check": "npm run types && npm run lint && npm run stories && npm test && npm run build && npm run size"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
