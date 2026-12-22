@@ -1,0 +1,69 @@
+// Biome plugin: who may import whom in src/ and stories/ (ARCHITECTURE §4, D4).
+// Each row: files of a layer, then the import paths it must not use. A new folder under src/ needs a row.
+// "Types only" rows allow `import type`, but not `import { type X }`: that form still loads the module at runtime.
+// The leading dot in the path patterns stands for the quote. Tested in test/scripts/lint.test.mjs.
+language js
+
+pattern package() { r".[^.].*" }
+
+pattern value_import() {
+  not within or {
+    JsImport(),
+    JsExport()
+  } as $stmt where { $stmt <: r"(?s)(?:import|export)\s+type\s.*" }
+}
+
+or {
+  JsModuleSource() as $src,
+  `import($src)`
+} where {
+  or {
+    // Packages: phaser is the only runtime dependency, and only view may use it (§3)
+    and { $filename <: r".*/src/(?:core|story|ai|session|ui|i18n|platform)/.*", $src <: package() },
+    and { $filename <: r".*/src/[^/]+", $src <: package() },
+    and { $filename <: r".*/stories/.*", $src <: package() },
+    and { $filename <: r".*/src/view/.*", $src <: package(), $src <: not r".phaser." },
+    // Layers
+    and {
+      $filename <: r".*/src/core/.*",
+      $src <: r".(?:\.\./)+(?:ai|session|view|ui|i18n|platform|stories)/.*"
+    },
+    and {
+      $filename <: r".*/src/story/.*",
+      $src <: r".(?:\.\./)+(?:core|ai|session|view|ui|i18n|platform|stories)/.*"
+    },
+    and {
+      $filename <: r".*/src/ai/.*",
+      $src <: r".(?:\.\./)+(?:story|session|view|ui|i18n|platform|stories)/.*"
+    },
+    and { $filename <: r".*/src/session/.*", $src <: r".(?:\.\./)+(?:view|ui|i18n|platform|stories)/.*" },
+    and { $filename <: r".*/src/view/.*", $src <: r".(?:\.\./)+(?:ai|ui|platform|stories)/.*" },
+    and { $filename <: r".*/src/ui/.*", $src <: r".(?:\.\./)+(?:ai|view|platform|stories)/.*" },
+    and {
+      $filename <: r".*/src/i18n/.*",
+      $src <: r".(?:\.\./)+(?:core|story|ai|session|view|ui|platform|stories)/.*"
+    },
+    and {
+      $filename <: r".*/src/platform/.*",
+      $src <: r".(?:\.\./)+(?:story|ai|session|view|ui|i18n|stories)/.*"
+    },
+    and {
+      $filename <: r".*/stories/.*",
+      $src <: r".(?:\.\./)+src/(?:core|ai|session|view|ui|i18n|platform)/.*"
+    },
+    // Another story: out of the own folder and into a neighbour, from the top level or one folder down
+    and { $filename <: r".*/stories/[^/]+/[^/]+", $src <: r".\.\./[^.].*" },
+    and { $filename <: r".*/stories/[^/]+/[^/]+/[^/]+", $src <: r".\.\./\.\./[^.].*" },
+    // Types only
+    and {
+      $filename <: r".*/src/(?:core|session)/.*",
+      $src <: r".(?:\.\./)+story/.*",
+      $src <: value_import()
+    },
+    and { $filename <: r".*/src/(?:view|ui)/.*", $src <: r".(?:\.\./)+session/.*", $src <: value_import() },
+    and { $filename <: r".*/src/platform/.*", $src <: r".(?:\.\./)+core/.*", $src <: value_import() },
+    and { $filename <: r".*/stories/.*", $src <: r".(?:\.\./)+src/story/.*", $src <: value_import() }
+  }
+} where {
+  register_diagnostic(span=$src, message="This layer must not import that (ARCHITECTURE §4). Types only? Use `import type`.", severity="error")
+}

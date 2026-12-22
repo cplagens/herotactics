@@ -1,0 +1,13 @@
+// Biome plugin: core, story and ai must give the same result for the same input, or replays and LAN games break
+// (ARCHITECTURE §4, §5). Random numbers come from core/rng.ts. The DOM and timers are caught by tsconfig.rules.json.
+language js
+
+or {
+  `Math.random`,
+  `Date.now`,
+  `new Date($...)`,
+  `Date()`
+} as $hit where {
+  $filename <: r".*/src/(?:core|story|ai)/.*",
+  register_diagnostic(span=$hit, message="Not repeatable: use core/rng.ts, or take the value as a parameter (ARCHITECTURE §4).", severity="error")
+}

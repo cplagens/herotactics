@@ -1,0 +1,9 @@
+{
+  // The layers that hold the rules see neither the browser nor timers (ARCHITECTURE §4): without the DOM
+  // library, `document` or `setTimeout` does not compile here.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": [] },
+  "include": ["src/core", "src/story", "src/ai"],
+  // Keeps tsc quiet while these folders are still empty
+  "references": []
+}

@@ -1,0 +1,32 @@
+{
+  "name": "herotactics",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Offline-capable, turn-based strategy game for the browser. The program is an engine, every story is a data pack.",
+  "license": "Apache-2.0",
+  "homepage": "https://cplagens.github.io/herotactics/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cplagens/herotactics.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "types": "tsc && tsc -p tsconfig.rules.json && tsc -p test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "node --test \"test/**/*.test.{mjs,ts}\"",
+    "check": "npm run types && npm run lint && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

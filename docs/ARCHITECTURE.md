@@ -91,7 +91,7 @@ test/         mirrors src/; fixtures/ = small game states
 scripts/      see scripts/INDEX.md
 ```
 
-**Who may import whom** (checked by lint, D4):
+**Who may import whom** (checked by lint, D4: `scripts/lint/layers.grit`):
 
 | Layer | may import |
 |---|---|
@@ -104,7 +104,8 @@ scripts/      see scripts/INDEX.md
 | `platform` | types from `core` |
 | `host` | nothing from `src/`: Go, standard library only |
 
-`core`, `story` and `ai` never use the DOM, `Date.now()`, `Math.random()` or timers.
+`core`, `story` and `ai` never use the DOM, `Date.now()`, `Math.random()` or timers: `tsconfig.rules.json` checks them without the
+DOM library, `scripts/lint/determinism.grit` does the rest.
 
 ## 5. The core: state, command, event
 
@@ -196,8 +197,10 @@ the best few and checks the strongest reply to each. The rating covers health, t
 2. **Assign** heroes and money to the best goals.
 3. **Carry out** as normal commands; after each, check whether the situation has changed.
 
-Character comes from weights per faction, which are part of the story. The AI knows roles and forecasts, no faction names. Difficulty changes the search budget
-and error rate (GAME_DESIGN §7).
+Character comes from weights per faction, which are part of the story. The AI knows roles and forecasts, no faction names.
+
+**Difficulty** consists of two independent values in the game state, `world` and `battle` (D18, GAME_DESIGN §7). Each sets the search
+budget and error rate of its own AI; `world` also sets the income of AI factions. Mistakes are drawn from `core/rng.ts`, so replays stay valid.
 
 Every AI command carries a `reason`. It helps with debugging and feeds the scout reports for the player.
 
@@ -212,7 +215,7 @@ Battles between AI factions use the same battle AI without display.
 
 ```text
 stories/great-ebb/
-  story.ts        id, version, engine version, name, modules with values, victory conditions, difficulty names
+  story.ts        id, version, engine version, name, modules with values, victory conditions, difficulty names (one list for world and battle)
   resources.ts    2–5 resources with roles
   terrain.ts      terrain types as properties
   factions/       one file per faction: traits, heroes, units, buildings, AI weights
@@ -395,6 +398,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D15 | Each faction is controlled by a human or the AI; hot seat on one device | Needs no server; the AI can fill in for anyone (§5.1) |
 | D16 | LAN play through a host program that also delivers the game. In Node with the rules inside: replaced by D17 | Browsers cannot accept connections. WebRTC without a server would need codes exchanged by hand for every player (§5.1) |
 | D17 | The LAN host is a relay in Go; rules and AI stay in the hosting player's browser | One small file per system, nothing to install, and the rules exist only once, in TypeScript (§5.1) |
+| D18 | Difficulty is set separately for world map and battles; battles get no bonuses on values | Players differ in what they find hard; the exact preview stays true (§6, GAME_DESIGN §7) |
 
 ## 16. Open questions for the maintainer
 

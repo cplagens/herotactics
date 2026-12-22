@@ -174,14 +174,20 @@ A squad below half health deals 25 % less.
 | Tedious routine | Quick battle, build queues, "next hero who can move" button |
 | No idea why I lost | Battle report: three turning points and what else was possible |
 
-**Difficulty** changes mainly how well the AI plans, then the economy. A story may rename the levels:
+**Difficulty is set separately for the world map and for battles**, in any mix: someone who likes planning an empire but not
+fighting takes Storm for the world and Calm water for battles. Both use the same four levels; a story may rename them.
 
-| Level | AI | Economy | For whom |
-|---|---|---|---|
-| Calm water (*Flaute*) | makes mistakes, rarely attacks first | you +25 % | Story, first game |
-| Breeze (*Brise*) | solid, defends well | equal | Default |
-| Storm (*Sturm*) | looks further ahead, exploits terrain cycles | equal | Experienced players |
-| Hurricane (*Orkan*) | like Storm, coordinates allies | AI +20 % | Who has beaten Storm |
+| Level | World map: AI | World map: economy | Battle: AI | For whom |
+|---|---|---|---|---|
+| Calm water (*Flaute*) | makes mistakes, rarely attacks first | AI −20 % | looks only at its own move, makes mistakes | Story, first game |
+| Breeze (*Brise*) | solid, defends well | equal | solid, checks your strongest reply | Default for both |
+| Storm (*Sturm*) | looks further ahead, exploits terrain cycles | equal | looks further ahead, uses terrain and combinations | Experienced players |
+| Hurricane (*Orkan*) | like Storm, coordinates allies | AI +20 % | like Storm, searches deepest, no mistakes | Who has beaten Storm |
+
+- **Battles never get bonuses on health or damage.** Units have the same values at every level, so the preview stays exact and what you
+  have learned stays true.
+- **The battle level applies only when a person fights against the AI.** Quick battles and battles between AI factions always run on Breeze for
+  both sides. Otherwise the battle level would shift the balance on the world map.
 
 Yardstick: on Breeze, a player who has done the tutorial should win around every second game, and nearly every one with the
 help of going back.

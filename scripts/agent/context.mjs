@@ -26,7 +26,9 @@ const git = (...args) => {
 };
 
 const statusFile = join(repoRoot, "docs/STATUS.md");
-console.log(existsSync(statusFile) ? readFileSync(statusFile, "utf8").trimEnd() : "(missing: docs/STATUS.md)");
+console.log(
+  existsSync(statusFile) ? readFileSync(statusFile, "utf8").trimEnd() : "(missing: docs/STATUS.md)",
+);
 console.log("\n--- Git ---");
 const changes = git("status", "--short", "--branch").split("\n");
 console.log(changes.slice(0, 15).join("\n") + (changes.length > 15 ? `\n… ${changes.length - 15} more` : ""));

@@ -36,8 +36,8 @@ Pick by folder: `src/core`, `src/ai` → `gameplay` · `stories/` → `content` 
 - Files under `src/` stay below about 300 lines. Split by topic, so that a task needs few of them.
 
 ## Commands
-Now: `node --test`. From Phase 1 (see `package.json`): `npm run dev` · `npm run check` (types, lint, tests, build, size;
-**before reporting done**) · `node --test test/core/hex.test.ts` (one file while working) · `npm run shot`.
+`npm run dev` · `npm run check` (types, lint, tests, build; **before reporting done**) · `npm run format` ·
+`node --test test/core/hex.test.ts` (one file while working). Later in Phase 1: `npm run size` · `npm run shot`.
 From Phase 2: `npm run battle` · `npm run sim`.
 
 ## Code rules

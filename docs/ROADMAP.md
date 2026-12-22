@@ -20,7 +20,7 @@ goes on instead of the next one starting.
 
 *You open the web address on the Mac, move around an empty hex map and can do so offline too.*
 
-- [ ] `package.json`, `tsconfig.json`, Vite, Biome with import rules (§4), `.gitignore`; `npm run dev`, `check`, `build`
+- [x] `package.json`, `tsconfig.json`, Vite, Biome with import rules (§4), `.gitignore`; `npm run dev`, `check`, `build`
 - [ ] `core/hex.ts` and `core/rng.ts` with tests
 - [ ] Story packs (§7): types in `src/story/`, build to JSON, loading; skeletons `stories/great-ebb` and `test/fixtures/stories/mini`
 - [ ] `check-stories.mjs`, including the search for story names in `src/`
@@ -46,6 +46,7 @@ goes on instead of the next one starting.
 - [ ] Battle scene: board, tokens, order bar, exact preview
 - [ ] `director`: events as animation, speed, skip
 - [ ] Battle AI in a worker (§6); `npm run sim`
+- [ ] Battle difficulty: four levels through search budget and error rate, chosen before a battle (GD §7)
 - [ ] Undo a move, wait, defend, retreat; battle report
 - [ ] 6 puzzle-like practice battles that double as a tutorial
 - [ ] Balance: win rates 45–55 % between the factions
@@ -76,6 +77,7 @@ goes on instead of the next one starting.
 - [ ] Faction turns one after another, including an attack in the middle of a rival's turn
 - [ ] World AI: expand, build up, defend
 - [ ] World AI: attack, retreat, plan with module forecasts
+- [ ] World difficulty: four levels for AI and economy, set separately from the battle level when a game starts (GD §7)
 - [ ] Show rivals' turns, scout reports, rumours
 - [ ] War, truce and peace with visible reasons
 - [ ] Quick battle with forecast
@@ -101,7 +103,7 @@ Then the first story in full:
 - [ ] Alliances, tribute, trade
 - [ ] Victory condition: ritual (Ebb: Tidal Heart)
 - [ ] Map generator from a seed, with a fairness check of start positions
-- [ ] Four difficulty levels
+- [ ] Tune the four levels for world and battle, each on its own and mixed
 - [ ] Final artwork for Ebb (Ebb §5), `docs/ASSETS.md`
 - [ ] Sound and music
 - [ ] Full keyboard control, contrast, reduced motion (§11)

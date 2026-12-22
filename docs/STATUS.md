@@ -1,22 +1,22 @@
 # Status – Einstieg für jede Session
 
-Stand: 2026-12-23 · Phase 0 (Grundlagen) · noch kein Spielcode
+Stand: 2026-12-23 · Phase 1 (Grundgerüst) · Gerüst steht, noch keine Spielregeln
 Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erste Aufgabe unten, die nicht auf den Maintainer wartet.
 
 ## Wo wir stehen
 
-- Spielkonzept, Architektur, Roadmap, Agent-Regeln und Skills stehen (Entwurf 0.1).
-- Entschieden: Repo öffentlich, Apache-2.0 + CC BY 4.0, Name „Herotactics“ (D10–D12). `LICENSE` und `README.md` liegen vor.
 - **Programm = Engine, jede Story = Datenpaket** (D13, ARCHITECTURE §7). Erste Story: `docs/stories/great-ebb.md`.
 - **Mehrere Spieler:** jede Fraktion Mensch oder KI, Hot Seat (Phase 4), LAN über einen Vermittler in Go ohne Spielregeln, erst
   in Phase 5 bauen. KI ohne Sprachmodell (D14–D17, ARCHITECTURE §5.1, GAME_DESIGN §4.8).
-- Skripte: `context`, `md-outline`, `md-section`. Alle weiteren in `scripts/INDEX.md` sind geplant.
+- **Gerüst steht:** `npm run dev`, `check`, `build`. Schichtregeln (§4) als Biome-Plugins in `scripts/lint/` mit Test.
+  `src/` enthält nur `main.ts`; Phaser ist noch nicht installiert.
+- **Schwierigkeit getrennt für Welt und Kämpfe**, je vier Stufen (D18, GAME_DESIGN §7).
 
 ## Nächste Aufgaben
 
-1. Phase 1: Projektgerüst (`package.json`, TypeScript, Vite, Biome mit Importregeln, `.gitignore`).
-2. Phase 1: `core/hex.ts` und `core/rng.ts` mit Tests.
-3. Phase 1: Story-Pakete (§7): Typen, Build nach JSON, Gerüste `great-ebb` und `mini`.
+1. Phase 1: `core/hex.ts` und `core/rng.ts` mit Tests in `test/core/` (ARCHITECTURE §5).
+2. Phase 1: Story-Pakete (§7): Typen, Build nach JSON, Gerüste `great-ebb` und `mini`.
+3. Phase 1: `check-stories.mjs` mit Suche nach Story-Namen in `src/` (§7.4).
 
 ## Wartet auf den Maintainer
 
@@ -27,3 +27,4 @@ Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erste Auf
 
 - Service Worker, Workflows und Release-Skript nicht neu erfinden: Vorlagen in `../free-language-learning-app.github.io/`
   (`scripts/lib/build.mjs`, `.github/workflows/`, `scripts/agent/release-push.mjs`).
+- Neuer Ordner unter `src/` braucht eine Zeile in `scripts/lint/layers.grit`. Biome-Grit kennt nur `(?:…)`-Gruppen und kein `r#"…"#`.

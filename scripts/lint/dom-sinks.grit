@@ -1,0 +1,17 @@
+// Biome plugin: no text that is parsed as markup or code (ARCHITECTURE §14). `eval` is covered by noGlobalEval.
+language js
+
+or {
+  `$_.innerHTML = $_`,
+  `$_.outerHTML = $_`,
+  `$_.innerHTML += $_`,
+  `$_.outerHTML += $_`,
+  `$_.insertAdjacentHTML($...)`,
+  `$_.setHTMLUnsafe($...)`,
+  `$_.createContextualFragment($...)`,
+  `document.write($...)`,
+  `document.writeln($...)`,
+  `new Function($...)`
+} as $hit where {
+  register_diagnostic(span=$hit, message="Build the page with el() and textContent (ARCHITECTURE §14).", severity="error")
+}

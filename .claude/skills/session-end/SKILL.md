@@ -5,7 +5,7 @@ description: Close a Herotactics work session so that a fresh one can continue c
 
 # Session end
 
-1. **Check:** `npm run check` (before Phase 1: `node --test`). Fix failures or list them as open; never hide them.
+1. **Check:** `npm run check`. Fix failures or list them as open; never hide them.
 2. **ROADMAP.md:** tick finished items, add new ones to their phase. Exit questions are answered only by the maintainer.
 3. **ARCHITECTURE.md / GAME_DESIGN.md:** only if a decision or rule changed. Edit the section, add a line to §15 for decisions.
 4. **scripts/INDEX.md:** row for every new script, 🗓️ → ✅.
