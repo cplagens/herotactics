@@ -309,10 +309,10 @@ Same approach as free-language-learning-app, one size smaller:
 - **`ci.yml`** on pull requests and `main`: `npm ci --ignore-scripts`, `npm run check`.
 - **`pages.yml`** only on tags `v*` and by hand: check, build, deploy `dist/`. An ordinary push never changes the live game.
 - Actions pinned to commit hashes, minimal permissions, only the deploy job may write.
-- Address: `https://herotactics.github.io/herotactics/`. Vite uses **relative paths** (`base: "./"`), so the same build
+- Address: `https://herotactics.github.io/`. Pages serves the root only from a repository named `herotactics.github.io` (D20). Vite uses **relative paths** (`base: "./"`), so the same build
   also runs in a native shell or on itch.io.
 - **Shared origin:** all projects under `herotactics.github.io` share browser storage. All names therefore start with
-  `herotactics-`, and the service worker is limited to `/herotactics/`.
+  `herotactics-`. The service worker sits at the root, so its scope also covers any later project page of the organization.
 
 **Prerequisite:** the repository must be public (D10). With GitHub Free, Pages works only for public repositories; private
 ones need at least GitHub Pro, and the site itself is public either way [4].
@@ -400,6 +400,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D17 | The LAN host is a relay in Go; rules and AI stay in the hosting player's browser | One small file per system, nothing to install, and the rules exist only once, in TypeScript (§5.1) |
 | D18 | Difficulty is set separately for world map and battles; battles get no bonuses on values | Players differ in what they find hard; the exact preview stays true (§6, GAME_DESIGN §7) |
 | D19 | Repository and game live in the GitHub organization `herotactics` | Own web address, so storage is no longer shared with the maintainer's other projects (§9) |
+| D20 | The repository is named `herotactics.github.io` | Only then is the game at the root of the address, without a subfolder (§9) |
 
 ## 16. Open questions for the maintainer
 

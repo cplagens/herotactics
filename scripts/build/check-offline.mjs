@@ -18,8 +18,8 @@ const site = join(repoRoot, "tmp/offline");
 rmSync(site, { recursive: true, force: true });
 cpSync(join(repoRoot, "dist"), site, { recursive: true });
 
-// In a folder, as on GitHub Pages
-const BASE = "/herotactics/";
+// At the root, as on GitHub Pages
+const BASE = "/";
 const TYPES = {
   html: "text/html",
   js: "text/javascript",
