@@ -13,4 +13,16 @@ Task: $ARGUMENTS (empty or "weiter" = first item under "Nächste Aufgaben" in ST
 4. Too big for one session (more than about 5 files or several features)? Take the first useful part and add the rest to ROADMAP.
 5. Tell the user in at most 4 lines (German): task, plan, what you leave out. Then start. Ask only if the answer changes the work.
 
-Runs in the main conversation on purpose: one script call is cheaper than a subagent that loads the rules again.
+Steps 1–5 run in the main conversation on purpose: one script call is cheaper than a subagent that loads the rules again.
+
+## Delegate to `builder` (Sonnet)
+The maintainer wants simple parts delegated; no need to ask. Agent tool, `subagent_type: "builder"`, when **all** of this holds:
+- Nothing left to decide: the pattern exists in the repo, and ids, names and values are fixed.
+- A command shows whether it is right (`npm run check`, one test file).
+- It is worth the cold start: more than about 3 files or 150 lines. Smaller → do it yourself.
+
+Always stays here: `core` and `ai` logic, types in `src/story/`, save format, ids, balance, design, docs, the **first** example of a pattern.
+
+Brief: goal, files to change, pattern file with lines, fixed ids and values, check command, what not to touch.
+Several builders at once only if they share no files. Afterwards read `git diff` yourself and run the check: the report is not proof.
+Wrong twice → finish it here instead of a third brief.

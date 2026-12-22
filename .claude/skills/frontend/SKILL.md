@@ -33,6 +33,9 @@ Error messages say what to do, not just what is wrong.
 In the style of the story, stored in `stories/<id>/look/`. Prefer SVG, clear silhouette at 48 px. `viewBox` set, no text, no embedded images, ≤ 8 KB.
 Faction recognizable by shape too, not just by colour. Third-party material: line in `docs/ASSETS.md` first.
 
+## Delegate (rules: skill `session-start`)
+To `builder`: moving texts to `t()` keys, further menus after an existing one. Never scenes, `director`, theme or artwork.
+
 ## Check
 `npm run check`. Look changed: one `npm run shot` with a fixture (theme code changed: one per story), phone landscape width (844), read the picture once.
 Behaviour: test with a fixture instead of clicking through. Changed the service worker or build: test offline reload.

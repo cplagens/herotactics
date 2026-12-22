@@ -32,7 +32,8 @@ Pick by folder: `src/core`, `src/ai` → `gameplay` · `stories/` → `content` 
   `dist/` whole.
 - Never read `dist/`, `package-lock.json`, replay files or map data whole.
 - Before writing a script, grep `scripts/INDEX.md`. Something you'd need again becomes a script with a row there.
-- No subagents for work that takes a few greps.
+- No subagents for work that takes a few greps. Larger mechanical parts go to the agent `builder` (Sonnet); when and how: skill
+  `session-start`, "Delegate".
 - Files under `src/` stay below about 300 lines. Split by topic, so that a task needs few of them.
 
 ## Commands

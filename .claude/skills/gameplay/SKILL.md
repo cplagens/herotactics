@@ -38,6 +38,9 @@ Get a replay or state → smallest fixture that shows it → failing test → fi
 State shape changed → raise `saveVersion`, write a migration, keep an old save as a fixture. A replay differs: intended
 rule change → record again and say so in the commit; otherwise it is a bug.
 
+## Delegate (rules: skill `session-start`)
+To `builder`: more test cases after the first one stands, fixture variants, renames across files. Never rules, AI or migrations.
+
 ## Check
 One test file while working, then `npm run check`. See a battle: `npm run battle -- <fixture>`. Changed strength or AI:
 `npm run sim -- --battles 200`, before and after. Exists from Phase 2.

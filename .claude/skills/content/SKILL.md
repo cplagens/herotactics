@@ -40,5 +40,9 @@ One session per step.
 - Write German and English separately and naturally, not word for word.
 - Own names and ideas only, nothing taken from HOMM or Disciples.
 
+## Delegate (rules: skill `session-start`)
+To `builder`: entries for units, buildings and spells whose decision, id and values are fixed, once one neighbour exists as a pattern.
+Never balance, story documents, events or flavour texts.
+
 ## Check
 `npm run check` (includes `check-stories`: references, texts, value ranges, images).
