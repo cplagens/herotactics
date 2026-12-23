@@ -113,8 +113,12 @@ test("goes for the city of a rival when strong enough, and dares more as the day
   assert.equal(reasonsFor(strong)[0], "take a city");
   const weak = withHero(strong, { squads: squadsOf(1, 8) });
   assert.ok(!reasonsFor(weak).includes("take a city"));
-  const { hard, easy } = STRATEGIES;
-  assert.ok(daring(easy, 5) > daring(hard, 5));
+  const { hardest, hard, normal, easy } = STRATEGIES;
+  const needed = [easy, normal, hard, hardest].map((level) => daring(level, 5));
+  assert.deepEqual(
+    needed,
+    [...new Set(needed)].sort((a, b) => b - a),
+  );
   assert.ok(daring(hard, 50) < daring(hard, 5));
 });
 

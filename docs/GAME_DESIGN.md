@@ -299,7 +299,7 @@ fighting takes Storm for the world and Calm water for battles. Both use the same
 | Calm water (*Flaute*) | makes mistakes, attacks only when far stronger | AI −20 % | looks only at its own move, makes mistakes | Story, first game |
 | Breeze (*Brise*) | solid, defends well | equal | solid, checks your strongest reply | Default for both |
 | Storm (*Sturm*) | looks further ahead, exploits terrain cycles | equal | looks further ahead, uses terrain and combinations | Experienced players |
-| Hurricane (*Orkan*) | like Storm, coordinates allies | AI +20 % | like Storm, searches deepest, no mistakes | Who has beaten Storm |
+| Hurricane (*Orkan*) | like Storm, attacks rivals earliest; coordinates allies once there are alliances | AI +20 % | like Storm, searches deepest, no mistakes | Who has beaten Storm |
 
 - **Battles never get bonuses on health or damage.** Units have the same values at every level, so the preview stays true and what you
   have learned stays true.

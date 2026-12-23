@@ -142,7 +142,9 @@ Then the first story in full:
 - [ ] Alliances: need a map with at least three factions
 - [x] Victory condition: ritual (Ebb: Tidal Heart)
 - [x] Map generator from a seed, with a fairness check of start positions
-- [ ] Tune the four levels for world and battle, each on its own and mixed
+- [x] Tune the four levels for world and battle. Each beats the one below. Whole games won: normal 11 to 0 against easy, hard 7 to 3 against normal (16 games each),
+  hardest 30 to 15 against hard (64 games). Battles (80 each): 65, 56 and 58 %. Mixing needs no values of its own: the battle level counts only against a person
+- [ ] Balance of the factions at the upper levels: in the 32 games hard against hardest with seeds 17–32 the Deepfolk won 17 to 6
 - [ ] Final artwork for Ebb (Ebb §5; figures for all three tiers of the first two factions are done), `docs/ASSETS.md`
 - [ ] Sound and music
 - [ ] Full keyboard control, contrast, reduced motion (§11)

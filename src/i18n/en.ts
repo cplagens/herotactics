@@ -179,7 +179,8 @@ export const en = {
   "rivalInfo.easy": "They make mistakes and rarely attack you. Their income: −20 %.",
   "rivalInfo.normal": "They play solidly and make a mistake now and then. Same income as you.",
   "rivalInfo.hard": "They make no deliberate mistakes and attack earlier. Same income as you.",
-  "rivalInfo.hardest": "Like the level before. Their income: +20 %.",
+  "rivalInfo.hardest":
+    "They make no deliberate mistakes and attack you earliest of all. Their income: +20 %.",
   "world.level": "How strong is the enemy in battles?",
   "world.map": "World map. “Next target” steps through the places you can go to.",
   "world.leave": "← Leave",
