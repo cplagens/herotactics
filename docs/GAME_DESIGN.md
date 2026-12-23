@@ -171,6 +171,9 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   - **Poison:** costs health at the start of the squad's next turns, past armour and shield, and can rout it. Poisons do not
     add up: the higher damage and the longer duration count.
 - **Magic:** heroes have spell power (named by the story), 1–2 spells per battle that matter instead of ten small ones.
+  - A spell is an effect from the list above with stronger values. It takes the action of the hero and ends the turn.
+  - It costs spell power. That lasts for the whole battle and does not come back during it.
+  - A hero has 1–2 spells and fights like a squad otherwise. If the hero is routed, the spells are gone, but the battle goes on.
 - **Goals other than wiping out:** hold a point, break through, save someone, hold out until a given round. From round 8 the
   board gets smaller or more dangerous (how is up to the story), so no battle drags on.
 - **Target:** 5–8 rounds, 3–8 minutes.

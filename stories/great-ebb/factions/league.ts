@@ -1,4 +1,4 @@
-import type { FactionDef, UnitDef } from "../../../src/story/types.ts";
+import type { FactionDef, HeroDef, SpellDef, UnitDef } from "../../../src/story/types.ts";
 
 export const league = { id: "league" } satisfies FactionDef;
 
@@ -69,3 +69,27 @@ export const leagueUnits = [
     abilities: [{ use: "heal", range: 2, amount: 10 }],
   },
 ] satisfies UnitDef[];
+
+// Power 4, every spell costs 2: two spells per battle, in any mix.
+export const leagueSpells = [
+  // Brings a singer or an oracle into the reach of everyone, if nobody stands in between
+  { id: "league.chain", use: "pull", cost: 2, range: 5, distance: 3 },
+  // Whoever holds the gap keeps holding it for a round
+  { id: "league.breakwater", use: "shield", cost: 2, range: 3, amount: 14 },
+] satisfies SpellDef[];
+
+export const leagueHeroes = [
+  // Steady, belongs right behind the dockhands
+  {
+    id: "league.harbourmaster",
+    faction: "league",
+    health: 36,
+    attack: 11,
+    armour: 3,
+    speed: 3,
+    initiative: 9,
+    range: 1,
+    power: 4,
+    spells: ["league.chain", "league.breakwater"],
+  },
+] satisfies HeroDef[];

@@ -13,6 +13,13 @@ export type BattleCommand =
       readonly ability: number;
       readonly target: Hex;
     }
+  /** `spell` is an id, `target` a hex as with abilities. */
+  | {
+      readonly type: "castSpell";
+      readonly squad: SquadId;
+      readonly spell: string;
+      readonly target: Hex;
+    }
   | { readonly type: "endTurn"; readonly squad: SquadId };
 export type Command = BattleCommand;
 
@@ -28,6 +35,14 @@ export type GameEvent =
       readonly absorbed: number;
       readonly health: number;
       readonly counter: boolean;
+    }
+  /** Comes before the events of the effect. `power` is what the hero has left. */
+  | {
+      readonly type: "spellCast";
+      readonly squad: SquadId;
+      readonly spell: string;
+      readonly target: Hex;
+      readonly power: number;
     }
   /** Pulled or pushed. `path` contains start and goal. */
   | {
@@ -91,6 +106,8 @@ export type RuleError =
   | "noTarget"
   | "outOfRange"
   | "noAbility"
+  | "noSpell"
+  | "noPower"
   | "noEffect"
   | "occupied";
 

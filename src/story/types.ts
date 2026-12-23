@@ -1,5 +1,5 @@
 // What a story pack contains (ARCHITECTURE §7.1). Data only: a pack becomes JSON, so no functions, no undefined.
-// Grows with the rules: spells, modules and victory conditions get their types together with the code using them.
+// Grows with the rules: modules and victory conditions get their types together with the code using them.
 
 // Raise it when old packs no longer load. The loader accepts exactly this number.
 export type EngineVersion = 1;
@@ -12,6 +12,8 @@ export type StoryPack = {
   readonly terrain: readonly TerrainDef[];
   readonly factions: readonly FactionDef[];
   readonly units: readonly UnitDef[];
+  readonly spells: readonly SpellDef[];
+  readonly heroes: readonly HeroDef[];
   readonly maps: readonly MapDef[];
   readonly texts: StoryTexts;
   readonly look: StoryLook;
@@ -60,6 +62,18 @@ export type AbilityDef = { readonly range?: number } & (
   // Health lost at the start of each of the next `turns` turns
   | { readonly use: "poison"; readonly amount: number; readonly turns: number }
 );
+
+// An ability of the catalogue that costs spell power. Its range counts from the hero, like that of an ability.
+export type SpellDef = AbilityDef & { readonly id: string; readonly cost: number };
+
+// Fights on the board like a unit (GAME_DESIGN §5), so its id must not be the id of a unit
+export type HeroDef = UnitDef & {
+  readonly faction: string;
+  // Spell power for a whole battle, it does not come back during one
+  readonly power: number;
+  // One or two spell ids
+  readonly spells: readonly string[];
+};
 
 // One string per row, one token per hex: legend letter + height 0–3, e.g. "s0 s0 c1".
 // Every second row (index 1, 3, …) is drawn half a hex to the right.

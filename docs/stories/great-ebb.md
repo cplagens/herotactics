@@ -71,6 +71,13 @@ Unit lines of the first two factions (tier 1 → 2 → 3a / 3b):
 | Gunner → Cannoneer → Mortar / Broadside | Area, needs reloading | Singer → Tidecaller → Maelstrom / Lullaby | **Pushes**, floods hexes |
 | Ship's Doctor → Barber → Surgeon / Quartermaster | Support | Jellyfish → Drifter → Veil / Bloom | Poison, blocks space |
 
+Heroes, so far one each. Breath 4, every spell costs 2:
+
+| Hero | Strength | Spells |
+|---|---|---|
+| **Harbourmaster** (*Hafenmeister*), League | Tough, stands at the front | **Anchor Chain** (*Ankerkette*): pulls 3 hexes. **Breakwater** (*Wellenbrecher*): shield of 14 |
+| **Oracle** (*Orakel*), Deepfolk | Ranged, fast in water, fragile | **Surge** (*Flutwelle*): pushes 3 hexes. **Wellspring** (*Quell*): heals 16 |
+
 ## 4. World rules and resources
 
 Terrain: salt plain, sand, coral forest, reef, silt, shallows, trench. Deepfolk pay double on salt and sand, but only 1 in

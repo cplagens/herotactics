@@ -6,6 +6,7 @@ import { attackTargets, canReach, strike } from "./attack.ts";
 import { startTurn } from "./effects.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { turnQueue } from "./order.ts";
+import { castSpell, spellTargets } from "./spells.ts";
 import { type BattleState, changeSquad, findSquad, isStanding, type Side } from "./state.ts";
 
 type BattleResult =
@@ -43,6 +44,10 @@ export function applyBattle(rules: Rules, battle: BattleState, command: BattleCo
       const result = applyAbility(rules, battle, squad, command.ability, command.target);
       return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
     }
+    case "castSpell": {
+      const result = castSpell(rules, battle, squad, command.spell, command.target);
+      return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
+    }
     case "endTurn":
       return nextTurn(rules, battle, []);
   }
@@ -60,6 +65,9 @@ export function legalBattleCommands(rules: Rules, battle: BattleState): BattleCo
     ),
     ...abilityTargets(rules, battle, squad).map(
       (use): BattleCommand => ({ type: "useAbility", squad: squad.id, ...use }),
+    ),
+    ...spellTargets(rules, battle, squad).map(
+      (cast): BattleCommand => ({ type: "castSpell", squad: squad.id, ...cast }),
     ),
     { type: "endTurn", squad: squad.id },
   ];

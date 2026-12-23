@@ -1,7 +1,7 @@
 // State of a battle and how one begins (GAME_DESIGN §6).
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
-import { moveCostOf, type Rules, unitDef } from "../rules.ts";
+import { heroDef, moveCostOf, type Rules, unitDef } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import { turnOrder } from "./order.ts";
 
@@ -23,6 +23,8 @@ export type Squad = {
   readonly shield: number;
   /** Hurts at the start of its next `turns` turns. */
   readonly poison: { readonly damage: number; readonly turns: number } | null;
+  /** Spell power left for this battle, 0 for everyone but heroes. */
+  readonly power: number;
 };
 
 export type BattleState = {
@@ -58,6 +60,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     countered: false,
     shield: 0,
     poison: null,
+    power: heroDef(rules, squad.unit)?.power ?? 0,
   });
   const squads: Squad[] = [
     ...attacker.squads.map(place("attacker")),

@@ -21,6 +21,8 @@ export function contentIds(pack) {
     terrain: ids(pack.terrain),
     faction: ids(pack.factions),
     unit: ids(pack.units),
+    spell: ids(pack.spells),
+    hero: ids(pack.heroes),
     map: ids(pack.maps),
   };
 }
@@ -66,22 +68,49 @@ function checkValues(pack) {
     if (!Number.isSafeInteger(cover) || cover < 0 || cover > 100)
       problems.push(`terrain.${id}: cover ${cover} is not a percentage from 0 to 100`);
   }
-  for (const { id, moveCosts = {}, abilities = [], ...values } of units) {
-    problems.push(...checkAbilities(`unit.${id}`, abilities, terrain));
-    for (const [on, cost] of Object.entries(moveCosts)) {
-      if (!terrain.some((entry) => entry.id === on))
-        problems.push(`unit.${id}: moveCosts names unknown terrain "${on}"`);
-      if (!Number.isSafeInteger(cost) || cost < 1)
-        problems.push(`unit.${id}: moveCosts.${on} ${cost} is not a positive integer`);
-    }
-    for (const [name, value] of Object.entries(values)) {
-      const least = name === "armour" ? 0 : 1;
-      if (!Number.isSafeInteger(value) || value < least)
-        problems.push(`unit.${id}: ${name} ${value} is not an integer of at least ${least}`);
-    }
+  for (const unit of units) problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
+  for (const spell of pack.spells) {
+    const at = `spell.${spell.id}`;
+    problems.push(...checkEffect(at, spell, terrain));
+    if (!Number.isSafeInteger(spell.cost) || spell.cost < 1)
+      problems.push(`${at}: cost ${spell.cost} is not a positive integer`);
+    if (!pack.heroes.some((hero) => hero.spells.includes(spell.id))) problems.push(`${at}: no hero has it`);
   }
+  for (const hero of pack.heroes) problems.push(...checkHero(hero, pack));
   if (factions.length < 2) problems.push("fewer than 2 factions");
   if (maps.length === 0) problems.push("no map");
+  return problems;
+}
+
+function checkUnit(at, { id: _, moveCosts = {}, abilities = [], ...values }, terrain) {
+  const problems = checkAbilities(at, abilities, terrain);
+  for (const [on, cost] of Object.entries(moveCosts)) {
+    if (!terrain.some((entry) => entry.id === on))
+      problems.push(`${at}: moveCosts names unknown terrain "${on}"`);
+    if (!Number.isSafeInteger(cost) || cost < 1)
+      problems.push(`${at}: moveCosts.${on} ${cost} is not a positive integer`);
+  }
+  for (const [name, value] of Object.entries(values)) {
+    const least = name === "armour" ? 0 : 1;
+    if (!Number.isSafeInteger(value) || value < least)
+      problems.push(`${at}: ${name} ${value} is not an integer of at least ${least}`);
+  }
+  return problems;
+}
+
+const MAX_SPELLS = 2;
+
+function checkHero({ faction, spells, ...unit }, pack) {
+  const at = `hero.${unit.id}`;
+  const problems = checkUnit(at, unit, pack.terrain);
+  if (!pack.factions.some(({ id }) => id === faction)) problems.push(`${at}: unknown faction "${faction}"`);
+  if (spells.length < 1 || spells.length > MAX_SPELLS)
+    problems.push(`${at}: ${spells.length} spells, allowed: 1–${MAX_SPELLS}`);
+  for (const id of spells) {
+    const spell = pack.spells.find((entry) => entry.id === id);
+    if (!spell) problems.push(`${at}: unknown spell "${id}"`);
+    else if (spell.cost > unit.power) problems.push(`${at}: never has the power for "${id}"`);
+  }
   return problems;
 }
 
@@ -101,24 +130,28 @@ function checkAbilities(unit, abilities, terrain) {
   if (abilities.length > MAX_ABILITIES)
     problems.push(`${unit}: ${abilities.length} abilities, allowed: ${MAX_ABILITIES}`);
   abilities.forEach((ability, index) => {
-    const at = `${unit}: ability ${index} (${ability.use})`;
-    if (!Object.hasOwn(ABILITIES, ability.use)) {
-      problems.push(`${at} is not in the catalogue`);
-      return;
-    }
-    for (const name of ABILITIES[ability.use]) {
-      if (!Number.isSafeInteger(ability[name]) || ability[name] < 1)
-        problems.push(`${at}: ${name} ${ability[name]} is not a positive integer`);
-    }
-    const { range = 0 } = ability;
-    if (!Number.isSafeInteger(range) || range < 0)
-      problems.push(`${at}: range ${range} is not an integer of at least 0`);
-    if (ability.use !== "changeTerrain") return;
-    if (ability.from.length === 0) problems.push(`${at}: from is empty`);
-    for (const id of [...ability.from, ability.to]) {
-      if (!terrain.some((entry) => entry.id === id)) problems.push(`${at} names unknown terrain "${id}"`);
-    }
+    problems.push(...checkEffect(`${unit}: ability ${index}`, ability, terrain));
   });
+  return problems;
+}
+
+// One entry of the catalogue, as an ability or as a spell
+function checkEffect(where, ability, terrain) {
+  const at = `${where} (${ability.use})`;
+  if (!Object.hasOwn(ABILITIES, ability.use)) return [`${at} is not in the catalogue`];
+  const problems = [];
+  for (const name of ABILITIES[ability.use]) {
+    if (!Number.isSafeInteger(ability[name]) || ability[name] < 1)
+      problems.push(`${at}: ${name} ${ability[name]} is not a positive integer`);
+  }
+  const { range = 0 } = ability;
+  if (!Number.isSafeInteger(range) || range < 0)
+    problems.push(`${at}: range ${range} is not an integer of at least 0`);
+  if (ability.use !== "changeTerrain") return problems;
+  if (ability.from.length === 0) problems.push(`${at}: from is empty`);
+  for (const id of [...ability.from, ability.to]) {
+    if (!terrain.some((entry) => entry.id === id)) problems.push(`${at} names unknown terrain "${id}"`);
+  }
   return problems;
 }
 

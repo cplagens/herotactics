@@ -70,6 +70,24 @@ export default {
       ],
     },
   ],
+  spells: [
+    { id: "magnet", use: "pull", cost: 2, range: 5, distance: 3 },
+    { id: "patch", use: "heal", cost: 1, range: 3, amount: 10 },
+  ],
+  heroes: [
+    {
+      id: "foreman",
+      faction: "amber",
+      health: 24,
+      attack: 8,
+      armour: 2,
+      speed: 3,
+      initiative: 9,
+      range: 1,
+      power: 3,
+      spells: ["magnet", "patch"],
+    },
+  ],
   maps: [
     {
       id: "hangar",
@@ -93,6 +111,9 @@ export default {
       "unit.winch": "Winch crew",
       "unit.medic": "Medics",
       "unit.chemist": "Chemists",
+      "spell.magnet": "Magnet",
+      "spell.patch": "Patch",
+      "hero.foreman": "The Foreman",
       "map.hangar": "Hangar",
     },
     de: {
@@ -110,6 +131,9 @@ export default {
       "unit.winch": "Windenmannschaft",
       "unit.medic": "Sanitäter",
       "unit.chemist": "Chemiker",
+      "spell.magnet": "Magnet",
+      "spell.patch": "Flicken",
+      "hero.foreman": "Die Vorarbeiterin",
       "map.hangar": "Hangar",
     },
   },

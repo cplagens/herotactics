@@ -3,7 +3,7 @@ import { apply } from "../../src/core/apply.ts";
 import { turnQueue } from "../../src/core/battle/order.ts";
 import { findSquad, isStanding } from "../../src/core/battle/state.ts";
 import { fromOffset } from "../../src/core/hex.ts";
-import { unitDef } from "../../src/core/rules.ts";
+import { heroDef, unitDef } from "../../src/core/rules.ts";
 
 const CELL = 8;
 
@@ -11,21 +11,27 @@ const CELL = 8;
 const place = ({ q, r }) => `${q + Math.floor(r / 2)},${r}`;
 
 // Step of the active squad: "1,2" = move to column 1, row 2 · "d1" = attack d1 · "end" = end the turn
-// "pull@3,2" = use this ability on column 3, row 2
+// "pull@3,2" = use this ability on column 3, row 2 · "magnet@3,2" = cast this spell, without the part before the dot
 export function readStep(rules, battle, step) {
   const squad = battle.active;
   if (step === "end") return { type: "endTurn", squad };
   const to = /^(\d+),(\d+)$/.exec(step);
   if (to) return { type: "moveSquad", squad, to: fromOffset(Number(to[1]), Number(to[2])) };
-  const use = /^(\w+)@(\d+),(\d+)$/.exec(step);
+  const use = /^([\w-]+)@(\d+),(\d+)$/.exec(step);
   if (use) {
     // -1 = the unit does not have it: the rules refuse that themselves
-    const { abilities = [] } = unitDef(rules, findSquad(battle, squad).unit);
+    const { unit } = findSquad(battle, squad);
+    const { abilities = [] } = unitDef(rules, unit);
+    const target = fromOffset(Number(use[2]), Number(use[3]));
+    const spell = heroDef(rules, unit)?.spells.find((id) => id.split(".").at(-1) === use[1]);
+    if (spell) return { type: "castSpell", squad, spell, target };
     const ability = abilities.findIndex((entry) => entry.use === use[1]);
-    return { type: "useAbility", squad, ability, target: fromOffset(Number(use[2]), Number(use[3])) };
+    return { type: "useAbility", squad, ability, target };
   }
   if (findSquad(battle, step)) return { type: "attack", squad, target: step };
-  throw new Error(`cannot read step "${step}": use "column,row", "ability@column,row", a squad id or "end"`);
+  throw new Error(
+    `cannot read step "${step}": use "column,row", "ability@column,row", "spell@column,row", a squad id or "end"`,
+  );
 }
 
 // Runs the steps, at most `turns` turns, and returns the last state and one line per event.
@@ -55,6 +61,8 @@ export function eventText(event) {
       const verb = event.counter ? "strikes back at" : "hits";
       return `${event.squad} ${verb} ${event.target}: ${lossText(event)}`;
     }
+    case "spellCast":
+      return `${event.squad} casts ${event.spell} at ${place(event.target)}: ${event.power} power left`;
     case "squadShoved":
       return `${event.squad} shoves ${event.target} ${event.path.map(place).join(" > ")}`;
     case "squadFell":
@@ -129,6 +137,7 @@ function squadText(rules, battle, squad) {
         squad.id === battle.active && battle.moved && "moved",
         squad.acted && "acted",
         squad.countered && "countered",
+        squad.power > 0 && `power ${squad.power}`,
         squad.shield > 0 && `shield ${squad.shield}`,
         squad.poison && `poison ${squad.poison.damage} for ${squad.poison.turns}`,
       ]

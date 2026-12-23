@@ -1,11 +1,20 @@
 // The loaded story as the rules see it: without texts and look, so that neither can influence a game.
-import type { StoryPack, TerrainDef, UnitDef } from "../story/types.ts";
+import type { HeroDef, SpellDef, StoryPack, TerrainDef, UnitDef } from "../story/types.ts";
 
 export type Rules = Omit<StoryPack, "texts" | "look">;
 
-/** An unknown id means a broken pack or save, not an illegal command: hence an exception. */
+/** Units and heroes. An unknown id means a broken pack or save, not an illegal command: hence an exception. */
 export function unitDef(rules: Rules, id: string): UnitDef {
-  return find("unit", rules.units, id);
+  return heroDef(rules, id) ?? find("unit", rules.units, id);
+}
+
+/** Undefined for an ordinary unit. */
+export function heroDef(rules: Rules, id: string): HeroDef | undefined {
+  return rules.heroes.find((hero) => hero.id === id);
+}
+
+export function spellDef(rules: Rules, id: string): SpellDef {
+  return find("spell", rules.spells, id);
 }
 
 export function terrainDef(rules: Rules, id: string): TerrainDef {

@@ -31,5 +31,11 @@ export const en = {
   "unit.deepfolk.tidecaller": "Tidecallers",
   "unit.deepfolk.jellyfish": "Jellyfish",
   "unit.deepfolk.drifter": "Drifters",
+  "hero.league.harbourmaster": "Harbourmaster",
+  "hero.deepfolk.oracle": "Oracle",
+  "spell.league.chain": "Anchor Chain",
+  "spell.league.breakwater": "Breakwater",
+  "spell.deepfolk.surge": "Surge",
+  "spell.deepfolk.wellspring": "Wellspring",
   "map.shoals": "The Shoals",
 } satisfies TextTable;

@@ -31,5 +31,11 @@ export const de = {
   "unit.deepfolk.tidecaller": "Gezeitenrufer",
   "unit.deepfolk.jellyfish": "Quallen",
   "unit.deepfolk.drifter": "Driftquallen",
+  "hero.league.harbourmaster": "Hafenmeister",
+  "hero.deepfolk.oracle": "Orakel",
+  "spell.league.chain": "Ankerkette",
+  "spell.league.breakwater": "Wellenbrecher",
+  "spell.deepfolk.surge": "Flutwelle",
+  "spell.deepfolk.wellspring": "Quell",
   "map.shoals": "Die Untiefen",
 } satisfies Record<keyof typeof en, string>;

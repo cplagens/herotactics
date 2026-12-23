@@ -11,7 +11,7 @@ import { type BattleState, changeSquad, heightAt, isStanding, type Squad } from 
 /** Health lost per level of a fall. */
 const FALL_DAMAGE = 3;
 
-type Effect = { readonly battle: BattleState; readonly events: readonly GameEvent[] };
+export type Effect = { readonly battle: BattleState; readonly events: readonly GameEvent[] };
 type Use<Name extends AbilityDef["use"]> = Extract<AbilityDef, { use: Name }>;
 
 /** The battle after the ability, or why it cannot be used like this. `index` counts the abilities of the unit. */
@@ -22,11 +22,20 @@ export function applyAbility(
   index: number,
   hex: Hex,
 ): Effect | RuleError {
-  const unit = unitDef(rules, squad.unit);
-  const ability = unit.abilities?.[index];
-  if (!ability) return "noAbility";
+  const ability = unitDef(rules, squad.unit).abilities?.[index];
+  return ability ? applyEffect(rules, battle, squad, ability, hex) : "noAbility";
+}
+
+/** What an ability or a spell with these values does to the hex. */
+export function applyEffect(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+  ability: AbilityDef,
+  hex: Hex,
+): Effect | RuleError {
   if (!battle.board[hexKey(hex)]) return "noTarget";
-  if (distance(squad.hex, hex) > (ability.range ?? unit.range)) return "outOfRange";
+  if (distance(squad.hex, hex) > (ability.range ?? unitDef(rules, squad.unit).range)) return "outOfRange";
 
   if (ability.use === "changeTerrain") return changeTerrain(rules, battle, squad, ability, hex);
   const target = battle.squads.find((other) => isStanding(other) && sameHex(other.hex, hex));

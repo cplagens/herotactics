@@ -1,7 +1,7 @@
 // The Great Ebb. World, names and reasons: docs/stories/great-ebb.md
 import type { StoryPack } from "../../src/story/types.ts";
-import { deepfolk, deepfolkUnits } from "./factions/deepfolk.ts";
-import { league, leagueUnits } from "./factions/league.ts";
+import { deepfolk, deepfolkHeroes, deepfolkSpells, deepfolkUnits } from "./factions/deepfolk.ts";
+import { league, leagueHeroes, leagueSpells, leagueUnits } from "./factions/league.ts";
 import { assets } from "./look/assets.ts";
 import { theme } from "./look/theme.ts";
 import { shoals } from "./maps/shoals.ts";
@@ -18,6 +18,8 @@ export default {
   terrain,
   factions: [league, deepfolk],
   units: [...leagueUnits, ...deepfolkUnits],
+  spells: [...leagueSpells, ...deepfolkSpells],
+  heroes: [...leagueHeroes, ...deepfolkHeroes],
   maps: [shoals],
   texts: { en, de },
   look: { theme, assets },

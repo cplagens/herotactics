@@ -1,6 +1,6 @@
 // Named battles for `npm run battle -- <name>`. Add one when a situation is worth looking at.
 // `steps` are the commands in the short form of scripts/lib/battle-text.mjs: "1,2" move, "d1" attack,
-// "pull@3,2" ability, "end".
+// "pull@3,2" ability or spell, "end".
 import { readMap } from "../../src/core/map.ts";
 import type { Rules } from "../../src/core/rules.ts";
 import type { GameState } from "../../src/core/state.ts";
@@ -60,5 +60,16 @@ export const battles: Readonly<Record<string, NamedBattle>> = {
     ),
     steps:
       "end end changeTerrain@7,3 3,3 end 2,4 end 7,4 end 7,3 end 5,4 end 2,3 pull@5,4 end d2 3,4 heal@3,3",
+  },
+  /** One hero and one front squad each: all four spells of the first story. */
+  heroes: {
+    rules: ebb,
+    state: battleOf(
+      [at("league.harbourmaster", 2, 4), at("league.dockhand", 3, 3)],
+      [at("deepfolk.oracle", 7, 4), at("deepfolk.tideguard", 6, 4)],
+      { d2: { health: 12 } },
+      { rules: ebb, board: readMap(shoals), attacker: "league", defender: "deepfolk" },
+    ),
+    steps: "wellspring@6,4 chain@6,4 d2 end 6,4 surge@3,3 breakwater@2,4",
   },
 };

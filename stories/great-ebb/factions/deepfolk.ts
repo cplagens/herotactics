@@ -1,4 +1,4 @@
-import type { FactionDef, UnitDef } from "../../../src/story/types.ts";
+import type { FactionDef, HeroDef, SpellDef, UnitDef } from "../../../src/story/types.ts";
 
 export const deepfolk = { id: "deepfolk" } satisfies FactionDef;
 
@@ -106,3 +106,28 @@ export const deepfolkUnits = [
     abilities: [{ use: "poison", range: 2, amount: 4, turns: 3 }],
   },
 ] satisfies UnitDef[];
+
+// Power 4, every spell costs 2: two spells per battle, in any mix.
+export const deepfolkSpells = [
+  // Breaks open a held gap, or throws someone off a cliff
+  { id: "deepfolk.surge", use: "push", cost: 2, range: 3, distance: 3 },
+  // Brings a front squad back that the League thought was finished
+  { id: "deepfolk.wellspring", use: "heal", cost: 2, range: 3, amount: 16 },
+] satisfies SpellDef[];
+
+export const deepfolkHeroes = [
+  // Fragile and quick in the water: strong at a distance, in trouble once a chain reaches it
+  {
+    id: "deepfolk.oracle",
+    faction: "deepfolk",
+    health: 28,
+    attack: 9,
+    armour: 1,
+    speed: 4,
+    moveCosts: swimmer,
+    initiative: 10,
+    range: 2,
+    power: 4,
+    spells: ["deepfolk.surge", "deepfolk.wellspring"],
+  },
+] satisfies HeroDef[];
