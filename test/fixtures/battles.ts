@@ -64,7 +64,7 @@ export const battles: Readonly<Record<string, NamedBattle>> = {
   gunners: {
     rules: ebb,
     state: battleOf(
-      [at("league.gunner", 2, 3), at("league.dockhand", 5, 3)],
+      [at("league.gunner", 3, 3), at("league.dockhand", 5, 3)],
       [at("deepfolk.tideguard", 6, 3), at("deepfolk.singer", 7, 3)],
       {},
       { rules: ebb, board: readMap(shoals), attacker: "league", defender: "deepfolk" },

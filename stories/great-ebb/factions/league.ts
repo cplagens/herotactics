@@ -55,7 +55,7 @@ export const leagueUnits = [
     speed: 2,
     initiative: 6,
     range: 1,
-    abilities: [{ use: "blast", range: 4, radius: 1, attack: 9, reload: 1 }],
+    abilities: [{ use: "blast", range: 3, radius: 1, attack: 9, reload: 1 }],
   },
   {
     id: "league.cannoneer",
@@ -65,7 +65,7 @@ export const leagueUnits = [
     speed: 2,
     initiative: 7,
     range: 1,
-    abilities: [{ use: "blast", range: 5, radius: 1, attack: 10, reload: 1 }],
+    abilities: [{ use: "blast", range: 4, radius: 1, attack: 10, reload: 1 }],
   },
   // Who is worth the turn? Has to stand close to the front to help
   {
