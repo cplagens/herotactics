@@ -5,7 +5,7 @@ import { type BattleState, findSquad, type Side } from "../../core/battle/state.
 import type { BattleCommand } from "../../core/commands.ts";
 import { createRng, type Rng, type RngState } from "../../core/rng.ts";
 import type { Rules } from "../../core/rules.ts";
-import { createDistances } from "./distances.ts";
+import { createDistances, type Distances } from "./distances.ts";
 import { rate } from "./rate.ts";
 import type { Skill } from "./skill.ts";
 
@@ -19,7 +19,7 @@ export function chooseBattleCommand(
   { budget, mistakes }: Skill,
   random: RngState,
 ): BattleCommand {
-  const distances = createDistances(rules, battle.board);
+  const distances = distancesOf(rules, battle.board);
   let rated = 0;
 
   const plansOf = (before: BattleState): Plan[] => {
@@ -68,6 +68,17 @@ export function chooseBattleCommand(
     if (rated >= budget) break;
   }
   return choice.first;
+}
+
+/** The board stays the same object until its terrain changes: what was worked out for one command serves the next. */
+const known = new WeakMap<Rules, WeakMap<BattleState["board"], Distances>>();
+
+function distancesOf(rules: Rules, board: BattleState["board"]): Distances {
+  const boards = known.get(rules) ?? new WeakMap<BattleState["board"], Distances>();
+  known.set(rules, boards);
+  const distances = boards.get(board) ?? createDistances(rules, board);
+  boards.set(board, distances);
+  return distances;
 }
 
 /** One of the better half: a missed chance, as people miss them, and not nonsense. */

@@ -2,7 +2,7 @@
 import type { RuleError } from "../commands.ts";
 import type { Hex } from "../hex.ts";
 import { heroDef, type Rules, spellDef } from "../rules.ts";
-import { applyEffect, type Effect } from "./abilities.ts";
+import { applyEffect, type Effect, hexesInRange } from "./abilities.ts";
 import { type BattleState, changeSquad, type Squad } from "./state.ts";
 
 /** The battle after the spell, or why it cannot be cast like this. */
@@ -34,9 +34,8 @@ export function spellTargets(
   battle: BattleState,
   squad: Squad,
 ): { spell: string; target: Hex }[] {
-  const hexes = Object.values(battle.board).map(({ hex }) => hex);
   return (heroDef(rules, squad.unit)?.spells ?? []).flatMap((spell) =>
-    hexes
+    hexesInRange(rules, battle, squad, spellDef(rules, spell))
       .filter((hex) => typeof castSpell(rules, battle, squad, spell, hex) !== "string")
       .map((target) => ({ spell, target })),
   );

@@ -26,8 +26,7 @@ export function moveTargets(rules: Rules, battle: BattleState, squad: Squad): He
 export function movePath(rules: Rules, battle: BattleState, squad: Squad, to: Hex): Path | null {
   const occupied = occupants(battle);
   if (occupied.has(hexKey(to))) return null;
-  const path = findPath(squad.hex, to, stepCost(rules, battle, squad, occupied));
-  return path && path.cost <= unitDef(rules, squad.unit).speed ? path : null;
+  return findPath(squad.hex, to, stepCost(rules, battle, squad, occupied), unitDef(rules, squad.unit).speed);
 }
 
 function occupants(battle: BattleState): Map<HexKey, Squad> {

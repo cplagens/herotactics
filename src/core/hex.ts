@@ -92,9 +92,14 @@ export function reachable(start: Hex, budget: number, stepCost: StepCost): Map<H
   return search(start, stepCost, budget, null);
 }
 
-/** A cheapest path including start and goal, or null. The same input always gives the same path. */
-export function findPath(start: Hex, goal: Hex, stepCost: StepCost): Path | null {
-  const reached = search(start, stepCost, Number.MAX_SAFE_INTEGER, goal);
+/** A cheapest path of at most `budget` including start and goal, or null. The same input always gives the same path. */
+export function findPath(
+  start: Hex,
+  goal: Hex,
+  stepCost: StepCost,
+  budget = Number.MAX_SAFE_INTEGER,
+): Path | null {
+  const reached = search(start, stepCost, budget, goal);
   const end = reached.get(hexKey(goal));
   if (!end) return null;
   const hexes: Hex[] = [];

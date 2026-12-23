@@ -69,13 +69,20 @@ export function abilityTargets(
   battle: BattleState,
   squad: Squad,
 ): { ability: number; target: Hex }[] {
-  const count = unitDef(rules, squad.unit).abilities?.length ?? 0;
-  const hexes = Object.values(battle.board).map(({ hex }) => hex);
-  return Array.from({ length: count }, (_, ability) =>
-    hexes
+  const { abilities = [] } = unitDef(rules, squad.unit);
+  return abilities.flatMap((def, ability) =>
+    hexesInRange(rules, battle, squad, def)
       .filter((hex) => typeof applyAbility(rules, battle, squad, ability, hex) !== "string")
       .map((target) => ({ ability, target })),
-  ).flat();
+  );
+}
+
+/** Where trying an ability or a spell is worth it at all: the AI asks for every state it looks at. */
+export function hexesInRange(rules: Rules, battle: BattleState, squad: Squad, ability: AbilityDef): Hex[] {
+  const range = ability.range ?? unitDef(rules, squad.unit).range;
+  return Object.values(battle.board)
+    .map(({ hex }) => hex)
+    .filter((hex) => distance(squad.hex, hex) <= range);
 }
 
 /** Moves the target along the line between the two until something is in the way. A fall ends it. */
