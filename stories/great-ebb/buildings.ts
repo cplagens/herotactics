@@ -215,7 +215,84 @@ const deepfolk = [
   },
 ] as const;
 
+const saltorder = [
+  // More monks, or more of what they wake?
+  {
+    id: "saltorder.saltworks",
+    branch: "economy",
+    cost: { gold: 80, salvage: 6 },
+    days: 2,
+    income: { gold: 25 },
+  },
+  {
+    id: "saltorder.dewnets",
+    branch: "economy",
+    cost: { gold: 60, salvage: 6 },
+    days: 2,
+    income: { water: 3 },
+  },
+  {
+    id: "saltorder.shardyard",
+    branch: "economy",
+    cost: { gold: 70, salvage: 4 },
+    days: 2,
+    income: { salvage: 2 },
+  },
+  {
+    id: "saltorder.quarry",
+    branch: "military",
+    cost: { gold: 50, salvage: 5 },
+    days: 1,
+    recruits: ["saltorder.pillar", "saltorder.liner"],
+    militia: "saltorder.monolith",
+  },
+  {
+    id: "saltorder.dryinghouse",
+    branch: "military",
+    cost: { gold: 60, salvage: 8 },
+    days: 2,
+    needs: "saltorder.quarry",
+    recruits: ["saltorder.slinger"],
+    militia: "saltorder.brinecaster",
+  },
+  {
+    id: "saltorder.belfry",
+    branch: "military",
+    cost: { gold: 60, salvage: 6 },
+    days: 2,
+    recruits: ["saltorder.ringer"],
+    militia: "saltorder.warder",
+    heal: 33,
+  },
+  {
+    id: "saltorder.statuary",
+    branch: "military",
+    cost: { gold: 120, salvage: 12, pearls: 1 },
+    days: 3,
+    needs: "saltorder.quarry",
+    recruits: ["saltorder.monolith", "saltorder.warder"],
+  },
+  {
+    id: "saltorder.chapterhouse",
+    branch: "military",
+    cost: { gold: 140, salvage: 16, pearls: 1 },
+    days: 3,
+    needs: "saltorder.dryinghouse",
+    recruits: ["saltorder.brinecaster", "saltorder.bellwarden"],
+  },
+  { id: "saltorder.pillarwatch", branch: "lore", cost: { gold: 50, salvage: 5 }, days: 2, sight: 3 },
+  {
+    id: "saltorder.pilgrimroad",
+    branch: "lore",
+    cost: { gold: 90, salvage: 6, pearls: 1 },
+    days: 3,
+    needs: "saltorder.pillarwatch",
+    march: 2,
+  },
+] as const;
+
 export const buildings: readonly BuildingDef[] = [
   ...league.map((building) => ({ ...building, faction: "league" })),
   ...deepfolk.map((building) => ({ ...building, faction: "deepfolk" })),
+  ...saltorder.map((building) => ({ ...building, faction: "saltorder" })),
 ];

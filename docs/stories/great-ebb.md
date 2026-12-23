@@ -88,16 +88,20 @@ The Drowned, neutral, wade through silt and shallows at full speed but are slow 
 | **Netters** (*Netzwerfer*) | Ranged 3, **poison** |
 | **Bosuns** (*Bootsleute*) | Tough and strong, **push** 2 hexes |
 
-Salt Order, so far four units of tier 1 and two single battles (*The Salt Line* against the League, *The Dry Ford* against the Deepfolk):
+Salt Order, tiers 1 and 2; tier 3 is still open. Two single battles: *The Salt Line* against the League, *The Dry Ford* against
+the Deepfolk:
 
-| Unit | Role |
+| Line | Role |
 |---|---|
-| **Pillars of Salt** (*Salzsäulen*) | Construct, front: tough, but acts last of all, **push** 1 hex |
-| **Line Drawers** (*Linienzieher*) | **Salt line** (barrier): keeps enemies out of 3 hexes for this round and the next, then reloads for 2 turns |
-| **Salt Slingers** (*Salzschleuderer*) | Ranged 3, **dry** shallows and silt into salt, reload for 1 turn |
-| **Bell Ringers** (*Glöckner*) | Support: **shield** before the blow, no healing, reload for 1 turn |
+| **Pillars of Salt** (*Salzsäulen*) → **Monoliths** (*Monolithen*) | Construct, front: tough, but acts last of all, **push** 1, then 2 hexes |
+| **Line Drawers** (*Linienzieher*) → **Ward Drawers** (*Bannzieher*) | Reach 2. **Salt line** (barrier): keeps enemies out of 3, then 5 hexes for this round and the next, reloads for 2 turns |
+| **Salt Slingers** (*Salzschleuderer*) → **Lye Casters** (*Laugenwerfer*) | Ranged 3, **dry** shallows and silt into salt, reload for 1 turn. Tier 2 also **poison** 4 for 2 turns |
+| **Bell Ringers** (*Glöckner*) → **Bell Wardens** (*Glockenhüter*) | Support: **shield** 9, then 13 before the blow, no healing, reload for 1 turn |
 
-Heroes: one from the beginning, another one for hire (450 gold, 1 pearl). Breath 4, every spell costs 2:
+Buildings: Salt Quarry (pillars, line drawers) → Hall of Statues (their tier 2); Drying House (slingers) → Chapter House (tier 2 of slingers
+and ringers); Belfry (ringers, healing).
+
+Heroes: one from the beginning, another one for hire (450 gold, 1 pearl; not yet for the Salt Order). Breath 4, every spell costs 2:
 
 | Hero | Strength | Spells |
 |---|---|---|
@@ -105,6 +109,7 @@ Heroes: one from the beginning, another one for hire (450 gold, 1 pearl). Breath
 | **Oracle** (*Orakel*), Deepfolk | Ranged, fast in water, fragile | **Surge** (*Flutwelle*): pushes 3 hexes. **Wellspring** (*Quell*): heals 16 |
 | **Lightkeeper** (*Leuchtturmwärterin*), League, for hire | Fast, sees far, shoots, fragile | **Signal Flare** (*Signalrakete*): 9 damage around a hex. **Seaman's Tonic** (*Seemannstrunk*): heals 12 |
 | **Kelp Warden** (*Tangwächter*), Deepfolk, for hire | Tough, stands in front | **Undertow** (*Sog*): pulls 2 hexes. **Ink Cloud** (*Tintenwolke*): poison 5 for 3 turns |
+| **Abbess** (*Äbtissin*), Salt Order | Walks behind the pillars, steady but slow | **The Great Line** (*Der Große Strich*): barrier of 5 hexes. **Salt in the Wound** (*Salz in die Wunde*): poison 5 for 3 turns |
 
 Skills (`stories/great-ebb/skills.ts`): per faction three paths of three steps. Squads of tier 1 become tier 2 with 150 experience, that is two or
 three won battles against the Drowned; tier 2 becomes tier 3 with 250.
@@ -169,7 +174,7 @@ Difficulty levels: *Flaute*, *Brise*, *Sturm*, *Orkan*.
   squads as clear silhouettes on tokens. It fits the theme, is drawn as SVG, stays legible on a phone and
   can be made without a big art team.
 - Units are figures like painted miniatures on a stand: `stories/great-ebb/look/figures/`. League: people with hats, tools and iron.
-  Deepfolk: fish, turtle, eels, mermaids, jellyfish. Tiers 2 and 3 are recognizable as the same line, with more on it.
+  Deepfolk: fish, turtle, eels, mermaids, jellyfish. Salt Order: monks in hoods with rakes, slings and bells, and statues of salt. Tiers 2 and 3 are recognizable as the same line, with more on it.
 - Colour is never the only signal: every faction also has a crest and a token shape.
 - Short, dry humour in event texts; the world itself is taken seriously.
 - Sound: wind, creaking wood, distant surf; music sparse.
