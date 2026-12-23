@@ -2,6 +2,7 @@
 // done yet. Belongs to the entry point, because view and ui do not know each other (ARCHITECTURE §4).
 import { createAutomatic } from "./automatic.ts";
 import { portraits, unitLooks } from "./battleLooks.ts";
+import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { battleGame } from "./core/battle/fromStory.ts";
@@ -10,6 +11,7 @@ import { isStanding } from "./core/battle/state.ts";
 import type { Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
+import { createHistory } from "./session/history.ts";
 import { localSession } from "./session/local.ts";
 import { workerAi } from "./session/workerAi.ts";
 import type { BattleDef, StoryPack } from "./story/types.ts";
@@ -28,6 +30,7 @@ import {
 import type { Info } from "./ui/battle/infoText.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { previewMarks } from "./ui/battle/preview.ts";
+import type { ReportEntry } from "./ui/battle/reportText.ts";
 import type { Opponent } from "./ui/battle/setupScreen.ts";
 import type { Frame } from "./view/beats.ts";
 import { createDirector } from "./view/director.ts";
@@ -90,6 +93,8 @@ export function openBattle(
   const letters = unitLetters(story);
   const looks = unitLooks(story, letters);
   let choice = NOTHING;
+  const history = createHistory(session.view());
+  let report: readonly ReportEntry[] | null = null;
   let draw = (_picture: BattlePicture) => {};
   let turn = (_steps: number) => {};
 
@@ -117,8 +122,19 @@ export function openBattle(
       // Nobody should have to press a button where there is nothing to decide
       const end = automatic.has(shown.viewer) ? null : onlyEnd(shown.legal);
       if (end) send(end);
+      if (shown.state.battle?.winner) lookBack();
     },
   });
+
+  const lookBack = () => {
+    const { state, viewer } = shown;
+    const side = state.battle?.sides.attacker === viewer ? "attacker" : "defender";
+    const turns = history.turns();
+    ai.report(turns, side).then((points) => {
+      report = reportEntries(story, state, turns, points, side);
+      choose(choice);
+    }, onError);
+  };
 
   const battleNow = () => {
     const { battle } = shown.state;
@@ -147,7 +163,7 @@ export function openBattle(
       preview: null,
       motion: null,
     };
-    if (battle.winner) return { info: { kind: "hint" }, picture };
+    if (battle.winner) return { info: { kind: "ended", report }, picture };
     if (automatic.has(shown.viewer))
       return { info: { kind: "automatic" }, picture: { ...picture, targets: [] } };
     if (advice) return { info: { kind: advice }, picture };
@@ -283,6 +299,7 @@ export function openBattle(
   return {
     element: screen.element,
     start() {
+      session.subscribe(history.add);
       session.subscribe(director.add);
       const board = showBattle({
         parent: screen.boardArea,

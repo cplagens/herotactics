@@ -526,6 +526,11 @@ select {
   font-size: 0.9rem;
 }
 
+.battle-report {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
 .battle-log {
   margin: 8px 0 0;
   padding: 8px 0 0;

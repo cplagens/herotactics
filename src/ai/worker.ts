@@ -1,18 +1,21 @@
 // The AI in a thread of its own, so that the interface never freezes (ARCHITECTURE §6). One worker for one game:
 // the rules come first, then one question at a time.
+import type { Side } from "../core/battle/state.ts";
 import type { Command } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
 import type { PlayerView } from "../core/visibility.ts";
+import { type PastTurn, reportOn, type TurningPoint } from "./battle/report.ts";
 import { adviseBattle, playBattle } from "./battle/skill.ts";
 
 export type AiRequest =
   | { readonly type: "rules"; readonly rules: Rules }
-  | { readonly type: "choose" | "advise"; readonly view: PlayerView };
+  | { readonly type: "choose" | "advise"; readonly view: PlayerView }
+  | { readonly type: "report"; readonly turns: readonly PastTurn[]; readonly side: Side };
 
 // This layer is compiled without the DOM library, so it names the little it needs
 declare const self: {
   onmessage: ((event: { readonly data: AiRequest }) => void) | null;
-  postMessage(answer: Command | readonly Command[]): void;
+  postMessage(answer: Command | readonly Command[] | readonly TurningPoint[]): void;
 };
 
 let rules: Rules | null = null;
@@ -24,6 +27,10 @@ self.onmessage = ({ data }) => {
     return;
   }
   if (!rules) throw new Error("The AI was asked without rules");
+  if (data.type === "report") {
+    self.postMessage(reportOn(rules, data.turns, data.side));
+    return;
+  }
   const answer = data.type === "advise" ? adviseBattle : playBattle;
   self.postMessage(answer(rules, data.view));
 };

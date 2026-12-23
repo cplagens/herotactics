@@ -73,9 +73,10 @@ goes on instead of the next one starting.
 - [x] Automatic: hand the own side to the AI during a battle and take it back (GD §6)
 - [x] Turns end by themselves once nothing is left to do; coloured hexes for moves, a bow for ranged squads
 - [x] Wait, defend, retreat (GD §6)
-- [ ] Battle report
+- [x] Battle report: up to three turning points, and what would have been better (GD §7)
+- [x] The AI leaves a hopeless battle: 8 instead of 11 rounds (GD §6)
 - [ ] 6 puzzle-like practice battles that double as a tutorial. Done: flanking, distance, holding a gap. Open: height and cover · push and pull off a cliff · order and area damage
-- [ ] Balance: win rates 45–55 % between the factions. Reached on average; open: 5–8 rounds (now 10–11), and the gap between dry and flooded ground
+- [ ] Balance: win rates 45–55 % between the factions. Reached on average (54 to 45 %), 8 rounds too; open: the gap between dry and flooded ground
 
 **Exit:** does the maintainer still want to play another one after 10 battles? Answer GD §10, question 1.
 

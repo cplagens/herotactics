@@ -11,10 +11,13 @@ import { describeField } from "../fieldPanel.ts";
 import { type Action, BASIC, sameAction } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
 import { unitName } from "./names.ts";
+import { type ReportEntry, reportText } from "./reportText.ts";
 import { abilityText, skillTexts, squadFacts } from "./squadText.ts";
 
 /** What the panel explains. `events`: what the chosen command would do. */
 export type Info =
+  /** The battle is over. Without a report the AI is still working on it. */
+  | { readonly kind: "ended"; readonly report: readonly ReportEntry[] | null }
   | { readonly kind: "hint" }
   /** Events are still being played. "Do it" then skips them. */
   | { readonly kind: "playing" }
@@ -39,7 +42,11 @@ export type Info =
 export function infoOf(story: StoryPack, battle: BattleState, action: Action, shown: Info): Node[] {
   if (battle.winner) {
     const side = storyText(story.texts, `faction.${battle.sides[battle.winner]}`);
-    return [el("p", {}, el("strong", {}, t("event.battleEnded", { side })))];
+    const report = shown.kind === "ended" ? shown.report : null;
+    return [
+      el("p", {}, el("strong", {}, t("report.ended", { side, round: battle.round }))),
+      ...(report ? reportText(story, report) : [el("p", { class: "muted" }, t("report.pending"))]),
+    ];
   }
   if (shown.kind === "preview") {
     const told = (events: readonly Foreseen[]) =>
