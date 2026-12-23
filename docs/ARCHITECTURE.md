@@ -393,6 +393,8 @@ commit. They exist so that growth is noticed and has a reason.
 | `npm run check` | 30 s, or agents stop running it |
 | One save, compressed | 300 KB |
 
+To measure on a phone: "Show readings" on the title screen (`platform/meter.ts`).
+
 ## 13. Tests
 
 | Level | What | When |

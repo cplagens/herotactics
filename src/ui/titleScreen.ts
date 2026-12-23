@@ -9,6 +9,9 @@ export type TitleOptions = {
   readonly stories: readonly StoryIndexEntry[];
   readonly onLanguage: (language: Language) => void;
   readonly onUpdate: () => void;
+  /** Whether readings lie over the screen. */
+  readonly meter: boolean;
+  readonly onMeter: (shown: boolean) => void;
 };
 
 export type TitleScreen = {
@@ -17,7 +20,7 @@ export type TitleScreen = {
   readonly showUpdate: () => void;
 };
 
-export function titleScreen({ stories, onLanguage, onUpdate }: TitleOptions): TitleScreen {
+export function titleScreen({ stories, onLanguage, onUpdate, meter, onMeter }: TitleOptions): TitleScreen {
   // Empty at first: a live region announces only what appears in it later
   const update = el("div", { class: "update", attrs: { role: "status" } });
   const cards = new Map(stories.map((story) => [story.id, storyCard(story)]));
@@ -33,6 +36,7 @@ export function titleScreen({ stories, onLanguage, onUpdate }: TitleOptions): Ti
     update,
     el("h2", {}, t("title.stories")),
     el("ul", { class: "stories" }, ...[...cards.values()].map((card) => el("li", {}, card.element))),
+    meterChoice(meter, onMeter),
   );
   return {
     element,
@@ -67,6 +71,14 @@ function storyCard({ id, name, intro, theme }: StoryIndexEntry) {
       offline.textContent = t("title.offline");
     },
   };
+}
+
+function meterChoice(shown: boolean, onMeter: (shown: boolean) => void): HTMLElement {
+  const box: HTMLInputElement = el("input", {
+    attrs: { type: "checkbox", checked: shown },
+    on: { change: () => onMeter(box.checked) },
+  });
+  return el("label", { class: "language muted" }, box, t("title.meter"));
 }
 
 function languageChoice(onLanguage: (language: Language) => void): HTMLElement {

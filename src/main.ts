@@ -3,6 +3,7 @@ import "./style.css";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
 import { forgetsSaves, offerFile } from "./platform/files.ts";
+import { startMeter } from "./platform/meter.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
 import { saves } from "./platform/saves.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
@@ -13,6 +14,7 @@ import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScree
 import { setVars } from "./ui/el.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
+import { meterPanel } from "./ui/meterPanel.ts";
 import { practiceScreen } from "./ui/practiceScreen.ts";
 import { battleFrom, isPractice, isSaves, saveFrom, saveHash, storyFrom, worldFrom } from "./ui/route.ts";
 import { type SaveEntry, type SavesNotice, savesScreen } from "./ui/savesScreen.ts";
@@ -54,7 +56,16 @@ function showTitle(entries: readonly StoryIndexEntry[]): void {
     // The list was rebuilt: keyboard users stay where they were
     app.querySelector("select")?.focus();
   };
-  const screen = titleScreen({ stories: entries, onLanguage, onUpdate: () => offline?.update() });
+  const screen = titleScreen({
+    stories: entries,
+    onLanguage,
+    onUpdate: () => offline?.update(),
+    meter: readSetting("meter") === "1",
+    onMeter(shown) {
+      writeSetting("meter", shown ? "1" : "0");
+      useMeter(shown);
+    },
+  });
   show(screen.element);
   title = { screen, entries };
   void showOfflineState();
@@ -243,9 +254,25 @@ function useLanguage(next: ReturnType<typeof language>): void {
   document.documentElement.lang = next;
 }
 
+let stopMeter = () => {};
+/** Outside of the screens, so that it stays while they change. */
+function useMeter(shown: boolean): void {
+  stopMeter();
+  stopMeter = () => {};
+  if (!shown) return;
+  const panel = meterPanel();
+  document.body.append(panel.element);
+  const stop = startMeter(panel.show);
+  stopMeter = () => {
+    stop();
+    panel.element.remove();
+  };
+}
+
 // Not in dev: stored files would hide every edit
 const offline: Offline | null = import.meta.env.PROD ? startOffline(() => void showOfflineState()) : null;
 
 useLanguage(chooseLanguage([readSetting("language"), ...navigator.languages]));
+useMeter(readSetting("meter") === "1");
 window.addEventListener("hashchange", () => void openAddress());
 void openAddress();

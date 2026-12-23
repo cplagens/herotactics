@@ -35,7 +35,13 @@ export function workerAi(rules: Rules): WorkerAi {
         new Promise<Answer>((resolve, reject) => {
           if (broken) return reject(broken);
           refuse = reject;
-          worker.onmessage = ({ data }: MessageEvent<Answer>) => resolve(data);
+          const start = performance.now();
+          worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+            // For the readings on the screen (platform/meter.ts), if they are switched on
+            performance.measure("ai", { start });
+            performance.clearMeasures("ai");
+            resolve(data);
+          };
           post(request);
         }),
     );

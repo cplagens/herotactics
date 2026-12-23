@@ -6,7 +6,7 @@ import type { GameState } from "../core/state.ts";
 
 /**
  * `running`: where the game stands, after every command. `day`: the morning of a person. `battle`: the last moment
- * before one, so that it can also be avoided.
+ * before one that a person begins, so that it can also be avoided.
  */
 export type Moment = "running" | "day" | "battle";
 
@@ -41,7 +41,8 @@ export function createRecorder(
       state = next;
       const { from, commands } = replay;
       replay = { from, commands: command ? [...commands, command] : commands.slice(0, -1) };
-      if (!before.state.battle && next.battle) onMoment("battle", before);
+      // Of others it would tell the player that they fight, and one could not avoid it by going back
+      if (!before.state.battle && next.battle && isTurnOfPerson(before.state)) onMoment("battle", before);
       if (isMorning(before.state, next)) {
         replay = { from: next, commands: [] };
         onMoment("day", now());
@@ -51,7 +52,11 @@ export function createRecorder(
   };
 }
 
-function isMorning({ world: before }: GameState, { world, controllers }: GameState): boolean {
-  if (!before || !world || controllers[world.turn] !== "human") return false;
+const isTurnOfPerson = ({ world, controllers }: GameState): boolean =>
+  world !== null && controllers[world.turn] === "human";
+
+function isMorning({ world: before }: GameState, state: GameState): boolean {
+  const { world } = state;
+  if (!before || !world || !isTurnOfPerson(state)) return false;
   return before.day !== world.day || before.turn !== world.turn;
 }

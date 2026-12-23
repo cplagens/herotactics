@@ -95,6 +95,7 @@ goes on instead of the next one starting.
 - [x] Neutral guards who hold places, with a reward
 - [x] Places to find with choices; module: neutral spawns (Ebb: wrecks after the tide, held by the Drowned)
 - [x] Saves: IndexedDB, 10 turns back, export and import, first migration test; `npm run replay`
+- [x] Readings in the game: frame rate, answers of the AI, storage (switch on the title screen)
 - [ ] Check frame rate and storage on a real iPhone and Android phone (§2 "Reconsider if")
 
 **Exit:** does the flood lead to interesting plans (GD §10, question 3)? Do saves survive a week on the iPhone?

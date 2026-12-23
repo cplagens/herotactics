@@ -62,3 +62,13 @@ test("the days of others are nothing to go back to", () => {
   recorder.step(act(theirs, end).state, end);
   assert.deepEqual(moments(), ["day", "running"]);
 });
+
+test("a battle that others begin is no moment to go back to", () => {
+  const initial = yard({ amber: "ai", violet: "human" });
+  const { recorder, moments } = record(initial);
+  const attack = go(initial, 0, 5);
+  const { state } = act(initial, attack);
+  assert.ok(state.battle);
+  recorder.step(state, attack);
+  assert.deepEqual(moments(), ["running"]);
+});
