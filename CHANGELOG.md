@@ -2,6 +2,17 @@
 
 What changes for players, newest version first.
 
+## 0.7.0 – 2026-12-23
+
+The world map: explore the dry sea bed, build up your city and fight for what lies there.
+
+- New: *The Three Fords*, a map of 40 × 30 hexes, for the Harbour League or the Deepfolk. Your hero walks as far as a day allows, and only what is near is in sight. A longer way takes several days.
+- Take markets, wrecks, springs and pearl banks: each one brings something every day and holds the land around it. Squads need fresh water, and without it they lose health.
+- Your city builds one thing at a time, and there is not room for everything: ten buildings, seven slots. Hire one squad a day. Whoever rests in the city heals.
+- The Drowned, the crews of the wrecks, guard the best places. Enter their hex to fight. Wounds stay after the battle. After a victory routed squads come back, after a defeat they are gone, and a routed hero is back after 5 days.
+- Whoever gives up a battle now raises a white flag.
+- Not there yet: rivals, the tide on the world map, experience, and saved games. Leaving or reloading the page ends the game.
+
 ## 0.6.0 – 2026-12-23
 
 Fewer buttons, shorter battles, and a look back at what decided them.
