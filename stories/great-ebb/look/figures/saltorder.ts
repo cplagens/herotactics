@@ -1,6 +1,21 @@
 // The Salt Order: monks in undyed wool with hoods, and the statues they wake. Everything they carry is white with salt.
 import type { FigureDef, Paint, PartDef } from "../../../../src/story/figure.ts";
-import { BONE, BRASS, ball, both, box, INK, IRON, LEATHER, limb, plate, SKIN, tube, WOOD } from "./build.ts";
+import {
+  BONE,
+  BRASS,
+  ball,
+  bone,
+  both,
+  box,
+  INK,
+  IRON,
+  LEATHER,
+  limb,
+  plate,
+  SKIN,
+  tube,
+  WOOD,
+} from "./build.ts";
 import { face, personBones, personClips, personParts, raise, swing, thrust } from "./person.ts";
 
 const SALT = "#fbf8f0";
@@ -323,6 +338,45 @@ const abbess: FigureDef = {
   clips: personClips({ strike: swing, cast: raise }, 14),
 };
 
+/** Everything the person has, so much higher. */
+const lifted = (bones: FigureDef["bones"], by: number): FigureDef["bones"] =>
+  Object.fromEntries(
+    Object.entries(bones).map(([name, def]) =>
+      def.parent === "root" ? [name, { ...def, at: [def.at[0], def.at[1], def.at[2] + by] }] : [name, def],
+    ),
+  );
+
+// Sits on a pillar with two short legs, which has got used to him
+const stylite: FigureDef = {
+  weapon: ["tool"],
+  bones: {
+    ...lifted(personBones({ right: [14, -70, 0], left: [-16, -30, 0] }), 13),
+    legL: bone([0, -3.6, 6], "root"),
+    legR: bone([0, 3.6, 6], "root"),
+  },
+  parts: [
+    ...both((side) => box(side > 0 ? "legR" : "legL", CRUST, [0.6, 0, -3], [3, 2.6, 3])),
+    tube("root", SALT, [0, 0, 5], [0, 0, 19], [6.4, 5.8]),
+    tube("root", CRUST, [0, 0, 19], [0, 0, 21.4], [7.4, 8.4], { front: 0.4 }),
+    tube("root", "faction", [0, 0, 9.6], [0, 0, 12], [6.5, 6.4], { front: 0.4 }),
+    ...both((side) => ball("root", INK, [5.6, side * 2.2, 15.6], [0.9, 1.1, 1.4], { bare: true, front: 2 })),
+    // Knees to both sides
+    ...both((side) => limb("body", WOOL, [0, side * 2, -1], [5, side * 6.4, -0.4], [3, 2.4])),
+    tube("body", WOOL, [0, 0, -2], [0, 0, 11], [7, 4.8]),
+    limb("body", "faction", [4.8, -4.6, 10], [6.4, 4.6, 0], 1.4, { front: 1.6 }),
+    ...both((side) => limb(side > 0 ? "armR" : "armL", WOOL, [0, 0, 0], [0.5, side * 1.5, -6.2], [2.7, 2.1])),
+    ...both((side) => ball(side > 0 ? "armR" : "armL", SKIN, [0.5, side * 1.5, -7.5], 2.3)),
+    ...face(),
+    // Hair and beard of many years
+    ball("head", SALT, [-1.6, 0, 8.4], [6.9, 7, 5.6], { front: 0.4 }),
+    limb("head", SALT, [4.4, 0, 2.4], [7, 0, -8], [3.8, 1], { front: 1.5 }),
+    limb("tool", LEATHER, [0, 0, 0], [1, 1.4, -10], 0.6),
+    limb("tool", LEATHER, [0, 0, 0], [1, -1.4, -10], 0.6),
+    ball("tool", SALT, [1, 0, -11.6], 3.4),
+  ],
+  clips: personClips({ strike: swing, shoot: sling, cast: raise }, 14),
+};
+
 export const saltorderFigures = {
   "unit.saltorder.pillar": pillar,
   "unit.saltorder.liner": liner,
@@ -333,4 +387,5 @@ export const saltorderFigures = {
   "unit.saltorder.brinecaster": brinecaster,
   "unit.saltorder.bellwarden": bellwarden,
   "hero.saltorder.abbess": abbess,
+  "hero.saltorder.stylite": stylite,
 };

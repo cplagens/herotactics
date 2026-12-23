@@ -101,7 +101,7 @@ the Deepfolk:
 Buildings: Salt Quarry (pillars, line drawers) → Hall of Statues (their tier 2); Drying House (slingers) → Chapter House (tier 2 of slingers
 and ringers); Belfry (ringers, healing).
 
-Heroes: one from the beginning, another one for hire (450 gold, 1 pearl; not yet for the Salt Order). Breath 4, every spell costs 2:
+Heroes: one from the beginning, another one for hire (450 gold, 1 pearl). Breath 4, every spell costs 2:
 
 | Hero | Strength | Spells |
 |---|---|---|
@@ -110,6 +110,7 @@ Heroes: one from the beginning, another one for hire (450 gold, 1 pearl; not yet
 | **Lightkeeper** (*Leuchtturmwärterin*), League, for hire | Fast, sees far, shoots, fragile | **Signal Flare** (*Signalrakete*): 9 damage around a hex. **Seaman's Tonic** (*Seemannstrunk*): heals 12 |
 | **Kelp Warden** (*Tangwächter*), Deepfolk, for hire | Tough, stands in front | **Undertow** (*Sog*): pulls 2 hexes. **Ink Cloud** (*Tintenwolke*): poison 5 for 3 turns |
 | **Abbess** (*Äbtissin*), Salt Order | Walks behind the pillars, steady but slow | **The Great Line** (*Der Große Strich*): barrier of 5 hexes. **Salt in the Wound** (*Salz in die Wunde*): poison 5 for 3 turns |
+| **Stylite** (*Säulenheiliger*), Salt Order, for hire | Shoots, sees far, fragile | **Banishment** (*Verbannung*): pushes 3 hexes. **Sermon from Above** (*Predigt von oben*): shield of 12 |
 
 Skills (`stories/great-ebb/skills.ts`): per faction three paths of three steps. Squads of tier 1 become tier 2 with 150 experience, that is two or
 three won battles against the Drowned; tier 2 becomes tier 3 with 250.
@@ -155,7 +156,11 @@ Second: **New Shores** (*Neue Ufer*, `maps/newShores.ts`), a recipe that draws a
 each about as many days from home for both sides, the free town and the strong guards in the middle. Who begins on which side is drawn too; the
 League always finds high ground around its city, the Deepfolk shallows.
 
-Buildings (`stories/great-ebb/buildings.ts`): ten per faction for seven slots, plus four extensions. Tier 1 needs only gold and salvage; tier 2 units and
+Third: **Three Banners** (*Drei Banner*, `maps/threeBanners.ts`), drawn as well, for League, Deepfolk and Salt Order in a triangle. Seven outposts for
+each instead of ten; one relic near each city and two in the middle, so the Tidal Heart always takes one from somebody. What both recipes
+share is in `maps/drawn.ts`.
+
+Buildings (`stories/great-ebb/buildings.ts`): ten per faction for seven slots, plus four extensions (Salt Order: none before tier 3). Tier 1 needs only gold and salvage; tier 2 units and
 their buildings cost a pearl each, so the way to them leads through a pearl bank (the Deepfolk can also grow a pearl garden).
 
 ### 4.3 Victory conditions

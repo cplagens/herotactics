@@ -574,7 +574,8 @@ function checkTexts(pack) {
   const problems = [];
   const lessons = pack.battles.filter(({ practice }) => practice).map(({ id }) => `battle.${id}.lesson`);
   // For the choice before a game
-  const sides = new Set(pack.worlds.flatMap(({ starts }) => starts.map(({ faction }) => faction)));
+  const maps = [...pack.worlds, ...pack.recipes];
+  const sides = new Set(maps.flatMap(({ starts }) => starts.map(({ faction }) => faction)));
   const intros = [...sides].map((id) => `faction.${id}.intro`);
   const required = [
     "story.name",
@@ -692,6 +693,11 @@ function checkFigures(pack) {
     ...pack.finds.map(({ id }) => `find.${id}`),
     ...pack.worlds.flatMap(({ starts, cities }) =>
       [...starts, ...cities].map(({ faction }) => `city.${faction}`),
+    ),
+    ...pack.recipes.flatMap(({ starts, near, middle }) =>
+      [...starts, ...[...near, ...middle].flatMap(({ city }) => city ?? [])].map(
+        ({ faction }) => `city.${faction}`,
+      ),
     ),
   ];
   for (const [key, { bones, parts, weapon = [], clips }] of Object.entries(pack.look.figures ?? {})) {

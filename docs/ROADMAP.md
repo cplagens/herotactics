@@ -133,15 +133,19 @@ First the second story, because errors in the pack format get more expensive wit
 Then the first story in full:
 
 - [x] Salt Order: salt lines (ability `barrier`), four units of tier 1, two single battles
-- [ ] Salt Order: figures, crest, balance against the Deepfolk (69 % on tier 1, goal 45–55), battles of 9–11 rounds (goal 5–8)
-- [ ] Salt Order: heroes with spells and skills, buildings, tiers 2 and 3, a start on a world map, AI weights
+- [x] Salt Order: figures, tier 2, two heroes with spells, skills, buildings, a start on the drawn map "Three Banners" for all three factions
+- [ ] Salt Order: tier 3 with forks and four extensions. Without it the Order falls behind after about day 20: out by day 50 in 5 of 12 games on Three
+  Banners (seeds 1–12), League 1, Deepfolk 2. Then measure again; most of these games also last longer than 50 days
+- [ ] Salt Order: battles against the Deepfolk and the League. Tier 1 with heroes (64 battles, seed 2000): 66 and 39 %, on dry ground 81 and 22 %, on flooded
+  50 and 56 %. No single value moved only one of them; belongs to the balance of dry against flooded. Battles take 9–11 rounds (goal 5–8)
+- [ ] Crests for all factions (Ebb §5): nothing in the engine draws one yet
 - [ ] Reefgrowth: units, buildings, growth, split and merge, AI weights
 - [x] Tier 3 with forks for the League and the Deepfolk (the other factions bring theirs along)
 - [x] Balance of the factions on the world map: 11 to 8 for the League with 13 open (32 games, seeds 1–32, 50 days); before the heroes for hire marched
   closer to each other it was 15 to 6. Measure again after every change of values
 - [x] Something to spend on later: tier 3 and a second hero for hire. AI games now end by day 33 (median) with 1000–5000 gold left
 - [x] Tribute, trade
-- [ ] Alliances: need a map with at least three factions
+- [ ] Alliances: there is a map with three factions now (Three Banners)
 - [x] Victory condition: ritual (Ebb: Tidal Heart)
 - [x] Map generator from a seed, with a fairness check of start positions
 - [x] Tune the four levels for world and battle. Each beats the one below. Whole games won: normal 11 to 0 against easy, hard 7 to 3 against normal (16 games each),

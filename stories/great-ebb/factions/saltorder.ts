@@ -1,6 +1,6 @@
 import type { FactionDef, HeroDef, SpellDef, UnitDef } from "../../../src/story/types.ts";
 
-// Monks who guard the dry sea bed against everyone. Tier 3 and a hero for hire are still to come.
+// Monks who guard the dry sea bed against everyone. Tier 3 is still to come.
 export const saltorder = {
   id: "saltorder",
   income: { gold: 50, salvage: 2, water: 4 },
@@ -129,6 +129,10 @@ export const saltorderSpells = [
   { id: "saltorder.greatline", use: "barrier", cost: 2, range: 4, spread: 2, rounds: 1 },
   // For the one who shoots across the line and whom nobody can reach
   { id: "saltorder.saltwound", use: "poison", cost: 2, range: 5, amount: 5, turns: 3 },
+  // Out over the line, and it stays shut behind them
+  { id: "saltorder.banish", use: "push", cost: 2, range: 4, distance: 3 },
+  // Reaches whoever holds the line, from far behind it
+  { id: "saltorder.sermon", use: "shield", cost: 2, range: 4, amount: 12 },
 ] satisfies SpellDef[];
 
 export const saltorderHeroes = [
@@ -146,5 +150,21 @@ export const saltorderHeroes = [
     march: 11,
     sight: 4,
     spells: ["saltorder.greatline", "saltorder.saltwound"],
+  },
+  // Has lived on top of a pillar for years and lets it carry him now: sees far, shoots, breaks easily
+  {
+    id: "saltorder.stylite",
+    faction: "saltorder",
+    cost: { gold: 450, pearls: 1 },
+    health: 26,
+    attack: 9,
+    armour: 1,
+    speed: 3,
+    initiative: 12,
+    range: 3,
+    power: 4,
+    march: 12,
+    sight: 6,
+    spells: ["saltorder.banish", "saltorder.sermon"],
   },
 ] satisfies HeroDef[];

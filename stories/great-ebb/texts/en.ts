@@ -23,6 +23,8 @@ export const en = {
     "People of the stranded ports: steady squads that hold any ground. Begins on high, dry ground.",
   "faction.deepfolk.intro":
     "They lived in the sea and want it back: fast in water, slow on dry ground. Begins in the shallows.",
+  "faction.saltorder.intro":
+    "Monks who guard the dry Bed against everyone: their salt lines decide where the fight takes place. Tough, but slow and exposed to shots from afar.",
   "unit.league.dockhand": "Dockhands",
   "unit.league.pikeman": "Pikemen",
   "unit.league.harpooner": "Harpooners",
@@ -71,6 +73,7 @@ export const en = {
   "hero.deepfolk.oracle": "Oracle",
   "hero.deepfolk.kelpwarden": "Kelp Warden",
   "hero.saltorder.abbess": "Abbess",
+  "hero.saltorder.stylite": "Stylite",
   "spell.league.chain": "Anchor Chain",
   "spell.league.breakwater": "Breakwater",
   "spell.league.flare": "Signal Flare",
@@ -81,6 +84,8 @@ export const en = {
   "spell.deepfolk.inkcloud": "Ink Cloud",
   "spell.saltorder.greatline": "The Great Line",
   "spell.saltorder.saltwound": "Salt in the Wound",
+  "spell.saltorder.banish": "Banishment",
+  "spell.saltorder.sermon": "Sermon from Above",
   "skill.league.caulked": "Well Caulked",
   "skill.league.regulars": "Old Hands",
   "skill.league.ironclad": "Ironclad",
@@ -118,6 +123,7 @@ export const en = {
   "map.narrows": "The Narrows",
   "world.three-fords": "The Three Fords",
   "world.new-shores": "New Shores",
+  "world.three-banners": "Three Banners",
   "module.terrainCycle": "Spring tide",
   "module.terrainCycle.begins": "The spring tide is here: all low ground lies under water.",
   "module.terrainCycle.ends": "The water falls. The Bed is dry again.",

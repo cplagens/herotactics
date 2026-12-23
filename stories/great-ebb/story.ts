@@ -13,6 +13,7 @@ import { theme } from "./look/theme.ts";
 import { newShores } from "./maps/newShores.ts";
 import { practiceMaps } from "./maps/practice.ts";
 import { shoals, shoalsFlooded } from "./maps/shoals.ts";
+import { threeBanners } from "./maps/threeBanners.ts";
 import { threeFords } from "./maps/threeFords.ts";
 import { modules } from "./modules.ts";
 import { outposts } from "./outposts.ts";
@@ -39,7 +40,7 @@ export default {
   finds,
   buildings,
   worlds: [threeFords],
-  recipes: [newShores],
+  recipes: [newShores, threeBanners],
   modules,
   texts: { en, de },
   look: { theme, assets, figures },

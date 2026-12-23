@@ -23,6 +23,8 @@ export const de = {
     "Leute aus den gestrandeten Häfen: zähe Trupps, die jeden Boden halten. Beginnt auf hohem, trockenem Boden.",
   "faction.deepfolk.intro":
     "Sie lebten im Meer und wollen es zurück: schnell im Wasser, langsam auf trockenem Grund. Beginnt im Flachwasser.",
+  "faction.saltorder.intro":
+    "Mönche, die den trockenen Grund gegen alle bewachen: Ihre Salzlinien bestimmen, wo gekämpft wird. Zäh, aber langsam und anfällig gegen Schützen.",
   "unit.league.dockhand": "Hafenarbeiter",
   "unit.league.pikeman": "Pikeniere",
   "unit.league.harpooner": "Harpuniere",
@@ -71,6 +73,7 @@ export const de = {
   "hero.deepfolk.oracle": "Orakel",
   "hero.deepfolk.kelpwarden": "Tangwächter",
   "hero.saltorder.abbess": "Äbtissin",
+  "hero.saltorder.stylite": "Säulenheiliger",
   "spell.league.chain": "Ankerkette",
   "spell.league.breakwater": "Wellenbrecher",
   "spell.league.flare": "Signalrakete",
@@ -81,6 +84,8 @@ export const de = {
   "spell.deepfolk.inkcloud": "Tintenwolke",
   "spell.saltorder.greatline": "Der Große Strich",
   "spell.saltorder.saltwound": "Salz in die Wunde",
+  "spell.saltorder.banish": "Verbannung",
+  "spell.saltorder.sermon": "Predigt von oben",
   "skill.league.caulked": "Gut kalfatert",
   "skill.league.regulars": "Stammmannschaft",
   "skill.league.ironclad": "Eisenbeschlag",
@@ -118,6 +123,7 @@ export const de = {
   "map.narrows": "Die Enge",
   "world.three-fords": "Die drei Furten",
   "world.new-shores": "Neue Ufer",
+  "world.three-banners": "Drei Banner",
   "module.terrainCycle": "Springflut",
   "module.terrainCycle.begins": "Die Springflut ist da: Alles tiefe Land steht unter Wasser.",
   "module.terrainCycle.ends": "Das Wasser fällt. Der Grund liegt wieder trocken.",

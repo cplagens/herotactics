@@ -87,6 +87,42 @@ const cityDeepfolk = place([
   ...flag([11, 14, 0], 23),
 ]);
 
+const SALT = "#fbf8f0";
+
+// An abbey between pans of salt, white on white
+const citySaltorder = place([
+  box("root", STONE, [0, 0, 1], [15, 19, 1], { front: -12 }),
+  // Pans in the sun, and what is raked together beside them
+  ...[-11, -3].map((y) => box("root", WATER, [10, y, 2.2], [3.6, 3.2, 0.3], { front: -4 })),
+  tube("root", SALT, [9, 6, 2], [9, 6, 8.4], [4.6, 0.3], { front: 2 }),
+  // Nave and apse
+  box("root", SALT, [-4, -6, 7], [4.6, 9, 5.4]),
+  plate(
+    "root",
+    "faction",
+    [
+      [1.4, -15.4, 12],
+      [1.4, 3.4, 12],
+      [-4, 3.4, 19],
+      [-4, -15.4, 19],
+    ],
+    { front: 2 },
+  ),
+  plate("root", "faction", [
+    [-9.4, -15.4, 12],
+    [-9.4, 3.4, 12],
+    [-4, 3.4, 19],
+    [-4, -15.4, 19],
+  ]),
+  ...[-12, -6, 0].map((y) => box("root", INK, [0.7, y, 7.4], [0.3, 1.1, 2.6], { front: 3, bare: true })),
+  // The bell tower
+  box("root", SALT, [-5, 9, 14], [4.4, 4.4, 13]),
+  box("root", INK, [-0.4, 9, 21.4], [0.3, 2.6, 3.4], { front: 3, bare: true }),
+  tube("root", BRASS, [0.4, 9, 19.6], [0.4, 9, 23], [2, 1.2], { front: 4 }),
+  tube("root", "faction", [-5, 9, 27], [-5, 9, 38], [6.6, 0.4], { front: 2 }),
+  ...flag([11, 14, 0], 24),
+]);
+
 const market = place([
   box("root", WOOD, [7, -9, 2.5], [3, 3, 2.5]),
   box("root", WOOD, [9, -2, 2], [2.4, 2.4, 2]),
@@ -253,6 +289,7 @@ const altar = place([
 export const placeFigures: Readonly<Record<string, FigureDef>> = {
   "city.league": cityLeague,
   "city.deepfolk": cityDeepfolk,
+  "city.saltorder": citySaltorder,
   "outpost.market": market,
   "outpost.wreck": wreck,
   "outpost.spring": spring,
