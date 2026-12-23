@@ -6,14 +6,14 @@ Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (
 ## Wo wir stehen
 
 - **Oberfläche:** `src/ui/` (HTML mit `el()`), Texte über `t()` in `src/i18n/`. `main.ts` wechselt die Bildschirme nach der Adresse: leer = Titelbild, `#story=<id>` = Karte. Farben: `themeVars()` setzt die CSS-Variablen, Karte: `src/view/`, Start in `game.ts`.
-- **Kampfregeln:** `apply()` und `legalCommands()` in `src/core/apply.ts`, Kampf in `src/core/battle/`: Reihenfolge, Bewegen, Angriff, Sieg. Testkämpfe baut `test/fixtures/battle.ts`. `great-ebb` hat noch keine Einheiten (`units: []`), nur `mini`.
+- **Kampfregeln:** `apply()` und `legalCommands()` in `src/core/apply.ts`, Kampf in `src/core/battle/`: Reihenfolge, Bewegen, Angriff, Sieg. Testkämpfe baut `test/fixtures/battle.ts`; benannte in `battles.ts` zeigt `npm run battle -- <name>` als Text, eigene Züge mit `--do`. `great-ebb` hat noch keine Einheiten (`units: []`), nur `mini`.
 - **Story-Pakete:** Typen und Laden in `src/story/`, Build in `scripts/lib/stories.mjs`, Prüfung `npm run stories` (Teil von `check`).
 - **Auslieferung:** `src/sw.js` + `src/platform/offline.ts`, Stempel in `scripts/lib/sw.mjs`, CSP in `vite.config.mjs`, Workflows in `.github/`.
 
 ## Nächste Aufgaben
 
-1. **`npm run battle`** (Phase 2): Kampf als ASCII-Text aus einer Fixture, mit Reihenfolge und Ereignissen; Zeile in `scripts/INDEX.md`.
-2. **Gelände im Kampf** (eigene Session): Höhe, Wasser, Deckung, Flanke, Kontrollzonen (GAME_DESIGN §6, `md-section` mit `"6."`); Ansatz: `damageOf` in `attack.ts`, `stepCost` in `move.ts`.
+1. **Gelände im Kampf** (eigene Session): Höhe, Wasser, Deckung, Flanke, Kontrollzonen (GAME_DESIGN §6, `md-section` mit `"6."`); Ansatz: `damageOf` in `attack.ts`, `stepCost` in `move.ts`.
+2. **Katalog der Fähigkeiten** (eigene Session, nach 1): Ziehen, Stoßen, Gelände ändern, Schild, Heilen, Gift (ARCHITECTURE §7.2).
 
 ## Wartet auf den Maintainer
 

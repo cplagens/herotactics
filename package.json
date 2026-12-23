@@ -25,6 +25,7 @@
     "icons": "node scripts/build/icons.mjs",
     "offline": "node scripts/build/check-offline.mjs",
     "shot": "node scripts/build/shot.mjs",
+    "battle": "node scripts/agent/battle-text.mjs",
     "test": "node --test \"test/**/*.test.{mjs,ts}\"",
     "check": "npm run types && npm run lint && npm run stories && npm test && npm run build && npm run size"
   },

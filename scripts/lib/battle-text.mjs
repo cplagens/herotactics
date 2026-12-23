@@ -1,0 +1,123 @@
+// Battles as text: board, order, events, and commands in a short form. For `npm run battle` and its tests.
+import { apply } from "../../src/core/apply.ts";
+import { turnQueue } from "../../src/core/battle/order.ts";
+import { findSquad, isStanding } from "../../src/core/battle/state.ts";
+import { fromOffset } from "../../src/core/hex.ts";
+import { unitDef } from "../../src/core/rules.ts";
+
+const CELL = 8;
+
+// Column and row as in the map of a story: the inverse of fromOffset
+const place = ({ q, r }) => `${q + Math.floor(r / 2)},${r}`;
+
+// Step of the active squad: "1,2" = move to column 1, row 2 · "d1" = attack d1 · "end" = end the turn
+export function readStep(battle, step) {
+  const squad = battle.active;
+  if (step === "end") return { type: "endTurn", squad };
+  const to = /^(\d+),(\d+)$/.exec(step);
+  if (to) return { type: "moveSquad", squad, to: fromOffset(Number(to[1]), Number(to[2])) };
+  if (findSquad(battle, step)) return { type: "attack", squad, target: step };
+  throw new Error(`cannot read step "${step}": use "column,row", a squad id or "end"`);
+}
+
+// Runs the steps, at most `turns` turns, and returns the last state and one line per event.
+export function runSteps(rules, start, steps, turns = Infinity) {
+  let state = start;
+  let ended = 0;
+  const lines = [];
+  for (const step of steps.split(/\s+/).filter(Boolean)) {
+    if (ended >= turns) break;
+    const { active } = state.battle;
+    const command = readStep(state.battle, step);
+    const result = apply(rules, state, command);
+    if (!result.ok) throw new Error(`${active} "${step}": ${result.reason}`);
+    if (command.type === "endTurn") lines.push(`${active} ends its turn`);
+    lines.push(...result.events.map(eventText));
+    state = result.state;
+    if (command.type !== "moveSquad") ended++;
+  }
+  return { state, lines };
+}
+
+export function eventText(event) {
+  switch (event.type) {
+    case "squadMoved":
+      return `${event.squad} moves ${event.path.map(place).join(" > ")}`;
+    case "squadHit": {
+      const verb = event.counter ? "strikes back at" : "hits";
+      return `${event.squad} ${verb} ${event.target}: -${event.damage}, ${event.health} left`;
+    }
+    case "squadRouted":
+      return `${event.squad} is routed`;
+    case "roundStarted":
+      return `== round ${event.round} ==`;
+    case "turnStarted":
+      return `-- ${event.squad}`;
+    case "battleEnded":
+      return `== ${event.winner} wins ==`;
+    default:
+      // A new event without a text here must still show up
+      return JSON.stringify(event);
+  }
+}
+
+// Order, board, legend and squads. Every second row is shifted by half a cell, as on the screen.
+export function battleText(rules, battle) {
+  const letters = terrainLetters(rules.terrain.map(({ id }) => id));
+  const standing = new Map(battle.squads.filter(isStanding).map((squad) => [place(squad.hex), squad]));
+  const rows = [];
+  let columns = 0;
+  for (const { hex, terrain, height } of Object.values(battle.board)) {
+    const [column, row] = place(hex).split(",").map(Number);
+    const squad = standing.get(place(hex));
+    const mark = squad && squad.id === battle.active && !battle.winner ? "*" : ":";
+    rows[row] ??= [];
+    rows[row][column] = `${letters.get(terrain)}${height}${squad ? mark + squad.id : ""}`;
+    columns = Math.max(columns, column + 1);
+  }
+  const cells = (list) => Array.from(list, (cell) => (cell ?? "").padEnd(CELL)).join("");
+  const board = Array.from(rows, (row = [], index) => {
+    const shift = index % 2 ? " ".repeat(CELL / 2) : "";
+    return `${String(index).padStart(2)}  ${shift}${cells(row)}`;
+  });
+
+  const { current, next } = turnQueue(rules, battle);
+  const ids = (squads) => squads.map(({ id }) => id).join(" ");
+  const order = battle.winner ? `${battle.winner} has won` : `order ${ids(current)} | next ${ids(next)}`;
+  return [
+    `round ${battle.round}, ${order}`,
+    `    ${cells(Array.from({ length: columns }, (_, column) => String(column)))}`,
+    ...board,
+    `    ${[...letters].map(([id, letter]) => `${letter} ${id}`).join(", ")}; digit = height, * = active`,
+    ...battle.squads.map((squad) => squadText(rules, battle, squad)),
+  ]
+    .map((line) => line.trimEnd())
+    .join("\n");
+}
+
+function squadText(rules, battle, squad) {
+  const { health } = unitDef(rules, squad.unit);
+  const notes = isStanding(squad)
+    ? [
+        `at ${place(squad.hex)}`,
+        squad.id === battle.active && battle.moved && "moved",
+        squad.acted && "acted",
+        squad.countered && "countered",
+      ]
+    : ["routed"];
+  const parts = [squad.id, squad.unit, battle.sides[squad.side], `${squad.health}/${health}`];
+  return `${parts.join(" ")} ${notes.filter(Boolean).join(", ")}`;
+}
+
+// First letter of the id that is still free, so that two terrains never look the same
+function terrainLetters(ids) {
+  const letters = new Map();
+  const used = new Set();
+  for (const id of ids) {
+    const letter =
+      [...id, ...id.toUpperCase(), ..."?!$%&+=~"].find((c) => /\S/.test(c) && !used.has(c)) ?? "?";
+    used.add(letter);
+    letters.set(id, letter);
+  }
+  return letters;
+}
