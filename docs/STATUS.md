@@ -18,7 +18,6 @@ Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (
 ## Wartet auf den Maintainer
 
 - Abnahme Phase 1 (ROADMAP, „Exit“): läuft v0.1.0 offline auf dem Mac und einem Handy?
-- Drei Kampfregeln bestätigen (GAME_DESIGN 6.): Aktion beendet den Zug, Gegenschlag nur aus dem Nachbarfeld, bei Gleichstand Angreifer zuerst.
 - Thema der zweiten Story (ARCHITECTURE §16), nötig in Phase 5.
 
 ## Hinweise
