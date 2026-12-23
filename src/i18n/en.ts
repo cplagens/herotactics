@@ -50,6 +50,8 @@ export const en = {
   "battle.playing": "Tap the board to skip.",
   "battle.waiting": "The other side is thinking …",
   "battle.skip": "Skip",
+  "battle.automatic": "Auto",
+  "battle.automaticOn": "The AI plays your side. Tap “Auto” to take over again.",
   "battle.speed": "Animations: {speed}",
   "battle.speed.0": "» off",
   "battle.speed.1": "» 1×",

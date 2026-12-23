@@ -1,5 +1,6 @@
 // A battle on the screen: connects session, battlefield and panel, and keeps what the player has chosen but not
 // done yet. Belongs to the entry point, because view and ui do not know each other (ARCHITECTURE §4).
+import { createAutomatic } from "./automatic.ts";
 import { portraits, unitLooks } from "./battleLooks.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { battleGame } from "./core/battle/fromStory.ts";
@@ -107,7 +108,9 @@ export function openBattle(
       frame = null;
       if (update.undone) screen.tellUndone();
       screen.update(shown);
+      screen.setAutomatic(automatic.has(shown.viewer));
       choose(NOTHING);
+      automatic.go();
     },
   });
 
@@ -138,6 +141,8 @@ export function openBattle(
       motion: null,
     };
     if (battle.winner) return { info: { kind: "hint" }, picture };
+    if (automatic.has(shown.viewer))
+      return { info: { kind: "automatic" }, picture: { ...picture, targets: [] } };
     if (advice) return { info: { kind: advice }, picture };
     if (!hex) return { info: { kind: shown.active === shown.viewer ? "hint" : "waiting" }, picture };
     if (!command) {
@@ -184,12 +189,22 @@ export function openBattle(
     choose({ ...NOTHING, action: actionOf(command), hex, command, followUp });
   };
 
-  /** While something is played, any input only skips it: what it was meant for may be gone by then. */
+  /**
+   * While something is played, any input only skips it: what it was meant for may be gone by then. While the AI plays
+   * for this person, there is nothing else to do either.
+   */
   const skipped = () => {
-    if (!director.playing()) return false;
+    if (!director.playing()) return automatic.has(shown.viewer);
     director.skip();
     return true;
   };
+
+  const automatic = createAutomatic({
+    choose: ai.choose,
+    shown: () => (director.playing() ? null : shown),
+    send,
+    onError,
+  });
 
   const screen = battleScreen(story, def, letters, portraits(story, def, looks), speed, {
     onAction(action) {
@@ -235,6 +250,15 @@ export function openBattle(
       if (command) send(command);
     },
     onAgain,
+    onAutomatic() {
+      const { viewer } = shown;
+      automatic.toggle(viewer);
+      screen.setAutomatic(automatic.has(viewer));
+      // An animation goes on, and what follows it looks at the change by itself
+      if (director.playing()) return;
+      choose(NOTHING);
+      automatic.go();
+    },
     onSpeed(next) {
       writeSetting("speed", String(next));
       speed = next;
@@ -260,7 +284,7 @@ export function openBattle(
           else pick(hex, false);
         },
         onPoint(hex) {
-          if (director.playing()) return;
+          if (director.playing() || automatic.has(shown.viewer)) return;
           if (hex) pick(hex, true);
           else if (choice.passing) choose({ ...NOTHING, action: choice.action });
         },

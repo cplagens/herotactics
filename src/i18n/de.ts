@@ -51,6 +51,8 @@ export const de = {
   "battle.playing": "Tippe auf das Brett zum Überspringen.",
   "battle.waiting": "Die andere Seite überlegt …",
   "battle.skip": "Überspringen",
+  "battle.automatic": "Auto",
+  "battle.automaticOn": "Die KI führt deine Seite. Mit „Auto“ übernimmst du wieder.",
   "battle.speed": "Animationen: {speed}",
   "battle.speed.0": "» aus",
   "battle.speed.1": "» 1×",

@@ -375,13 +375,13 @@ select {
   flex-shrink: 0;
 }
 
-/* The order bar in between takes what is left */
 .battle-header > button {
   min-width: 4.5em;
-  margin-left: auto;
 }
 
+/* Takes what the buttons leave, also when it is empty after the battle */
 .order-bar {
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -390,6 +390,22 @@ select {
   padding: 4px;
   overflow-x: auto;
   list-style: none;
+}
+
+/* Upright phones: too little is left between the buttons, so the order gets a row of its own */
+@media (max-width: 600px) {
+  .battle-header {
+    flex-wrap: wrap;
+  }
+
+  .battle-header > .button:first-child {
+    margin-right: auto;
+  }
+
+  .order-bar {
+    flex-basis: 100%;
+    order: 1;
+  }
 }
 
 .order-round {

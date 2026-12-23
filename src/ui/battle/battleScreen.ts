@@ -29,6 +29,8 @@ export type BattleHandlers = {
   readonly onEndTurn: () => void;
   readonly onAgain: () => void;
   readonly onSpeed: (speed: Speed) => void;
+  /** The AI shall take over the own side, or give it back. */
+  readonly onAutomatic: () => void;
   readonly onTurn: (by: Turn) => void;
 };
 
@@ -41,6 +43,8 @@ export type Info =
   | { readonly kind: "hint" }
   /** Events are still being played. "Do it" then skips them. */
   | { readonly kind: "playing" }
+  /** The AI plays for the viewer. */
+  | { readonly kind: "automatic" }
   /** Someone else is thinking about their turn. */
   | { readonly kind: "waiting" }
   | {
@@ -63,6 +67,7 @@ export type BattleScreen = {
   readonly tell: (battle: BattleState, events: readonly GameEvent[]) => void;
   /** The last command was taken back. */
   readonly tellUndone: () => void;
+  readonly setAutomatic: (on: boolean) => void;
   /** Something else was chosen, the game is the same. */
   readonly choose: (action: Action, info: Info) => void;
 };
@@ -99,6 +104,8 @@ export function battleScreen(
     drawPace();
     handlers.onSpeed(speed);
   });
+  const automatic = button(t("battle.automatic"), handlers.onAutomatic);
+  automatic.setAttribute("aria-pressed", "false");
   const drawPace = () => {
     const text = t(`battle.speed.${speed}`);
     const name = t("battle.speed", { speed: text });
@@ -118,6 +125,7 @@ export function battleScreen(
       backLink(story, def),
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `battle.${def.id}`)),
       order.element,
+      automatic,
       pace,
     ),
     el("div", { class: "board-frame" }, boardArea, turnButtons(handlers.onTurn)),
@@ -180,6 +188,7 @@ export function battleScreen(
       const reason = shown.refusal ? [el("p", {}, t(`reason.${shown.refusal}`))] : [];
       return [...reason, ...hexInfo(story, battle, shown.hex)];
     }
+    if (shown.kind === "automatic") return [el("p", { class: "muted" }, t("battle.automaticOn"))];
     if (shown.kind === "playing") return [el("p", { class: "muted" }, t("battle.playing"))];
     if (shown.kind === "advising") return [el("p", { class: "muted" }, t("battle.advising"))];
     if (shown.kind === "adviseEnd") return [el("p", {}, el("strong", {}, t("battle.adviseEnd")))];
@@ -215,6 +224,7 @@ export function battleScreen(
     },
     // A line of its own instead of removing one: a screen reader announces only what is added
     tellUndone: () => addLine(t("battle.undone")),
+    setAutomatic: (on) => automatic.setAttribute("aria-pressed", String(on)),
     choose(action, shown) {
       const battle = view?.state.battle;
       if (!view || !battle) return;
@@ -226,11 +236,12 @@ export function battleScreen(
       // One button for both: the focus stays, and Enter skips what Enter has started
       confirm.textContent = t(playing ? "battle.skip" : "battle.confirm");
       confirm.setAttribute("aria-disabled", String(!playing && shown.kind !== "preview"));
-      next.setAttribute("aria-disabled", String(playing || commandsOf(action, view.legal).length === 0));
-      const idle = playing || shown.kind === "advising" || view.legal.length === 0;
+      const busy = playing || shown.kind === "automatic";
+      next.setAttribute("aria-disabled", String(busy || commandsOf(action, view.legal).length === 0));
+      const idle = busy || shown.kind === "advising" || view.legal.length === 0;
       advise.setAttribute("aria-disabled", String(idle));
-      undo.setAttribute("aria-disabled", String(playing || !view.canUndo));
-      end.setAttribute("aria-disabled", String(playing || view.legal.length === 0));
+      undo.setAttribute("aria-disabled", String(busy || !view.canUndo));
+      end.setAttribute("aria-disabled", String(busy || view.legal.length === 0));
       info.replaceChildren(...infoOf(battle, action, shown));
     },
   };
