@@ -134,7 +134,7 @@ Then the first story in full:
 
 - [ ] Salt Order: units, buildings, salt lines, AI weights
 - [ ] Reefgrowth: units, buildings, growth, split and merge, AI weights
-- [ ] Tier 3 with forks for all factions
+- [x] Tier 3 with forks for the League and the Deepfolk (the other factions bring theirs along)
 - [ ] Balance of the factions on the world map: 18 to 2 for the Deepfolk in 24 games before the city watch (D35), 3 to 2 with 3 open (seeds 21–28, 50 days)
   with watch, surrender and ritual. Too few games for a verdict: measure more seeds
 - [ ] Something to spend on later: from about day 20 slots and army are full, and 3000 gold lie idle by day 30 (tier 3, second hero, repairs?)
@@ -143,7 +143,7 @@ Then the first story in full:
 - [x] Victory condition: ritual (Ebb: Tidal Heart)
 - [ ] Map generator from a seed, with a fairness check of start positions
 - [ ] Tune the four levels for world and battle, each on its own and mixed
-- [ ] Final artwork for Ebb (Ebb §5; figures for tiers 1 and 2 are done), `docs/ASSETS.md`
+- [ ] Final artwork for Ebb (Ebb §5; figures for all three tiers of the first two factions are done), `docs/ASSETS.md`
 - [ ] Sound and music
 - [ ] Full keyboard control, contrast, reduced motion (§11)
 

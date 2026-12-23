@@ -9,7 +9,7 @@ export const deepfolk = {
 const swimmer = { salt: 2, sand: 2, silt: 1, shallows: 1 };
 const floodable = ["salt", "sand", "silt"];
 
-// Each line: tier 1, then tier 2. Values are first guesses until `npm run sim` can measure them.
+// Each line: tier 1, then tier 2; tier 3 at the end. Values are first guesses until `npm run sim` can measure them.
 export const deepfolkUnits = [
   // Strike now, or prepare for what is coming?
   {
@@ -37,6 +37,7 @@ export const deepfolkUnits = [
     range: 1,
     cost: { gold: 110, pearls: 1 },
     upkeep: { water: 2 },
+    evolves: { to: ["deepfolk.reefwall", "deepfolk.breaker"], experience: 250 },
     abilities: [{ use: "shield", range: 1, amount: 8 }],
   },
   // Its speed is its ability: whom to flank, and how to get away again?
@@ -64,6 +65,7 @@ export const deepfolkUnits = [
     range: 1,
     cost: { gold: 120, pearls: 1 },
     upkeep: { water: 2 },
+    evolves: { to: ["deepfolk.stormcoil", "deepfolk.huntingeel"], experience: 250 },
     abilities: [{ use: "push", distance: 1 }],
   },
   // A road for the others now, or an enemy out of its position?
@@ -95,6 +97,7 @@ export const deepfolkUnits = [
     range: 2,
     cost: { gold: 120, pearls: 1 },
     upkeep: { water: 2 },
+    evolves: { to: ["deepfolk.maelstrom", "deepfolk.lullaby"], experience: 250 },
     abilities: [
       { use: "push", distance: 2 },
       { use: "changeTerrain", range: 4, from: floodable, to: "shallows" },
@@ -126,7 +129,133 @@ export const deepfolkUnits = [
     range: 1,
     cost: { gold: 120, pearls: 1 },
     upkeep: { water: 2 },
+    evolves: { to: ["deepfolk.veil", "deepfolk.bloom"], experience: 250 },
     abilities: [{ use: "poison", range: 2, amount: 4, turns: 3 }],
+  },
+  // Tier 3: each line forks, and the city decides where to (`extends` in buildings.ts)
+  // A wall for the others, or a shove out of the gap?
+  {
+    id: "deepfolk.reefwall",
+    health: 56,
+    attack: 12,
+    armour: 6,
+    speed: 4,
+    moveCosts: swimmer,
+    initiative: 7,
+    range: 1,
+    cost: { gold: 230, pearls: 2 },
+    upkeep: { water: 3 },
+    abilities: [
+      { use: "shield", range: 1, amount: 12 },
+      { use: "push", distance: 1 },
+    ],
+  },
+  // Opens any line, best along a cliff
+  {
+    id: "deepfolk.breaker",
+    health: 46,
+    attack: 17,
+    armour: 4,
+    speed: 5,
+    moveCosts: swimmer,
+    initiative: 10,
+    range: 1,
+    cost: { gold: 230, pearls: 2 },
+    upkeep: { water: 3 },
+    abilities: [{ use: "push", distance: 3 }],
+  },
+  // Into the middle of them, or a single bite and away?
+  {
+    id: "deepfolk.stormcoil",
+    health: 36,
+    attack: 14,
+    armour: 2,
+    speed: 6,
+    moveCosts: swimmer,
+    initiative: 14,
+    range: 1,
+    cost: { gold: 250, pearls: 2 },
+    upkeep: { water: 3 },
+    abilities: [{ use: "blast", range: 2, radius: 1, attack: 10, reload: 1 }],
+  },
+  // Nobody at the back is safe from it, and it is safe from nobody there
+  {
+    id: "deepfolk.huntingeel",
+    health: 36,
+    attack: 18,
+    armour: 1,
+    speed: 7,
+    moveCosts: swimmer,
+    initiative: 16,
+    range: 1,
+    cost: { gold: 250, pearls: 2 },
+    upkeep: { water: 3 },
+    abilities: [{ use: "push", distance: 1 }],
+  },
+  // Whom to drag into the water it has just called?
+  {
+    id: "deepfolk.maelstrom",
+    health: 36,
+    attack: 12,
+    armour: 1,
+    speed: 4,
+    moveCosts: swimmer,
+    initiative: 12,
+    range: 2,
+    cost: { gold: 250, pearls: 2 },
+    upkeep: { water: 3 },
+    abilities: [
+      { use: "pull", range: 4, distance: 2 },
+      { use: "changeTerrain", range: 4, from: floodable, to: "shallows" },
+    ],
+  },
+  // Mend a friend from afar, or keep an enemy away from them?
+  {
+    id: "deepfolk.lullaby",
+    health: 36,
+    attack: 11,
+    armour: 2,
+    speed: 4,
+    moveCosts: swimmer,
+    initiative: 11,
+    range: 2,
+    cost: { gold: 250, pearls: 2 },
+    upkeep: { water: 3 },
+    abilities: [
+      { use: "heal", range: 3, amount: 12 },
+      { use: "push", distance: 2 },
+    ],
+  },
+  // Hide a friend, or wear an enemy down?
+  {
+    id: "deepfolk.veil",
+    health: 48,
+    attack: 10,
+    armour: 1,
+    speed: 4,
+    moveCosts: swimmer,
+    initiative: 8,
+    range: 1,
+    cost: { gold: 240, pearls: 2 },
+    upkeep: { water: 3 },
+    abilities: [
+      { use: "shield", range: 2, amount: 10 },
+      { use: "poison", range: 2, amount: 4, turns: 3 },
+    ],
+  },
+  // Whom to poison first, now that it reaches them all?
+  {
+    id: "deepfolk.bloom",
+    health: 44,
+    attack: 11,
+    armour: 0,
+    speed: 4,
+    moveCosts: swimmer,
+    initiative: 8,
+    range: 1,
+    cost: { gold: 240, pearls: 2 },
+    upkeep: { water: 3 },
+    abilities: [{ use: "poison", range: 3, amount: 6, turns: 3 }],
   },
 ] satisfies UnitDef[];
 

@@ -131,7 +131,8 @@ the site, so not everything fits everywhere). Three branches: **economy**, **mil
 buildings. A building is paid at once, stands after some mornings and fills its slot for good. Buildings bring income, offer units,
 heal, see further or speed heroes up. **Hiring:** one squad per city and day; it joins the hero in the city, who leads at most six.
 Squads can be dismissed anywhere. **Rest:** whoever wakes up in an own city gets back 34 % of their full health.
-The buildings also decide which form a squad can evolve into (as in Disciples).
+The buildings also decide which form a squad can evolve into (as in Disciples). **Extensions** (`extends`) grow out of a building, need no slot
+and add no militia. Each building can have only one of its extensions: that is how a city decides on one side of the forks at tier 3.
 
 **Taking a city:** entering its hex means attacking whoever defends it: a hero who stands there, and always the **militia**, one squad for each
 building that offers units, plus one (its first unit, or the one the building names as its watch); a city without such a building still has that one. It costs nothing, takes no orders, is gone after the battle and stands there again for the next one. So nobody loses a

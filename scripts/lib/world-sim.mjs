@@ -3,6 +3,7 @@ import { playBattle } from "../../src/ai/battle/skill.ts";
 import { planWorld } from "../../src/ai/strategy/play.ts";
 import { activeFaction, apply } from "../../src/core/apply.ts";
 import { toOffset } from "../../src/core/hex.ts";
+import { unitDef } from "../../src/core/rules.ts";
 import { viewFor } from "../../src/core/visibility.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
 import { mightOf } from "../../src/core/world/might.ts";
@@ -56,6 +57,8 @@ function told({ type, ...values }, events) {
 
 // How each faction does, in few numbers
 function standing(rules, world) {
+  const evolved = new Set(rules.units.flatMap(({ evolves }) => evolves?.to ?? []));
+  const money = rules.resources.find(({ role }) => role === "money").id;
   return world.factions.map((faction) => {
     const heroes = world.heroes.filter((hero) => hero.faction === faction);
     return {
@@ -66,6 +69,11 @@ function standing(rules, world) {
         .reduce((sum, city) => sum + city.buildings.length, 0),
       outposts: world.outposts.filter(({ owner }) => owner === faction).length,
       squads: heroes.reduce((sum, hero) => sum + hero.squads.length, 0),
+      // Of those that cannot get any better
+      best: heroes
+        .flatMap(({ squads }) => squads)
+        .filter(({ unit }) => evolved.has(unit) && !unitDef(rules, unit).evolves).length,
+      money: world.purses[faction]?.[money] ?? 0,
       might: heroes.reduce((sum, hero) => sum + mightOf(rules, [hero, ...hero.squads]), 0),
       explored: world.explored[faction].length,
     };
@@ -75,7 +83,7 @@ function standing(rules, world) {
 export function worldText(results, { seed }) {
   const lines = results.flatMap((result) => result.lines);
   const cell = (value, width) => String(value).padStart(width);
-  lines.push("seed  day  battles  faction     cities builds outposts squads  might explored");
+  lines.push("seed  day  battles  faction     cities builds outposts squads best  money  might explored");
   for (const [index, { day, battles, factions, winner }] of results.entries()) {
     for (const one of factions) {
       const numbers = [
@@ -83,6 +91,8 @@ export function worldText(results, { seed }) {
         cell(one.buildings, 7),
         cell(one.outposts, 9),
         cell(one.squads, 7),
+        cell(one.best, 5),
+        cell(one.money, 7),
       ];
       lines.push(
         `${cell(seed + index, 4)} ${cell(day, 4)} ${cell(`${battles.won}:${battles.lost}`, 8)}  ` +

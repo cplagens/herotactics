@@ -73,6 +73,40 @@ const league = [
     needs: "league.lighthouse",
     march: 2,
   },
+  // Tier 3. Hold the line and shoot from behind it, or fetch them and board? One city cannot do both
+  {
+    id: "league.seawall",
+    branch: "military",
+    cost: { gold: 260, salvage: 24, pearls: 2 },
+    days: 4,
+    extends: "league.drillyard",
+    recruits: ["league.wavebreaker", "league.hunter"],
+  },
+  {
+    id: "league.boardingdock",
+    branch: "military",
+    cost: { gold: 260, salvage: 24, pearls: 2 },
+    days: 4,
+    extends: "league.drillyard",
+    recruits: ["league.boarder", "league.chainthrower"],
+  },
+  // Slow and far, or close and steady?
+  {
+    id: "league.siegeworks",
+    branch: "military",
+    cost: { gold: 260, salvage: 24, pearls: 2 },
+    days: 4,
+    extends: "league.foundry",
+    recruits: ["league.mortar", "league.surgeon"],
+  },
+  {
+    id: "league.gundeck",
+    branch: "military",
+    cost: { gold: 260, salvage: 24, pearls: 2 },
+    days: 4,
+    extends: "league.foundry",
+    recruits: ["league.broadside", "league.quartermaster"],
+  },
 ] as const;
 
 const deepfolk = [
@@ -144,6 +178,40 @@ const deepfolk = [
     days: 3,
     needs: "deepfolk.glowcoral",
     march: 2,
+  },
+  // Tier 3. Stand in the middle of them, or hunt those behind?
+  {
+    id: "deepfolk.coralbastion",
+    branch: "military",
+    cost: { gold: 260, salvage: 24, pearls: 2 },
+    days: 4,
+    extends: "deepfolk.shellforge",
+    recruits: ["deepfolk.reefwall", "deepfolk.stormcoil"],
+  },
+  {
+    id: "deepfolk.huntinggrounds",
+    branch: "military",
+    cost: { gold: 260, salvage: 24, pearls: 2 },
+    days: 4,
+    extends: "deepfolk.shellforge",
+    recruits: ["deepfolk.breaker", "deepfolk.huntingeel"],
+  },
+  // Wear them down, or outlast them?
+  {
+    id: "deepfolk.vortex",
+    branch: "military",
+    cost: { gold: 260, salvage: 24, pearls: 2 },
+    days: 4,
+    extends: "deepfolk.tidehall",
+    recruits: ["deepfolk.maelstrom", "deepfolk.bloom"],
+  },
+  {
+    id: "deepfolk.stillwater",
+    branch: "military",
+    cost: { gold: 260, salvage: 24, pearls: 2 },
+    days: 4,
+    extends: "deepfolk.tidehall",
+    recruits: ["deepfolk.lullaby", "deepfolk.veil"],
   },
 ] as const;
 

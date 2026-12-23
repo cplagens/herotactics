@@ -71,6 +71,15 @@ Unit lines of the first two factions (tier 1 → 2 → 3a / 3b):
 | Gunner → Cannoneer → Mortar / Broadside | Area, needs reloading | Singer → Tidecaller → Maelstrom / Lullaby | **Pushes**, floods hexes |
 | Ship's Doctor → Barber → Surgeon / Quartermaster | Support | Jellyfish → Drifter → Veil / Bloom | Poison, blocks space |
 
+Tier 3 comes from four extensions per faction, two for each building of tier 2, and a city can have only one of each two:
+
+| Building | Extension | Offers |
+|---|---|---|
+| Drill Yard | **Sea Wall** or **Boarding Dock** | Wavebreaker + Deep Hunter, or Boarder + Chain Thrower |
+| Gun Foundry | **Siege Works** or **Gun Deck** | Mortar + Surgeon, or Broadside + Quartermaster |
+| Shell Forge | **Coral Bastion** or **Hunting Grounds** | Reef Wall + Lightning Coil, or Breaker + Hunting Eel |
+| Tide Hall | **Vortex** or **Still Water** | Maelstrom + Bloom, or Lullaby + Veil |
+
 The Drowned, neutral, wade through silt and shallows at full speed but are slow everywhere:
 
 | Unit | Role |
@@ -87,7 +96,7 @@ Heroes, so far one each. Breath 4, every spell costs 2:
 | **Oracle** (*Orakel*), Deepfolk | Ranged, fast in water, fragile | **Surge** (*Flutwelle*): pushes 3 hexes. **Wellspring** (*Quell*): heals 16 |
 
 Skills (`stories/great-ebb/skills.ts`): per faction three paths of three steps. Squads of tier 1 become tier 2 with 150 experience, that is two or
-three won battles against the Drowned.
+three won battles against the Drowned; tier 2 becomes tier 3 with 250.
 
 ## 4. World rules and resources
 
@@ -126,7 +135,7 @@ First world map: **The Three Fords** (`maps/threeFords.ts`). A trench splits it 
 low and wet in the east (Deepfolk), about five days from city to city. In the north, as far from both, lies a **free town** that the
 Drowned hold; they and the three guards of the middle fords keep up with whoever comes (GAME_DESIGN §4.2). Outposts: market, wreck, spring, pearl bank.
 
-Buildings (`stories/great-ebb/buildings.ts`): ten per faction for seven slots. Tier 1 needs only gold and salvage; tier 2 units and
+Buildings (`stories/great-ebb/buildings.ts`): ten per faction for seven slots, plus four extensions. Tier 1 needs only gold and salvage; tier 2 units and
 their buildings cost a pearl each, so the way to them leads through a pearl bank (the Deepfolk can also grow a pearl garden).
 
 ### 4.3 Victory conditions
@@ -145,7 +154,7 @@ Difficulty levels: *Flaute*, *Brise*, *Sturm*, *Orkan*.
   squads as clear silhouettes on tokens. It fits the theme, is drawn as SVG, stays legible on a phone and
   can be made without a big art team.
 - Units are figures like painted miniatures on a stand: `stories/great-ebb/look/figures/`. League: people with hats, tools and iron.
-  Deepfolk: fish, turtle, eels, mermaids, jellyfish. Tier 2 is recognizable as the same line, with more on it.
+  Deepfolk: fish, turtle, eels, mermaids, jellyfish. Tiers 2 and 3 are recognizable as the same line, with more on it.
 - Colour is never the only signal: every faction also has a crest and a token shape.
 - Short, dry humour in event texts; the world itself is taken seriously.
 - Sound: wind, creaking wood, distant surf; music sparse.
