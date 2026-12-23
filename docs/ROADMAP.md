@@ -110,14 +110,14 @@ goes on instead of the next one starting.
 - [x] World difficulty: four levels for AI and economy, set separately from the battle level when a game starts (GD §7)
 - [x] Show rivals' turns: what they do in sight, and lines in the log
 - [x] Slimmer interface: map and board fill the screen, figures are carried or sent with two taps, an arrow marks whose turn it is
-- [ ] Scout reports, rumours
+- [x] Scout reports, rumours
 - [x] War, truce and peace with visible reasons
 - [x] Quick battle with forecast
 - [x] Time limit per turn for people, can be set or switched off; when it is up, the AI finishes the turn (GD §10, question 5)
 - [x] Hot seat: choose person or AI per faction, handover screen, battle between two people (§5.1, GD §4.8)
 - [x] Victory by domination, defeat, end screen
 - [x] Free cities and garrisons that keep up with whoever attacks them (GD §4.2)
-- [ ] Offer of surrender
+- [x] Offer of surrender
 - [x] AI vs. AI over whole games: every game ends, none crashes (`npm run world`)
 
 **Exit:** does the maintainer finish a game voluntarily? Are defeats understandable? GD §10, question 4.
@@ -135,10 +135,12 @@ Then the first story in full:
 - [ ] Salt Order: units, buildings, salt lines, AI weights
 - [ ] Reefgrowth: units, buildings, growth, split and merge, AI weights
 - [ ] Tier 3 with forks for all factions
-- [ ] Balance of the factions on the world map: began at 0:12 for the Deepfolk (seeds 1–12). With equal march, mixed AI armies and a free city it is 2:7,
-  3 open after 120 days. Next: why the Deepfolk hold half as many outposts more by day 15
-- [ ] Alliances, tribute, trade
-- [ ] Victory condition: ritual (Ebb: Tidal Heart)
+- [ ] Balance of the factions on the world map: 18 to 2 for the Deepfolk in 24 games before the city watch (D35), 3 to 2 with 3 open (seeds 21–28, 50 days)
+  with watch, surrender and ritual. Too few games for a verdict: measure more seeds
+- [ ] Something to spend on later: from about day 20 slots and army are full, and 3000 gold lie idle by day 30 (tier 3, second hero, repairs?)
+- [x] Tribute, trade
+- [ ] Alliances: need a map with at least three factions
+- [x] Victory condition: ritual (Ebb: Tidal Heart)
 - [ ] Map generator from a seed, with a fairness check of start positions
 - [ ] Tune the four levels for world and battle, each on its own and mixed
 - [ ] Final artwork for Ebb (Ebb §5; figures for tiers 1 and 2 are done), `docs/ASSETS.md`
