@@ -2,6 +2,17 @@
 
 What changes for players, newest version first.
 
+## 0.4.0 – 2026-12-23
+
+The squads come to life: small figures on stands instead of discs with letters.
+
+- All 16 units and both heroes of *The Great Ebb* have a figure of their own. Turn the map and you see them from every side.
+- Everyone looks at the nearest enemy. They breathe and look around while they wait, walk, strike, shoot and cast spells, fall over when they are routed, and cheer when they have won.
+- The more a unit can take, the bigger its figure. The more damage it does, the bigger its weapon.
+- The damage of a squad now stands next to it, in a red star on the left.
+- The order of turns shows figures instead of letters.
+- Too much movement? The button "»" speeds the animations up or switches them off.
+
 ## 0.3.0 – 2026-12-23
 
 Learn to fight: practice battles and more help during a battle.
