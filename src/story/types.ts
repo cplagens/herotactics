@@ -18,6 +18,7 @@ export type StoryPack = {
   readonly maps: readonly MapDef[];
   readonly battles: readonly BattleDef[];
   readonly outposts: readonly OutpostDef[];
+  readonly buildings: readonly BuildingDef[];
   readonly worlds: readonly WorldDef[];
   readonly texts: StoryTexts;
   readonly look: StoryLook;
@@ -58,6 +59,8 @@ export type UnitDef = {
   readonly initiative: number;
   // Distance of the normal attack in hexes, 1 = only neighbours
   readonly range: number;
+  // To recruit it in a city, missing = nothing
+  readonly cost?: Amounts;
   // Used up every day on the world map
   readonly upkeep?: Amounts;
   // One or two (GAME_DESIGN §6). Commands name them by position
@@ -113,6 +116,27 @@ export type OutpostDef = {
   readonly income: Amounts;
 };
 
+// Something a city can have (GAME_DESIGN §4.5). It fills one of its slots for good
+export type BuildingDef = {
+  readonly id: string;
+  readonly faction: string;
+  readonly branch: "economy" | "military" | "lore";
+  readonly cost: Amounts;
+  // Mornings until it stands
+  readonly days: number;
+  // Another building that has to stand before
+  readonly needs?: string;
+  readonly income?: Amounts;
+  // Units that can be hired here
+  readonly recruits?: readonly string[];
+  // Percent of full health that whoever rests here gets back on top of the usual
+  readonly heal?: number;
+  // Hexes that the city sees further
+  readonly sight?: number;
+  // Movement points for every hero of the faction
+  readonly march?: number;
+};
+
 // A world map to conquer (GAME_DESIGN §4). Written like the map of a battle, which it never is. Positions from 0.
 export type WorldDef = MapDef & {
   // One for each faction that can be played here, in the order of their turns
@@ -127,6 +151,9 @@ export type WorldStartDef = {
   readonly faction: string;
   readonly column: number;
   readonly row: number;
+  // Of the city: how many buildings it can have, and those that stand already
+  readonly slots: number;
+  readonly buildings: readonly string[];
   readonly hero: string;
   // Units by id
   readonly squads: readonly string[];

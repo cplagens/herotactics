@@ -30,6 +30,7 @@ export default {
       speed: 3,
       initiative: 8,
       range: 1,
+      cost: { credits: 8 },
       upkeep: { credits: 3 },
     },
     {
@@ -159,6 +160,29 @@ export default {
     { id: "workshop", income: { parts: 2 } },
     { id: "vault", income: { credits: 5 } },
   ],
+  buildings: [
+    {
+      id: "berths",
+      faction: "amber",
+      branch: "military",
+      cost: { credits: 5 },
+      days: 1,
+      recruits: ["welder"],
+    },
+    { id: "smelter", faction: "amber", branch: "economy", cost: { parts: 2 }, days: 2, income: { parts: 3 } },
+    {
+      id: "clinic",
+      faction: "amber",
+      branch: "lore",
+      cost: { credits: 6, parts: 1 },
+      days: 1,
+      needs: "smelter",
+      heal: 50,
+      sight: 2,
+      march: 1,
+    },
+    { id: "tower", faction: "amber", branch: "lore", cost: { credits: 90 }, days: 1, sight: 1 },
+  ],
   worlds: [
     {
       // A wall with one gap in the north and one in the south, and a step that only a slope leads up to
@@ -174,8 +198,16 @@ export default {
       ],
       purse: { credits: 20, parts: 3 },
       starts: [
-        { faction: "amber", column: 1, row: 2, hero: "foreman", squads: ["welder", "slinger"] },
-        { faction: "violet", column: 10, row: 2, hero: "pilot", squads: ["welder"] },
+        {
+          faction: "amber",
+          column: 1,
+          row: 2,
+          hero: "foreman",
+          slots: 3,
+          buildings: ["berths"],
+          squads: ["welder", "slinger"],
+        },
+        { faction: "violet", column: 10, row: 2, hero: "pilot", slots: 2, buildings: [], squads: ["welder"] },
       ],
       outposts: [
         { outpost: "workshop", column: 2, row: 5 },
@@ -209,6 +241,10 @@ export default {
       "world.yard": "The Yard",
       "outpost.workshop": "Workshop",
       "outpost.vault": "Vault",
+      "building.berths": "Berths",
+      "building.smelter": "Smelter",
+      "building.clinic": "Clinic",
+      "building.tower": "Tower",
       "map.hangar": "Hangar",
       "battle.drill": "Drill",
     },
@@ -237,6 +273,10 @@ export default {
       "world.yard": "Der Hof",
       "outpost.workshop": "Werkstatt",
       "outpost.vault": "Tresor",
+      "building.berths": "Kojen",
+      "building.smelter": "Schmelze",
+      "building.clinic": "Klinik",
+      "building.tower": "Turm",
       "map.hangar": "Hangar",
       "battle.drill": "Übung",
     },

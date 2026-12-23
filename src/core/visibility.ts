@@ -29,7 +29,11 @@ function worldFor(rules: Rules, world: WorldState, faction: FactionId): WorldSta
   return {
     ...world,
     heroes: world.heroes.filter((hero) => hero.faction === faction || seen.has(hexKey(hero.hex))),
-    cities: world.cities.filter(({ faction: owner, hex }) => owner === faction || known.has(hexKey(hex))),
+    // From others one sees that there is a city, not what goes on inside
+    cities: world.cities.flatMap((city) => {
+      if (city.faction === faction) return [city];
+      return known.has(hexKey(city.hex)) ? [{ ...city, buildings: [], site: null, recruited: false }] : [];
+    }),
     outposts: world.outposts.filter(({ hex }) => known.has(hexKey(hex))),
     purses: { [faction]: world.purses[faction] ?? {} },
     explored: { [faction]: world.explored[faction] ?? [] },

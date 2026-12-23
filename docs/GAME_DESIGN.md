@@ -105,7 +105,10 @@ the day before. Heroes need no upkeep.
 
 Few but important: 1 at the start, typically 3–5 late in the game. One building at a time, one per slot (6–9 slots depending on
 the site, so not everything fits everywhere). Three branches: **economy**, **military**, **lore**. Each faction has two unique
-buildings. The buildings also decide which form a squad can evolve into (as in Disciples).
+buildings. A building is paid at once, stands after some mornings and fills its slot for good. Buildings bring income, offer units,
+heal, see further or speed heroes up. **Hiring:** one squad per city and day; it joins the hero in the city, who leads at most six.
+Squads can be dismissed anywhere. **Rest:** whoever wakes up in an own city gets back 34 % of their full health.
+The buildings also decide which form a squad can evolve into (as in Disciples).
 
 ### 4.6 Diplomacy
 

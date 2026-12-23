@@ -1,6 +1,6 @@
 // Resources of a faction (GAME_DESIGN §4.4): what comes in, what the squads use up, and what happens if it runs out.
 import type { Amounts } from "../../story/types.ts";
-import { type Rules, unitDef } from "../rules.ts";
+import { findBuilding, type Rules, unitDef } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
 import type { WorldState } from "./state.ts";
@@ -33,7 +33,12 @@ export function incomeOf(rules: Rules, world: WorldState, faction: FactionId): A
   const def = rules.factions.find(({ id }) => id === faction);
   const kinds = new Map(rules.outposts.map((outpost) => [outpost.id, outpost]));
   return sumOf(
-    ...world.cities.filter((city) => city.faction === faction).map(() => def?.income ?? {}),
+    ...world.cities
+      .filter((city) => city.faction === faction)
+      .flatMap(({ buildings }) => [
+        def?.income ?? {},
+        ...buildings.map((id) => findBuilding(rules, id).income ?? {}),
+      ]),
     ...world.outposts
       .filter(({ owner }) => owner === faction)
       .map(({ outpost }) => kinds.get(outpost)?.income ?? {}),

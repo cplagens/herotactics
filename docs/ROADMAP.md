@@ -88,7 +88,7 @@ goes on instead of the next one starting.
 - [x] World state with `controllers` (§5.1), rounds, hero movement with pathfinding, fog of war and `viewFor`
 - [x] A hand-made map of 40 × 30 with regions and outposts
 - [x] Resources by role, income, upkeep
-- [ ] City: slots, buildings, recruiting; city screen in HTML
+- [x] City: slots, buildings, recruiting; city screen in HTML
 - [ ] Heroes: experience, skill choice; squads: experience, evolution
 - [ ] World map → battle → back, with losses, routed squads and returning heroes
 - [ ] Rule modules with hooks (§7.2); first module: terrain cycle. Ebb: tide calendar, flooding, wrecks afterwards

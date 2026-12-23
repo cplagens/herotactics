@@ -5,13 +5,14 @@ import { type Command, isWorldEvent } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { worldGame } from "./core/world/fromStory.ts";
 import { heroPath } from "./core/world/move.ts";
-import type { Hero, WorldState } from "./core/world/state.ts";
+import type { City, Hero, WorldState } from "./core/world/state.ts";
 import { readSetting } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
 import type { SessionUpdate } from "./session/session.ts";
 import { workerAi } from "./session/workerAi.ts";
 import type { StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
+import { cityScreen } from "./ui/world/cityScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import type { WorldInfo } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
@@ -92,9 +93,15 @@ export function openWorld(
       world: worldNow(),
       viewer: faction,
       info,
-      can: { go: go !== null, undo: act && shown.canUndo, act },
+      can: { go: go !== null, undo: act && shown.canUndo, act, city: cityState() },
     });
     map?.show(picture);
+    if (!playing) city.show(worldNow(), faction, inside ? homeNow() : null);
+  };
+
+  const cityState = () => {
+    if (!homeNow()) return null;
+    return shown.legal.some(({ type }) => type === "build" || type === "recruit") ? "useful" : "open";
   };
 
   const send = (command: Command) => void session.send(command).catch(onError);
@@ -150,7 +157,22 @@ export function openWorld(
       .map(({ hex }) => hex);
   };
 
-  const screen = worldScreen(story, id, unitPictures(story, looks), {
+  const picture = unitPictures(story, looks);
+  /** The city the player is looking at. */
+  let inside = false;
+  const homeNow = (): City | null => worldNow().cities.find((city) => city.faction === faction) ?? null;
+  const city = cityScreen(
+    story,
+    picture,
+    (command) => {
+      if (!playing) send(command);
+    },
+    () => {
+      inside = false;
+    },
+  );
+
+  const screen = worldScreen(story, id, picture, {
     onGo() {
       if (hurried()) return;
       const { go } = read();
@@ -169,12 +191,18 @@ export function openWorld(
       chosen = null;
       session.undo().catch(onError);
     },
+    onCity() {
+      if (hurried() || !homeNow()) return;
+      inside = true;
+      draw();
+    },
     onEndDay() {
       if (!hurried() && shown.active === shown.viewer) send({ type: "endDay" });
     },
     onTurn: (by) => map?.turn(by),
   });
 
+  screen.element.append(city.element);
   return {
     element: screen.element,
     start() {

@@ -24,17 +24,20 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
   return { ok: true, state: { ...state, random, battle: result.battle }, events: result.events };
 }
 
+const HARMLESS: ReadonlySet<GameEvent["type"]> = new Set([
+  "squadMoved",
+  "outpostTaken",
+  "buildingBegun",
+  "squadRecruited",
+  "squadDismissed",
+]);
+
 /**
  * Whether a command with these events may be taken back (GAME_DESIGN §7): nobody has learned anything from it and
  * nobody was hurt. Names what is harmless, so that a new event counts as a revelation until someone decides.
  */
 export function revealsNothing(events: readonly GameEvent[]): boolean {
-  return events.every(
-    (event) =>
-      event.type === "squadMoved" ||
-      event.type === "outpostTaken" ||
-      (event.type === "heroMoved" && !event.revealed),
-  );
+  return events.every((event) => HARMLESS.has(event.type) || (event.type === "heroMoved" && !event.revealed));
 }
 
 /** Whose command the game waits for, null when there is nothing to do. */

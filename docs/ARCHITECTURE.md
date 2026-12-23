@@ -230,6 +230,7 @@ stories/great-ebb/
   terrain.ts      terrain types as properties
   factions/       one file per faction: traits, heroes, units, buildings, AI weights
   spells.ts  events.ts
+  buildings.ts    what cities can have, with values for the effects of `BuildingDef`
   outposts.ts     kinds of places that can be taken
   maps/  campaign/  maps of battles, and `worlds`: map, starts and places of a game on the world map
   battles.ts      single battles: map, factions, who stands where; `practice: true` = lesson, with the text `battle.<id>.lesson`

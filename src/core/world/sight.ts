@@ -1,7 +1,7 @@
 // Who sees what on the world map (GAME_DESIGN §4.2): unexplored, explored, in sight.
 import { distance, type HexKey, hexKey } from "../hex.ts";
 import type { FieldMap } from "../map.ts";
-import { heroDefOf, type Rules } from "../rules.ts";
+import { findBuilding, heroDefOf, type Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import { REGION } from "./regions.ts";
 import { fieldAt, type WorldState, worldFields } from "./state.ts";
@@ -17,7 +17,12 @@ export function inSight(rules: Rules, world: WorldState, faction: FactionId): Se
         hex,
         far: heroDefOf(rules, unit).sight + (fieldAt(rules, world, hex)?.height ?? 0),
       })),
-    ...world.cities.filter((city) => city.faction === faction).map(({ hex }) => ({ hex, far: CITY_SIGHT })),
+    ...world.cities
+      .filter((city) => city.faction === faction)
+      .map(({ hex, buildings }) => ({
+        hex,
+        far: buildings.reduce((far, id) => far + (findBuilding(rules, id).sight ?? 0), CITY_SIGHT),
+      })),
     ...world.outposts.filter(({ owner }) => owner === faction).map(({ hex }) => ({ hex, far: REGION })),
   ];
   const seen = new Set<HexKey>();

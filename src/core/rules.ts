@@ -1,5 +1,13 @@
 // The loaded story as the rules see it: without texts and look, so that neither can influence a game.
-import type { HeroDef, SpellDef, StoryPack, TerrainDef, UnitDef, WorldDef } from "../story/types.ts";
+import type {
+  BuildingDef,
+  HeroDef,
+  SpellDef,
+  StoryPack,
+  TerrainDef,
+  UnitDef,
+  WorldDef,
+} from "../story/types.ts";
 
 export type Rules = Omit<StoryPack, "texts" | "look">;
 
@@ -16,6 +24,10 @@ export function heroDef(rules: Rules, id: string): HeroDef | undefined {
 /** For whoever is known to be a hero. */
 export function heroDefOf(rules: Rules, id: string): HeroDef {
   return find("hero", rules.heroes, id);
+}
+
+export function findBuilding(rules: Rules, id: string): BuildingDef {
+  return find("building", rules.buildings, id);
 }
 
 export function findWorld(rules: Rules, id: string): WorldDef {

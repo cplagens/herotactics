@@ -16,6 +16,7 @@ export type WorldHandlers = {
   /** Goes through the places worth a visit. */
   readonly onNext: () => void;
   readonly onUndo: () => void;
+  readonly onCity: () => void;
   readonly onEndDay: () => void;
   readonly onTurn: (by: Turn) => void;
 };
@@ -24,7 +25,12 @@ export type WorldShown = {
   readonly world: WorldState;
   readonly viewer: FactionId;
   readonly info: WorldInfo;
-  readonly can: { readonly go: boolean; readonly undo: boolean; readonly act: boolean };
+  readonly can: {
+    readonly go: boolean;
+    readonly undo: boolean;
+    readonly act: boolean;
+    readonly city: "useful" | "open" | null;
+  };
 };
 
 export type WorldScreen = {
@@ -50,6 +56,7 @@ export function worldScreen(
   const go = button(t("world.go"), handlers.onGo, "primary");
   const next = button(t("battle.next"), handlers.onNext);
   const undo = button(t("battle.undo"), handlers.onUndo);
+  const city = button(t("world.openCity"), handlers.onCity);
   const endDay = button(t("world.endDay"), handlers.onEndDay);
   const element = el(
     "div",
@@ -67,7 +74,7 @@ export function worldScreen(
       "section",
       { class: "battle-side" },
       el("div", { class: "battle-text", attrs: { tabindex: 0 } }, info, log),
-      el("div", { class: "battle-buttons" }, go, next, undo, endDay),
+      el("div", { class: "battle-buttons" }, go, next, city, undo, endDay),
     ),
   );
   return {
@@ -81,6 +88,9 @@ export function worldScreen(
       enable(next, can.act);
       enable(undo, can.undo);
       enable(endDay, can.act);
+      enable(city, can.act && can.city !== null);
+      // Something can be begun there: easily forgotten while the hero is far away
+      city.classList.toggle("primary", can.act && can.city === "useful");
     },
     tell(text) {
       log.prepend(el("li", {}, text));

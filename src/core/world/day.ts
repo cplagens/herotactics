@@ -1,8 +1,11 @@
 // Turns and days (GAME_DESIGN §4.1).
-import { heroDefOf, type Rules } from "../rules.ts";
+import type { Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
+import { cityMorning, rested } from "./city.ts";
 import type { WorldEvent } from "./commands.ts";
 import { supply } from "./economy.ts";
+import { marchOf } from "./move.ts";
+import { explore } from "./sight.ts";
 import type { WorldState } from "./state.ts";
 
 type Step = { readonly world: WorldState; readonly events: readonly WorldEvent[] };
@@ -19,9 +22,14 @@ function startTurn(rules: Rules, before: WorldState): Step {
   const began: WorldEvent = { type: "dayStarted", faction, day };
   // On the first day everyone has what the world gives them, whoever begins
   if (day === 1) return { world: before, events: [began] };
-  const supplied = supply(rules, before, faction);
+  // First the buildings, so that a new one counts from its first morning
+  const built = cityMorning(before);
+  const supplied = supply(rules, built.world, faction);
   const heroes = supplied.world.heroes.map((hero) =>
-    hero.faction === faction ? { ...hero, moves: heroDefOf(rules, hero.unit).march } : hero,
+    hero.faction === faction
+      ? { ...rested(rules, supplied.world, hero), moves: marchOf(rules, supplied.world, hero) }
+      : hero,
   );
-  return { world: { ...supplied.world, heroes }, events: [began, ...supplied.events] };
+  const world = explore(rules, { ...supplied.world, heroes }, faction);
+  return { world, events: [began, ...built.events, ...supplied.events] };
 }

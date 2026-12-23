@@ -1,0 +1,134 @@
+// Cities (GAME_DESIGN §4.5): one building at a time, one squad a day, and care for whoever rests there.
+import type { BuildingDef } from "../../story/types.ts";
+import type { RuleError } from "../commands.ts";
+import { type Hex, sameHex } from "../hex.ts";
+import { findBuilding, type Rules, unitDef } from "../rules.ts";
+import type { WorldEvent } from "./commands.ts";
+import { canPay, change, minus, purseOf } from "./economy.ts";
+import { type City, changeHero, cityOn, type Hero, heroOn, type WorldState } from "./state.ts";
+
+export const MAX_SQUADS = 6;
+/** Percent of full health that everyone in an own city gets back each morning. */
+export const REST = 34;
+
+type Step = { readonly world: WorldState; readonly events: readonly WorldEvent[] };
+
+export const buildingsOf = (rules: Rules, city: City): BuildingDef[] =>
+  city.buildings.map((id) => findBuilding(rules, id));
+
+/** Everything this city could ever have, built or not. */
+export const plansFor = (rules: Rules, city: City): BuildingDef[] =>
+  rules.buildings.filter(({ faction }) => faction === city.faction);
+
+/** Units that the buildings of a city offer, in the order of the story. */
+export function offersOf(rules: Rules, city: City): string[] {
+  const offered = new Set(buildingsOf(rules, city).flatMap(({ recruits = [] }) => recruits));
+  return rules.units.map(({ id }) => id).filter((id) => offered.has(id));
+}
+
+export const freeSlots = ({ slots, buildings, site }: City): number =>
+  slots - buildings.length - (site ? 1 : 0);
+
+export function buildRefusal(rules: Rules, world: WorldState, city: City, id: string): RuleError | null {
+  const plan = plansFor(rules, city).find((building) => building.id === id);
+  if (!plan) return "notOffered";
+  if (city.buildings.includes(id)) return "alreadyBuilt";
+  if (city.site) return "siteBusy";
+  if (plan.needs && !city.buildings.includes(plan.needs)) return "needsOther";
+  if (freeSlots(city) < 1) return "noSlot";
+  return canPay(purseOf(world, city.faction), plan.cost) ? null : "tooPoor";
+}
+
+export function build(rules: Rules, world: WorldState, hex: Hex, id: string): Step | RuleError {
+  const city = ownCity(world, hex);
+  if (!city) return "noCity";
+  const refusal = buildRefusal(rules, world, city, id);
+  if (refusal) return refusal;
+  const { cost, days } = findBuilding(rules, id);
+  const { faction } = city;
+  return {
+    world: changeCity(change(world, faction, minus(cost)), hex, { site: { building: id, days } }),
+    events: [{ type: "buildingBegun", faction, building: id, days }],
+  };
+}
+
+export function recruitRefusal(rules: Rules, world: WorldState, city: City, unit: string): RuleError | null {
+  if (!offersOf(rules, city).includes(unit)) return "notOffered";
+  const hero = guestOf(world, city);
+  if (!hero) return "noHeroHere";
+  if (city.recruited) return "soldOut";
+  if (hero.squads.length >= MAX_SQUADS) return "armyFull";
+  return canPay(purseOf(world, city.faction), unitDef(rules, unit).cost ?? {}) ? null : "tooPoor";
+}
+
+/** The new squad joins the hero in the city. */
+export function recruit(rules: Rules, world: WorldState, hex: Hex, unit: string): Step | RuleError {
+  const city = ownCity(world, hex);
+  if (!city) return "noCity";
+  const refusal = recruitRefusal(rules, world, city, unit);
+  const hero = guestOf(world, city);
+  if (refusal || !hero) return refusal ?? "noHeroHere";
+  const { faction } = city;
+  const { cost = {}, health } = unitDef(rules, unit);
+  const id = `s${world.nextId}`;
+  const paid = changeCity(change(world, faction, minus(cost)), hex, { recruited: true });
+  const squads = [...hero.squads, { id, unit, health }];
+  return {
+    world: { ...changeHero(paid, hero.id, { squads }), nextId: world.nextId + 1 },
+    events: [{ type: "squadRecruited", faction, hero: hero.id, unit }],
+  };
+}
+
+/** For whoever cannot feed them any more. */
+export function dismiss(world: WorldState, hero: Hero, id: string): Step | RuleError {
+  const squad = hero.squads.find((one) => one.id === id);
+  if (!squad) return "noSquad";
+  const { faction } = hero;
+  return {
+    world: changeHero(world, hero.id, { squads: hero.squads.filter((one) => one !== squad) }),
+    events: [{ type: "squadDismissed", faction, hero: hero.id, unit: squad.unit }],
+  };
+}
+
+/** What the morning brings: work goes on, someone new can be hired. */
+export function cityMorning(world: WorldState): Step {
+  const events: WorldEvent[] = [];
+  const cities = world.cities.map((city): City => {
+    const { faction, site } = city;
+    if (faction !== world.turn) return city;
+    const rested = { ...city, recruited: false };
+    if (!site) return rested;
+    if (site.days > 1) return { ...rested, site: { ...site, days: site.days - 1 } };
+    events.push({ type: "buildingFinished", faction, building: site.building });
+    return { ...rested, buildings: [...city.buildings, site.building], site: null };
+  });
+  return { world: { ...world, cities }, events };
+}
+
+/** Hero and squads, if they woke up in one of their cities. */
+export function rested(rules: Rules, world: WorldState, hero: Hero): Hero {
+  const city = cityOn(world, hero.hex);
+  if (city?.faction !== hero.faction) return hero;
+  const percent = REST + buildingsOf(rules, city).reduce((sum, { heal = 0 }) => sum + heal, 0);
+  const heal = <T extends { readonly unit: string; readonly health: number }>(one: T): T => {
+    const most = unitDef(rules, one.unit).health;
+    return { ...one, health: Math.min(most, one.health + Math.ceil((most * percent) / 100)) };
+  };
+  return { ...heal(hero), squads: hero.squads.map(heal) };
+}
+
+function changeCity(world: WorldState, hex: Hex, value: Partial<City>): WorldState {
+  const cities = world.cities.map((city) => (sameHex(city.hex, hex) ? { ...city, ...value } : city));
+  return { ...world, cities };
+}
+
+/** The hero who could take in new squads. */
+export function guestOf(world: WorldState, city: City): Hero | null {
+  const hero = heroOn(world, city.hex);
+  return hero?.faction === city.faction ? hero : null;
+}
+
+export function ownCity(world: WorldState, hex: Hex): City | null {
+  const city = cityOn(world, hex);
+  return city?.faction === world.turn ? city : null;
+}

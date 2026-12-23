@@ -2,13 +2,26 @@
 import type { WorldEvent } from "../../core/world/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { Amounts, StoryPack } from "../../story/types.ts";
+import { unitName } from "../battle/names.ts";
 
-export function worldEventText({ texts }: Pick<StoryPack, "texts">, event: WorldEvent): string | null {
+export function worldEventText(story: Pick<StoryPack, "texts" | "heroes">, event: WorldEvent): string | null {
+  const { texts } = story;
   switch (event.type) {
     case "heroMoved":
       return null;
     case "outpostTaken":
       return t("worldEvent.outpostTaken", { outpost: storyText(texts, `outpost.${event.outpost}`) });
+    case "buildingBegun":
+      return t("worldEvent.buildingBegun", {
+        building: storyText(texts, `building.${event.building}`),
+        days: event.days,
+      });
+    case "buildingFinished":
+      return t("worldEvent.buildingFinished", { building: storyText(texts, `building.${event.building}`) });
+    case "squadRecruited":
+      return t("worldEvent.squadRecruited", { unit: unitName(story, event.unit) });
+    case "squadDismissed":
+      return t("worldEvent.squadDismissed", { unit: unitName(story, event.unit) });
     case "dayStarted":
       return t("world.day", { day: event.day });
     case "supplied":

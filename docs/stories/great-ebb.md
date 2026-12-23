@@ -110,6 +110,9 @@ Fresh water limits army size: whoever wants more must hold springs. That creates
 First world map: **The Three Fords** (`maps/threeFords.ts`). A trench splits it from north to south; high and dry in the west (League),
 low and wet in the east (Deepfolk), about five days from city to city. Outposts: market, wreck, spring, pearl bank.
 
+Buildings (`stories/great-ebb/buildings.ts`): ten per faction for seven slots. Tier 1 needs only gold and salvage; tier 2 units and
+their buildings cost a pearl each, so the way to them leads through a pearl bank (the Deepfolk can also grow a pearl garden).
+
 ### 4.3 Victory conditions
 
 - **Domination** as in GD §4.7.

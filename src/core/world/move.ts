@@ -14,7 +14,7 @@ import {
   type StepCost,
   sameHex,
 } from "../hex.ts";
-import { heroDefOf, type Rules } from "../rules.ts";
+import { findBuilding, heroDefOf, type Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
 import { explore, knownFields, strangersInSight } from "./sight.ts";
@@ -54,10 +54,17 @@ export function heroPathsToday(rules: Rules, world: WorldState, hero: Hero): Pat
     .flatMap(({ hex }) => pathTo(reached, hex) ?? []);
 }
 
+/** Movement points for a whole day. */
+export function marchOf(rules: Rules, world: WorldState, { unit, faction }: Hero): number {
+  const own = world.cities.filter((city) => city.faction === faction).flatMap(({ buildings }) => buildings);
+  const extra = own.reduce((sum, id) => sum + (findBuilding(rules, id).march ?? 0), 0);
+  return heroDefOf(rules, unit).march + extra;
+}
+
 /** For each hex of a way the day on which the hero gets there: 0 = today. */
 export function daysOnWay(rules: Rules, world: WorldState, hero: Hero, path: readonly Hex[]): number[] {
   const fields = worldFields(rules, world);
-  const { march } = heroDefOf(rules, hero.unit);
+  const march = marchOf(rules, world, hero);
   let { moves: left } = hero;
   let day = 0;
   return path.map((hex, index) => {

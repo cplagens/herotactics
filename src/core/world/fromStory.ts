@@ -27,13 +27,21 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
   }
   let next = 1;
   const newId = () => `s${next++}`;
+  const heroes = starts.map((one) => startHero(rules, id, one, newId));
   const start: WorldState = {
     id,
     day: 1,
     factions: starts.map(({ faction }) => faction),
     turn: first.faction,
-    heroes: starts.map((one) => startHero(rules, id, one, newId)),
-    cities: starts.map(({ faction, column, row }) => ({ faction, hex: fromOffset(column, row) })),
+    heroes,
+    cities: starts.map(({ faction, column, row, slots, buildings }) => ({
+      hex: fromOffset(column, row),
+      faction,
+      slots,
+      buildings,
+      site: null,
+      recruited: false,
+    })),
     outposts: def.outposts.map(({ outpost, column, row }) => ({
       outpost,
       hex: fromOffset(column, row),
@@ -41,6 +49,7 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
     })),
     purses: Object.fromEntries(starts.map(({ faction }) => [faction, def.purse])),
     explored: {},
+    nextId: next,
   };
   return {
     story: rules.id,

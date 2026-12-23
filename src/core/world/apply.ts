@@ -1,6 +1,7 @@
 // Commands on the world map: checks and effects.
 import type { RuleError } from "../commands.ts";
 import type { Rules } from "../rules.ts";
+import { build, buildRefusal, dismiss, offersOf, plansFor, recruit, recruitRefusal } from "./city.ts";
 import type { WorldCommand, WorldEvent } from "./commands.ts";
 import { endDay } from "./day.ts";
 import { heroPathsToday, ownHero, walk } from "./move.ts";
@@ -20,6 +21,14 @@ export function applyWorld(rules: Rules, world: WorldState, command: WorldComman
       const hero = ownHero(world, command.hero);
       return answer(hero ? walk(rules, world, hero, command.path) : "noHero");
     }
+    case "build":
+      return answer(build(rules, world, command.city, command.building));
+    case "recruit":
+      return answer(recruit(rules, world, command.city, command.unit));
+    case "dismiss": {
+      const hero = ownHero(world, command.hero);
+      return answer(hero ? dismiss(world, hero, command.squad) : "noHero");
+    }
     case "endDay":
       return answer(endDay(rules, world));
   }
@@ -28,11 +37,23 @@ export function applyWorld(rules: Rules, world: WorldState, command: WorldComman
 /** Everything the faction whose turn it is can do today, in a fixed order. */
 export function legalWorldCommands(rules: Rules, world: WorldState): WorldCommand[] {
   const own = world.heroes.filter(({ faction }) => faction === world.turn);
+  const cities = world.cities.filter(({ faction }) => faction === world.turn);
   return [
     ...own.flatMap((hero) =>
       heroPathsToday(rules, world, hero).map(
         ({ hexes }): WorldCommand => ({ type: "moveHero", hero: hero.id, path: hexes }),
       ),
+    ),
+    ...cities.flatMap((city) => [
+      ...plansFor(rules, city)
+        .filter(({ id }) => !buildRefusal(rules, world, city, id))
+        .map(({ id }): WorldCommand => ({ type: "build", city: city.hex, building: id })),
+      ...offersOf(rules, city)
+        .filter((unit) => !recruitRefusal(rules, world, city, unit))
+        .map((unit): WorldCommand => ({ type: "recruit", city: city.hex, unit })),
+    ]),
+    ...own.flatMap(({ id, squads }) =>
+      squads.map((squad): WorldCommand => ({ type: "dismiss", hero: id, squad: squad.id })),
     ),
     { type: "endDay" },
   ];

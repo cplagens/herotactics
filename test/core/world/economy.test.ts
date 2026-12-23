@@ -30,7 +30,9 @@ test("on the first day nobody gets anything, whoever begins", () => {
 
 test("without supplies squads that need them lose health, but never the last of it", () => {
   const welders = Array.from({ length: 6 }, (_, index) => ({ id: `w${index}`, unit: "welder", health: 6 }));
-  const start = withHero(yard(), { squads: [...welders, { id: "x", unit: "slinger", health: 12 }] });
+  // Outside: in the city they would recover at the same time
+  const outside = withHero(yard(), { hex: fromOffset(1, 3) });
+  const start = withHero(outside, { squads: [...welders, { id: "x", unit: "slinger", health: 12 }] });
   // 20 credits, and 8 less every day
   const third = act(act(start, endDay).state, endDay).state;
   assert.deepEqual([purse(third).credits, heroOf(third).squads[0]?.health], [4, 6]);

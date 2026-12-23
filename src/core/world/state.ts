@@ -25,7 +25,18 @@ export type Hero = {
 };
 
 /** Named by its hex. */
-export type City = { readonly hex: Hex; readonly faction: FactionId };
+export type City = {
+  readonly hex: Hex;
+  readonly faction: FactionId;
+  /** How many buildings fit in, with the one under construction. */
+  readonly slots: number;
+  /** Ids of the story, in the order in which they were built. */
+  readonly buildings: readonly string[];
+  /** `days`: mornings until it stands. */
+  readonly site: { readonly building: string; readonly days: number } | null;
+  /** Whether a squad has been hired today. */
+  readonly recruited: boolean;
+};
 
 /** Named by its hex as well. */
 export type Outpost = {
@@ -49,6 +60,8 @@ export type WorldState = {
   readonly purses: Readonly<Record<FactionId, Amounts>>;
   /** What each faction has ever seen. */
   readonly explored: Readonly<Record<FactionId, readonly HexKey[]>>;
+  /** For the next squad: ids are never used twice. */
+  readonly nextId: number;
 };
 
 // Read once for each pack: everything on the world map asks for it

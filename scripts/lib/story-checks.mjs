@@ -29,6 +29,7 @@ export function contentIds(pack) {
     hero: ids(pack.heroes),
     map: ids(pack.maps),
     battle: ids(pack.battles),
+    building: ids(pack.buildings),
     outpost: ids(pack.outposts),
     world: ids(pack.worlds),
   };
@@ -81,10 +82,12 @@ function checkValues(pack) {
   for (const unit of units) {
     problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
     problems.push(...checkAmounts(`unit.${unit.id}: upkeep`, unit.upkeep, resources));
+    problems.push(...checkAmounts(`unit.${unit.id}: cost`, unit.cost, resources));
   }
   for (const { id, income } of factions) {
     problems.push(...checkAmounts(`faction.${id}: income`, income, resources));
   }
+  for (const building of pack.buildings) problems.push(...checkBuilding(building, pack));
   for (const { id, income } of pack.outposts) {
     problems.push(...checkAmounts(`outpost.${id}: income`, income, resources));
   }
@@ -101,6 +104,32 @@ function checkValues(pack) {
   return problems;
 }
 
+const BRANCHES = ["economy", "military", "lore"];
+
+function checkBuilding(building, pack) {
+  const { id, faction, branch, cost, days, needs, income, recruits = [] } = building;
+  const at = `building.${id}`;
+  const problems = [
+    ...checkAmounts(`${at}: cost`, cost, pack.resources),
+    ...checkAmounts(`${at}: income`, income, pack.resources),
+  ];
+  if (!pack.factions.some((entry) => entry.id === faction))
+    problems.push(`${at}: unknown faction "${faction}"`);
+  if (!BRANCHES.includes(branch)) problems.push(`${at}: unknown branch "${branch}"`);
+  if (!Number.isSafeInteger(days) || days < 1) problems.push(`${at}: days ${days} is not a positive integer`);
+  if (needs && !pack.buildings.some((other) => other.id === needs && other.faction === faction))
+    problems.push(`${at}: needs the unknown building "${needs}"`);
+  for (const unit of recruits) {
+    if (!pack.units.some((entry) => entry.id === unit)) problems.push(`${at}: unknown unit "${unit}"`);
+  }
+  for (const name of ["heal", "sight", "march"]) {
+    const value = building[name];
+    if (value !== undefined && (!Number.isSafeInteger(value) || value < 1))
+      problems.push(`${at}: ${name} ${value} is not a positive integer`);
+  }
+  return problems;
+}
+
 function checkAmounts(at, amounts = {}, resources) {
   return Object.entries(amounts).flatMap(([resource, amount]) => [
     ...(resources.some(({ id }) => id === resource) ? [] : [`${at} names unknown resource "${resource}"`]),
@@ -108,7 +137,7 @@ function checkAmounts(at, amounts = {}, resources) {
   ]);
 }
 
-function checkUnit(at, { id: _, upkeep: __, moveCosts = {}, abilities = [], ...values }, terrain) {
+function checkUnit(at, { id: _, upkeep: __, cost: ___, moveCosts = {}, abilities = [], ...values }, terrain) {
   const problems = checkAbilities(at, abilities, terrain);
   for (const [on, cost] of Object.entries(moveCosts)) {
     if (!terrain.some((entry) => entry.id === on))
@@ -234,7 +263,12 @@ function checkWorld(world, pack) {
     if (!pack.factions.some(({ id }) => id === faction)) problems.push(`${at}: unknown faction "${faction}"`);
     if (factions.indexOf(faction) !== index) problems.push(`${at}: "${faction}" starts twice`);
   }
-  for (const { faction, hero } of world.starts) {
+  for (const { faction, hero, slots, buildings } of world.starts) {
+    if (!(slots >= buildings.length)) problems.push(`${at}: more buildings than slots for "${faction}"`);
+    for (const id of buildings) {
+      if (!pack.buildings.some((building) => building.id === id && building.faction === faction))
+        problems.push(`${at}: "${faction}" cannot have the building "${id}"`);
+    }
     const def = pack.heroes.find(({ id }) => id === hero);
     if (def && def.faction !== faction) problems.push(`${at}: "${hero}" does not belong to "${faction}"`);
   }

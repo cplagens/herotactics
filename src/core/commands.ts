@@ -127,7 +127,13 @@ export function isWorldEvent(event: GameEvent): event is WorldEvent {
 export const battleEvents = (events: readonly GameEvent[]): BattleEvent[] =>
   events.filter((event) => !isWorldEvent(event));
 
-const WORLD_COMMANDS: Readonly<Record<WorldCommand["type"], true>> = { moveHero: true, endDay: true };
+const WORLD_COMMANDS: Readonly<Record<WorldCommand["type"], true>> = {
+  moveHero: true,
+  build: true,
+  recruit: true,
+  dismiss: true,
+  endDay: true,
+};
 export function isWorldCommand(command: Command): command is WorldCommand {
   return Object.hasOwn(WORLD_COMMANDS, command.type);
 }
@@ -157,7 +163,19 @@ export type RuleError =
   | "noHero"
   | "noMoves"
   | "noWay"
-  | "unexplored";
+  | "unexplored"
+  // Cities
+  | "noCity"
+  | "notOffered"
+  | "alreadyBuilt"
+  | "siteBusy"
+  | "needsOther"
+  | "noSlot"
+  | "tooPoor"
+  | "noHeroHere"
+  | "soldOut"
+  | "armyFull"
+  | "noSquad";
 
 export type Result =
   | { readonly ok: true; readonly state: GameState; readonly events: readonly GameEvent[] }

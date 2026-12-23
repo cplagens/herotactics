@@ -1,8 +1,9 @@
 // What the panel beside the world map says: about the hero, or about the hex the player asks about.
 import type { RuleError } from "../../core/commands.ts";
 import type { Hex } from "../../core/hex.ts";
-import { heroDefOf, unitDef } from "../../core/rules.ts";
+import { unitDef } from "../../core/rules.ts";
 import type { FactionId } from "../../core/state.ts";
+import { marchOf } from "../../core/world/move.ts";
 import { cityOn, fieldAt, type Hero, outpostOn, type WorldState } from "../../core/world/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
@@ -36,7 +37,7 @@ export function worldInfo(
 ): Node[] {
   switch (info.kind) {
     case "hero":
-      return [...heroInfo(story, info.hero, picture), el("p", { class: "muted" }, t("world.hint"))];
+      return [...heroInfo(story, world, info.hero, picture), el("p", { class: "muted" }, t("world.hint"))];
     case "hex":
       return hexInfo(story, world, info);
     case "waiting":
@@ -44,11 +45,10 @@ export function worldInfo(
   }
 }
 
-export function heroInfo(story: StoryPack, hero: Hero, picture: UnitPicture): Node[] {
-  const { march } = heroDefOf(story, hero.unit);
+export function heroInfo(story: StoryPack, world: WorldState, hero: Hero, picture: UnitPicture): Node[] {
   return [
     el("h2", {}, unitName(story, hero.unit)),
-    el("p", {}, t("world.moves", { moves: hero.moves, most: march })),
+    el("p", {}, t("world.moves", { moves: hero.moves, most: marchOf(story, world, hero) })),
     armyList(story, hero.faction, [hero, ...hero.squads], picture),
   ];
 }

@@ -1,5 +1,6 @@
 // What can be asked and answered on the world map (GAME_DESIGN §4).
 import type { Amounts } from "../../story/types.ts";
+import type { SquadId } from "../battle/state.ts";
 import type { Hex } from "../hex.ts";
 import type { FactionId } from "../state.ts";
 import type { HeroId } from "./state.ts";
@@ -10,6 +11,12 @@ export type WorldCommand =
    * when someone comes into sight.
    */
   | { readonly type: "moveHero"; readonly hero: HeroId; readonly path: readonly Hex[] }
+  /** `city` is its hex. */
+  | { readonly type: "build"; readonly city: Hex; readonly building: string }
+  /** The squad joins the hero in the city. */
+  | { readonly type: "recruit"; readonly city: Hex; readonly unit: string }
+  /** Sends a squad away for good. */
+  | { readonly type: "dismiss"; readonly hero: HeroId; readonly squad: SquadId }
   /** The turn of the faction is over. After the last one a new day begins. */
   | { readonly type: "endDay" };
 
@@ -27,6 +34,10 @@ export type WorldEvent = { readonly faction: FactionId } & (
     }
   /** Comes after the walk that ended or led there. */
   | { readonly type: "outpostTaken"; readonly outpost: string; readonly hex: Hex }
+  | { readonly type: "buildingBegun"; readonly building: string; readonly days: number }
+  | { readonly type: "buildingFinished"; readonly building: string }
+  | { readonly type: "squadRecruited"; readonly hero: HeroId; readonly unit: string }
+  | { readonly type: "squadDismissed"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "dayStarted"; readonly day: number }
   /** What the day has brought, minus upkeep. */
   | { readonly type: "supplied"; readonly balance: Amounts }
