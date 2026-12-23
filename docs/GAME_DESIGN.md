@@ -66,6 +66,9 @@ With several players, see §4.8.
   the outpost. Entering an outpost takes it. They give income, sight and borders, so
   territory matters as in Civilization without filling every hex.
 - Things to find: treasure with risk, places with choices, resource sites, roads, neutral guards, relics.
+- **Neutral guards** hold a hex, mostly an outpost. They never move and nobody gets past them: entering their hex starts a battle, and
+  whoever wins stands on it and finds the reward. Once seen, their squads and the reward are known. They keep their losses, the rest
+  heal 34 % per day.
 - Fog of war: unexplored / explored / in sight. AI factions are bound by it too. A hero sees 4 hexes far, one more for each
   level of height they stand on.
 - **Travel:** a hero has movement points for each day (about 10) and pays the same for terrain and climbing as a squad in battle;
@@ -149,11 +152,13 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   fork at tier 3. You get attached to them, small numbers stay readable, and doubling the stack is no longer the best plan.
 - A squad at zero health is **routed**, not dead: with a won battle it returns with 1 health and a scar until healed in a city.
   With a lost battle, routed squads are gone, but those who retreated in time are safe.
-- A defeated hero is back in the nearest city after 5 days, or is held for ransom.
+- Wounds stay after a battle, for heroes too. A routed hero is back in an own city after 5 days, together with the squads that got away;
+  ransom comes with the rivals. The scar is not in the game yet.
 
 ## 6. Battle (tactical level)
 
 - **Board:** 11 × 8 hexes, built from the terrain of the world hex, including height and water. A 2-row setup zone per side.
+  So far a story names a ready-made board for each terrain, and the squads line up by themselves: fighters in front, shooters behind.
 - **Order:** by initiative, the queue for this and the next round is always visible. **Wait** puts the turn off
   until everyone else has acted, once per round and only before the move. It stays the same turn: poison and reloading count once.
   With equal initiative the sides alternate, the attacker first.

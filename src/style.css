@@ -591,6 +591,10 @@ select {
   flex: 1;
 }
 
+.world-game {
+  height: 100%;
+}
+
 /* City: a page over the map */
 .city-screen {
   position: fixed;

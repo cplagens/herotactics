@@ -18,5 +18,6 @@ export const theme = {
   factions: {
     amber: { colour: "#ffb020" },
     violet: { colour: "#b06bff" },
+    strays: { colour: "#9aa3ad" },
   },
 } satisfies Theme;

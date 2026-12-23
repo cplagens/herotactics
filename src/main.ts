@@ -1,9 +1,9 @@
 // Entry point: wires the layers together and changes between the screens.
 import "./style.css";
-import { openBattle } from "./battle.ts";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
+import { openSingle } from "./singleBattle.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
 import type { BattleDef, StoryIndexEntry, StoryPack, WorldDef } from "./story/types.ts";
 import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScreen.ts";
@@ -103,7 +103,7 @@ function showSetup(story: StoryPack, def: BattleDef): void {
 }
 
 function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent): void {
-  const battle = openBattle(story, def, opponent, {
+  const battle = openSingle(story, def, opponent, {
     onAgain: () => showBattle(story, def, opponent),
     onError: failed,
   });

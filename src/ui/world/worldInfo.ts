@@ -4,7 +4,16 @@ import type { Hex } from "../../core/hex.ts";
 import { unitDef } from "../../core/rules.ts";
 import type { FactionId } from "../../core/state.ts";
 import { marchOf } from "../../core/world/move.ts";
-import { cityOn, fieldAt, type Hero, outpostOn, type WorldState } from "../../core/world/state.ts";
+import {
+  type Away,
+  cityOn,
+  fieldAt,
+  type Guard,
+  guardOn,
+  type Hero,
+  outpostOn,
+  type WorldState,
+} from "../../core/world/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
@@ -24,6 +33,8 @@ export type WorldInfo =
       readonly days: number | null;
       readonly refusal: RuleError | null;
     }
+  /** The hero was routed and is not back yet. */
+  | { readonly kind: "away"; readonly away: Away }
   | { readonly kind: "waiting" };
 
 export const factionName = (story: Pick<StoryPack, "texts">, faction: FactionId): string =>
@@ -39,7 +50,14 @@ export function worldInfo(
     case "hero":
       return [...heroInfo(story, world, info.hero, picture), el("p", { class: "muted" }, t("world.hint"))];
     case "hex":
-      return hexInfo(story, world, info);
+      return hexInfo(story, world, info, picture);
+    case "away": {
+      const { hero, days } = info.away;
+      return [
+        el("h2", {}, unitName(story, hero.unit)),
+        el("p", {}, t("world.away", { hero: unitName(story, hero.unit), days })),
+      ];
+    }
     case "waiting":
       return [el("p", {}, t("world.waiting"))];
   }
@@ -78,18 +96,31 @@ function hexInfo(
   story: StoryPack,
   world: WorldState,
   { hex, days, refusal }: Extract<WorldInfo, { kind: "hex" }>,
+  picture: UnitPicture,
 ): Node[] {
   const field = fieldAt(story, world, hex);
   if (!field) return [];
   const { name, facts } = describeField(story, field);
   const place = placeInfo(story, world, hex);
+  const guard = guardOn(world, hex);
   return [
+    ...(guard ? guardInfo(story, guard, picture) : []),
     ...(place ? [el("h2", {}, place.name), el("p", {}, place.text)] : []),
     ...(place?.income ? [el("p", {}, place.income)] : []),
     ...(place ? [el("p", {}, name)] : [el("h2", {}, name)]),
     el("ul", { class: "facts" }, ...facts.map((fact) => el("li", {}, fact))),
     ...(days === null ? [] : [el("p", {}, days === 0 ? t("world.today") : t("world.days", { days }))]),
     ...(refusal ? [el("p", { class: "muted" }, t(`reason.${refusal}`))] : []),
+  ];
+}
+
+function guardInfo(story: StoryPack, { faction, squads, reward }: Guard, picture: UnitPicture): Node[] {
+  const found = amountsText(story, reward);
+  return [
+    el("h2", {}, t("world.guards", { faction: factionName(story, faction) })),
+    armyList(story, faction, squads, picture),
+    ...(found ? [el("p", {}, t("world.reward", { reward: found }))] : []),
+    el("p", { class: "muted" }, t("world.guardsHint")),
   ];
 }
 

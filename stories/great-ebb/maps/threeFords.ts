@@ -86,4 +86,57 @@ export const threeFords = {
     { outpost: "wreck", column: 36, row: 26 },
     { outpost: "spring", column: 29, row: 27 },
   ],
+  // Two weak wrecks close to home to begin with; what pays best and the fords in the middle are held in strength
+  guards: [
+    ...[
+      { column: 8, row: 16 },
+      { column: 37, row: 14 },
+    ].map((place) => ({
+      ...place,
+      faction: "drowned",
+      squads: ["drowned.wader", "drowned.wader"],
+      reward: { gold: 40, salvage: 5 },
+    })),
+    ...[
+      { column: 4, row: 20 },
+      { column: 10, row: 2 },
+      { column: 36, row: 19 },
+      { column: 34, row: 5 },
+    ].map((place) => ({
+      ...place,
+      faction: "drowned",
+      squads: ["drowned.wader", "drowned.wader", "drowned.netter"],
+      reward: { gold: 60, salvage: 5 },
+    })),
+    ...[
+      { column: 15, row: 9 },
+      { column: 13, row: 25 },
+      { column: 25, row: 18 },
+      { column: 27, row: 22 },
+    ].map((place) => ({
+      ...place,
+      faction: "drowned",
+      squads: ["drowned.bosun", "drowned.wader", "drowned.netter", "drowned.netter"],
+      reward: { gold: 60, pearls: 1 },
+    })),
+    ...[
+      { column: 20, row: 5 },
+      { column: 20, row: 15 },
+      { column: 19, row: 24 },
+    ].map((place) => ({
+      ...place,
+      faction: "drowned",
+      squads: ["drowned.bosun", "drowned.bosun", "drowned.wader", "drowned.wader", "drowned.netter"],
+      reward: { gold: 100, salvage: 10, pearls: 2 },
+    })),
+  ],
+  // Low, wet ground is fought over under water
+  grounds: {
+    salt: "shoals",
+    sand: "shoals",
+    coral: "shoals",
+    reef: "shoals",
+    silt: "shoals-flooded",
+    shallows: "shoals-flooded",
+  },
 } satisfies WorldDef;

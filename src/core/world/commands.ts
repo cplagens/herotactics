@@ -17,6 +17,8 @@ export type WorldCommand =
   | { readonly type: "recruit"; readonly city: Hex; readonly unit: string }
   /** Sends a squad away for good. */
   | { readonly type: "dismiss"; readonly hero: HeroId; readonly squad: SquadId }
+  /** Back to the world map, once the battle is decided. */
+  | { readonly type: "closeBattle" }
   /** The turn of the faction is over. After the last one a new day begins. */
   | { readonly type: "endDay" };
 
@@ -34,6 +36,18 @@ export type WorldEvent = { readonly faction: FactionId } & (
     }
   /** Comes after the walk that ended or led there. */
   | { readonly type: "outpostTaken"; readonly outpost: string; readonly hex: Hex }
+  /** The hero stands before the hex they want to enter. */
+  | { readonly type: "battleStarted"; readonly hero: HeroId; readonly against: FactionId; readonly hex: Hex }
+  /** `lost`: the units of the squads that are gone. */
+  | {
+      readonly type: "battleSettled";
+      readonly hero: HeroId;
+      readonly won: boolean;
+      readonly lost: readonly string[];
+      readonly reward: Amounts;
+    }
+  | { readonly type: "heroRouted"; readonly hero: HeroId; readonly unit: string; readonly days: number }
+  | { readonly type: "heroReturned"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "buildingBegun"; readonly building: string; readonly days: number }
   | { readonly type: "buildingFinished"; readonly building: string }
   | { readonly type: "squadRecruited"; readonly hero: HeroId; readonly unit: string }

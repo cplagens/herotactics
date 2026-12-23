@@ -9,7 +9,7 @@ import type { Controller, GameState } from "../../src/core/state.ts";
 import { type ChooseCommand, localSession } from "../../src/session/local.ts";
 import type { SessionUpdate } from "../../src/session/session.ts";
 import { at, battleOf, play, rules } from "../fixtures/battle.ts";
-import { yard } from "../fixtures/world.ts";
+import { go, yard } from "../fixtures/world.ts";
 
 const end = (squad: string): BattleCommand => ({ type: "endTurn", squad });
 const passes: ChooseCommand = async (view) => end(view.battle?.active ?? "");
@@ -211,7 +211,7 @@ test("on the world map factions take turns, and nobody hears what the others do"
   const session = localSession({
     rules,
     state: yard({ amber: "human", violet: "ai" }),
-    ai: async () => playWorld(),
+    ai: async (view) => playWorld(view),
     onError: (error) => assert.fail(String(error)),
   });
   session.subscribe((update) => updates.push(update));
@@ -226,4 +226,34 @@ test("on the world map factions take turns, and nobody hears what the others do"
     updates.map(({ view }) => view.state.world?.heroes.length),
     [1, 1],
   );
+});
+
+test("a battle on the world map: the AI plays the guards, and who began it goes back to the map", async () => {
+  const updates: SessionUpdate[] = [];
+  const session = localSession({
+    rules,
+    state: yard(),
+    ai: async (view, faction) => {
+      const [first] = legalCommands(rules, view, faction).filter(({ type }) => type === "endTurn");
+      assert.ok(first);
+      return first;
+    },
+    onError: (error) => assert.fail(String(error)),
+  });
+  session.subscribe((update) => updates.push(update));
+  session.start();
+  assert.deepEqual(await session.send(go(yard(), 0, 5)), { ok: true });
+  assert.equal(session.view().canUndo, false);
+  for (let turn = 0; turn < 40 && !session.view().state.battle?.winner; turn++) {
+    await settle();
+    const { legal } = session.view();
+    const command =
+      legal.find(({ type }) => type === "retreat") ?? legal.find(({ type }) => type === "endTurn");
+    if (command) assert.deepEqual(await session.send(command), { ok: true });
+  }
+  assert.deepEqual([session.view().active, session.view().legal], ["amber", [{ type: "closeBattle" }]]);
+  assert.deepEqual(await session.send({ type: "closeBattle" }), { ok: true });
+  assert.equal(session.view().state.battle, null);
+  assert.ok(session.view().legal.some(({ type }) => type === "endDay"));
+  assert.ok(updates.every(({ view }) => view.viewer === "amber"));
 });

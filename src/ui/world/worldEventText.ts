@@ -11,6 +11,22 @@ export function worldEventText(story: Pick<StoryPack, "texts" | "heroes">, event
       return null;
     case "outpostTaken":
       return t("worldEvent.outpostTaken", { outpost: storyText(texts, `outpost.${event.outpost}`) });
+    case "battleStarted":
+      return t("worldEvent.battleStarted", { faction: storyText(texts, `faction.${event.against}`) });
+    case "battleSettled": {
+      const { won, lost, reward } = event;
+      const units = lost.map((unit) => unitName(story, unit)).join(", ");
+      const found = amountsText(story, reward);
+      return [
+        t(won ? "worldEvent.battleWon" : "worldEvent.battleLost"),
+        ...(units ? [t("worldEvent.lost", { units })] : []),
+        ...(found ? [t("worldEvent.reward", { reward: found })] : []),
+      ].join(" ");
+    }
+    case "heroRouted":
+      return t("worldEvent.heroRouted", { hero: unitName(story, event.unit), days: event.days });
+    case "heroReturned":
+      return t("worldEvent.heroReturned", { hero: unitName(story, event.unit) });
     case "buildingBegun":
       return t("worldEvent.buildingBegun", {
         building: storyText(texts, `building.${event.building}`),

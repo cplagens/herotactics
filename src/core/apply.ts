@@ -7,16 +7,25 @@ import { createRng, nextRandom } from "./rng.ts";
 import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
 import { applyWorld, legalWorldCommands } from "./world/apply.ts";
+import { clashBattle, settle } from "./world/clash.ts";
 
 /** Checks the rules, not who sent the command: that is up to the session, which knows the players. */
 export function apply(rules: Rules, state: GameState, command: Command): Result {
   const random = nextRandom(state.random);
   if (isWorldCommand(command)) {
     if (!state.world) return { ok: false, reason: "noWorld" };
+    if (command.type === "closeBattle") {
+      if (!state.battle) return { ok: false, reason: "noBattle" };
+      if (!state.battle.winner) return { ok: false, reason: "battleRuns" };
+      const { world, events } = settle(rules, state.world, state.battle);
+      return { ok: true, state: { ...state, random, world, battle: null }, events };
+    }
     if (state.battle) return { ok: false, reason: "battleRuns" };
     const result = applyWorld(rules, state.world, command);
     if (!result.ok) return result;
-    return { ok: true, state: { ...state, random, world: result.world }, events: result.events };
+    const { world, events } = result;
+    const battle = world.clash && clashBattle(rules, world);
+    return { ok: true, state: { ...state, random, world, battle }, events };
   }
   if (!state.battle) return { ok: false, reason: "noBattle" };
   const result = applyBattle(rules, state.battle, command, drawnFrom(createRng(state.random)));
@@ -40,16 +49,17 @@ export function revealsNothing(events: readonly GameEvent[]): boolean {
   return events.every((event) => HARMLESS.has(event.type) || (event.type === "heroMoved" && !event.revealed));
 }
 
-/** Whose command the game waits for, null when there is nothing to do. */
+/** Whose command the game waits for, null when there is nothing to do. A decided battle waits for whoever began it. */
 export function activeFaction({ battle, world }: GameState): FactionId | null {
   const active = battle && !battle.winner && findSquad(battle, battle.active);
   if (active) return battle.sides[active.side];
-  return world && !battle ? world.turn : null;
+  return world ? world.turn : null;
 }
 
 /** Everything `actor` can do now, empty while it is someone else's turn. */
 export function legalCommands(rules: Rules, state: GameState, actor: FactionId): Command[] {
   if (activeFaction(state) !== actor) return [];
+  if (state.world && state.battle?.winner) return [{ type: "closeBattle" }];
   if (state.battle) return legalBattleCommands(rules, state.battle);
   return state.world ? legalWorldCommands(rules, state.world) : [];
 }

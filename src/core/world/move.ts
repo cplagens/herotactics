@@ -22,6 +22,7 @@ import {
   changeHero,
   cityOn,
   findHero,
+  guardOn,
   type Hero,
   heroOn,
   outpostOn,
@@ -35,6 +36,8 @@ function stepCost(rules: Rules, world: WorldState, hero: Hero): StepCost {
   return (from, to) => {
     const field = known.get(hexKey(to));
     if (!field || heroOn(world, to)) return null;
+    // Guards are the end of every way: whoever wants past them has to beat them
+    if (guardOn(world, from)) return null;
     // Cities of others cannot be entered: there are no sieges yet
     if ((cityOn(world, to)?.faction ?? hero.faction) !== hero.faction) return null;
     return groundCost(rules, hero.unit, known.get(hexKey(from)), field);
@@ -93,31 +96,44 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
   let world = before;
   let { moves } = hero;
   const walked = [hero.hex];
-  const taken: WorldEvent[] = [];
+  const found: WorldEvent[] = [];
   for (const step of path.slice(1)) {
     const from = fields.get(hexKey(walked.at(-1) ?? hero.hex));
     const to = fields.get(hexKey(step));
     const cost = to ? groundCost(rules, hero.unit, from, to) : null;
     if (!to || cost === null || cost > moves || heroOn(world, to.hex)) break;
     moves -= cost;
-    walked.push(to.hex);
-    world = changeHero(world, hero.id, { hex: to.hex, moves });
-    const outpost = outpostOn(world, to.hex);
-    if (outpost && outpost.owner !== faction) {
-      world = takeOutpost(world, to.hex, faction);
-      taken.push({ type: "outpostTaken", faction, outpost: outpost.outpost, hex: to.hex });
+    const guard = guardOn(world, to.hex);
+    if (guard) {
+      // The step is paid for, but they get there only if they win
+      world = { ...changeHero(world, hero.id, { moves }), clash: { hero: hero.id, guard: guard.id } };
+      found.push({ type: "battleStarted", faction, hero: hero.id, against: guard.faction, hex: to.hex });
+      break;
     }
-    world = explore(rules, world, faction);
+    walked.push(to.hex);
+    const entered = enter(rules, world, hero, to.hex, moves);
+    world = entered.world;
+    found.push(...entered.events);
     // Someone new: time to think again
     if (hasNew(strangers, strangersInSight(rules, world, faction))) break;
   }
-  if (walked.length === 1) return "noMoves";
+  if (walked.length === 1 && !world.clash) return "noMoves";
   const revealed =
     world.explored[faction] !== before.explored[faction] ||
     hasNew(strangers, strangersInSight(rules, world, faction));
+  const moved: WorldEvent = { type: "heroMoved", faction, hero: hero.id, path: walked, moves, revealed };
+  return { world, events: walked.length > 1 ? [moved, ...found] : found };
+}
+
+/** The hero arrives on a hex, takes what is there and looks around. */
+export function enter(rules: Rules, before: WorldState, hero: Hero, hex: Hex, moves: number): Walk {
+  const { id, faction } = hero;
+  const world = changeHero(before, id, { hex, moves });
+  const outpost = outpostOn(world, hex);
+  if (!outpost || outpost.owner === faction) return { world: explore(rules, world, faction), events: [] };
   return {
-    world,
-    events: [{ type: "heroMoved", faction, hero: hero.id, path: walked, moves, revealed }, ...taken],
+    world: explore(rules, takeOutpost(world, hex, faction), faction),
+    events: [{ type: "outpostTaken", faction, outpost: outpost.outpost, hex }],
   };
 }
 

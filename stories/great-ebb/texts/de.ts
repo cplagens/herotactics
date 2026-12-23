@@ -17,6 +17,7 @@ export const de = {
   "terrain.trench": "Graben",
   "faction.league": "Hafenbund",
   "faction.deepfolk": "Tiefenvolk",
+  "faction.drowned": "Die Ertrunkenen",
   "faction.league.intro":
     "Leute aus den gestrandeten Häfen: zähe Trupps, die jeden Boden halten. Beginnt im trockenen Westen.",
   "faction.deepfolk.intro":
@@ -37,6 +38,9 @@ export const de = {
   "unit.deepfolk.tidecaller": "Gezeitenrufer",
   "unit.deepfolk.jellyfish": "Quallen",
   "unit.deepfolk.drifter": "Driftquallen",
+  "unit.drowned.wader": "Watende",
+  "unit.drowned.netter": "Netzwerfer",
+  "unit.drowned.bosun": "Bootsleute",
   "hero.league.harbourmaster": "Hafenmeister",
   "hero.deepfolk.oracle": "Orakel",
   "spell.league.chain": "Ankerkette",

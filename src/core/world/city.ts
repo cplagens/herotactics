@@ -110,11 +110,17 @@ export function rested(rules: Rules, world: WorldState, hero: Hero): Hero {
   const city = cityOn(world, hero.hex);
   if (city?.faction !== hero.faction) return hero;
   const percent = REST + buildingsOf(rules, city).reduce((sum, { heal = 0 }) => sum + heal, 0);
-  const heal = <T extends { readonly unit: string; readonly health: number }>(one: T): T => {
-    const most = unitDef(rules, one.unit).health;
-    return { ...one, health: Math.min(most, one.health + Math.ceil((most * percent) / 100)) };
-  };
-  return { ...heal(hero), squads: hero.squads.map(heal) };
+  return { ...healed(rules, hero, percent), squads: hero.squads.map((one) => healed(rules, one, percent)) };
+}
+
+/** `percent` of full health. */
+export function healed<T extends { readonly unit: string; readonly health: number }>(
+  rules: Rules,
+  one: T,
+  percent: number,
+): T {
+  const most = unitDef(rules, one.unit).health;
+  return { ...one, health: Math.min(most, one.health + Math.ceil((most * percent) / 100)) };
 }
 
 function changeCity(world: WorldState, hex: Hex, value: Partial<City>): WorldState {

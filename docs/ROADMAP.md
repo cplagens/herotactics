@@ -90,9 +90,10 @@ goes on instead of the next one starting.
 - [x] Resources by role, income, upkeep
 - [x] City: slots, buildings, recruiting; city screen in HTML
 - [ ] Heroes: experience, skill choice; squads: experience, evolution
-- [ ] World map → battle → back, with losses, routed squads and returning heroes
+- [x] World map → battle → back, with losses, routed squads and returning heroes
 - [ ] Rule modules with hooks (§7.2); first module: terrain cycle. Ebb: tide calendar, flooding, wrecks afterwards
-- [ ] Places to find with choices, neutral guards; module: neutral spawns (Ebb: the Drowned)
+- [x] Neutral guards who hold places, with a reward
+- [ ] Places to find with choices; module: neutral spawns (Ebb: the Drowned)
 - [ ] Saves: IndexedDB, 10 turns back, export and import, first migration test; `npm run replay`
 - [ ] Check frame rate and storage on a real iPhone and Android phone (§2 "Reconsider if")
 

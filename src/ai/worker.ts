@@ -32,6 +32,10 @@ self.onmessage = ({ data }) => {
     self.postMessage(reportOn(rules, data.turns, data.side));
     return;
   }
-  if (data.type === "advise") self.postMessage(adviseBattle(rules, data.view));
-  else self.postMessage(data.view.battle ? playBattle(rules, data.view) : playWorld());
+  const { view } = data;
+  // A battle ends with its winner, whatever goes on around it
+  const alone = { ...view, world: null };
+  if (data.type === "advise") self.postMessage(adviseBattle(rules, alone));
+  else if (view.battle && !view.battle.winner) self.postMessage(playBattle(rules, alone));
+  else self.postMessage(playWorld(view));
 };

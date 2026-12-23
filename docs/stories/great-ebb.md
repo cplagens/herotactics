@@ -71,6 +71,14 @@ Unit lines of the first two factions (tier 1 → 2 → 3a / 3b):
 | Gunner → Cannoneer → Mortar / Broadside | Area, needs reloading | Singer → Tidecaller → Maelstrom / Lullaby | **Pushes**, floods hexes |
 | Ship's Doctor → Barber → Surgeon / Quartermaster | Support | Jellyfish → Drifter → Veil / Bloom | Poison, blocks space |
 
+The Drowned, neutral, wade through silt and shallows at full speed but are slow everywhere:
+
+| Unit | Role |
+|---|---|
+| **Waders** (*Watende*) | Slow front, **pull** 1 hex |
+| **Netters** (*Netzwerfer*) | Ranged 3, **poison** |
+| **Bosuns** (*Bootsleute*) | Tough and strong, **push** 2 hexes |
+
 Heroes, so far one each. Breath 4, every spell costs 2:
 
 | Hero | Strength | Spells |

@@ -433,6 +433,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D24 | The budgets in §12 are starting values, not limits | A good game that needs more is better than a poor one that needs little |
 | D25 | The order by initiative stays; a turn ends by itself or by tapping the squad, not by choosing squads freely | Decided by the maintainer on 2026-12-23: fewer buttons, same rules (GAME_DESIGN §6) |
 | D26 | A world map lies in `worlds` of the pack, not in `maps`; the state names it by id and holds only what changes. Battle and world map share the costs of ground (`core/ground.ts`) | Saves stay small, a player learns the costs once |
+| D27 | A battle on the world map is part of the same `GameState` and session (`world.clash` says who fights). It ends with the command `closeBattle`, sent by whoever began it | One save, one replay; everyone sees the end of the battle before the map goes on |
 
 ## 16. Open questions for the maintainer
 

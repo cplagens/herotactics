@@ -53,6 +53,20 @@ function piecesOf(story: StoryPack, looks: UnitLooks, world: WorldState): Piece[
     walks: false,
     badge: null,
   });
+  /** One figure stands for all, a number says how many there are. */
+  const army = (id: string, hex: Hex, unit: string, faction: FactionId, squads: number): Piece => {
+    const look = looks.get(unit);
+    return {
+      id,
+      hex,
+      figure: look?.figure ?? null,
+      letters: look?.letters ?? "?",
+      build: look?.build ?? PLAIN,
+      colour: colourOf(story, faction),
+      walks: true,
+      badge: String(squads),
+    };
+  };
   return [
     ...world.cities.map(({ hex, faction }) =>
       place(`city.${faction}`, hex, faction, storyText(story.texts, `faction.${faction}`)),
@@ -60,19 +74,12 @@ function piecesOf(story: StoryPack, looks: UnitLooks, world: WorldState): Piece[
     ...world.outposts.map(({ hex, outpost, owner }) =>
       place(`outpost.${outpost}`, hex, owner, storyText(story.texts, `outpost.${outpost}`)),
     ),
-    ...world.heroes.map(({ id, hex, unit, faction }): Piece => {
-      const look = looks.get(unit);
-      return {
-        id,
-        hex,
-        figure: look?.figure ?? null,
-        letters: look?.letters ?? "?",
-        build: look?.build ?? PLAIN,
-        colour: colourOf(story, faction),
-        walks: true,
-        badge: null,
-      };
-    }),
+    ...world.guards.map(({ id, hex, squads, faction }) =>
+      army(id, hex, squads[0]?.unit ?? "", faction, squads.length),
+    ),
+    ...world.heroes.map(({ id, hex, unit, faction, squads }) =>
+      army(id, hex, unit, faction, squads.length + 1),
+    ),
   ];
 }
 

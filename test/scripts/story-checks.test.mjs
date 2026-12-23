@@ -89,6 +89,15 @@ const broken = {
     (p) => (p.outposts[0].income.gems = 1),
     /outpost.workshop: income names unknown resource "gems"/,
   ],
+  "guards who can be played": [
+    (p) => (p.worlds[0].guards[0].faction = "violet"),
+    /guards on 0, 5: "violet" is not a neutral faction/,
+  ],
+  "guards behind a wall": [
+    (p) => Object.assign(p.worlds[0].guards[0], { column: 3, row: 2 }),
+    /nobody can get/,
+  ],
+  "no map for a battle": [(p) => (p.worlds[0].grounds = {}), /world.yard has no battle map for "deck"/i],
   "start inside a wall": [(p) => (p.worlds[0].starts[0].column = 3), /world.yard: foreman cannot stand/],
   "unknown terrain": [(p) => (p.maps[0].legend.d = "lava"), /unknown terrain "lava"/],
   "short row": [(p) => (p.maps[0].rows[1] = "d0 d0"), /row 1: 2 hexes, expected 5/],

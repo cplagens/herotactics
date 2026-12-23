@@ -7,10 +7,9 @@ import type { Hex } from "../../core/hex.ts";
 import { heroDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { SessionView } from "../../session/session.ts";
-import type { BattleDef, StoryPack } from "../../story/types.ts";
+import type { StoryPack } from "../../story/types.ts";
 import { button } from "../button.ts";
 import { el } from "../el.ts";
-import { backLink } from "../practiceScreen.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, commandsOf, sameAction } from "./choice.ts";
 import { eventText } from "./eventText.ts";
@@ -27,7 +26,8 @@ export type BattleHandlers = {
   readonly onUndo: () => void;
   /** Sends one of the commands that need no target. */
   readonly onPlain: (type: "wait" | "endTurn" | "retreat") => void;
-  readonly onAgain: () => void;
+  /** The battle is decided, and the player has seen enough. */
+  readonly onDone: () => void;
   readonly onSpeed: (speed: Speed) => void;
   /** The AI shall take over the own side, or give it back. */
   readonly onAutomatic: () => void;
@@ -56,7 +56,7 @@ const MAX_LOG = 40;
 
 export function battleScreen(
   story: StoryPack,
-  def: BattleDef,
+  frame: { readonly title: string; readonly back: HTMLElement; readonly done: string },
   letters: ReadonlyMap<string, string>,
   portraits: Portraits,
   startSpeed: Speed,
@@ -78,7 +78,7 @@ export function battleScreen(
   const wait = button(t("battle.wait"), () => handlers.onPlain("wait"));
   const end = button(t("battle.endTurn"), () => handlers.onPlain("endTurn"));
   const retreat = retreatQuestion(() => handlers.onPlain("retreat"));
-  const again = button(t("battle.again"), handlers.onAgain, "primary");
+  const done = button(frame.done, handlers.onDone, "primary");
   let speed = startSpeed;
   const pace = button("", () => {
     speed = NEXT_SPEED[speed];
@@ -103,8 +103,8 @@ export function battleScreen(
     el(
       "header",
       { class: "battle-header" },
-      backLink(story, def),
-      el("h1", { class: "visually-hidden" }, storyText(story.texts, `battle.${def.id}`)),
+      frame.back,
+      el("h1", { class: "visually-hidden" }, frame.title),
       order.element,
       automatic,
       pace,
@@ -167,9 +167,9 @@ export function battleScreen(
       const round = t("battle.round", { round: battle.round });
       heading.textContent = active && !battle.winner ? `${unitName(story, active.unit)} · ${round}` : round;
       drawActions(battle, latest.legal);
-      if (battle.winner && !again.isConnected) {
-        buttons.replaceChildren(again);
-        again.focus();
+      if (battle.winner && !done.isConnected) {
+        buttons.replaceChildren(done);
+        done.focus();
       }
     },
     tell(battle, events) {

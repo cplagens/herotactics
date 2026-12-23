@@ -47,10 +47,14 @@ export function explore(rules: Rules, world: WorldState, faction: FactionId): Wo
   return { ...world, explored: { ...world.explored, [faction]: [...known, ...added] } };
 }
 
-/** Everyone else in sight. */
+/** Everyone else in sight. Guards stay where they are, so whoever has seen them once knows of them. */
 export function strangersInSight(rules: Rules, world: WorldState, faction: FactionId): Set<string> {
   const seen = inSight(rules, world, faction);
-  return new Set(
-    world.heroes.filter((hero) => hero.faction !== faction && seen.has(hexKey(hero.hex))).map(({ id }) => id),
-  );
+  const known = new Set(world.explored[faction] ?? []);
+  return new Set([
+    ...world.heroes
+      .filter((hero) => hero.faction !== faction && seen.has(hexKey(hero.hex)))
+      .map(({ id }) => id),
+    ...world.guards.filter(({ hex }) => known.has(hexKey(hex))).map(({ id }) => id),
+  ]);
 }

@@ -27,6 +27,7 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
   }
   let next = 1;
   const newId = () => `s${next++}`;
+  const newSquad = (unit: string) => ({ id: newId(), unit, health: unitDef(rules, unit).health });
   const heroes = starts.map((one) => startHero(rules, id, one, newId));
   const start: WorldState = {
     id,
@@ -47,6 +48,15 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
       hex: fromOffset(column, row),
       owner: null,
     })),
+    guards: def.guards.map(({ faction, column, row, squads, reward = {} }) => ({
+      id: newId(),
+      faction,
+      hex: fromOffset(column, row),
+      squads: squads.map(newSquad),
+      reward,
+    })),
+    away: [],
+    clash: null,
     purses: Object.fromEntries(starts.map(({ faction }) => [faction, def.purse])),
     explored: {},
     nextId: next,

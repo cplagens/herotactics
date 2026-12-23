@@ -26,7 +26,8 @@ export type WorldShown = {
   readonly viewer: FactionId;
   readonly info: WorldInfo;
   readonly can: {
-    readonly go: boolean;
+    /** `attack`: guards wait at the end of the way, and the hero gets there today. */
+    readonly go: "walk" | "attack" | null;
     readonly undo: boolean;
     readonly act: boolean;
     readonly city: "useful" | "open" | null;
@@ -41,6 +42,10 @@ export type WorldScreen = {
 };
 
 const MAX_LOG = 30;
+
+/** Ends the whole game. */
+export const leaveLink = ({ id }: StoryPack): HTMLElement =>
+  el("a", { class: "button", attrs: { href: storyHash(id) } }, t("world.leave"));
 
 export function worldScreen(
   story: StoryPack,
@@ -64,7 +69,7 @@ export function worldScreen(
     el(
       "header",
       { class: "battle-header" },
-      el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("world.leave")),
+      leaveLink(story),
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `world.${id}`)),
       day,
       purse,
@@ -84,7 +89,8 @@ export function worldScreen(
       purse.replaceChildren(...purseItems(story, world, viewer));
       day.textContent = t("world.day", { day: world.day });
       info.replaceChildren(...worldInfo(story, world, shown, picture));
-      enable(go, can.go);
+      go.textContent = t(can.go === "attack" ? "world.attack" : "world.go");
+      enable(go, can.go !== null);
       enable(next, can.act);
       enable(undo, can.undo);
       enable(endDay, can.act);

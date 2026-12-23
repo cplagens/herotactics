@@ -5,19 +5,21 @@ import { type Command, isWorldEvent } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { worldGame } from "./core/world/fromStory.ts";
 import { heroPath } from "./core/world/move.ts";
-import type { City, Hero, WorldState } from "./core/world/state.ts";
+import { type City, guardOn, type Hero, outpostOn, type WorldState } from "./core/world/state.ts";
 import { readSetting } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
-import type { SessionUpdate } from "./session/session.ts";
+import type { SessionUpdate, SessionView } from "./session/session.ts";
 import { workerAi } from "./session/workerAi.ts";
 import type { StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
+import { el } from "./ui/el.ts";
 import { cityScreen } from "./ui/world/cityScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import type { WorldInfo } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
 import type { WorldChoice } from "./ui/world/worldSetup.ts";
 import { showWorld, type WorldPicture, type WorldView } from "./view/game.ts";
+import { type WorldBattle, worldBattle } from "./worldBattle.ts";
 import { groundOf, reachToday, wayOf } from "./worldPicture.ts";
 
 export type OpenWorld = {
@@ -53,6 +55,8 @@ export function openWorld(
   let chosen: Hex | null = null;
   const waiting: SessionUpdate[] = [];
   let playing = false;
+  /** Takes the place of the map while it lasts. */
+  let battle: WorldBattle | null = null;
 
   function worldNow(): WorldState {
     const { world } = shown.state;
@@ -69,6 +73,8 @@ export function openWorld(
     const calm = { ...ground, active: hero?.id ?? null, reach: [], chosen: null, way: null };
     if (playing)
       return { info: hero ? { kind: "hero", hero } : { kind: "waiting" }, picture: calm, go: null };
+    const away = world.away.find((one) => one.hero.faction === faction);
+    if (!hero && away) return { info: { kind: "away", away }, picture: calm, go: null };
     if (!hero || !mine) return { info: { kind: "waiting" }, picture: calm, go: null };
     const picture = { ...calm, reach: reachToday(story, world, hero) };
     if (!chosen || sameHex(chosen, hero.hex)) return { info: { kind: "hero", hero }, picture, go: null };
@@ -93,10 +99,18 @@ export function openWorld(
       world: worldNow(),
       viewer: faction,
       info,
-      can: { go: go !== null, undo: act && shown.canUndo, act, city: cityState() },
+      can: { go: go && goKind(go), undo: act && shown.canUndo, act, city: cityState() },
     });
     map?.show(picture);
     if (!playing) city.show(worldNow(), faction, inside ? homeNow() : null);
+  };
+
+  const goKind = (command: Command) => {
+    const goal = command.type === "moveHero" && command.path.at(-1);
+    const today = shown.legal.some(
+      (legal) => legal.type === "moveHero" && goal && sameHex(legal.path.at(-1) ?? goal, goal),
+    );
+    return goal && today && guardOn(worldNow(), goal) ? "attack" : "walk";
   };
 
   const cityState = () => {
@@ -111,6 +125,11 @@ export function openWorld(
     if (playing) return;
     playing = true;
     for (let update = waiting.shift(); update; update = waiting.shift()) {
+      if (battle && update.view.state.battle) {
+        battle.tell(update);
+        continue;
+      }
+      if (battle) endBattle();
       const speed = Number(readSetting("speed") ?? "1");
       draw();
       for (const event of update.events) {
@@ -123,11 +142,36 @@ export function openWorld(
       ground = groundOf(story, looks, worldNow(), faction, ground);
       const hero = heroNow();
       if (hero && chosen && sameHex(hero.hex, chosen)) chosen = null;
+      if (update.view.state.battle) startBattle(update.view);
+      else map ??= openMap();
       if (hero && update.events.length > 0) map?.focus(hero.hex);
     }
     playing = false;
-    draw();
+    if (!battle) draw();
   };
+
+  // The map goes away for a battle: a phone should not have to carry both
+  const startBattle = (begun: SessionView) => {
+    map?.close();
+    map = null;
+    chosen = null;
+    battle = worldBattle(story, session, ai, begun, onError);
+    element.replaceChildren(battle.element);
+    battle.start();
+  };
+  const endBattle = () => {
+    battle?.close();
+    battle = null;
+    element.replaceChildren(screen.element);
+  };
+  const openMap = () =>
+    showWorld({
+      parent: screen.mapArea,
+      theme: story.look.theme,
+      picture: read().picture,
+      start: heroNow()?.hex ?? homeNow()?.hex ?? { q: 0, r: 0 },
+      onTap: pick,
+    });
 
   /** While a hero walks, any input only lets them arrive. */
   const hurried = () => {
@@ -147,8 +191,9 @@ export function openWorld(
   const goals = (): Hex[] => {
     const [world, hero] = [worldNow(), heroNow()];
     if (!hero) return [];
-    return world.outposts
-      .filter(({ owner }) => owner !== faction)
+    const places = world.outposts.filter(({ owner }) => owner !== faction);
+    const alone = world.guards.filter(({ hex }) => !outpostOn(world, hex));
+    return [...places, ...alone]
       .flatMap(({ hex }) => {
         const path = heroPath(story, world, hero, hex);
         return path ? [{ hex, cost: path.cost }] : [];
@@ -203,25 +248,21 @@ export function openWorld(
   });
 
   screen.element.append(city.element);
+  const element = el("div", { class: "world-game" }, screen.element);
   return {
-    element: screen.element,
+    element,
     start() {
       session.subscribe((update) => {
         waiting.push(update);
         play().catch(onError);
       });
-      map = showWorld({
-        parent: screen.mapArea,
-        theme: story.look.theme,
-        picture: read().picture,
-        start: heroNow()?.hex ?? { q: 0, r: 0 },
-        onTap: pick,
-      });
+      map = openMap();
       draw();
       session.start();
       return () => {
         session.close();
         ai.close();
+        battle?.close();
         map?.close();
       };
     },

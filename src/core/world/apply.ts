@@ -15,7 +15,10 @@ const answer = (
   result: { readonly world: WorldState; readonly events: readonly WorldEvent[] } | RuleError,
 ): WorldResult => (typeof result === "string" ? { ok: false, reason: result } : { ok: true, ...result });
 
-export function applyWorld(rules: Rules, world: WorldState, command: WorldCommand): WorldResult {
+/** `closeBattle` needs the battle: `apply` in core/apply.ts takes care of it. */
+export type MapCommand = Exclude<WorldCommand, { readonly type: "closeBattle" }>;
+
+export function applyWorld(rules: Rules, world: WorldState, command: MapCommand): WorldResult {
   switch (command.type) {
     case "moveHero": {
       const hero = ownHero(world, command.hero);

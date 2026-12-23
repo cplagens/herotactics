@@ -5,16 +5,15 @@ import { portraits, unitLooks } from "./battleLooks.ts";
 import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
-import { battleGame } from "./core/battle/fromStory.ts";
 import { reachOf } from "./core/battle/reach.ts";
 import { isStanding } from "./core/battle/state.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
-import { localSession } from "./session/local.ts";
-import { workerAi } from "./session/workerAi.ts";
-import type { BattleDef, StoryPack } from "./story/types.ts";
+import type { Session } from "./session/session.ts";
+import type { WorkerAi } from "./session/workerAi.ts";
+import type { StoryPack } from "./story/types.ts";
 import { battleScreen, type Speed } from "./ui/battle/battleScreen.ts";
 import {
   type Action,
@@ -31,7 +30,6 @@ import type { Info } from "./ui/battle/infoText.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { previewMarks } from "./ui/battle/preview.ts";
 import type { ReportEntry } from "./ui/battle/reportText.ts";
-import type { Opponent } from "./ui/battle/setupScreen.ts";
 import type { Frame } from "./view/beats.ts";
 import { createDirector } from "./view/director.ts";
 import { type BattlePicture, showBattle } from "./view/game.ts";
@@ -72,24 +70,23 @@ function startSpeed(): Speed {
   return matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
 }
 
+export type BattleFrame = {
+  readonly title: string;
+  /** Leaves the battle. */
+  readonly back: HTMLElement;
+  /** What the button says once it is decided. */
+  readonly done: string;
+  readonly onDone: () => void;
+  readonly onError: (error: unknown) => void;
+};
+
+/** The session has a battle and stays the business of the caller, also its end. */
 export function openBattle(
   story: StoryPack,
-  def: BattleDef,
-  opponent: Opponent,
-  { onAgain, onError }: { readonly onAgain: () => void; readonly onError: (error: unknown) => void },
+  session: Session,
+  ai: WorkerAi,
+  { onDone, onError, ...frameOf }: BattleFrame,
 ): OpenBattle {
-  const together = opponent === "human";
-  const ai = workerAi(story);
-  const session = localSession({
-    rules: story,
-    state: battleGame(story, def, {
-      controllers: { [def.attacker.faction]: "human", [def.defender.faction]: together ? "human" : "ai" },
-      difficulty: together ? "normal" : opponent,
-      seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
-    }),
-    ai: ai.choose,
-    onError,
-  });
   const letters = unitLetters(story);
   const looks = unitLooks(story, letters);
   let choice = NOTHING;
@@ -229,12 +226,13 @@ export function openBattle(
 
   const automatic = createAutomatic({
     choose: ai.choose,
-    shown: () => (director.playing() ? null : shown),
+    // A decided battle stays on the screen until the player has seen enough of it
+    shown: () => (director.playing() || shown.state.battle?.winner ? null : shown),
     send,
     onError,
   });
 
-  const screen = battleScreen(story, def, letters, portraits(story, battleNow().sides, looks), speed, {
+  const screen = battleScreen(story, frameOf, letters, portraits(story, battleNow().sides, looks), speed, {
     onAction(action) {
       if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
     },
@@ -277,7 +275,7 @@ export function openBattle(
       const command = shown.legal.find(({ type }) => type === wanted);
       if (command) send(command);
     },
-    onAgain,
+    onDone,
     onAutomatic() {
       const { viewer } = shown;
       automatic.toggle(viewer);
@@ -328,8 +326,6 @@ export function openBattle(
       choose(NOTHING);
       session.start();
       return () => {
-        session.close();
-        ai.close();
         board.close();
       };
     },

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
+import { clashBattle } from "../../src/core/world/clash.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
 
@@ -99,7 +100,7 @@ function checkValues(pack) {
     if (!pack.heroes.some((hero) => hero.spells.includes(spell.id))) problems.push(`${at}: no hero has it`);
   }
   for (const hero of pack.heroes) problems.push(...checkHero(hero, pack));
-  if (factions.length < 2) problems.push("fewer than 2 factions");
+  if (factions.filter(({ neutral }) => !neutral).length < 2) problems.push("fewer than 2 factions to play");
   if (maps.length === 0) problems.push("no map");
   return problems;
 }
@@ -272,11 +273,36 @@ function checkWorld(world, pack) {
     const def = pack.heroes.find(({ id }) => id === hero);
     if (def && def.faction !== faction) problems.push(`${at}: "${hero}" does not belong to "${faction}"`);
   }
+  problems.push(...checkGuards(world, pack));
   try {
     const controllers = Object.fromEntries(factions.map((faction) => [faction, "ai"]));
-    worldGame(pack, world.id, { controllers, difficulty: "normal", seed: 0 });
+    const game = worldGame(pack, world.id, { controllers, difficulty: "normal", seed: 0 }).world;
+    // Every fight that can happen needs a map with room for both
+    for (const hero of game.heroes) {
+      for (const guard of game.guards)
+        clashBattle(pack, { ...game, clash: { hero: hero.id, guard: guard.id } });
+    }
   } catch (error) {
     problems.push(`${at}: ${error.message}`);
+  }
+  return problems;
+}
+
+function checkGuards({ id, legend, rows, starts, guards }, pack) {
+  const problems = [];
+  const taken = new Set(starts.map(({ column, row }) => `${column}, ${row}`));
+  for (const { faction, column, row, squads, reward } of guards) {
+    const place = `${column}, ${row}`;
+    const at = `world.${id}: guards on ${place}`;
+    problems.push(...checkAmounts(`${at}: reward`, reward, pack.resources));
+    if (!pack.factions.some((entry) => entry.id === faction && entry.neutral))
+      problems.push(`${at}: "${faction}" is not a neutral faction`);
+    if (squads.length === 0) problems.push(`${at}: no squads`);
+    if (taken.has(place)) problems.push(`${at}: someone else stands there`);
+    taken.add(place);
+    const terrain = legend[rows[row]?.split(" ")[column]?.[0]];
+    if ((pack.terrain.find((entry) => entry.id === terrain)?.moveCost ?? null) === null)
+      problems.push(`${at}: nobody can get there`);
   }
   return problems;
 }

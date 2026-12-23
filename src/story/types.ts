@@ -41,6 +41,8 @@ export type Amounts = Readonly<Record<string, number>>;
 
 export type FactionDef = {
   readonly id: string;
+  // Nobody plays it: it only guards places, and is an enemy of everyone
+  readonly neutral?: true;
   // Each city brings this every day, whatever is built in it
   readonly income?: Amounts;
 };
@@ -145,6 +147,20 @@ export type WorldDef = MapDef & {
   readonly purse: Amounts;
   // Whoever holds one holds the region around it
   readonly outposts: readonly { readonly outpost: string; readonly column: number; readonly row: number }[];
+  // Whoever wants their hex has to beat them
+  readonly guards: readonly WorldGuardDef[];
+  // The map for a battle, by the terrain it is fought for
+  readonly grounds: Readonly<Record<string, string>>;
+};
+export type WorldGuardDef = {
+  // A neutral one
+  readonly faction: string;
+  readonly column: number;
+  readonly row: number;
+  // Units by id, the strongest first: it stands for all of them on the map
+  readonly squads: readonly string[];
+  // For whoever beats them
+  readonly reward?: Amounts;
 };
 // Where the city of a faction stands. Its first hero waits there.
 export type WorldStartDef = {

@@ -20,6 +20,7 @@ export default {
   factions: [
     { id: "amber", income: { credits: 10, parts: 1 } },
     { id: "violet", income: { credits: 12 } },
+    { id: "strays", neutral: true },
   ],
   units: [
     {
@@ -213,6 +214,10 @@ export default {
         { outpost: "workshop", column: 2, row: 5 },
         { outpost: "vault", column: 7, row: 4 },
       ],
+      guards: [
+        { faction: "strays", column: 0, row: 5, squads: ["welder", "slinger"], reward: { credits: 15 } },
+      ],
+      grounds: { deck: "hangar", rubble: "hangar" },
     },
   ],
   texts: {
@@ -226,6 +231,7 @@ export default {
       "terrain.bulkhead": "Bulkhead",
       "faction.amber": "Amber crew",
       "faction.violet": "Violet crew",
+      "faction.strays": "Strays",
       "faction.amber.intro": "They repair.",
       "faction.violet.intro": "They fly.",
       "unit.welder": "Welders",
@@ -258,6 +264,7 @@ export default {
       "terrain.bulkhead": "Schott",
       "faction.amber": "Gelbe Mannschaft",
       "faction.violet": "Violette Mannschaft",
+      "faction.strays": "Streuner",
       "faction.amber.intro": "Sie reparieren.",
       "faction.violet.intro": "Sie fliegen.",
       "unit.welder": "Schweißer",

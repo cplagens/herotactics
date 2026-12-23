@@ -46,6 +46,18 @@ export type Outpost = {
   readonly owner: FactionId | null;
 };
 
+/** Stays in its place until someone beats it. */
+export type Guard = {
+  readonly id: string;
+  readonly faction: FactionId;
+  readonly hex: Hex;
+  readonly squads: readonly ArmySquad[];
+  readonly reward: Amounts;
+};
+
+/** A hero who was routed. `days`: mornings until they are back. */
+export type Away = { readonly hero: Hero; readonly days: number };
+
 export type WorldState = {
   /** Id of the world in the story. */
   readonly id: string;
@@ -57,10 +69,14 @@ export type WorldState = {
   readonly heroes: readonly Hero[];
   readonly cities: readonly City[];
   readonly outposts: readonly Outpost[];
+  readonly guards: readonly Guard[];
+  readonly away: readonly Away[];
+  /** Who fights the battle that is running. */
+  readonly clash: { readonly hero: HeroId; readonly guard: string } | null;
   readonly purses: Readonly<Record<FactionId, Amounts>>;
   /** What each faction has ever seen. */
   readonly explored: Readonly<Record<FactionId, readonly HexKey[]>>;
-  /** For the next squad: ids are never used twice. */
+  /** For the next squad or guard: ids are never used twice. */
   readonly nextId: number;
 };
 
@@ -93,6 +109,10 @@ export function cityOn(world: WorldState, hex: Hex): City | undefined {
 
 export function outpostOn(world: WorldState, hex: Hex): Outpost | undefined {
   return world.outposts.find((outpost) => sameHex(outpost.hex, hex));
+}
+
+export function guardOn(world: WorldState, hex: Hex): Guard | undefined {
+  return world.guards.find((guard) => sameHex(guard.hex, hex));
 }
 
 export function changeHero(world: WorldState, id: HeroId, change: Partial<Hero>): WorldState {

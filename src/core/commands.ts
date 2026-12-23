@@ -132,6 +132,7 @@ const WORLD_COMMANDS: Readonly<Record<WorldCommand["type"], true>> = {
   build: true,
   recruit: true,
   dismiss: true,
+  closeBattle: true,
   endDay: true,
 };
 export function isWorldCommand(command: Command): command is WorldCommand {

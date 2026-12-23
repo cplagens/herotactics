@@ -50,7 +50,13 @@ export type BattleState = {
   readonly luck: number;
 };
 
-export type Placement = { readonly id: SquadId; readonly unit: string; readonly hex: Hex };
+export type Placement = {
+  readonly id: SquadId;
+  readonly unit: string;
+  readonly hex: Hex;
+  /** Missing = unhurt. */
+  readonly health?: number;
+};
 export type BattleSetup = {
   readonly board: FieldMap;
   readonly sides: Readonly<
@@ -64,7 +70,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
   const place = (side: Side) => (squad: Placement) => ({
     ...squad,
     side,
-    health: unitDef(rules, squad.unit).health,
+    health: squad.health ?? unitDef(rules, squad.unit).health,
     acted: false,
     waited: false,
     defending: false,

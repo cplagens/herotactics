@@ -17,6 +17,7 @@ export const en = {
   "terrain.trench": "Trench",
   "faction.league": "Harbour League",
   "faction.deepfolk": "Deepfolk",
+  "faction.drowned": "The Drowned",
   "faction.league.intro":
     "People of the stranded ports: steady squads that hold any ground. Begins in the dry west.",
   "faction.deepfolk.intro":
@@ -37,6 +38,9 @@ export const en = {
   "unit.deepfolk.tidecaller": "Tidecallers",
   "unit.deepfolk.jellyfish": "Jellyfish",
   "unit.deepfolk.drifter": "Drifters",
+  "unit.drowned.wader": "Waders",
+  "unit.drowned.netter": "Netters",
+  "unit.drowned.bosun": "Bosuns",
   "hero.league.harbourmaster": "Harbourmaster",
   "hero.deepfolk.oracle": "Oracle",
   "spell.league.chain": "Anchor Chain",
