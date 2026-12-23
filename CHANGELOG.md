@@ -2,6 +2,16 @@
 
 What changes for players, newest version first.
 
+## 0.14.0 – 2026-12-23
+
+A third faction shows up for its first battles, and the keyboard can do everything.
+
+- The Salt Order: two single battles on the page of the story, "The Salt Line" against the Harbour League and "The Dry Ford" against the Deepfolk. Its line drawers bar three hexes to the enemy for this round and the next, while you walk through and shoot across. Salt slingers dry the water under swimmers, bell ringers shield before the blow. For now its squads are plain tokens, and it is not on the world map yet.
+- Keyboard: press Tab to get onto the map or the battlefield. The arrow keys then choose a hex, Enter does it, Escape drops it.
+- If your device asks for less motion, heroes on the world map no longer walk step by step. If it asks for more contrast, texts and buttons get stronger.
+- The Harbourmaster travels a little further each day. On the higher levels the Deepfolk were first at almost every place; now both sides win about equally often.
+- Your saved games from 0.13.0 still work.
+
 ## 0.13.0 – 2026-12-23
 
 A new map for every game, a second hero, and a third tier of squads.

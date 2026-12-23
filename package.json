@@ -1,6 +1,6 @@
 {
   "name": "herotactics",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "description": "Offline-capable, turn-based strategy game for the browser. The program is an engine, every story is a data pack.",
   "license": "Apache-2.0",
