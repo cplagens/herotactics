@@ -9,12 +9,22 @@ import { apply } from "../../src/core/apply.ts";
 import { type BattleState, type Placement, type Squad, startBattle } from "../../src/core/battle/state.ts";
 import type { Command, GameEvent, RuleError } from "../../src/core/commands.ts";
 import { fromOffset, hexKey } from "../../src/core/hex.ts";
-import { readMap } from "../../src/core/map.ts";
+import { type FieldMap, readMap } from "../../src/core/map.ts";
+import type { Rules } from "../../src/core/rules.ts";
 import type { GameState } from "../../src/core/state.ts";
 import mini from "./stories/mini/story.ts";
 
 export const rules = mini;
 export const board = new Map(mini.maps.flatMap((map) => [...readMap(map)]));
+
+/** Where a battle takes place and between whom. */
+export type Ground = {
+  readonly rules: Rules;
+  readonly board: FieldMap;
+  readonly attacker: string;
+  readonly defender: string;
+};
+const hangar: Ground = { rules, board, attacker: "amber", defender: "violet" };
 
 /** `at("welder", 0, 2)`: unit, column, row. The id is added by `battleOf`. */
 export const at = (unit: string, column: number, row: number) => ({ unit, hex: fromOffset(column, row) });
@@ -25,6 +35,7 @@ export function battleOf(
   attackers: readonly Unplaced[],
   defenders: readonly Unplaced[],
   change: Readonly<Record<string, Partial<Squad>>> = {},
+  ground: Ground = hangar,
 ): GameState {
   const name =
     (prefix: string) =>
@@ -32,17 +43,17 @@ export function battleOf(
       id: `${prefix}${index + 1}`,
       ...squad,
     });
-  const battle = startBattle(rules, {
-    board,
+  const battle = startBattle(ground.rules, {
+    board: ground.board,
     sides: {
-      attacker: { faction: "amber", squads: attackers.map(name("a")) },
-      defender: { faction: "violet", squads: defenders.map(name("d")) },
+      attacker: { faction: ground.attacker, squads: attackers.map(name("a")) },
+      defender: { faction: ground.defender, squads: defenders.map(name("d")) },
     },
   });
   const squads = battle.squads.map((squad) => ({ ...squad, ...change[squad.id] }));
   return freeze({
-    story: mini.id,
-    controllers: { amber: "human", violet: "ai" },
+    story: ground.rules.id,
+    controllers: { [ground.attacker]: "human", [ground.defender]: "ai" },
     battle: { ...battle, squads },
   });
 }

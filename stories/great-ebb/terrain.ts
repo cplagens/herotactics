@@ -7,5 +7,7 @@ export const terrain = [
   { id: "coral", moveCost: 2, cover: 25 },
   { id: "reef", moveCost: 3 },
   { id: "silt", moveCost: 3 },
+  // Not "water": that is the resource
+  { id: "shallows", moveCost: 3 },
   { id: "trench", moveCost: null },
 ] satisfies TerrainDef[];

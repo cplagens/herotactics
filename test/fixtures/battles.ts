@@ -1,8 +1,11 @@
 // Named battles for `npm run battle -- <name>`. Add one when a situation is worth looking at.
 // `steps` are the commands in the short form of scripts/lib/battle-text.mjs: "1,2" move, "d1" attack,
 // "pull@3,2" ability, "end".
+import { readMap } from "../../src/core/map.ts";
 import type { Rules } from "../../src/core/rules.ts";
 import type { GameState } from "../../src/core/state.ts";
+import { shoals } from "../../stories/great-ebb/maps/shoals.ts";
+import ebb from "../../stories/great-ebb/story.ts";
 import { at, battleOf, raised, rules } from "./battle.ts";
 
 export type NamedBattle = { readonly rules: Rules; readonly state: GameState; readonly steps: string };
@@ -40,5 +43,22 @@ export const battles: Readonly<Record<string, NamedBattle>> = {
     rules,
     state: battleOf([at("welder", 0, 1), at("slinger", 0, 3)], [at("welder", 4, 1), at("slinger", 4, 3)]),
     steps: "",
+  },
+  /** The first story: dry against wet, one of each tier-1 line, around the ford: a flooded hex, a pull next to the dockhands, heal. */
+  ford: {
+    rules: ebb,
+    state: battleOf(
+      [at("league.dockhand", 2, 3), at("league.harpooner", 1, 4), at("league.doctor", 1, 3)],
+      [
+        at("deepfolk.tideguard", 8, 4),
+        at("deepfolk.eel", 8, 5),
+        at("deepfolk.singer", 9, 4),
+        at("deepfolk.jellyfish", 8, 3),
+      ],
+      {},
+      { rules: ebb, board: readMap(shoals), attacker: "league", defender: "deepfolk" },
+    ),
+    steps:
+      "end end changeTerrain@7,3 3,3 end 2,4 end 7,4 end 7,3 end 5,4 end 2,3 pull@5,4 end d2 3,4 heal@3,3",
   },
 };

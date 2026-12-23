@@ -16,6 +16,7 @@ export const theme = {
     coral: { fill: "#dba491", line: "#96543f" },
     reef: { fill: "#a9a08c", line: "#5f5848" },
     silt: { fill: "#a8b39a", line: "#66735a" },
+    shallows: { fill: "#8fb6bd", line: "#4b7580" },
     trench: { fill: "#3f5566", line: "#22313d" },
   },
   factions: {

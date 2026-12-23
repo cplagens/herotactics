@@ -73,7 +73,8 @@ Unit lines of the first two factions (tier 1 → 2 → 3a / 3b):
 
 ## 4. World rules and resources
 
-Terrain: salt plain, sand, coral forest, reef, silt, trench. To find: wrecks, ruins, springs, old roads.
+Terrain: salt plain, sand, coral forest, reef, silt, shallows, trench. Deepfolk pay double on salt and sand, but only 1 in
+silt and shallows; flooding a hex turns salt, sand or silt into shallows. To find: wrecks, ruins, springs, old roads.
 
 ### 4.1 Tide calendar (module: terrain cycle)
 
