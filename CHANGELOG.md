@@ -2,6 +2,20 @@
 
 What changes for players, newest version first.
 
+## 0.10.0 – 2026-12-23
+
+Two people on one device, treaties, quick battles, and a map that fills the screen.
+
+- Map and board fill the whole screen. Carry your hero or squad to its goal, or tap the goal twice. An arrow marks whose turn it is.
+- Play together on one device: tick who else plays before you start. Between two turns a screen hides the map, and then you read what you have missed. You fight battles against each other on the same screen.
+- A time limit for each turn, if you want one: 2, 5 or 10 minutes. It stands still in battles. When it is up, the computer ends your turn, without battles and treaties. You can change it in the menu during a game.
+- Quick battles: before a battle you see how five trials of it ended. Then you play it yourself or let the computer play both sides.
+- War, truce and peace: the page "Rivals" in the menu shows what a rival thinks of you, and why. Offer a truce or peace there, or end one.
+- A free city that belongs to nobody waits to be taken. Guards of the better places and of the city are now about as strong as whoever attacks them.
+- The computer builds more varied armies, goes for the last hero of a beaten rival, and attacks a weak enemy at its gates instead of waiting behind the walls.
+- The heroes of both sides now walk equally far. The Deepfolk are still somewhat stronger than the Harbour League.
+- Your saved games from 0.9.0 still work. The new rule for guards applies only to new games.
+
 ## 0.9.0 – 2026-12-23
 
 Rivals: the world map is now a whole game that you can win or lose.
