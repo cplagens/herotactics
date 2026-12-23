@@ -40,6 +40,7 @@ export const de = {
   "spell.deepfolk.surge": "Flutwelle",
   "spell.deepfolk.wellspring": "Quell",
   "map.shoals": "Die Untiefen",
+  "map.shoals-flooded": "Die Untiefen bei Springflut",
   "map.saltpan": "Die Salzpfanne",
   "map.causeway": "Der Damm",
   "map.breach": "Die Bresche",

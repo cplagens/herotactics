@@ -40,6 +40,7 @@ export const en = {
   "spell.deepfolk.surge": "Surge",
   "spell.deepfolk.wellspring": "Wellspring",
   "map.shoals": "The Shoals",
+  "map.shoals-flooded": "The Shoals at Spring Tide",
   "map.saltpan": "The Salt Pan",
   "map.causeway": "The Causeway",
   "map.breach": "The Breach",

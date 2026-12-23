@@ -7,6 +7,7 @@ import {
   practiceText,
   simBattle,
   simText,
+  withValues,
 } from "../../scripts/lib/sim.mjs";
 import { rules } from "../fixtures/battle.ts";
 
@@ -56,4 +57,24 @@ test("maps of practice battles stay out of the balance", () => {
   for (const index of [0, 2, 4, 6]) {
     assert.ok(Object.keys(simBattle(pack, { ...options, index }).board).length > 1);
   }
+});
+
+test("other values for one run: the pack stays as it is, and a typing error is reported", () => {
+  const [unit] = rules.units;
+  const changed = withValues(rules, [`${unit.id}.attack=99`]);
+  assert.equal(changed.units[0].attack, 99);
+  assert.notEqual(unit.attack, 99);
+  for (const wrong of [`${unit.id}.atack=9`, `${unit.id}.attack=x`, "nobody.attack=9"])
+    assert.throws(() => withValues(rules, [wrong]), /cannot set/);
+});
+
+test("all open maps equally often, with their own win rates", () => {
+  const [map] = rules.maps;
+  const pack = { ...rules, maps: [map, { ...map, id: "second" }] };
+  const results = [0, 1, 2, 3].map((index) => playSim(pack, { ...options, index }));
+  assert.deepEqual(
+    results.map((result) => result.map),
+    [map.id, map.id, "second", "second"],
+  );
+  assert.match(simText(pack, results), /\n {2}second: amber \d+ %, violet \d+ %\n/);
 });

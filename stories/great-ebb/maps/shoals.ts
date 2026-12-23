@@ -15,3 +15,20 @@ export const shoals = {
     "r3 r2 s1 s0 a0 c0 t0 c0 a0 a1 s1 s1",
   ],
 } satisfies MapDef;
+
+// The same place at a high spring tide (docs/stories/great-ebb.md §4.1): salt, sand and silt up to height 1 are under
+// water. `npm run sim` plays on both, because dry ground favours the League and water the Deepfolk
+export const shoalsFlooded = {
+  id: "shoals-flooded",
+  legend: { c: "coral", r: "reef", w: "shallows", t: "trench" },
+  rows: [
+    "w1 w1 w1 w0 c0 t0 c0 w0 w0 w1 r2 r3",
+    "w1 w1 w0 c0 t0 t0 c0 w0 w0 w1 r2 r2",
+    "w1 w0 w0 c1 t0 w0 w0 w0 c1 c1 w1 r2",
+    "w0 w0 w0 w0 w0 w0 w0 w0 c1 r2 w1 w1",
+    "w1 w1 c1 w0 w0 w0 w0 w0 w0 c1 w0 w1",
+    "r2 w1 c1 c1 w0 w0 t0 c0 w0 w0 w0 w1",
+    "r2 r2 w1 w0 w0 c0 t0 t0 c0 w0 w1 w1",
+    "r3 r2 w1 w0 w0 c0 t0 c0 w0 w1 w1 w1",
+  ],
+} satisfies MapDef;

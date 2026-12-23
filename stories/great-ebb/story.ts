@@ -7,7 +7,7 @@ import { assets } from "./look/assets.ts";
 import { figures } from "./look/figures/index.ts";
 import { theme } from "./look/theme.ts";
 import { practiceMaps } from "./maps/practice.ts";
-import { shoals } from "./maps/shoals.ts";
+import { shoals, shoalsFlooded } from "./maps/shoals.ts";
 import { resources } from "./resources.ts";
 import { terrain } from "./terrain.ts";
 import { de } from "./texts/de.ts";
@@ -23,7 +23,7 @@ export default {
   units: [...leagueUnits, ...deepfolkUnits],
   spells: [...leagueSpells, ...deepfolkSpells],
   heroes: [...leagueHeroes, ...deepfolkHeroes],
-  maps: [shoals, ...practiceMaps],
+  maps: [shoals, shoalsFlooded, ...practiceMaps],
   battles,
   texts: { en, de },
   look: { theme, assets, figures },
