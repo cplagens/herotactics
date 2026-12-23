@@ -143,8 +143,11 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 
 - **Board:** 11 × 8 hexes, built from the terrain of the world hex, including height and water. A 2-row setup zone per side.
 - **Order:** by initiative, the queue for this and the next round is always visible. **Wait** moves a squad back once per round.
+  With equal initiative the sides alternate, the attacker first.
 - **A turn:** move and one action (attack, ability, spell, defend). Each squad has 1 normal attack and 1–2 abilities, no more.
+  The move comes first: the action ends the turn. Own squads let each other through, enemies block.
 - **No randomness in combat.** The preview shows exactly what happens, including the counterattack.
+  Only an attack from a neighbouring hex is answered, so distance is what makes ranged squads worth their price.
   Tension comes from order, position and the opponent's plan.
 - **Position counts:** flanking +25 %, high ground +15 %, one counterattack per round, zones of control.
   Cover against ranged attacks behind coral and wrecks.
@@ -159,7 +162,7 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Retreat** is possible from round 2 and costs the slowest squad's health, not the army.
 
 Formula (integers only): `damage = max(1, attack − armour) × modifiers`, modifiers added together as percentages.
-A squad below half health deals 25 % less.
+A squad below half health deals 25 % less. Rounded down once at the end, at least 1.
 
 ## 7. Challenging, not frustrating
 

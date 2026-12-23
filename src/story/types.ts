@@ -1,5 +1,5 @@
 // What a story pack contains (ARCHITECTURE §7.1). Data only: a pack becomes JSON, so no functions, no undefined.
-// Grows with the rules: units, spells, modules and victory conditions get their types together with the code using them.
+// Grows with the rules: spells, modules and victory conditions get their types together with the code using them.
 
 // Raise it when old packs no longer load. The loader accepts exactly this number.
 export type EngineVersion = 1;
@@ -11,6 +11,7 @@ export type StoryPack = {
   readonly resources: readonly ResourceDef[];
   readonly terrain: readonly TerrainDef[];
   readonly factions: readonly FactionDef[];
+  readonly units: readonly UnitDef[];
   readonly maps: readonly MapDef[];
   readonly texts: StoryTexts;
   readonly look: StoryLook;
@@ -24,6 +25,20 @@ export type ResourceDef = { readonly id: string; readonly role: ResourceRole };
 export type TerrainDef = { readonly id: string; readonly moveCost: number | null };
 
 export type FactionDef = { readonly id: string };
+
+// A squad is one of these on the board (GAME_DESIGN §5, §6). All values are integers.
+export type UnitDef = {
+  readonly id: string;
+  readonly health: number;
+  readonly attack: number;
+  readonly armour: number;
+  // Movement points per turn, spent on the moveCost of the terrain
+  readonly speed: number;
+  // Higher acts earlier
+  readonly initiative: number;
+  // Distance of the normal attack in hexes, 1 = only neighbours
+  readonly range: number;
+};
 
 // One string per row, one token per hex: legend letter + height 0–3, e.g. "s0 s0 c1".
 // Every second row (index 1, 3, …) is drawn half a hex to the right.

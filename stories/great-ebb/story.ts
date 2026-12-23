@@ -17,6 +17,7 @@ export default {
   resources,
   terrain,
   factions: [league, deepfolk],
+  units: [],
   maps: [shoals],
   texts: { en, de },
   look: { theme, assets },

@@ -20,6 +20,7 @@ export function contentIds(pack) {
     resource: ids(pack.resources),
     terrain: ids(pack.terrain),
     faction: ids(pack.factions),
+    unit: ids(pack.units),
     map: ids(pack.maps),
   };
 }
@@ -51,7 +52,7 @@ function checkIds(pack, dir) {
 
 function checkValues(pack) {
   const problems = [];
-  const { resources, terrain, factions, maps } = pack;
+  const { resources, terrain, factions, units, maps } = pack;
   if (resources.length < 2 || resources.length > 5)
     problems.push(`${resources.length} resources, allowed: 2–5`);
   if (!resources.some(({ role }) => role === "money")) problems.push('no resource with the role "money"');
@@ -61,6 +62,13 @@ function checkValues(pack) {
   for (const { id, moveCost } of terrain) {
     if (moveCost !== null && !(Number.isSafeInteger(moveCost) && moveCost > 0)) {
       problems.push(`terrain.${id}: moveCost ${moveCost} is neither a positive integer nor null`);
+    }
+  }
+  for (const { id, ...values } of units) {
+    for (const [name, value] of Object.entries(values)) {
+      const least = name === "armour" ? 0 : 1;
+      if (!Number.isSafeInteger(value) || value < least)
+        problems.push(`unit.${id}: ${name} ${value} is not an integer of at least ${least}`);
     }
   }
   if (factions.length < 2) problems.push("fewer than 2 factions");

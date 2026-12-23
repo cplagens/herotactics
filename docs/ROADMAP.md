@@ -50,7 +50,7 @@ goes on instead of the next one starting.
 
 *One battle, Harbour League against Deepfolk, against a serious AI. No world map.*
 
-- [ ] `apply`, commands, events, battle state; initiative, move, attack, counterattack (§5, GD §6)
+- [x] `apply`, commands, events, battle state; initiative, move, attack, counterattack (§5, GD §6)
 - [ ] `npm run battle`: battle as ASCII text
 - [ ] Terrain: height, water, cover, flanking, zones of control
 - [ ] Catalogue of abilities: pull, push, change terrain, shield, heal, poison (§7.2)

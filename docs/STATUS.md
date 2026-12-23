@@ -1,27 +1,28 @@
 # Status – Einstieg für jede Session
 
-Stand: 2026-12-23 · v0.1.0 ist live (https://herotactics.github.io/) · Phase 1 fertig bis auf die Abnahme · noch keine Spielregeln
-Wird am Ende jeder Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (Einzelheiten: ROADMAP), das nicht auf den Maintainer wartet.
+Stand: 2026-12-23 · v0.1.0 ist live (https://herotactics.github.io/) · Phase 1 wartet auf Abnahme · Phase 2 begonnen: Kampfregeln laufen in Tests, noch nicht spielbar
+Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (Einzelheiten: ROADMAP), das nicht auf den Maintainer wartet.
 
 ## Wo wir stehen
 
-- **Oberfläche:** `src/ui/` (HTML mit `el()`), Texte über `t()` in `src/i18n/`. `main.ts` wechselt die Bildschirme nach der Adresse:
-  leer = Titelbild, `#story=<id>` = Karte. Farben: `themeVars()` setzt die CSS-Variablen, Standardwerte in `style.css`. Karte: `src/view/`, Start in `game.ts`.
+- **Oberfläche:** `src/ui/` (HTML mit `el()`), Texte über `t()` in `src/i18n/`. `main.ts` wechselt die Bildschirme nach der Adresse: leer = Titelbild, `#story=<id>` = Karte. Farben: `themeVars()` setzt die CSS-Variablen, Karte: `src/view/`, Start in `game.ts`.
+- **Kampfregeln:** `apply()` und `legalCommands()` in `src/core/apply.ts`, Kampf in `src/core/battle/`: Reihenfolge, Bewegen, Angriff, Sieg. Testkämpfe baut `test/fixtures/battle.ts`. `great-ebb` hat noch keine Einheiten (`units: []`), nur `mini`.
 - **Story-Pakete:** Typen und Laden in `src/story/`, Build in `scripts/lib/stories.mjs`, Prüfung `npm run stories` (Teil von `check`).
 - **Auslieferung:** `src/sw.js` + `src/platform/offline.ts`, Stempel in `scripts/lib/sw.mjs`, CSP in `vite.config.mjs`, Workflows in `.github/`.
 
 ## Nächste Aufgaben
 
-1. **Kampf, Anfang** (Phase 2, eigene Session): `apply`, Befehle, Ereignisse, Kampfzustand (ARCHITECTURE 5., GAME_DESIGN 6.).
+1. **`npm run battle`** (Phase 2): Kampf als ASCII-Text aus einer Fixture, mit Reihenfolge und Ereignissen; Zeile in `scripts/INDEX.md`.
+2. **Gelände im Kampf** (eigene Session): Höhe, Wasser, Deckung, Flanke, Kontrollzonen (GAME_DESIGN §6, `md-section` mit `"6."`); Ansatz: `damageOf` in `attack.ts`, `stepCost` in `move.ts`.
 
 ## Wartet auf den Maintainer
 
 - Abnahme Phase 1 (ROADMAP, „Exit“): läuft v0.1.0 offline auf dem Mac und einem Handy?
+- Drei Kampfregeln bestätigen (GAME_DESIGN 6.): Aktion beendet den Zug, Gegenschlag nur aus dem Nachbarfeld, bei Gleichstand Angreifer zuerst.
 - Thema der zweiten Story (ARCHITECTURE §16), nötig in Phase 5.
 
 ## Hinweise
 
-- `md-section.mjs` sucht ohne Paragrafenzeichen: `"7.3"`, nicht `"§7.3"`.
 - Service Worker nur im gebauten Spiel, nicht in `npm run dev`. Cache-Namen stehen in `sw.js` **und** `offline.ts`.
 - Neuer Ordner unter `src/` braucht eine Zeile in `scripts/lint/layers.grit`. Biome-Grit kennt nur `(?:…)`-Gruppen und kein `r#"…"#`.
 - `rng.ts`: Nach dem Ziehen `rng.state()` in den Spielzustand zurückschreiben. Algorithmus und Ziehweise sind Teil des Speicherformats.

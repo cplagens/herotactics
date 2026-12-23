@@ -1,0 +1,98 @@
+// State of a battle and how one begins (GAME_DESIGN §6).
+import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
+import type { Field, FieldMap } from "../map.ts";
+import { type Rules, terrainDef, unitDef } from "../rules.ts";
+import type { FactionId } from "../state.ts";
+import { turnOrder } from "./order.ts";
+
+export type Side = "attacker" | "defender";
+export type SquadId = string;
+
+export type Squad = {
+  readonly id: SquadId;
+  readonly unit: string;
+  readonly side: Side;
+  readonly hex: Hex;
+  /** 0 = routed: no longer on the board, but kept for the time after the battle. */
+  readonly health: number;
+  /** Had its turn this round. */
+  readonly acted: boolean;
+  /** Used up its counterattack this round. */
+  readonly countered: boolean;
+};
+
+export type BattleState = {
+  /** Which faction fights on which side. The rules use sides only, so a faction can also fight itself. */
+  readonly sides: Readonly<Record<Side, FactionId>>;
+  /** In the state and not in the rules, because battles change their terrain. */
+  readonly board: Readonly<Record<HexKey, Field>>;
+  readonly squads: readonly Squad[];
+  /** From 1. */
+  readonly round: number;
+  readonly active: SquadId;
+  /** Whether the active squad has already moved this turn. */
+  readonly moved: boolean;
+  readonly winner: Side | null;
+};
+
+export type Placement = { readonly id: SquadId; readonly unit: string; readonly hex: Hex };
+export type BattleSetup = {
+  readonly board: FieldMap;
+  readonly sides: Readonly<
+    Record<Side, { readonly faction: FactionId; readonly squads: readonly Placement[] }>
+  >;
+};
+
+/** The first turn has begun. Throws on an impossible setup: that is a mistake of the caller, not of a player. */
+export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
+  const { attacker, defender } = setup.sides;
+  const place = (side: Side) => (squad: Placement) => ({
+    ...squad,
+    side,
+    health: unitDef(rules, squad.unit).health,
+    acted: false,
+    countered: false,
+  });
+  const squads: Squad[] = [
+    ...attacker.squads.map(place("attacker")),
+    ...defender.squads.map(place("defender")),
+  ];
+  if (attacker.squads.length === 0 || defender.squads.length === 0) throw new Error("A side has no squads");
+
+  squads.forEach((squad, index) => {
+    const field = setup.board.get(hexKey(squad.hex));
+    if (!field || terrainDef(rules, field.terrain).moveCost === null) {
+      throw new Error(`Squad ${squad.id} cannot stand on ${hexKey(squad.hex)}`);
+    }
+    for (const other of squads.slice(0, index)) {
+      if (other.id === squad.id) throw new Error(`Squad id ${squad.id} is used twice`);
+      if (sameHex(other.hex, squad.hex)) throw new Error(`${other.id} and ${squad.id} stand on the same hex`);
+    }
+  });
+
+  const [first] = turnOrder(rules, squads) as [Squad, ...Squad[]];
+  return {
+    sides: { attacker: attacker.faction, defender: defender.faction },
+    board: Object.fromEntries(setup.board),
+    squads,
+    round: 1,
+    active: first.id,
+    moved: false,
+    winner: null,
+  };
+}
+
+export function isStanding(squad: Squad): boolean {
+  return squad.health > 0;
+}
+
+export function findSquad(battle: BattleState, id: SquadId): Squad | undefined {
+  return battle.squads.find((squad) => squad.id === id);
+}
+
+export function changeSquad(battle: BattleState, id: SquadId, change: Partial<Squad>): BattleState {
+  return {
+    ...battle,
+    squads: battle.squads.map((squad) => (squad.id === id ? { ...squad, ...change } : squad)),
+  };
+}

@@ -1,0 +1,78 @@
+// Small battles on the hangar of `mini`:
+//   row 0   d d r d d     welder:  health 20, attack 9, armour 3, speed 3, initiative 8,  range 1
+//   row 1    d # r # d    slinger: health 12, attack 7, armour 1, speed 2, initiative 10, range 3
+//   row 2   d d d d d     r costs 2, # is impassable
+//   row 3    d # r # d
+//   row 4   d d r d d
+import assert from "node:assert/strict";
+import { apply } from "../../src/core/apply.ts";
+import { type BattleState, type Placement, type Squad, startBattle } from "../../src/core/battle/state.ts";
+import type { Command, GameEvent, RuleError } from "../../src/core/commands.ts";
+import { fromOffset } from "../../src/core/hex.ts";
+import { readMap } from "../../src/core/map.ts";
+import type { GameState } from "../../src/core/state.ts";
+import mini from "./stories/mini/story.ts";
+
+export const rules = mini;
+export const board = new Map(mini.maps.flatMap((map) => [...readMap(map)]));
+
+/** `at("welder", 0, 2)`: unit, column, row. The id is added by `battleOf`. */
+export const at = (unit: string, column: number, row: number) => ({ unit, hex: fromOffset(column, row) });
+type Unplaced = ReturnType<typeof at>;
+
+/** Attackers get the ids a1, a2, …, defenders d1, d2, … `change` overwrites values of single squads. */
+export function battleOf(
+  attackers: readonly Unplaced[],
+  defenders: readonly Unplaced[],
+  change: Readonly<Record<string, Partial<Squad>>> = {},
+): GameState {
+  const name =
+    (prefix: string) =>
+    (squad: Unplaced, index: number): Placement => ({
+      id: `${prefix}${index + 1}`,
+      ...squad,
+    });
+  const battle = startBattle(rules, {
+    board,
+    sides: {
+      attacker: { faction: "amber", squads: attackers.map(name("a")) },
+      defender: { faction: "violet", squads: defenders.map(name("d")) },
+    },
+  });
+  const squads = battle.squads.map((squad) => ({ ...squad, ...change[squad.id] }));
+  return freeze({
+    story: mini.id,
+    controllers: { amber: "human", violet: "ai" },
+    battle: { ...battle, squads },
+  });
+}
+
+/** Runs the commands, all of which must be legal. Every state is frozen, so `apply` cannot change its input. */
+export function play(
+  start: GameState,
+  ...commands: readonly Command[]
+): { state: GameState; battle: BattleState; events: readonly GameEvent[] } {
+  let state = start;
+  const events: GameEvent[] = [];
+  for (const command of commands) {
+    const result = apply(rules, state, command);
+    assert.ok(result.ok, `${JSON.stringify(command)}: ${result.ok || result.reason}`);
+    state = freeze(result.state);
+    events.push(...result.events);
+  }
+  assert.ok(state.battle);
+  return { state, battle: state.battle, events };
+}
+
+export function refusal(state: GameState, command: Command): RuleError | null {
+  const result = apply(rules, state, command);
+  return result.ok ? null : result.reason;
+}
+
+function freeze<T>(value: T): T {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value)) freeze(child);
+  }
+  return value;
+}
