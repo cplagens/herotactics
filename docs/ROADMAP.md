@@ -57,7 +57,7 @@ goes on instead of the next one starting.
 - [x] Ebb: units at tiers 1 and 2, four lines for the Deepfolk, three for the League; all battle tests also run with `mini`
 - [x] Ebb: Gunner → Cannoneer; first area damage and reloading for the catalogue (skill `gameplay`)
 - [x] Ebb: one hero each with 2 spells, paid with spell power
-- [ ] `session` interface with the local session (§5.1); view and interface use nothing else
+- [x] `session` interface with the local session (§5.1); view and interface use nothing else
 - [ ] Battle scene: board, tokens, order bar, exact preview
 - [ ] `director`: events as animation, speed, skip
 - [ ] Battle AI in a worker (§6); `npm run sim`

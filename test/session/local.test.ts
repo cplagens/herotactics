@@ -1,0 +1,153 @@
+// Slingers (amber, a1) act before welders (violet, d1): initiative 10 against 8.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { setImmediate as settle } from "node:timers/promises";
+import type { Command } from "../../src/core/commands.ts";
+import type { Controller, GameState } from "../../src/core/state.ts";
+import { type ChooseCommand, localSession } from "../../src/session/local.ts";
+import type { SessionUpdate } from "../../src/session/session.ts";
+import { at, battleOf, play, rules } from "../fixtures/battle.ts";
+
+const end = (squad: string): Command => ({ type: "endTurn", squad });
+const passes: ChooseCommand = async (view) => end(view.battle?.active ?? "");
+
+function open(
+  amber: Controller,
+  violet: Controller,
+  options: { ai?: ChooseCommand; state?: GameState } = {},
+) {
+  const state = options.state ?? battleOf([at("slinger", 0, 2)], [at("welder", 4, 2)]);
+  const errors: unknown[] = [];
+  const updates: SessionUpdate[] = [];
+  const session = localSession({
+    rules,
+    state: { ...state, controllers: { amber, violet } },
+    ai: options.ai ?? passes,
+    onError: (error) => errors.push(error),
+  });
+  session.subscribe((update) => updates.push(update));
+  return { session, updates, errors };
+}
+const steps = (updates: readonly SessionUpdate[]) =>
+  updates.map(({ events, view }) => [view.viewer, view.active, ...events.map(({ type }) => type)]);
+
+test("a command goes through, the AI answers, then it is the player's turn again", async () => {
+  const { session, updates, errors } = open("human", "ai");
+  session.start();
+  assert.deepEqual(await session.send(end("a1")), { ok: true });
+  await settle();
+  assert.deepEqual(steps(updates), [
+    ["amber", "violet", "turnStarted"],
+    ["amber", "amber", "roundStarted", "turnStarted"],
+  ]);
+  assert.deepEqual(updates[0]?.view.legal, []);
+  assert.ok(session.view().legal.length > 0);
+  assert.deepEqual(errors, []);
+});
+
+test("the AI waits for the start, even if it has the first turn", async () => {
+  const { session, updates } = open("ai", "human");
+  await settle();
+  assert.equal(updates.length, 0);
+  session.start();
+  session.start();
+  await settle();
+  assert.deepEqual(steps(updates), [["violet", "violet", "turnStarted"]]);
+});
+
+test("two people on one device: the change of the viewer is an update of its own", async () => {
+  const { session, updates } = open("human", "human");
+  session.start();
+  await session.send(end("a1"));
+  assert.deepEqual(steps(updates), [
+    ["amber", "violet", "turnStarted"],
+    ["violet", "violet"],
+  ]);
+  assert.deepEqual(await session.send(end("d1")), { ok: true });
+  assert.equal(session.view().viewer, "amber");
+});
+
+test("refused: a broken rule, and any command while the AI thinks", async () => {
+  const { session, updates } = open("human", "ai", { ai: () => new Promise(() => {}) });
+  session.start();
+  assert.deepEqual(await session.send(end("d1")), { ok: false, reason: "notActive" });
+  assert.equal(updates.length, 0);
+  await session.send(end("a1"));
+  assert.deepEqual(await session.send(end("d1")), { ok: false, reason: "notYourTurn" });
+  assert.deepEqual(session.preview(end("d1")), { ok: false, reason: "notYourTurn" });
+  assert.equal(updates.length, 1);
+});
+
+test("the preview is what then happens, and changes nothing", async () => {
+  const { session, updates } = open("human", "ai", {
+    state: battleOf([at("slinger", 1, 2)], [at("welder", 4, 2)]),
+  });
+  const before = session.view();
+  const attack: Command = { type: "attack", squad: "a1", target: "d1" };
+  const preview = session.preview(attack);
+  assert.ok(preview.ok);
+  assert.deepEqual(session.view(), before);
+  await session.send(attack);
+  assert.deepEqual(updates[0]?.events, preview.events);
+  assert.deepEqual(updates[0]?.view.state, preview.state);
+});
+
+test("after the battle nobody is active and the reason says why", async () => {
+  const won = play(battleOf([at("slinger", 1, 2)], [at("welder", 4, 2)], { d1: { health: 1 } }), {
+    type: "attack",
+    squad: "a1",
+    target: "d1",
+  });
+  const { session, updates } = open("human", "ai", { state: won.state });
+  session.start();
+  await settle();
+  assert.equal(session.view().active, null);
+  assert.deepEqual(session.view().legal, []);
+  assert.deepEqual(await session.send(end("a1")), { ok: false, reason: "battleOver" });
+  assert.equal(updates.length, 0);
+});
+
+test("an AI that breaks the rules or fails is reported", async () => {
+  for (const ai of [async () => end("a1"), async () => Promise.reject(new Error("worker gone"))]) {
+    const { session, updates, errors } = open("human", "ai", { ai });
+    session.start();
+    await session.send(end("a1"));
+    await settle();
+    assert.equal(updates.length, 1);
+    assert.equal(errors.length, 1);
+  }
+});
+
+test("a listener may send at once: everyone still gets the updates in order", async () => {
+  const { session } = open("human", "human");
+  const seen: SessionUpdate[] = [];
+  session.subscribe(({ view }) => {
+    if (view.viewer === "violet" && view.active === "violet") void session.send(end("d1"));
+  });
+  session.subscribe((update) => seen.push(update));
+  await session.send(end("a1"));
+  await settle();
+  assert.deepEqual(
+    seen.map(({ view }) => view.viewer),
+    ["amber", "violet", "violet", "amber"],
+  );
+});
+
+test("without humans one watches and cannot interfere; closing stops the AIs", async () => {
+  let turns = 0;
+  const { session, updates, errors } = open("ai", "ai", {
+    ai: async (view, faction) => {
+      turns += 1;
+      if (turns === 5) session.close();
+      return passes(view, faction);
+    },
+  });
+  assert.deepEqual(session.view().legal, []);
+  assert.deepEqual(await session.send(end("a1")), { ok: false, reason: "notYourTurn" });
+  session.start();
+  await settle();
+  assert.equal(turns, 5);
+  assert.equal(updates.length, 4);
+  assert.deepEqual(errors, []);
+  await assert.rejects(session.send(end("a1")));
+});

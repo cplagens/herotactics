@@ -162,6 +162,10 @@ the interface does not care where the rules run:
 | **Local** | in the browser | One, or several in turn on one device (hot seat). A handover screen hides the map between two people |
 | **LAN** | in the browser of the hosting player; a relay connects the others | Each on their own device, in the browser |
 
+The interface is `src/session/session.ts`. The game never waits for animations: each step arrives as one update with its events and
+the view after it, and the `director` queues them. When the device passes to another person, the new view comes as an update of
+its own without events; that is where the handover screen goes. The AI is a function the session is given, called with a view.
+
 **LAN host.** A web page cannot accept connections, so the host starts a small Go program (`host/`, D17). It is a **relay and knows
 no rules**: it delivers the game, manages the seats and passes messages on. Rules and AI run in the browser of the hosting
 player, with the same code as in a local game. It works without internet.

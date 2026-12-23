@@ -13,10 +13,13 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
   return { ok: true, state: { ...state, battle: result.battle }, events: result.events };
 }
 
+/** Whose command the game waits for, null when there is nothing to do. */
+export function activeFaction({ battle }: GameState): FactionId | null {
+  const active = battle && !battle.winner && findSquad(battle, battle.active);
+  return active ? battle.sides[active.side] : null;
+}
+
 /** Everything `actor` can do now, empty while it is someone else's turn. */
 export function legalCommands(rules: Rules, state: GameState, actor: FactionId): Command[] {
-  const { battle } = state;
-  const active = battle && findSquad(battle, battle.active);
-  if (!battle || !active || battle.sides[active.side] !== actor) return [];
-  return legalBattleCommands(rules, battle);
+  return state.battle && activeFaction(state) === actor ? legalBattleCommands(rules, state.battle) : [];
 }
