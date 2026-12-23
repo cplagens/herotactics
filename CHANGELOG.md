@@ -2,6 +2,16 @@
 
 What changes for players, newest version first.
 
+## 0.13.0 – 2026-12-23
+
+A new map for every game, a second hero, and a third tier of squads.
+
+- New Shores: a map drawn from a number. The same number always gives the same map, so you can play it again or tell it to someone else. Both sides have about equally long ways to what matters.
+- Hire a second hero in your city. The Lightkeeper joins the Harbour League, the Kelp Warden the Deepfolk, each with two spells of their own. "Next hero" switches between them, and heroes next to each other can hand squads over.
+- Third tier: every line of squads can grow once more, and you choose between two ways. The buildings for it grow out of the ones you have and need no slot of their own.
+- Rivals on the highest level attack earlier than on any other. Before, they only had more income and were hardly stronger for it.
+- Your saved games from 0.12.0 still work.
+
 ## 0.12.0 – 2026-12-23
 
 A second way to win, scouts that warn you, rivals who give up, and trade.
