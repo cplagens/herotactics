@@ -24,6 +24,7 @@ import type { StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { el } from "../el.ts";
 import { describeField } from "../fieldPanel.ts";
+import { MORE } from "../hudCard.ts";
 import { heroWarning, hexCalendar } from "./calendar.ts";
 import { amountsText } from "./worldEventText.ts";
 
@@ -31,13 +32,16 @@ import { amountsText } from "./worldEventText.ts";
 export type UnitPicture = (unit: string, faction: FactionId) => HTMLCanvasElement | null;
 
 export type WorldInfo =
-  | { readonly kind: "hero"; readonly hero: Hero }
+  /** `known`: the player knows how to move, so it is only said in the unfolded card. */
+  | { readonly kind: "hero"; readonly hero: Hero; readonly known: boolean }
   | {
       readonly kind: "hex";
       readonly hex: Hex;
       /** Days until the hero is there, 0 = today. */
       readonly days: number | null;
       readonly refusal: RuleError | null;
+      /** How the hero is sent there from here, null if they cannot go. */
+      readonly by: "tap" | "drop" | null;
     }
   /** The hero was routed and is not back yet. */
   | { readonly kind: "away"; readonly away: Away }
@@ -64,7 +68,10 @@ export function worldInfo(
 function infoOf(story: StoryPack, world: WorldState, info: WorldInfo, picture: UnitPicture): Node[] {
   switch (info.kind) {
     case "hero":
-      return [...heroInfo(story, world, info.hero, picture), el("p", { class: "muted" }, t("world.hint"))];
+      return [
+        ...heroInfo(story, world, info.hero, picture),
+        el("p", { class: info.known ? `muted ${MORE}` : "muted" }, t("world.hint")),
+      ];
     case "hex":
       return hexInfo(story, world, info, picture);
     case "away": {
@@ -115,7 +122,7 @@ export function armyList(
 function hexInfo(
   story: StoryPack,
   world: WorldState,
-  { hex, days, refusal }: Extract<WorldInfo, { kind: "hex" }>,
+  { hex, days, refusal, by }: Extract<WorldInfo, { kind: "hex" }>,
   picture: UnitPicture,
 ): Node[] {
   const field = fieldAt(story, world, hex);
@@ -128,12 +135,13 @@ function hexInfo(
     ...(guard ? guardInfo(story, guard, picture) : []),
     ...(rival ? rivalInfo(story, rival, picture) : []),
     ...(place ? [el("h2", {}, place.name), el("p", {}, place.text)] : []),
-    ...(place?.more ? [el("p", {}, place.more)] : []),
-    ...(place ? [el("p", {}, name)] : [el("h2", {}, name)]),
-    el("ul", { class: "facts" }, ...facts.map((fact) => el("li", {}, fact))),
+    ...(place?.more ? [el("p", { class: MORE }, place.more)] : []),
+    ...(place ? [el("p", { class: MORE }, name)] : [el("h2", {}, name)]),
+    el("ul", { class: `facts ${MORE}` }, ...facts.map((fact) => el("li", {}, fact))),
     ...hexCalendar(story, world, hex).map((text) => el("p", {}, text)),
     ...(days === null ? [] : [el("p", {}, days === 0 ? t("world.today") : t("world.days", { days }))]),
     ...(refusal ? [el("p", { class: "muted" }, t(`reason.${refusal}`))] : []),
+    ...(by ? [el("p", { class: "muted" }, t(`world.by.${by}`))] : []),
   ];
 }
 
@@ -143,7 +151,7 @@ function guardInfo(story: StoryPack, { faction, squads, reward }: Guard, picture
     el("h2", {}, t("world.guards", { faction: factionName(story, faction) })),
     armyList(story, faction, squads, picture),
     ...(found ? [el("p", {}, t("world.reward", { reward: found }))] : []),
-    el("p", { class: "muted" }, t("world.guardsHint")),
+    el("p", { class: `muted ${MORE}` }, t("world.guardsHint")),
   ];
 }
 

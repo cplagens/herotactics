@@ -109,6 +109,7 @@ goes on instead of the next one starting.
 - [x] World AI: attack, retreat, plan with module forecasts
 - [x] World difficulty: four levels for AI and economy, set separately from the battle level when a game starts (GD §7)
 - [x] Show rivals' turns: what they do in sight, and lines in the log
+- [x] Slimmer interface: map and board fill the screen, figures are carried or sent with two taps, an arrow marks whose turn it is
 - [ ] Scout reports, rumours
 - [ ] War, truce and peace with visible reasons
 - [ ] Quick battle with forecast

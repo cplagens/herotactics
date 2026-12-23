@@ -8,17 +8,22 @@ import type { Refusal } from "../../session/session.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
 import { describeField } from "../fieldPanel.ts";
+import { MORE } from "../hudCard.ts";
 import { type Action, BASIC, sameAction } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
 import { unitName } from "./names.ts";
 import { type ReportEntry, reportText } from "./reportText.ts";
 import { abilityText, skillTexts, squadFacts } from "./squadText.ts";
 
+/** With a second tap, by letting go of the figure, or with a click of the mouse that points there already. */
+export type Confirming = "tap" | "drop" | "click";
+
 /** What the panel explains. `events`: what the chosen command would do. */
 export type Info =
   /** The battle is over. Without a report the AI is still working on it. */
   | { readonly kind: "ended"; readonly report: readonly ReportEntry[] | null }
-  | { readonly kind: "hint" }
+  /** `known`: the player knows how to move, so it is only said in the unfolded card. */
+  | { readonly kind: "hint"; readonly known: boolean }
   /** Events are still being played. "Do it" then skips them. */
   | { readonly kind: "playing" }
   /** The AI plays for the viewer. */
@@ -34,6 +39,8 @@ export type Info =
       readonly target: Squad | null;
       /** The turn is over with it (`now`), or right after it, because nothing would be left to do (`then`). */
       readonly ends: "now" | "then" | null;
+      /** How the player gets it done from here. */
+      readonly by: Confirming;
     }
   /** The AI looks for a suggestion, or suggests something without a target. */
   | { readonly kind: "advising" | "adviseEnd" | "adviseDefend" | "adviseWait" }
@@ -51,13 +58,14 @@ export function infoOf(story: StoryPack, battle: BattleState, action: Action, sh
   if (shown.kind === "preview") {
     const told = (events: readonly Foreseen[]) =>
       lines(events.map((event) => foreseenText(story, battle, event)));
-    const { events, followUp, target, ends } = shown;
+    const { events, followUp, target, ends, by } = shown;
     return [
       ...(followUp ? [el("p", {}, el("strong", {}, t("battle.advised")))] : []),
       ...(events.length > 0 ? [told(events)] : []),
       ...(ends ? [el("p", {}, el("strong", {}, t(`battle.ends.${ends}`)))] : []),
       ...(followUp && followUp.length > 0 ? [el("p", {}, t("battle.then")), told(followUp)] : []),
-      ...(target ? squadInfo(story, target) : []),
+      ...(ends === "now" ? [] : [el("p", { class: "muted" }, t(`battle.by.${by}`))]),
+      ...(target ? [el("div", { class: MORE }, ...squadInfo(story, target))] : []),
     ];
   }
   if (shown.kind === "hex") {
@@ -71,11 +79,12 @@ export function infoOf(story: StoryPack, battle: BattleState, action: Action, sh
     return [el("p", {}, el("strong", {}, t(`battle.${shown.kind}`)))];
   }
   if (shown.kind === "waiting") return [el("p", { class: "muted" }, t("battle.waiting"))];
+  const ability = actionText(story, battle, action);
   return [
     el(
       "p",
-      { class: "muted" },
-      actionText(story, battle, action) ?? t(battle.moved ? "battle.hintMoved" : "battle.hint"),
+      { class: ability === null && shown.kind === "hint" && shown.known ? `muted ${MORE}` : "muted" },
+      ability ?? t(battle.moved ? "battle.hintMoved" : "battle.hint"),
     ),
   ];
 }
@@ -105,7 +114,7 @@ function squadInfo(story: StoryPack, squad: Squad): Node[] {
     el("p", {}, el("strong", {}, unitName(story, squad.unit))),
     facts(squadFacts(story, squad)),
     lines(skillTexts(story, squad.unit)),
-    el("p", { class: "muted" }, t("squad.reach")),
+    el("p", { class: `muted ${MORE}` }, t("squad.reach")),
   ];
 }
 
@@ -116,7 +125,12 @@ function hexInfo(story: StoryPack, battle: BattleState, hex: Hex): Node[] {
   const squad = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
   return [
     ...(squad ? squadInfo(story, squad) : []),
-    el("p", {}, el("strong", {}, ground.name)),
-    facts(ground.facts),
+    el(
+      "div",
+      // Beside a squad the ground is a minor matter
+      { class: squad ? MORE : "" },
+      el("p", {}, el("strong", {}, ground.name)),
+      facts(ground.facts),
+    ),
   ];
 }

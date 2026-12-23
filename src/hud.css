@@ -1,0 +1,381 @@
+/* Map and battlefield fill the screen. Buttons and texts lie over the edges, and the gaps belong to the map. */
+.battle-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.board-area {
+  position: absolute;
+  inset: 0;
+}
+
+.board-area canvas {
+  position: absolute;
+  touch-action: none;
+}
+
+.battle-header,
+.hud-bottom {
+  position: absolute;
+  left: max(6px, env(safe-area-inset-left));
+  right: max(6px, env(safe-area-inset-right));
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.battle-header {
+  top: max(4px, env(safe-area-inset-top));
+  align-items: center;
+}
+
+.battle-header > *,
+.battle-buttons > * {
+  pointer-events: auto;
+}
+
+.hud-bottom {
+  bottom: max(6px, env(safe-area-inset-bottom));
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.battle-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.hud-bottom .button {
+  padding: 0 12px;
+  font-size: 0.9rem;
+}
+
+/* Everything can be done by key and screen reader too. Whoever taps the map does not need these. */
+.by-key:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Menu */
+.menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.menu > summary {
+  padding: 0;
+  font-size: 1.3rem;
+  list-style: none;
+}
+
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-items {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  width: max-content;
+  max-width: min(300px, 80vw);
+  max-height: calc(100dvh - 64px);
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.menu .turn-buttons {
+  position: static;
+  pointer-events: auto;
+}
+
+.menu .turn-buttons .button {
+  flex: 1;
+}
+
+.menu-items-stay {
+  display: grid;
+  gap: 6px;
+}
+
+/* Card */
+.hud-card {
+  min-width: 0;
+  max-width: min(290px, 44vw);
+  padding: 4px 4px 4px 10px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.hud-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-head h2 {
+  flex: 1;
+  font-size: 0.95rem;
+}
+
+.hud-card .hud-more {
+  flex-shrink: 0;
+  pointer-events: auto;
+  margin-left: auto;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  font-size: 1.15rem;
+}
+
+.battle-text {
+  padding: 0 6px 4px 0;
+}
+
+.battle-info h2 {
+  font-size: 0.95rem;
+}
+
+.battle-report {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.battle-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@keyframes news {
+  0%,
+  85% {
+    max-height: 6em;
+    opacity: 1;
+  }
+  100% {
+    max-height: 0;
+    opacity: 0;
+  }
+}
+
+/* Order of the squads */
+.order-bar {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  /* Room for the focus ring, which scrolling would cut off */
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.order-round {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* The same shapes as on the board: attackers round, defenders square */
+.order-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 3px solid var(--faction, var(--muted));
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+/* The figure fills the chip, health stands in front of it */
+.order-chip canvas {
+  width: 38px;
+  height: 38px;
+  margin: -4px 0 -14px;
+}
+
+.order-chip canvas + span {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--surface);
+  font-weight: bold;
+}
+
+.order-chip.defender {
+  border-radius: 4px;
+}
+
+/* The same colour as the arrow on the board */
+.order-chip.active {
+  background: var(--highlight);
+  box-shadow:
+    0 0 0 2px var(--highlight),
+    0 0 0 3.5px var(--text);
+}
+
+/* World map */
+.world-day,
+.purse {
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  white-space: nowrap;
+}
+
+.calendar {
+  flex-shrink: 0;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.calendar.urgent {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.purse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.purse li {
+  display: flex;
+  gap: 5px;
+  border-bottom: 2px solid transparent;
+}
+
+.purse li.short {
+  border-color: var(--accent);
+}
+
+.army {
+  margin: 4px 0;
+}
+
+.army li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.army canvas {
+  width: 34px;
+  height: 34px;
+}
+
+.army-name {
+  flex: 1;
+}
+
+/* Without a heading of its own, the button lies beside the first lines */
+.hud-head:not(:has(h2)) {
+  float: right;
+}
+
+.hud-card:not(.open) .battle-text {
+  max-height: 34vh;
+  overflow: hidden;
+}
+
+.hud-card:not(.open) .more,
+.hud-card:not(.open) .battle-log li:nth-child(n + 3) {
+  display: none;
+}
+
+.hud-card.open {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 68px);
+  border: 1px solid var(--muted);
+  background: var(--surface);
+  pointer-events: auto;
+}
+
+.hud-card.open .battle-text {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.hud-card.open .battle-log {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--muted);
+}
+
+/* News: there for a moment, then they make room */
+.hud-card:not(.open) .battle-log li {
+  animation: news 6s forwards;
+}
+
+/* Folded: who is there and how they are, without the names */
+.hud-card:not(.open) .army {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.hud-card:not(.open) .army li {
+  flex-direction: column;
+  gap: 0;
+  font-size: 0.75rem;
+}
+
+.hud-card:not(.open) .army canvas {
+  width: 28px;
+  height: 28px;
+}
+
+.hud-card:not(.open) .army canvas + .army-name {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .battle-header {
+    flex-wrap: wrap;
+  }
+
+  .hud-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hud-card {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+}

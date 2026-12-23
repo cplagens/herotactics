@@ -18,7 +18,7 @@ import {
   TURN_STEP,
 } from "./hexLayout.ts";
 import { toNumber, vectors } from "./paint.ts";
-import { clamp, fit, pan, type Size, toWorld, type Viewport, zoomAt } from "./viewport.ts";
+import { clamp, fit, type Insets, pan, type Size, toWorld, type Viewport, zoomAt } from "./viewport.ts";
 
 export type HexSceneOptions = {
   readonly fields: FieldMap;
@@ -27,7 +27,22 @@ export type HexSceneOptions = {
   readonly pixelRatio: number;
   /** Whether the player wants no animation right now: the map then turns at once. */
   readonly still: () => boolean;
+  /** Room at the edges of the screen that buttons lie over, in CSS pixels: the whole map is shown between them. */
+  readonly insets?: Insets;
 };
+
+/** What the player does with the figure whose turn it is. */
+export type CarryHandlers = {
+  /** Where the figure stands that can be carried now, null if there is none. */
+  readonly onGrab: () => Hex | null;
+  /** Another hex lies under the finger. Null: beside the map. */
+  readonly onCarry: (hex: Hex | null) => void;
+  /** Null: let go without a goal. */
+  readonly onDrop: (hex: Hex | null) => void;
+};
+
+/** Around the middle of its hex, what belongs to a figure for the finger. World pixels. */
+const FIGURE = { side: 26, above: 46, below: 18 };
 
 const KEY_PAN_PER_SECOND = 700;
 const KEY_ZOOM_PER_SECOND = 3;
@@ -48,6 +63,9 @@ export abstract class HexScene extends Phaser.Scene {
   private fields: FieldMap;
   protected readonly still: () => boolean;
   private bounds: Box;
+  private readonly insets: Insets;
+  /** The hex under the figure that is being carried. */
+  private over: Hex | null = null;
   /** How the map is turned now, and where it is turning to. */
   protected angle = 0;
   private goal = 0;
@@ -57,17 +75,22 @@ export abstract class HexScene extends Phaser.Scene {
   private keys: Keys | null = null;
   private hovered: Hex | null = null;
 
-  constructor(key: string, { fields, theme, pixelRatio, still }: HexSceneOptions) {
+  constructor(key: string, { fields, theme, pixelRatio, still, insets }: HexSceneOptions) {
     super(key);
     this.fields = fields;
     this.theme = theme;
     this.pixelRatio = pixelRatio;
     this.still = still;
+    this.insets = insets ?? { top: 0, bottom: 0 };
     this.bounds = boundsOf(fields.values());
   }
 
   /** Null: beside the map. */
   protected abstract tapped(field: Field | null): void;
+  /** Without them nothing can be carried. */
+  protected carry(): CarryHandlers | null {
+    return null;
+  }
   /** Mouse only, a finger does not hover. Null: the pointer has left the map. */
   protected pointed(_field: Field | null): void {}
   /** Marks that lie on the ground, under everything that stands on it. */
@@ -79,7 +102,7 @@ export abstract class HexScene extends Phaser.Scene {
     this.drawFields();
     this.drawMarks();
     this.listen();
-    this.show(fit(this.bounds, this.screen()));
+    this.show(fit(this.bounds, this.screen(), this.insets));
   }
 
   /** Lies under everything else. A large map brings its own. */
@@ -146,11 +169,11 @@ export abstract class HexScene extends Phaser.Scene {
     this.drawFields();
   }
 
-  /** Puts a hex into the middle, if it is not in sight anyway or `always`. */
-  protected lookAt(hex: Hex, always: boolean, zoom = this.viewport.zoom): void {
+  /** Puts a hex into the middle if `always`, or if it is further from there than this `part` of the screen. */
+  protected lookAt(hex: Hex, always: boolean, zoom = this.viewport.zoom, part = 0.36): void {
     const { x, y } = this.centreOf(hex);
     const { width, height } = this.screen();
-    const inside = (from: number, to: number, size: number) => Math.abs(to - from) * zoom < size * 0.36;
+    const inside = (from: number, to: number, size: number) => Math.abs(to - from) * zoom < size * part;
     if (!always && inside(this.viewport.x, x, width) && inside(this.viewport.y, y, height)) return;
     this.show({ x, y, zoom });
   }
@@ -207,10 +230,24 @@ export abstract class HexScene extends Phaser.Scene {
       onPan: (dx, dy) => this.pan(dx, dy),
       onZoom: (point, factor) => this.zoom(point, factor),
       onTap: (point) => this.tapped(this.fieldAt(point)),
+      onGrab: (point) => {
+        const hex = this.carry()?.onGrab() ?? null;
+        this.over = hex;
+        return hex !== null && this.isOnFigure(hex, point);
+      },
+      onCarry: (point) => {
+        const hex = this.fieldAt(point)?.hex ?? null;
+        if (hex === this.over || (hex && this.over && sameHex(hex, this.over))) return;
+        this.over = hex;
+        this.carry()?.onCarry(hex);
+      },
+      onDrop: (point) => this.carry()?.onDrop((point && this.fieldAt(point)?.hex) ?? null),
     });
     const events = Phaser.Input.Events;
     const release = (pointer: Phaser.Input.Pointer) =>
       gestures.up(pointer.id, at(pointer), pointer.wasTouch && pointer.wasCanceled);
+    // Over a button, say: what lies hidden under it cannot be meant
+    const leave = (pointer: Phaser.Input.Pointer) => gestures.up(pointer.id, at(pointer), true);
 
     // The scene's own input plugin drops these listeners at shutdown
     this.input.on(events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
@@ -222,7 +259,7 @@ export abstract class HexScene extends Phaser.Scene {
       if (!pointer.wasTouch && !gestures.active) this.hover(this.fieldAt(at(pointer)));
     });
     this.input.on(events.POINTER_UP, release);
-    this.input.on(events.POINTER_UP_OUTSIDE, release);
+    this.input.on(events.POINTER_UP_OUTSIDE, leave);
     this.input.on(events.GAME_OUT, () => this.hover(null));
     this.input.on(events.POINTER_WHEEL, (pointer: Phaser.Input.Pointer) => {
       const wheel = pointer.event as unknown as WheelEvent;
@@ -267,6 +304,13 @@ export abstract class HexScene extends Phaser.Scene {
 
   private fieldAt(point: Point): Field | null {
     return fieldAt(this.fields, toWorld(this.viewport, this.screen(), point), this.angle);
+  }
+
+  /** A figure stands taller than its hex, and a finger aims at the figure. */
+  private isOnFigure(hex: Hex, point: Point): boolean {
+    const at = toWorld(this.viewport, this.screen(), point);
+    const { x, y } = this.centreOf(hex);
+    return Math.abs(at.x - x) < FIGURE.side && at.y > y - FIGURE.above && at.y < y + FIGURE.below;
   }
 
   private hover(field: Field | null): void {

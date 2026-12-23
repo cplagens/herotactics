@@ -370,8 +370,12 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
 
 ## 11. Interface and accessibility
 
-- **Input:** mouse, touch and keyboard are equal. Nothing works only by hovering; on touch, the first tap shows the preview and
-  the second confirms.
+- **Input:** mouse, touch and keyboard are equal. Nothing works only by hovering. The figure whose turn it is
+  can be carried to its goal: the preview goes along, letting go does it. Or tap: the first shows the preview, the second does it.
+- Map and board fill the screen, `src/hud.css` lays menu, card and buttons over the edges. In sight is only what is needed each turn;
+  the rest is in the menu (`menu.ts`) or the unfolded card (`hudCard.ts`). The folded card lets taps through. Buttons that repeat
+  what the map can do have the class `by-key`: they show on focus, for keyboard and screen reader.
+- Whose turn it is: `turnMarker.ts`, in the theme colour `highlight`, which no faction or ground of the story uses.
 - Landscape first; on the phone, menus work in portrait too. Touch targets at least 44 px, board can be zoomed.
 - Tilted view: `hexLayout.ts` alone knows slant, turn and height on screen; a tap hits what is seen at the front (`fieldAt`).
   Map and board turn in steps of 60° (buttons, Q and E), so the hexes always lie the same way on the screen.
@@ -455,6 +459,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D27 | A battle on the world map is part of the same `GameState` and session (`world.clash` says who fights). It ends with the command `closeBattle`, sent by whoever began it | One save, one replay; everyone sees the end of the battle before the map goes on |
 | D28 | A running game stands in the address (`&save=<game>.running`); a loaded save replaces nothing until the first command | A reload goes on where the player was, and looking at an old day costs nothing |
 | D29 | A fallen faction leaves `world.factions`; `world.winner` ends the game. After that `activeFaction` is null and every world command is refused (`core/world/victory.ts`) | One place decides who plays on; a finished game can still be loaded and looked at |
+| D30 | Figures are carried or sent with two taps, without a button to confirm; map and board fill the screen, buttons lie over them | Asked for by the maintainer on 2026-12-23: on a phone the buttons took almost half of the screen |
 
 ## 16. Open questions for the maintainer
 

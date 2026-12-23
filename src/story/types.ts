@@ -294,10 +294,13 @@ export type StoryLook = {
 
 // Colours as "#rrggbb": CSS and Phaser both read them
 export type Colour = `#${string}`;
-// What menus need. Buttons write `surface` on `accent`.
+// What menus need. Buttons write `surface` on `accent`. `highlight` marks whose turn it is: unlike any faction or ground,
+// always with a line in `text` around it.
 export type ThemeBasics = {
   readonly font: string;
-  readonly colours: Readonly<Record<"background" | "surface" | "text" | "muted" | "accent", Colour>>;
+  readonly colours: Readonly<
+    Record<"background" | "surface" | "text" | "muted" | "accent" | "highlight", Colour>
+  >;
 };
 export type Theme = ThemeBasics & {
   // By terrain id and faction id

@@ -9,6 +9,7 @@ export const theme = {
     text: "#e8ecff",
     muted: "#98a0c4",
     accent: "#3df0c8",
+    highlight: "#ff5fa8",
   },
   terrain: {
     deck: { fill: "#1f2540", line: "#3df0c8" },

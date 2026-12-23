@@ -3,6 +3,7 @@
 import type { Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { heroPath } from "./core/world/move.ts";
+import { knowsHow } from "./handHint.ts";
 import type { SessionView } from "./session/session.ts";
 import type { StoryPack } from "./story/types.ts";
 import type { WorldInfo } from "./ui/world/worldInfo.ts";
@@ -23,27 +24,42 @@ export function readChoice(
   /** Something is still moving: nothing can be chosen. */
   playing: boolean,
   chosen: Hex | null,
+  /** The hero is being carried there. */
+  carried = false,
 ): Reading {
   if (!world) throw new Error("The session has no world");
   const hero = world.heroes.find(({ faction }) => faction === viewer) ?? null;
-  const calm = { ...ground, active: hero?.id ?? null, reach: [], chosen: null, way: null };
+  const calm = {
+    ...ground,
+    active: active === viewer ? (hero?.id ?? null) : null,
+    reach: [],
+    chosen: null,
+    way: null,
+  };
   const only = (info: WorldInfo): Reading => ({ info, picture: calm, go: null });
   if (active === null) return only({ kind: "over" });
   if (active !== viewer) return only({ kind: "waiting" });
-  if (playing) return only(hero ? { kind: "hero", hero } : { kind: "waiting" });
+  if (playing) return only(hero ? { kind: "hero", hero, known: knowsHow() } : { kind: "waiting" });
   const away = world.away.find((one) => one.hero.faction === viewer);
   if (!hero) return only(away ? { kind: "away", away } : { kind: "waiting" });
   const picture = { ...calm, reach: reachToday(story, world, hero) };
-  if (!chosen || sameHex(chosen, hero.hex)) return { info: { kind: "hero", hero }, picture, go: null };
+  if (!chosen || sameHex(chosen, hero.hex))
+    return { info: { kind: "hero", hero, known: knowsHow() }, picture, go: null };
   const path = heroPath(story, world, hero, chosen);
   if (!path) {
-    const info: WorldInfo = { kind: "hex", hex: chosen, days: null, refusal: "noWay" };
+    const info: WorldInfo = { kind: "hex", hex: chosen, days: null, refusal: "noWay", by: null };
     return { info, picture: { ...picture, chosen }, go: null };
   }
   const { way, days } = wayOf(story, world, hero, path.hexes);
   const tired = (way?.today ?? 0) < 2;
   return {
-    info: { kind: "hex", hex: chosen, days, refusal: tired ? "noMoves" : null },
+    info: {
+      kind: "hex",
+      hex: chosen,
+      days,
+      refusal: tired ? "noMoves" : null,
+      by: tired ? null : carried ? "drop" : "tap",
+    },
     picture: { ...picture, chosen, way },
     go: tired ? null : { type: "moveHero", hero: hero.id, path: path.hexes },
   };

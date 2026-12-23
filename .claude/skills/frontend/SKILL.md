@@ -23,7 +23,8 @@ It has to work with `mini` as well.
 ## HTML
 - `el(tag, props, ...children)`, text through `textContent`. Real `button`, `dialog`, `label` elements.
 - Colours, spacing only as CSS variables. Touch targets ≥ 44 px, visible focus.
-- Nothing works only by hovering. Touch: first tap shows, second confirms.
+- Nothing works only by hovering. Touch: first tap shows, second confirms; figures can also be carried.
+- Room belongs to the map: a new button must be needed every turn, otherwise it goes into the menu (`src/ui/menu.ts`).
 
 ## Text
 Menus: key in `src/i18n/en.ts` and `de.ts`, story texts: in the pack (grep the prefix, append to the group). Buttons ≤ 20 characters. Address the player with "du".

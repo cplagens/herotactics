@@ -2,7 +2,8 @@
 // shot – headless screenshot of the running app, with the fixture stories. Needs an installed Chrome, Chromium or
 // Edge (or CHROME_PATH). Behaves like a phone with a touch screen.
 //
-// Usage:   npm run shot -- ["#story=mini"] [--width 844] [--height 390] [--tap 400,200] [--pinch 280,220,2] [--lang de]
+// Usage:   npm run shot -- ["#story=mini"] [--width 844] [--height 390] [--tap 400,200, also several times] [--drag 100,200,300,200] [--pinch 280,220,2] [--lang de]
+//          [--hold: the finger of --drag stays down]
 //          [--run "<JavaScript in the page, before the touches>"] [--out tmp/shot.png]
 // Output:  path of the picture; errors of the page and exit code 1 if there were any
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -22,7 +23,9 @@ const { values, positionals } = parseArgs({
   options: {
     width: { type: "string", default: "844" },
     height: { type: "string", default: "390" },
-    tap: { type: "string" },
+    tap: { type: "string", multiple: true },
+    drag: { type: "string" },
+    hold: { type: "boolean", default: false },
     pinch: { type: "string" },
     run: { type: "string" },
     lang: { type: "string", default: "de" },
@@ -31,8 +34,10 @@ const { values, positionals } = parseArgs({
 });
 const [width, height] = [Number(values.width), Number(values.height)];
 if (!(width > 0 && height > 0)) fail("--width and --height are pixels");
-const tap = values.tap?.split(",").map(Number);
-if (tap && (tap.length !== 2 || tap.some(Number.isNaN))) fail("--tap needs x,y in pixels");
+const taps = (values.tap ?? []).map((tap) => tap.split(",").map(Number));
+if (taps.some((tap) => tap.length !== 2 || tap.some(Number.isNaN))) fail("--tap needs x,y in pixels");
+const drag = values.drag?.split(",").map(Number);
+if (drag && (drag.length !== 4 || drag.some(Number.isNaN))) fail("--drag needs x,y,x,y in pixels: from, to");
 const pinch = values.pinch?.split(",").map(Number);
 if (pinch && (pinch.length !== 3 || !pinch.every(Number.isFinite) || pinch[2] <= 0)) {
   fail("--pinch needs x,y,factor: the middle in pixels, factor above 1 moves the fingers apart");
@@ -85,8 +90,18 @@ async function takeShot({ send: page, evaluate, until }, url) {
     await touch("touchEnd", []);
     await sleep(SETTLE);
   }
-  if (tap) {
-    const [x, y] = tap;
+  if (drag) {
+    const [x, y, toX, toY] = drag;
+    const touch = (type, touchPoints) => page("Input.dispatchTouchEvent", { type, touchPoints });
+    await touch("touchStart", [{ x, y }]);
+    for (let step = 1; step <= 10; step++) {
+      await touch("touchMove", [{ x: x + ((toX - x) * step) / 10, y: y + ((toY - y) * step) / 10 }]);
+      await sleep(20);
+    }
+    if (!values.hold) await touch("touchEnd", []);
+    await sleep(SETTLE);
+  }
+  for (const [x, y] of taps) {
     await page("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     await page("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await sleep(SETTLE);

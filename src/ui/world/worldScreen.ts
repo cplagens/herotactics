@@ -1,11 +1,13 @@
-// Frame around the world map: the day above, what is chosen and the buttons beside it. Everything can be done with
-// these buttons alone, so keyboard and screen reader do not need the map.
+// What lies over the world map: menu, day and purse above, a card with what is chosen and the buttons below. Everything
+// can be done with buttons alone, so keyboard and screen reader do not need the map; those for them show on focus.
 import type { FactionId } from "../../core/state.ts";
 import type { WorldState } from "../../core/world/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { button, enable } from "../button.ts";
 import { el } from "../el.ts";
+import { hudCard } from "../hudCard.ts";
+import { menu } from "../menu.ts";
 import { storyHash } from "../route.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { calendarText } from "./calendar.ts";
@@ -50,8 +52,6 @@ export type WorldScreen = {
   readonly tell: (text: string) => void;
 };
 
-const MAX_LOG = 30;
-
 /** Out of the game. It is saved and can be gone on with. */
 export const leaveLink = ({ id }: StoryPack): HTMLElement =>
   el("a", { class: "button", attrs: { href: storyHash(id) } }, t("world.leave"));
@@ -67,33 +67,35 @@ export function worldScreen(
   const calendar = button("", handlers.onCalendar, "calendar");
   calendar.title = t("world.cycleHint");
   const purse = el("ul", { class: "purse", attrs: { "aria-label": t("world.purse") } });
-  const info = el("div", { class: "battle-info", attrs: { "aria-live": "polite" } });
-  const log = el("ol", { class: "battle-log muted", attrs: { role: "log", "aria-label": t("battle.log") } });
+  const card = hudCard();
   const go = button(t("world.go"), handlers.onGo, "primary");
-  const next = button(t("battle.next"), handlers.onNext);
+  const next = button(t("battle.next"), handlers.onNext, "by-key");
   const undo = button(t("battle.undo"), handlers.onUndo);
   const city = button(t("world.openCity"), handlers.onCity);
   const hero = button(t("world.openHero"), handlers.onHero);
   const endDay = button(t("world.endDay"), handlers.onEndDay);
-  const element = el(
-    "div",
-    { class: "battle-screen" },
+  const element = el("div", { class: "battle-screen" }, mapArea);
+  const extras = menu(
+    element,
+    button(t("world.save"), handlers.onSave),
+    el("div", { attrs: { "data-stay": true } }, turnButtons(handlers.onTurn)),
+    leaveLink(story),
+  );
+  element.append(
     el(
       "header",
       { class: "battle-header" },
-      leaveLink(story),
+      extras.element,
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `world.${id}`)),
       day,
       calendar,
       purse,
-      button(t("world.save"), handlers.onSave, "quiet"),
     ),
-    el("div", { class: "board-frame" }, mapArea, turnButtons(handlers.onTurn)),
     el(
-      "section",
-      { class: "battle-side" },
-      el("div", { class: "battle-text", attrs: { tabindex: 0 } }, info, log),
-      el("div", { class: "battle-buttons" }, go, next, city, hero, undo, endDay),
+      "div",
+      { class: "hud-bottom" },
+      card.element,
+      el("div", { class: "battle-buttons" }, next, go, undo, city, hero, endDay),
     ),
   );
   return {
@@ -107,13 +109,16 @@ export function worldScreen(
       calendar.textContent = dates?.text ?? "";
       calendar.classList.toggle("urgent", dates?.urgent ?? false);
       calendar.setAttribute("aria-pressed", String(marked));
-      info.replaceChildren(...worldInfo(story, world, shown, picture, viewer));
+      card.show(...worldInfo(story, world, shown, picture, viewer));
       go.textContent = t(
         can.go === "attack" ? "world.attack" : can.go === "look" ? "world.look" : "world.go",
       );
       enable(go, can.go !== null);
+      // Nothing on the map says that there is something to look at. To walk, whoever sees the map carries the hero.
+      go.classList.toggle("by-key", can.go !== "look");
       enable(next, can.act);
-      enable(undo, can.undo);
+      if (!can.undo && document.activeElement === undo) next.focus();
+      undo.hidden = !can.undo;
       enable(endDay, can.act);
       enable(city, can.act && can.city !== null);
       enable(hero, can.act && can.hero !== null);
@@ -121,9 +126,6 @@ export function worldScreen(
       // Something can be begun there: easily forgotten while the hero is far away
       city.classList.toggle("primary", can.act && can.city === "useful");
     },
-    tell(text) {
-      log.prepend(el("li", {}, text));
-      while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
-    },
+    tell: card.tell,
   };
 }

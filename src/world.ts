@@ -7,6 +7,7 @@ import type { WorldEvent } from "./core/world/commands.ts";
 import { findOf } from "./core/world/finds.ts";
 import { isHostile } from "./core/world/move.ts";
 import type { Hero, HeroId, WorldState } from "./core/world/state.ts";
+import { movedByHand } from "./handHint.ts";
 import { t } from "./i18n/i18n.ts";
 import { createKeeper, type Game } from "./keeper.ts";
 import { readSetting } from "./platform/settings.ts";
@@ -67,6 +68,9 @@ export function openWorld(
   let ground = groundOf(story, looks, worldNow(), faction, null);
   /** The hex asked about. Stays when the day ends on the way there. */
   let chosen: Hex | null = null;
+  let carried = false;
+  /** The hero was tapped just now: a second tap opens what there is to do. */
+  let greeted = false;
   const waiting: SessionUpdate[] = [];
   let playing = false;
   /** Takes the place of the map while it lasts. */
@@ -81,7 +85,7 @@ export function openWorld(
 
   const read = (): Reading => {
     const coast = coastShown() ? coastOf(story, worldNow(), faction) : null;
-    return readChoice(story, shown, { ...ground, coast }, playing, chosen);
+    return readChoice(story, shown, { ...ground, coast }, playing, chosen, carried);
   };
 
   /** What the player wants to see of the calendar. By itself it shows when a change is near. */
@@ -134,6 +138,11 @@ export function openWorld(
   };
 
   const send = (command: Command) => void session.send(command).catch(onError);
+
+  const sendByHand = (command: Command) => {
+    movedByHand();
+    send(command);
+  };
 
   /** One update after another: a hero first walks, then the map shows what they have found. */
   const play = async () => {
@@ -220,6 +229,22 @@ export function openWorld(
       picture: read().picture,
       start: heroNow()?.hex ?? pages.home()?.hex ?? lastFight ?? { q: 0, r: 0 },
       onTap: pick,
+      calm: () => readSetting("speed") === "0" || matchMedia("(prefers-reduced-motion: reduce)").matches,
+      onGrab: () => (!playing && shown.active === shown.viewer ? (heroNow()?.hex ?? null) : null),
+      onCarry(hex) {
+        carried = true;
+        chosen = hex;
+        draw();
+      },
+      onDrop(hex) {
+        carried = false;
+        const hero = heroNow();
+        // Carried back to where they stand: they stay
+        chosen = hex && hero && sameHex(hex, hero.hex) ? null : hex;
+        const { go } = read();
+        if (go) sendByHand(go);
+        else draw();
+      },
     });
 
   /** While a hero walks, any input only lets them arrive. */
@@ -231,9 +256,23 @@ export function openWorld(
   const pick = (hex: Hex | null) => {
     if (hurried()) return;
     const { go } = read();
-    if (hex && chosen && sameHex(hex, chosen) && go) return send(go);
-    chosen = hex;
+    if (hex && chosen && sameHex(hex, chosen) && go) return sendByHand(go);
+    const hero = heroNow();
+    const onHero = hex !== null && hero !== null && sameHex(hex, hero.hex);
+    const again = onHero && greeted;
+    greeted = onHero && !again;
+    chosen = onHero ? null : hex;
+    if (again) visit(hero.hex);
     draw();
+  };
+
+  /** What there is to do where the hero stands: a find, their own city, or else the hero. */
+  const visit = (hex: Hex) => {
+    if (findNow()) return pages.open("find");
+    if (worldNow().cities.some((city) => city.faction === faction && sameHex(city.hex, hex))) {
+      return pages.openCity(hex);
+    }
+    pages.open("hero");
   };
 
   const picture = unitPictures(story, looks);

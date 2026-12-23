@@ -1,5 +1,5 @@
-// Frame around the battlefield: order bar above, actions, preview and log beside it. Everything can be done with
-// these buttons alone, so keyboard and screen reader do not need the board.
+// What lies over the battlefield: menu and order above, a card with the preview and the actions below. Everything can
+// be done with buttons alone, so keyboard and screen reader do not need the board; those for them show on focus.
 
 import { type BattleState, findSquad } from "../../core/battle/state.ts";
 import type { BattleEvent } from "../../core/commands.ts";
@@ -8,8 +8,10 @@ import { heroDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { SessionView } from "../../session/session.ts";
 import type { StoryPack } from "../../story/types.ts";
-import { button } from "../button.ts";
+import { button, enable } from "../button.ts";
 import { el } from "../el.ts";
+import { hudCard } from "../hudCard.ts";
+import { menu } from "../menu.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, commandsOf, sameAction } from "./choice.ts";
 import { eventText } from "./eventText.ts";
@@ -51,9 +53,6 @@ export type BattleScreen = {
   readonly choose: (action: Action, info: Info) => void;
 };
 
-/** More than a round of a large battle; older lines are of no use during one. */
-const MAX_LOG = 40;
-
 export function battleScreen(
   story: StoryPack,
   frame: { readonly title: string; readonly back: HTMLElement; readonly done: string },
@@ -68,16 +67,17 @@ export function battleScreen(
   });
   const order = orderBar(story, letters, portraits, handlers.onInspect);
   const heading = el("h2");
-  const actions = el("div", { class: "battle-actions" });
-  const info = el("div", { class: "battle-info", attrs: { "aria-live": "polite" } });
-  const log = el("ol", { class: "battle-log muted", attrs: { role: "log", "aria-label": t("battle.log") } });
-  const next = button(t("battle.next"), handlers.onNext);
+  const card = hudCard(heading);
+  const next = button(t("battle.next"), handlers.onNext, "by-key");
   const advise = button(t("battle.advise"), handlers.onAdvise);
-  const confirm = button(t("battle.confirm"), handlers.onConfirm, "primary");
+  const confirm = button(t("battle.confirm"), handlers.onConfirm, "primary by-key");
   const undo = button(t("battle.undo"), handlers.onUndo);
   const wait = button(t("battle.wait"), () => handlers.onPlain("wait"));
   const end = button(t("battle.endTurn"), () => handlers.onPlain("endTurn"));
-  const retreat = retreatQuestion(() => handlers.onPlain("retreat"));
+  const retreat = retreatQuestion(() => {
+    extras.close();
+    handlers.onPlain("retreat");
+  });
   const done = button(frame.done, handlers.onDone, "primary");
   let speed = startSpeed;
   const pace = button("", () => {
@@ -87,6 +87,9 @@ export function battleScreen(
   });
   const automatic = button(t("battle.automatic"), handlers.onAutomatic);
   automatic.setAttribute("aria-pressed", "false");
+  // The way back must be in sight
+  const takeOver = button(t("battle.takeOver"), handlers.onAutomatic, "primary");
+  takeOver.hidden = true;
   const drawPace = () => {
     const text = t(`battle.speed.${speed}`);
     const name = t("battle.speed", { speed: text });
@@ -95,29 +98,24 @@ export function battleScreen(
     pace.title = name;
   };
   drawPace();
-  const buttons = el("div", { class: "battle-buttons" }, next, confirm, advise, undo, wait, end);
-
-  const element = el(
+  const staying = el(
     "div",
-    { class: "battle-screen" },
+    { class: "menu-items-stay", attrs: { "data-stay": true } },
+    pace,
+    turnButtons(handlers.onTurn),
+  );
+  const buttons = el("div", { class: "battle-buttons" }, next, confirm, takeOver, undo, wait, end);
+  const element = el("div", { class: "battle-screen" }, boardArea);
+  const extras = menu(element, advise, automatic, staying, retreat.element, frame.back);
+  element.append(
     el(
       "header",
       { class: "battle-header" },
-      frame.back,
+      extras.element,
       el("h1", { class: "visually-hidden" }, frame.title),
       order.element,
-      automatic,
-      pace,
     ),
-    el("div", { class: "board-frame" }, boardArea, turnButtons(handlers.onTurn)),
-    el(
-      "section",
-      { class: "battle-side" },
-      heading,
-      actions,
-      el("div", { class: "battle-text", attrs: { tabindex: 0 } }, info, retreat.element, log),
-      buttons,
-    ),
+    el("div", { class: "hud-bottom" }, card.element, buttons),
   );
 
   let view: SessionView | null = null;
@@ -141,18 +139,13 @@ export function battleScreen(
         choices.push({ action: { kind: "spell", spell }, name: t("battle.cost", { name, cost }) });
       }
     }
+    for (const { element } of toggles) element.remove();
     toggles = choices.map(({ action, name }) => {
       // Stays usable without a target: the panel then still says what it does
       const quiet = commandsOf(action, legal).length === 0 ? "quiet" : "";
       return { action, element: button(name, () => handlers.onAction(action), quiet) };
     });
-    actions.replaceChildren(...toggles.map((toggle) => toggle.element));
-  };
-
-  /** Newest first, so that it is in sight without scrolling. */
-  const addLine = (text: string) => {
-    log.prepend(el("li", {}, text));
-    while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
+    wait.before(...toggles.map((toggle) => toggle.element));
   };
 
   return {
@@ -169,15 +162,20 @@ export function battleScreen(
       drawActions(battle, latest.legal);
       if (battle.winner && !done.isConnected) {
         buttons.replaceChildren(done);
+        card.unfold();
         done.focus();
       }
     },
     tell(battle, events) {
-      for (const event of events) addLine(eventText(story, battle, event));
+      for (const event of events) card.tell(eventText(story, battle, event));
     },
     // A line of its own instead of removing one: a screen reader announces only what is added
-    tellUndone: () => addLine(t("battle.undone")),
-    setAutomatic: (on) => automatic.setAttribute("aria-pressed", String(on)),
+    tellUndone: () => card.tell(t("battle.undone")),
+    setAutomatic(on) {
+      automatic.setAttribute("aria-pressed", String(on));
+      takeOver.hidden = !on;
+      for (const one of [wait, end, ...toggles.map((toggle) => toggle.element)]) one.hidden = on;
+    },
     choose(action, shown) {
       const battle = view?.state.battle;
       if (!view || !battle) return;
@@ -188,18 +186,21 @@ export function battleScreen(
       const playing = shown.kind === "playing";
       // One button for both: the focus stays, and Enter skips what Enter has started
       confirm.textContent = t(playing ? "battle.skip" : "battle.confirm");
-      confirm.setAttribute("aria-disabled", String(!playing && shown.kind !== "preview"));
+      enable(confirm, playing || shown.kind === "preview");
       const busy = playing || shown.kind === "automatic";
-      next.setAttribute("aria-disabled", String(busy || commandsOf(action, view.legal).length === 0));
+      enable(next, !busy && commandsOf(action, view.legal).length > 0);
       const idle = busy || shown.kind === "advising" || view.legal.length === 0;
-      advise.setAttribute("aria-disabled", String(idle));
-      undo.setAttribute("aria-disabled", String(busy || !view.canUndo));
+      enable(advise, !idle);
+      // First in its row, so nothing moves when it comes and goes
+      const undoable = !busy && view.canUndo;
+      if (!undoable && document.activeElement === undo) next.focus();
+      undo.hidden = !undoable;
       const can = (type: string) => !busy && view?.legal.some((command) => command.type === type) === true;
-      wait.setAttribute("aria-disabled", String(!can("wait")));
-      end.setAttribute("aria-disabled", String(!can("endTurn")));
+      enable(wait, can("wait"));
+      enable(end, can("endTurn"));
       end.textContent = t(battle.moved ? "battle.endTurn" : "battle.defend");
-      retreat.offer(can("retreat") && shown.kind === "hint");
-      info.replaceChildren(...infoOf(story, battle, action, shown));
+      retreat.offer(can("retreat"));
+      card.show(...infoOf(story, battle, action, shown));
     },
   };
 }
@@ -210,12 +211,12 @@ function retreatQuestion(onRetreat: () => void) {
   const back = button(t("battle.retreatNo"), () => element.replaceChildren(ask));
   const question = el(
     "div",
-    { class: "battle-buttons" },
+    { class: "menu-items-stay" },
     el("p", {}, t("battle.retreatAsk")),
     button(t("battle.retreatYes"), onRetreat),
     back,
   );
-  const element = el("div", { class: "battle-retreat" }, ask);
+  const element = el("div", { attrs: { "data-stay": true } }, ask);
   const offer = (possible: boolean) => {
     element.hidden = !possible;
     if (!possible) element.replaceChildren(ask);

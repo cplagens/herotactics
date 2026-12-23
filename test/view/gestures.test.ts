@@ -2,12 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Gestures } from "../../src/view/gestures.ts";
 
-function record() {
+/** `loose`: whether what lies under the finger can be carried. */
+function record(loose = false) {
   const log: string[] = [];
   const gestures = new Gestures({
     onPan: (dx, dy) => log.push(`pan ${dx} ${dy}`),
     onZoom: (at, factor) => log.push(`zoom ${at.x},${at.y} ${factor}`),
     onTap: (at) => log.push(`tap ${at.x},${at.y}`),
+    onGrab: (at) => {
+      if (loose) log.push(`grab ${at.x},${at.y}`);
+      return loose;
+    },
+    onCarry: (at) => log.push(`carry ${at.x},${at.y}`),
+    onDrop: (at) => log.push(at ? `drop ${at.x},${at.y}` : "let go"),
   });
   return { log, gestures };
 }
@@ -49,4 +56,34 @@ test("a cancelled touch is no tap, moves without a button do nothing", () => {
   gestures.down(1, at(5, 5));
   gestures.up(1, at(5, 5), true);
   assert.deepEqual(log, []);
+});
+
+test("a figure is carried from where the finger came down, and the map stays", () => {
+  const { log, gestures } = record(true);
+  gestures.down(1, at(100, 100));
+  gestures.move(1, at(104, 100));
+  gestures.move(1, at(120, 100));
+  gestures.move(1, at(140, 110));
+  gestures.up(1, at(140, 110));
+  assert.deepEqual(log, ["grab 100,100", "carry 120,100", "carry 140,110", "drop 140,110"]);
+});
+
+test("a tap on a figure stays a tap", () => {
+  const { log, gestures } = record(true);
+  gestures.down(1, at(100, 100));
+  gestures.up(1, at(102, 100));
+  assert.deepEqual(log, ["tap 102,100"]);
+});
+
+test("a second finger or a cancelled touch lets go of the figure without a goal", () => {
+  const { log, gestures } = record(true);
+  gestures.down(1, at(100, 100));
+  gestures.move(1, at(120, 100));
+  gestures.down(2, at(200, 100));
+  gestures.up(2, at(200, 100));
+  gestures.up(1, at(120, 100));
+  gestures.down(1, at(0, 0));
+  gestures.move(1, at(20, 0));
+  gestures.up(1, at(20, 0), true);
+  assert.deepEqual(log, ["grab 100,100", "carry 120,100", "let go", "grab 0,0", "carry 20,0", "let go"]);
 });

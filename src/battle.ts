@@ -9,6 +9,7 @@ import { reachOf } from "./core/battle/reach.ts";
 import { isStanding } from "./core/battle/state.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
+import { knowsHow, movedByHand } from "./handHint.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
 import type { Session } from "./session/session.ts";
@@ -48,6 +49,8 @@ type Choice = {
   readonly command: BattleCommand | null;
   /** The mouse only passes over it: goes away with the mouse. */
   readonly passing: boolean;
+  /** The figure is being carried there. */
+  readonly carried: boolean;
   /** Set if the AI has suggested the command: what it would do right after. */
   readonly followUp: readonly Foreseen[] | null;
   /** Without a command: the AI is still thinking, or suggests something without a target. */
@@ -58,6 +61,7 @@ const NOTHING: Choice = {
   hex: null,
   command: null,
   passing: false,
+  carried: false,
   followUp: null,
   advice: null,
 };
@@ -150,7 +154,7 @@ export function openBattle(
       return { info: { kind: "playing" }, picture: { ...UNMARKED, battle: frame.battle, motion: frame } };
     }
     const battle = battleNow();
-    const { action, hex, command, followUp, advice } = choice;
+    const { action, hex, command, followUp, advice, passing, carried } = choice;
     const targets = commandsOf(action, shown.legal).flatMap((legal) => targetHex(battle, legal) ?? []);
     const squad = battle.squads.find((other) => hex && isStanding(other) && sameHex(other.hex, hex)) ?? null;
     // Besides an ability or a spell it would only cover what those do
@@ -169,7 +173,8 @@ export function openBattle(
     if (automatic.has(shown.viewer))
       return { info: { kind: "automatic" }, picture: { ...picture, targets: [] } };
     if (advice) return { info: { kind: advice }, picture };
-    if (!hex) return { info: { kind: shown.active === shown.viewer ? "hint" : "waiting" }, picture };
+    if (!hex && shown.active !== shown.viewer) return { info: { kind: "waiting" }, picture };
+    if (!hex) return { info: { kind: "hint", known: knowsHow() }, picture };
     if (!command) {
       const wish = wishAt(action, battle, hex);
       const answer = wish && session.preview(wish);
@@ -182,7 +187,14 @@ export function openBattle(
     const lasts = command.type === "moveSquad" && !onlyEnd(legalCommands(story, result.state, shown.viewer));
     const ends = ending ? "now" : command.type !== "moveSquad" || lasts ? null : "then";
     return {
-      info: { kind: "preview", events, followUp, target: asked ? squad : null, ends },
+      info: {
+        kind: "preview",
+        events,
+        followUp,
+        target: asked ? squad : null,
+        ends,
+        by: carried ? "drop" : passing ? "click" : "tap",
+      },
       picture: { ...picture, preview: previewMarks(battle, events) },
     };
   };
@@ -198,6 +210,25 @@ export function openBattle(
     // At once, so that a second tap does not send it again
     choose(NOTHING);
     session.send(command).catch(onError);
+  };
+
+  const sendByHand = (command: BattleCommand) => {
+    movedByHand();
+    send(command);
+  };
+
+  /** Carried back to where it stands, a figure stays, and does not end its turn. */
+  const carry = (hex: Hex | null): BattleCommand | null => {
+    const { action } = choice;
+    const from = activeHex();
+    const home = hex !== null && from !== null && sameHex(hex, from);
+    const command = hex && !home ? commandAt(action, battleNow(), shown.legal, hex) : null;
+    choose({ ...NOTHING, action, hex: home ? null : hex, command, carried: true });
+    return command;
+  };
+  const activeHex = (): Hex | null => {
+    const { squads, active } = battleNow();
+    return squads.find(({ id }) => id === active)?.hex ?? null;
   };
 
   const pick = (hex: Hex | null, passing: boolean) => {
@@ -314,7 +345,7 @@ export function openBattle(
           const { command, passing } = choice;
           // After a move the mouse still rests on the squad: the click that ends its turn must be meant
           const stray = passing && command?.type === "endTurn";
-          if (hex && command && choice.hex && sameHex(hex, choice.hex) && !stray) send(command);
+          if (hex && command && choice.hex && sameHex(hex, choice.hex) && !stray) sendByHand(command);
           else pick(hex, false);
         },
         onPoint(hex) {
@@ -322,6 +353,17 @@ export function openBattle(
           if (hex) pick(hex, true);
           else if (choice.passing) choose({ ...NOTHING, action: choice.action });
         },
+        onGrab() {
+          const mine = shown.active === shown.viewer && !battleNow().winner;
+          return mine && !director.playing() && !automatic.has(shown.viewer) ? activeHex() : null;
+        },
+        onCarry: (hex) => void carry(hex),
+        onDrop(hex) {
+          const command = carry(hex);
+          if (command) sendByHand(command);
+          else choose({ ...choice, carried: false });
+        },
+        insets: { top: 50, bottom: 24 },
         onTick: director.tick,
         still: () => speed === 0,
       });

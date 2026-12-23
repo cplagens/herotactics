@@ -10,10 +10,11 @@ import type { Colour } from "../story/types.ts";
 import { type Frame, flagOf, type Label } from "./beats.ts";
 import { headingTo, headingToNearest, turnTowards } from "./figures/facing.ts";
 import { clipOf, type Moment } from "./figures/pose.ts";
-import { HexScene, type HexSceneOptions } from "./HexScene.ts";
+import { type CarryHandlers, HexScene, type HexSceneOptions } from "./HexScene.ts";
 import { rimOf, type Spot, spotOf } from "./hexLayout.ts";
 import { toNumber, vectors } from "./paint.ts";
 import { BAR, barAt, lifted, RADIUS, Token, TokenPainter, type UnitLooks } from "./tokens.ts";
+import { TurnMarker } from "./turnMarker.ts";
 
 export type BattlePicture = {
   readonly battle: BattleState;
@@ -37,15 +38,16 @@ export type BattlePicture = {
   readonly motion: Frame | null;
 };
 
-export type BattleSceneOptions = Omit<HexSceneOptions, "fields"> & {
-  readonly picture: BattlePicture;
-  readonly units: UnitLooks;
-  readonly onTap: (hex: Hex | null) => void;
-  /** Mouse only. */
-  readonly onPoint: (hex: Hex | null) => void;
-  /** Before each picture, with the milliseconds since the last one. */
-  readonly onTick: (passed: number) => void;
-};
+export type BattleSceneOptions = Omit<HexSceneOptions, "fields"> &
+  CarryHandlers & {
+    readonly picture: BattlePicture;
+    readonly units: UnitLooks;
+    readonly onTap: (hex: Hex | null) => void;
+    /** Mouse only. */
+    readonly onPoint: (hex: Hex | null) => void;
+    /** Before each picture, with the milliseconds since the last one. */
+    readonly onTick: (passed: number) => void;
+  };
 
 /** From the middle of a token up to what happens to it: clear of the bow above its head. */
 const LABEL = RADIUS + 35;
@@ -64,6 +66,7 @@ export class BattleScene extends HexScene {
   private readonly ghosts = new Map<SquadId, Token>();
   private ghostLayer: Phaser.GameObjects.Container | null = null;
   private lines: Graphics | null = null;
+  private marker: TurnMarker | null = null;
   /** Milliseconds since the start, for whoever waits. */
   private clock = 0;
   private flying: Graphics | null = null;
@@ -80,12 +83,14 @@ export class BattleScene extends HexScene {
 
   override create(): void {
     super.create();
+    this.marker = new TurnMarker(this, this.theme);
     this.layer = this.add.container();
     this.numbers = this.add.container();
     this.lines = this.add.graphics();
     this.ghostLayer = this.add.container();
     this.forecast = this.add.container();
     this.flying = this.add.graphics();
+    this.marker.raise();
     this.drawSquads();
   }
 
@@ -94,6 +99,7 @@ export class BattleScene extends HexScene {
     this.options.onTick(delta);
     this.clock += delta;
     this.drawFigures(delta);
+    this.markTurn(delta);
   }
 
   /** May come before Phaser has started: `create` then draws the latest picture. */
@@ -103,6 +109,28 @@ export class BattleScene extends HexScene {
     if (picture.battle.board !== before.board) this.changeFields(fieldsOf(picture.battle));
     this.drawMarks();
     this.drawSquads();
+    const active = this.activeSquad();
+    // The next one may stand where the player has zoomed away from
+    if (active && picture.battle.active !== before.active) this.lookAt(active.hex, false, undefined, 0.46);
+  }
+
+  protected override carry(): CarryHandlers {
+    return this.options;
+  }
+
+  private activeSquad(): Squad | null {
+    const { battle } = this.picture;
+    return (!battle.winner && battle.squads.find(({ id }) => id === battle.active)) || null;
+  }
+
+  /** Not while something is played: then the motion shows who acts. */
+  private markTurn(passed: number): void {
+    const squad = this.picture.motion ? null : this.activeSquad();
+    const at = squad && {
+      middle: this.centreOf(squad.hex),
+      corners: (scale: number) => this.cornersOf(squad.hex, scale),
+    };
+    this.marker?.show(at, this.still(), passed);
   }
 
   protected override redraw(): void {
@@ -190,6 +218,9 @@ export class BattleScene extends HexScene {
     // Whoever stands further to the front covers those behind
     layer.sort("y");
     numbers.sort("y");
+    // Nobody hides the values of whoever acts now
+    const active = this.tokens.get(battle.active);
+    if (active) numbers.bringToTop(active.numbers);
   }
 
   /** What everyone does and where they look, at this moment. */

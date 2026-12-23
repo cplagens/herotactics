@@ -118,14 +118,9 @@ export class TokenPainter {
     const look = this.lookOf(squad);
     // The shadow ties the token to its hex
     graphics.fillStyle(text, 0.3).fillEllipse(0, look?.figure ? 0 : 6, 46, look?.figure ? 32 : 20);
-    if (look?.figure) {
-      if (!active) return [graphics];
-      graphics.lineStyle(6, toNumber(colours.surface), 1).strokeEllipse(0, -2, 48, 34);
-      graphics.lineStyle(3.5, toNumber(colours.accent), 1).strokeEllipse(0, -2, 48, 34);
-      return [graphics];
-    }
+    if (look?.figure) return [graphics];
     const at = { x: 0, y: -LIFT };
-    if (active) outlineShape(graphics, squad, at, RADIUS + 4, 4, toNumber(colours.accent));
+    if (active) outlineShape(graphics, squad, at, RADIUS + 4, 4, toNumber(colours.highlight));
     fillShape(graphics, squad, at, RADIUS + 2, text);
     fillShape(graphics, squad, at, RADIUS + 1, this.colourOf(battle, squad));
     fillShape(graphics, squad, at, RADIUS - 3, toNumber(colours.surface));

@@ -1,4 +1,4 @@
-// Turns pointers into gestures: drag, pinch, tap, hover. Knows neither Phaser nor the map, so it can be tested.
+// Turns pointers into gestures: drag, pinch, tap, and carrying something. Knows neither Phaser nor the map, so it can be tested.
 import type { Point } from "./hexLayout.ts";
 
 export type GestureHandlers = {
@@ -7,6 +7,11 @@ export type GestureHandlers = {
   /** Two fingers: `factor` > 1 when they move apart, around `at`. */
   readonly onZoom: (at: Point, factor: number) => void;
   readonly onTap: (at: Point) => void;
+  /** Whether something lies there that can be carried. If so, the drag carries it instead of moving the map. */
+  readonly onGrab: (at: Point) => boolean;
+  readonly onCarry: (at: Point) => void;
+  /** Null: let go without a goal, for example because a second finger came down. */
+  readonly onDrop: (at: Point | null) => void;
 };
 
 /** Below this distance a touch is a tap: a finger never lies quite still. CSS pixels. */
@@ -17,6 +22,7 @@ export class Gestures {
   private start: Point = { x: 0, y: 0 };
   /** Once moved or joined by a second finger, the gesture cannot become a tap any more. */
   private moved = false;
+  private carrying = false;
   private readonly handlers: GestureHandlers;
 
   constructor(handlers: GestureHandlers) {
@@ -33,6 +39,7 @@ export class Gestures {
       this.moved = false;
     } else {
       this.moved = true;
+      this.drop(null);
     }
     this.held.set(id, at);
   }
@@ -41,9 +48,16 @@ export class Gestures {
     const before = this.held.get(id);
     if (!before) return;
     if (this.held.size === 1) {
-      if (!this.moved && length(this.start, at) < TAP_SLOP) return;
+      if (!this.moved) {
+        if (length(this.start, at) < TAP_SLOP) return;
+        this.carrying = this.handlers.onGrab(this.start);
+      }
       this.moved = true;
       this.held.set(id, at);
+      if (this.carrying) {
+        this.handlers.onCarry(at);
+        return;
+      }
       this.handlers.onPan(at.x - before.x, at.y - before.y);
       return;
     }
@@ -55,10 +69,17 @@ export class Gestures {
     this.handlers.onZoom(middle, Math.max(1, length(at, other)) / Math.max(1, length(before, other)));
   }
 
-  /** `cancelled`: the browser took the touch away, for example for a system gesture. */
+  /** `cancelled`: it ended outside, or the browser took the touch away, for example for a system gesture. */
   up(id: number, at: Point, cancelled = false): void {
     if (!this.held.delete(id)) return;
+    this.drop(cancelled ? null : at);
     if (!this.moved && !cancelled) this.handlers.onTap(at);
+  }
+
+  private drop(at: Point | null): void {
+    if (!this.carrying) return;
+    this.carrying = false;
+    this.handlers.onDrop(at);
   }
 }
 

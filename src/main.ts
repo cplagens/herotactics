@@ -1,5 +1,6 @@
 // Entry point: wires the layers together and changes between the screens.
 import "./style.css";
+import "./hud.css";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
 import { forgetsSaves, offerFile } from "./platform/files.ts";

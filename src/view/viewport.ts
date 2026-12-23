@@ -7,14 +7,18 @@ export type Size = { readonly width: number; readonly height: number };
 /** `x`, `y`: the world point in the middle of the screen. */
 export type Viewport = { readonly x: number; readonly y: number; readonly zoom: number };
 
+/** What buttons cover at the edges of the screen. */
+export type Insets = { readonly top: number; readonly bottom: number };
+
 const MAX_ZOOM = 3;
 const MARGIN = 24;
 
 /** The whole map in the middle, but never larger than at zoom 1.5. */
-export function fit(bounds: Box, screen: Size): Viewport {
+export function fit(bounds: Box, screen: Size, { top, bottom }: Insets = { top: 0, bottom: 0 }): Viewport {
   const x = (bounds.left + bounds.right) / 2;
   const y = (bounds.top + bounds.bottom) / 2;
-  return { x, y, zoom: Math.min(1.5, fitZoom(bounds, screen)) };
+  const zoom = Math.min(1.5, fitZoom(bounds, { ...screen, height: screen.height - top - bottom }));
+  return { x, y: y - (top - bottom) / 2 / zoom, zoom };
 }
 
 export function toWorld(view: Viewport, screen: Size, point: Point): Point {

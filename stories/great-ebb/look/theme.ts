@@ -9,6 +9,8 @@ export const theme = {
     text: "#2b2a33",
     muted: "#625c50",
     accent: "#8a3b1e",
+    // A signal flag: the one bright yellow on the chart
+    highlight: "#ffc21a",
   },
   terrain: {
     salt: { fill: "#f3eee0", line: "#b9ae94" },

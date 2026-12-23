@@ -37,3 +37,10 @@ test("clamp keeps the middle of the screen on the map", () => {
   assert.deepEqual(clamp({ x: -50, y: 900, zoom: 1 }, bounds), { x: 0, y: 500, zoom: 1 });
   assert.deepEqual(clamp({ x: 10, y: 20, zoom: 1 }, bounds), { x: 10, y: 20, zoom: 1 });
 });
+
+test("fit leaves room for what lies over the edges", () => {
+  const view = fit(bounds, screen, { top: 60, bottom: 20 });
+  assert.ok(toWorld(view, screen, { x: 400, y: 60 }).y < 0);
+  assert.ok(toWorld(view, screen, { x: 400, y: 380 }).y > 500);
+  assert.ok(view.zoom < fit(bounds, screen).zoom);
+});

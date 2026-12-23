@@ -10,9 +10,10 @@ import { FigureImage } from "./figures/FigureImage.ts";
 import { headingTo } from "./figures/facing.ts";
 import type { Build } from "./figures/size.ts";
 import { GroundTiles } from "./groundTiles.ts";
-import { type Ground, HexScene, type HexSceneOptions } from "./HexScene.ts";
+import { type CarryHandlers, type Ground, HexScene, type HexSceneOptions } from "./HexScene.ts";
 import { rimOf, type Spot, spotOf } from "./hexLayout.ts";
 import { toNumber, vectors } from "./paint.ts";
+import { TurnMarker } from "./turnMarker.ts";
 
 /** A hero, a city, or whatever else stands on a hex. */
 export type Piece = {
@@ -37,7 +38,7 @@ export type WorldPicture = {
   /** How far the ground is going to change, null = not shown. */
   readonly coast: { readonly colour: Colour; readonly hexes: readonly Hex[] } | null;
   readonly pieces: readonly Piece[];
-  /** Whose turn it is to walk. */
+  /** Whose turn it is to walk, null while others play. */
   readonly active: string | null;
   /** Where they can still get to today. */
   readonly reach: readonly Hex[];
@@ -46,11 +47,14 @@ export type WorldPicture = {
   readonly way: { readonly hexes: readonly Hex[]; readonly today: number } | null;
 };
 
-export type WorldSceneOptions = Omit<HexSceneOptions, "fields" | "still"> & {
-  readonly picture: WorldPicture;
-  readonly start: Hex;
-  readonly onTap: (hex: Hex | null) => void;
-};
+export type WorldSceneOptions = Omit<HexSceneOptions, "fields" | "still"> &
+  CarryHandlers & {
+    /** Whether the player wants no animation right now. */
+    readonly calm: () => boolean;
+    readonly picture: WorldPicture;
+    readonly start: Hex;
+    readonly onTap: (hex: Hex | null) => void;
+  };
 
 type Graphics = Phaser.GameObjects.Graphics;
 type Shown = {
@@ -77,6 +81,7 @@ export class WorldScene extends HexScene {
   private picture: WorldPicture;
   private tiles: GroundTiles | null = null;
   private lines: Graphics | null = null;
+  private marker: TurnMarker | null = null;
   private layer: Phaser.GameObjects.Container | null = null;
   private readonly shown = new Map<string, Shown>();
   private walk: Walk | null = null;
@@ -91,8 +96,10 @@ export class WorldScene extends HexScene {
 
   override create(): void {
     super.create();
+    this.marker = new TurnMarker(this, this.theme);
     this.lines = this.add.graphics();
     this.layer = this.add.container();
+    this.marker.raise();
     this.drawPieces();
     this.drawWay();
     this.lookAt(this.options.start, true, 1);
@@ -108,6 +115,17 @@ export class WorldScene extends HexScene {
   override update(time: number, delta: number): void {
     super.update(time, delta);
     this.walkOn(delta);
+    const { pieces, active } = this.picture;
+    const hero = this.walk ? undefined : pieces.find(({ id }) => id === active);
+    const at = hero && {
+      middle: this.centreOf(hero.hex),
+      corners: (scale: number) => this.cornersOf(hero.hex, scale),
+    };
+    this.marker?.show(at ?? null, this.options.calm(), delta);
+  }
+
+  protected override carry(): CarryHandlers {
+    return this.options;
   }
 
   /** May come before Phaser has started: `create` then draws the latest picture. */
@@ -155,7 +173,7 @@ export class WorldScene extends HexScene {
   }
 
   protected override paintMarks(marks: Graphics): void {
-    const { borders, coast, reach, chosen, active, pieces } = this.picture;
+    const { borders, coast, reach, chosen } = this.picture;
     const { surface, accent } = this.theme.colours;
     for (const { colour, hexes } of borders) this.rim(marks, hexes, 4, colour, 0.9);
     if (coast) {
@@ -166,8 +184,6 @@ export class WorldScene extends HexScene {
       this.rim(marks, reach, 5, surface, 0.9);
       this.rim(marks, reach, 2, accent, 0.9);
     }
-    const hero = pieces.find(({ id }) => id === active);
-    if (hero) this.outline(marks, hero.hex);
     if (chosen) this.outline(marks, chosen);
   }
 
