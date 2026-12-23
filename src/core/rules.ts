@@ -20,7 +20,7 @@ export function unitDef(rules: Rules, id: string): UnitDef {
 
 /** Undefined for an ordinary unit. */
 export function heroDef(rules: Rules, id: string): HeroDef | undefined {
-  return rules.heroes.find((hero) => hero.id === id);
+  return byId(rules.heroes).get(id);
 }
 
 /** For whoever is known to be a hero. */
@@ -62,7 +62,19 @@ export function moveCostOf(rules: Rules, unit: string, terrain: string): number 
 }
 
 function find<T extends { readonly id: string }>(kind: string, list: readonly T[], id: string): T {
-  const entry = list.find((candidate) => candidate.id === id);
+  const entry = byId(list).get(id);
   if (!entry) throw new Error(`Unknown ${kind} "${id}"`);
   return entry;
+}
+
+// The battle AI asks thousands of times for each command. A pack never changes once it is loaded
+const known = new WeakMap<object, ReadonlyMap<string, unknown>>();
+
+function byId<T extends { readonly id: string }>(list: readonly T[]): ReadonlyMap<string, T> {
+  const before = known.get(list) as ReadonlyMap<string, T> | undefined;
+  if (before) return before;
+  // The first one counts, as in a search
+  const entries = new Map([...list].reverse().map((entry) => [entry.id, entry]));
+  known.set(list, entries);
+  return entries;
 }

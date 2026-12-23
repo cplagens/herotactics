@@ -11,10 +11,17 @@ import { mightOf } from "../../src/core/world/might.ts";
 // So many commands in one day mean that the AI runs in circles
 const MAX_COMMANDS = 5000;
 
-export function playWorldGame(rules, world, { days, seed, level = "normal", log = false }) {
+// `versus`: the level of everyone but the first faction, or of the first one if `swapped`. The rules know one level for
+// the whole game, so each faction is asked, and gets its income, in a game of its own level.
+export function playWorldGame(rules, world, options) {
+  const { days, seed, level = "normal", versus = level, swapped = false, log = false } = options;
   const { starts } = rules.worlds.find(({ id }) => id === world);
   const controllers = Object.fromEntries(starts.map(({ faction }) => [faction, "ai"]));
   let state = worldGame(rules, world, { controllers, difficulty: { battle: level, world: level }, seed });
+  const [first] = state.world.factions;
+  const levelOf = (faction) => ((faction === first) === swapped ? versus : level);
+  const at = (game, faction) => ({ ...game, difficulty: { ...game.difficulty, world: levelOf(faction) } });
+  const levels = Object.fromEntries(state.world.factions.map((faction) => [faction, levelOf(faction)]));
   const lines = [];
   const battles = { won: 0, lost: 0 };
   let today = 0;
@@ -22,12 +29,16 @@ export function playWorldGame(rules, world, { days, seed, level = "normal", log 
     const faction = activeFaction(state);
     if (faction === null) break;
     const { day } = state.world;
-    const view = viewFor(rules, state, faction);
+    const view = viewFor(rules, at(state, faction), faction);
     const fights = state.battle && !state.battle.winner;
     const { command, reason } = fights
       ? { command: playBattle(rules, { ...view, world: null }), reason: "" }
       : planWorld(rules, view);
-    const result = apply(rules, state, command);
+    // The end of a day brings the next one their income
+    const { factions } = state.world;
+    const next =
+      command.type === "endDay" ? factions[(factions.indexOf(faction) + 1) % factions.length] : faction;
+    const result = apply(rules, at(state, next), command);
     if (!result.ok) throw new Error(`day ${day}, ${faction}: ${result.reason} ${JSON.stringify(command)}`);
     if (log && !fights) lines.push(`${day} ${faction}: ${told(command, result.events)} (${reason})`);
     for (const event of result.events) {
@@ -38,7 +49,15 @@ export function playWorldGame(rules, world, { days, seed, level = "normal", log 
     if (today > MAX_COMMANDS) throw new Error(`day ${day}, ${faction}: no end`);
   }
   const { winner } = state.world;
-  return { lines, battles, winner, day: state.world.day, factions: standing(rules, state.world), state };
+  return {
+    lines,
+    battles,
+    winner,
+    levels,
+    day: state.world.day,
+    factions: standing(rules, state.world),
+    state,
+  };
 }
 
 function told({ type, ...values }, events) {
@@ -80,11 +99,11 @@ function standing(rules, world) {
   });
 }
 
-export function worldText(results, { seed }) {
+export function worldText(results) {
   const lines = results.flatMap((result) => result.lines);
   const cell = (value, width) => String(value).padStart(width);
   lines.push("seed  day  battles  faction     cities builds outposts squads best  money  might explored");
-  for (const [index, { day, battles, factions, winner }] of results.entries()) {
+  for (const { seed, day, battles, factions, winner } of results) {
     for (const one of factions) {
       const numbers = [
         cell(one.cities, 6),
@@ -95,7 +114,7 @@ export function worldText(results, { seed }) {
         cell(one.money, 7),
       ];
       lines.push(
-        `${cell(seed + index, 4)} ${cell(day, 4)} ${cell(`${battles.won}:${battles.lost}`, 8)}  ` +
+        `${cell(seed, 4)} ${cell(day, 4)} ${cell(`${battles.won}:${battles.lost}`, 8)}  ` +
           `${one.faction.padEnd(12)}${numbers.join("")}${cell(one.might, 7)}${cell(one.explored, 9)}${winner === one.faction ? "  won" : ""}`,
       );
     }
@@ -109,5 +128,22 @@ export function worldText(results, { seed }) {
     `ended ${days.length} of ${results.length}, median day ${days[Math.floor(days.length / 2)] ?? "–"}` +
       [...wins].map(([faction, list]) => `, ${faction} ${list.length}`).join(""),
   );
+  const duels = results.filter(({ levels }) => new Set(Object.values(levels)).size > 1);
+  if (duels.length > 0) lines.push(duelText(duels));
   return lines.join("\n");
+}
+
+// Whoever has more might on the last day is ahead in a game without a winner
+function duelText(duels) {
+  const names = [...new Set(duels.flatMap(({ levels }) => Object.values(levels)))].sort();
+  const parts = names.map((name) => {
+    const mine = ({ faction }, { levels }) => levels[faction] === name;
+    const won = duels.filter(({ winner, levels }) => winner && levels[winner] === name).length;
+    const ahead = duels.filter((duel) => {
+      const [best] = [...duel.factions].sort((a, b) => b.might - a.might);
+      return !duel.winner && best && mine(best, duel);
+    }).length;
+    return `${name} ${won} won, ${ahead} ahead`;
+  });
+  return `levels  ${parts.join(" · ")}`;
 }

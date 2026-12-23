@@ -7,13 +7,13 @@ import type { BattleState, Squad } from "./state.ts";
  * begins. Routed squads count for that, so nobody else changes places when a squad falls.
  */
 export function turnOrder(rules: Rules, squads: readonly Squad[]): Squad[] {
-  const ranked = squads.map((squad, index) => {
+  // How many of the same side and initiative came before
+  const before = new Map<string, number>();
+  const ranked = squads.map((squad) => {
     const { initiative } = unitDef(rules, squad.unit);
-    const rank = squads
-      .slice(0, index)
-      .filter(
-        (other) => other.side === squad.side && unitDef(rules, other.unit).initiative === initiative,
-      ).length;
+    const equals = `${squad.side} ${initiative}`;
+    const rank = before.get(equals) ?? 0;
+    before.set(equals, rank + 1);
     return { squad, initiative, rank, side: squad.side === "attacker" ? 0 : 1 };
   });
   return ranked
