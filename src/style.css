@@ -639,6 +639,17 @@ select {
   font-size: 1.1rem;
 }
 
+.end-screen h1 {
+  margin-top: 1em;
+}
+
+.end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
 .city-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));

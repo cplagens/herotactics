@@ -454,6 +454,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D26 | A world map lies in `worlds` of the pack, not in `maps`; the state names it by id and holds only what changes. Battle and world map share the costs of ground (`core/ground.ts`) | Saves stay small, a player learns the costs once |
 | D27 | A battle on the world map is part of the same `GameState` and session (`world.clash` says who fights). It ends with the command `closeBattle`, sent by whoever began it | One save, one replay; everyone sees the end of the battle before the map goes on |
 | D28 | A running game stands in the address (`&save=<game>.running`); a loaded save replaces nothing until the first command | A reload goes on where the player was, and looking at an old day costs nothing |
+| D29 | A fallen faction leaves `world.factions`; `world.winner` ends the game. After that `activeFaction` is null and every world command is refused (`core/world/victory.ts`) | One place decides who plays on; a finished game can still be loaded and looked at |
 
 ## 16. Open questions for the maintainer
 

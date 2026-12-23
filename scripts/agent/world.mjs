@@ -6,7 +6,7 @@
 //          --seed  the first one, each game takes the next. The same seed always gives the same game
 //          --log   one game, with every command and the reason for it
 // Example: npm run world -- --days 10 --log
-// Output:  one line per game and faction
+// Output:  one line per game and faction still in it, then how many games have ended and who has won
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { isMainThread, workerData } from "node:worker_threads";

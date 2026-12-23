@@ -108,13 +108,15 @@ goes on instead of the next one starting.
 - [x] World AI: expand, build up, defend
 - [x] World AI: attack, retreat, plan with module forecasts
 - [x] World difficulty: four levels for AI and economy, set separately from the battle level when a game starts (GD §7)
-- [ ] Show rivals' turns, scout reports, rumours
+- [x] Show rivals' turns: what they do in sight, and lines in the log
+- [ ] Scout reports, rumours
 - [ ] War, truce and peace with visible reasons
 - [ ] Quick battle with forecast
 - [ ] Time limit per turn for people, can be set or switched off; when it is up, the AI finishes the turn (GD §10, question 5)
 - [ ] Hot seat: choose person or AI per faction, handover screen, battle between two people (§5.1, GD §4.8)
-- [ ] Victory by domination, defeat, offer of surrender, end screen
-- [ ] AI vs. AI over whole games: every game ends, none crashes
+- [x] Victory by domination, defeat, end screen
+- [ ] Offer of surrender
+- [x] AI vs. AI over whole games: every game ends, none crashes (`npm run world`)
 
 **Exit:** does the maintainer finish a game voluntarily? Are defeats understandable? GD §10, question 4.
 
@@ -131,6 +133,7 @@ Then the first story in full:
 - [ ] Salt Order: units, buildings, salt lines, AI weights
 - [ ] Reefgrowth: units, buildings, growth, split and merge, AI weights
 - [ ] Tier 3 with forks for all factions
+- [ ] Balance of the factions on the world map: in 12 games of AI against AI the Deepfolk won 12 (seeds 1–12, median day 26)
 - [ ] Alliances, tribute, trade
 - [ ] Victory condition: ritual (Ebb: Tidal Heart)
 - [ ] Map generator from a seed, with a fairness check of start positions

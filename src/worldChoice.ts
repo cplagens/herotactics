@@ -28,6 +28,7 @@ export function readChoice(
   const hero = world.heroes.find(({ faction }) => faction === viewer) ?? null;
   const calm = { ...ground, active: hero?.id ?? null, reach: [], chosen: null, way: null };
   const only = (info: WorldInfo): Reading => ({ info, picture: calm, go: null });
+  if (active === null) return only({ kind: "over" });
   if (active !== viewer) return only({ kind: "waiting" });
   if (playing) return only(hero ? { kind: "hero", hero } : { kind: "waiting" });
   const away = world.away.find((one) => one.hero.faction === viewer);

@@ -36,7 +36,8 @@ export function playWorldGame(rules, world, { days, seed, level = "normal", log 
     today = state.world.day === day ? today + 1 : 0;
     if (today > MAX_COMMANDS) throw new Error(`day ${day}, ${faction}: no end`);
   }
-  return { lines, battles, day: state.world.day, factions: standing(rules, state.world), state };
+  const { winner } = state.world;
+  return { lines, battles, winner, day: state.world.day, factions: standing(rules, state.world), state };
 }
 
 function told({ type, ...values }, events) {
@@ -75,7 +76,7 @@ export function worldText(results, { seed }) {
   const lines = results.flatMap((result) => result.lines);
   const cell = (value, width) => String(value).padStart(width);
   lines.push("seed  day  battles  faction     cities builds outposts squads  might explored");
-  for (const [index, { day, battles, factions }] of results.entries()) {
+  for (const [index, { day, battles, factions, winner }] of results.entries()) {
     for (const one of factions) {
       const numbers = [
         cell(one.cities, 6),
@@ -85,9 +86,18 @@ export function worldText(results, { seed }) {
       ];
       lines.push(
         `${cell(seed + index, 4)} ${cell(day, 4)} ${cell(`${battles.won}:${battles.lost}`, 8)}  ` +
-          `${one.faction.padEnd(12)}${numbers.join("")}${cell(one.might, 7)}${cell(one.explored, 9)}`,
+          `${one.faction.padEnd(12)}${numbers.join("")}${cell(one.might, 7)}${cell(one.explored, 9)}${winner === one.faction ? "  won" : ""}`,
       );
     }
   }
+  const days = results.flatMap(({ winner, day }) => (winner ? [day] : [])).sort((a, b) => a - b);
+  const wins = Map.groupBy(
+    results.filter(({ winner }) => winner),
+    ({ winner }) => winner,
+  );
+  lines.push(
+    `ended ${days.length} of ${results.length}, median day ${days[Math.floor(days.length / 2)] ?? "–"}` +
+      [...wins].map(([faction, list]) => `, ${faction} ${list.length}`).join(""),
+  );
   return lines.join("\n");
 }

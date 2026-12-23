@@ -13,6 +13,7 @@ import { supply } from "./economy.ts";
 import { marchOf } from "./move.ts";
 import { explore } from "./sight.ts";
 import { cityOn, fieldAt, type Hero, originalFields, type WorldState } from "./state.ts";
+import { also, countExile, judgeOwn } from "./victory.ts";
 
 type Step = { readonly world: WorldState; readonly events: readonly WorldEvent[] };
 
@@ -23,10 +24,24 @@ export function endDay(
   rng: Rng,
   share: (faction: FactionId) => number,
 ): Step {
-  const next = world.factions[world.factions.indexOf(world.turn) + 1];
-  const turn = next ?? (world.factions[0] as FactionId);
-  const later = next ? world : spawnMorning(rules, guardsRest(rules, { ...world, day: world.day + 1 }), rng);
-  return startTurn(rules, { ...later, turn }, share(turn));
+  const order = world.factions;
+  let at = order.indexOf(world.turn);
+  let step: Step = judgeOwn(world);
+  while (!step.world.winner) {
+    at = (at + 1) % order.length;
+    if (at === 0) {
+      const morning = { ...step.world, day: step.world.day + 1 };
+      step = { ...step, world: spawnMorning(rules, guardsRest(rules, morning), rng) };
+    }
+    const turn = order[at];
+    if (turn === undefined || !step.world.factions.includes(turn)) continue;
+    step = also(step, countExile(step.world, turn));
+    // Whoever has just gone has no turn any more
+    if (step.world.factions.includes(turn) && !step.world.winner) {
+      return also(step, startTurn(rules, { ...step.world, turn }, share(turn)));
+    }
+  }
+  return step;
 }
 
 /** What happens at the start of the turn of a faction, before it decides anything. */

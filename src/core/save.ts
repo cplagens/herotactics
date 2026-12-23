@@ -119,7 +119,7 @@ function withMemory(state: Json): Json {
   const clash = world.clash as Json | null;
   const guard = clash && (world.guards as Json[]).find(({ id }) => id === clash.guard);
   const fought = guard ? { hero: clash.hero, hex: guard.hex, militia: [] } : null;
-  return { ...state, difficulty, world: { ...world, remembered, clash: fought } };
+  return { ...state, difficulty, world: { ...world, remembered, clash: fought, exile: {}, winner: null } };
 }
 
 const isObject = (value: unknown): value is Json =>

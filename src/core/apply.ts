@@ -10,6 +10,7 @@ import { applyWorld, legalWorldCommands } from "./world/apply.ts";
 import { clashBattle, settle } from "./world/clash.ts";
 import { shareOf } from "./world/economy.ts";
 import { everyoneLooks } from "./world/sight.ts";
+import { also, judge } from "./world/victory.ts";
 
 /** Checks the rules, not who sent the command: that is up to the session, which knows the players. */
 export function apply(rules: Rules, state: GameState, command: Command): Result {
@@ -19,7 +20,8 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
     if (command.type === "closeBattle") {
       if (!state.battle) return { ok: false, reason: "noBattle" };
       if (!state.battle.winner) return { ok: false, reason: "battleRuns" };
-      const { world, events } = settle(rules, state.world, state.battle);
+      const settled = settle(rules, state.world, state.battle);
+      const { world, events } = also(settled, judge(settled.world));
       return {
         ok: true,
         state: { ...state, random, world: everyoneLooks(rules, world), battle: null },
@@ -27,12 +29,13 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
       };
     }
     if (state.battle) return { ok: false, reason: "battleRuns" };
+    if (state.world.winner) return { ok: false, reason: "gameOver" };
     const result = applyWorld(rules, state.world, command, createRng(state.random), (faction) =>
       shareOf(state, faction),
     );
     if (!result.ok) return result;
-    const { events } = result;
-    const world = everyoneLooks(rules, result.world);
+    const { world: judged, events } = also(result, judge(result.world));
+    const world = everyoneLooks(rules, judged);
     const battle = world.clash && clashBattle(rules, world);
     return { ok: true, state: { ...state, random, world, battle }, events };
   }
@@ -65,7 +68,7 @@ export function revealsNothing(events: readonly GameEvent[]): boolean {
 export function activeFaction({ battle, world }: GameState): FactionId | null {
   const active = battle && !battle.winner && findSquad(battle, battle.active);
   if (active) return battle.sides[active.side];
-  return world ? world.turn : null;
+  return world && !world.winner ? world.turn : null;
 }
 
 /** Everything `actor` can do now, empty while it is someone else's turn. */

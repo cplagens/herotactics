@@ -18,6 +18,7 @@ import {
   outpostOn,
   type WorldState,
 } from "../../core/world/state.ts";
+import { EXILE, hasCity } from "../../core/world/victory.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
@@ -40,7 +41,8 @@ export type WorldInfo =
     }
   /** The hero was routed and is not back yet. */
   | { readonly kind: "away"; readonly away: Away }
-  | { readonly kind: "waiting" };
+  | { readonly kind: "waiting" }
+  | { readonly kind: "over" };
 
 export const factionName = (story: Pick<StoryPack, "texts">, faction: FactionId): string =>
   storyText(story.texts, `faction.${faction}`);
@@ -50,7 +52,16 @@ export function worldInfo(
   world: WorldState,
   info: WorldInfo,
   picture: UnitPicture,
+  viewer: FactionId,
 ): Node[] {
+  // Today included
+  const left = Math.min(EXILE, EXILE + 1 - (world.exile[viewer] ?? 0));
+  const homeless = !hasCity(world, viewer) && world.factions.includes(viewer) && left > 0;
+  const warning = homeless ? [el("p", {}, el("strong", {}, t("world.homeless", { days: left })))] : [];
+  return [...warning, ...infoOf(story, world, info, picture)];
+}
+
+function infoOf(story: StoryPack, world: WorldState, info: WorldInfo, picture: UnitPicture): Node[] {
   switch (info.kind) {
     case "hero":
       return [...heroInfo(story, world, info.hero, picture), el("p", { class: "muted" }, t("world.hint"))];
@@ -65,6 +76,8 @@ export function worldInfo(
     }
     case "waiting":
       return [el("p", {}, t("world.waiting"))];
+    case "over":
+      return [el("p", {}, t("end.over"))];
   }
 }
 

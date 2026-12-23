@@ -1,4 +1,4 @@
-// The pages that lie over the world map: cities, hero, and what the hero has found. Only one is open at a time.
+// The pages that lie over the world map: cities, hero, what the hero has found, and the end of the game. Only one is open at a time.
 // Belongs to the entry point, like world.ts.
 import { type Hex, sameHex } from "./core/hex.ts";
 import type { FactionId } from "./core/state.ts";
@@ -6,13 +6,16 @@ import type { WorldCommand } from "./core/world/commands.ts";
 import type { City, Hero, WorldState } from "./core/world/state.ts";
 import type { StoryPack } from "./story/types.ts";
 import { cityScreen } from "./ui/world/cityScreen.ts";
+import { endScreen } from "./ui/world/endScreen.ts";
 import { findScreen } from "./ui/world/findScreen.ts";
 import { heroScreen } from "./ui/world/heroScreen.ts";
 import type { UnitPicture } from "./ui/world/worldInfo.ts";
 
+type Page = "city" | "hero" | "find" | "end";
+
 export type WorldPages = {
   readonly elements: readonly HTMLElement[];
-  readonly open: (page: "city" | "hero" | "find") => void;
+  readonly open: (page: Page) => void;
   /** Opens the city on one of these hexes, the first that is one, otherwise the one seen last. */
   readonly openCity: (...wishes: readonly (Hex | null | undefined)[]) => void;
   /** Shows the open page as things are now. */
@@ -28,7 +31,7 @@ export function worldPages(
   now: { readonly world: () => WorldState; readonly hero: () => Hero | null },
   onCommand: (command: WorldCommand) => void,
 ): WorldPages {
-  let page: "city" | "hero" | "find" | null = null;
+  let page: Page | null = null;
   let place: Hex | null = null;
   const close = () => {
     page = null;
@@ -45,15 +48,17 @@ export function worldPages(
   const city = cityScreen(story, picture, onCommand, close, nextCity);
   const hero = heroScreen(story, picture, onCommand, close);
   const find = findScreen(story, onCommand, close);
+  const end = endScreen(story, close);
 
   const draw = () => {
     const world = now.world();
     city.show(world, faction, page === "city" ? home() : null, homes().length > 1);
     hero.show(world, page === "hero" ? now.hero() : null);
     find.show(world, page === "find" ? now.hero() : null);
+    end.show(world, faction, page === "end");
   };
   return {
-    elements: [city.element, hero.element, find.element],
+    elements: [city.element, hero.element, find.element, end.element],
     open(next) {
       page = next;
     },

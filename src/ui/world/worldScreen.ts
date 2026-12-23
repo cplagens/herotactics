@@ -107,7 +107,7 @@ export function worldScreen(
       calendar.textContent = dates?.text ?? "";
       calendar.classList.toggle("urgent", dates?.urgent ?? false);
       calendar.setAttribute("aria-pressed", String(marked));
-      info.replaceChildren(...worldInfo(story, world, shown, picture));
+      info.replaceChildren(...worldInfo(story, world, shown, picture, viewer));
       go.textContent = t(
         can.go === "attack" ? "world.attack" : can.go === "look" ? "world.look" : "world.go",
       );

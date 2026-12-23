@@ -139,7 +139,8 @@ Catalogue; a story picks from it, names the conditions and can set mission goals
 - **Domination:** all rivals destroyed or subjugated.
 - **Ritual:** hold several relics, then protect a ritual for a number of days. Everyone is told.
 - **Alliance:** all surviving factions allied and a common enemy defeated.
-- **Loss** (always): no city for 5 days. As long as a hero lives, a city can be retaken.
+- **Loss** (always): no city for 5 days. As long as a hero lives, a city can be retaken. Whoever has neither a city nor a hero on
+  the map is out at once. The heroes of a fallen faction vanish, its outposts belong to nobody.
 
 ### 4.8 Several players
 

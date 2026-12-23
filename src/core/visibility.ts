@@ -52,6 +52,9 @@ export function eventsFor(
         const path = event.path.filter(sees);
         return path.length > 0 ? [{ ...event, path }] : [];
       }
+      case "factionFell":
+      case "gameWon":
+        return [event];
       case "outpostTaken":
         return sees(event.hex) ? [event] : [];
       case "cityTaken":

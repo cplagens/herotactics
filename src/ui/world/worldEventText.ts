@@ -62,6 +62,9 @@ export function worldEventText(
       return t("worldEvent.squadRecruited", { unit: unitName(story, event.unit) });
     case "squadDismissed":
       return t("worldEvent.squadDismissed", { unit: unitName(story, event.unit) });
+    case "factionFell":
+    case "gameWon":
+      return null;
     case "dayStarted":
       return t("world.day", { day: event.day });
     case "groundChanged":
@@ -92,6 +95,8 @@ function othersText(
   switch (event.type) {
     case "outpostTaken":
       return t("worldEvent.outpostLost", { faction, outpost: storyText(texts, `outpost.${event.outpost}`) });
+    case "factionFell":
+      return t("worldEvent.factionFell", { faction });
     case "cityTaken":
       return event.from === viewer
         ? t("worldEvent.cityLost", { faction })

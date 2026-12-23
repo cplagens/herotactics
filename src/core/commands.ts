@@ -163,6 +163,7 @@ export type RuleError =
   | "occupied"
   // World map
   | "noWorld"
+  | "gameOver"
   | "battleRuns"
   | "noHero"
   | "noMoves"

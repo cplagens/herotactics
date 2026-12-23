@@ -96,7 +96,7 @@ export type WorldState = {
   readonly id: string;
   /** From 1. */
   readonly day: number;
-  /** Everyone who plays, in the order of their turns. */
+  /** Everyone who is still in the game, in the order of their turns. */
   readonly factions: readonly FactionId[];
   readonly turn: FactionId;
   readonly heroes: readonly Hero[];
@@ -105,6 +105,10 @@ export type WorldState = {
   readonly guards: readonly Guard[];
   readonly finds: readonly Find[];
   readonly away: readonly Away[];
+  /** For how many mornings each faction has had no city. */
+  readonly exile: Readonly<Record<FactionId, number>>;
+  /** Then the game is over. */
+  readonly winner: FactionId | null;
   /** The battle that is running: who has attacked, and which hex they want to enter. */
   readonly clash: Clash | null;
   readonly purses: Readonly<Record<FactionId, Amounts>>;

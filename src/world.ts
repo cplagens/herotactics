@@ -17,6 +17,7 @@ import type { StoryPack } from "./story/types.ts";
 import { unitLetters, unitName } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { isSoon } from "./ui/world/calendar.ts";
+import { endingFor } from "./ui/world/endScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import { factionName } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
@@ -160,6 +161,9 @@ export function openWorld(
       const hero = heroNow();
       if (hero && chosen && sameHex(hero.hex, chosen)) chosen = null;
       if (update.events.some(({ type }) => type === "heroMoved") && findNow()) pages.open("find");
+      if (update.events.some(({ type }) => type === "factionFell") && endingFor(worldNow(), faction)) {
+        pages.open("end");
+      }
       if (update.view.state.battle) startBattle(update.view);
       else map ??= openMap();
       const mine = update.events.some((event) => isWorldEvent(event) && event.faction === faction);
@@ -297,6 +301,7 @@ export function openWorld(
       if (shown.state.battle) startBattle(shown);
       else {
         map = openMap();
+        if (endingFor(worldNow(), faction)) pages.open("end");
         draw();
       }
       session.start();

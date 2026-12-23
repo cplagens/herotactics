@@ -73,6 +73,10 @@ export type WorldEvent = { readonly faction: FactionId } & (
   | { readonly type: "squadRecruited"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "squadDismissed"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "dayStarted"; readonly day: number }
+  /** It is out of the game. Everyone hears of it. */
+  | { readonly type: "factionFell" }
+  /** The game is over. */
+  | { readonly type: "gameWon" }
   /** By a rule module: from this morning on, or no longer. */
   | { readonly type: "groundChanged"; readonly begins: boolean }
   /** By a rule module: there is something to find where nothing was before. */

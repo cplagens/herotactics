@@ -67,6 +67,8 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
       passing: false,
     })),
     away: [],
+    exile: {},
+    winner: null,
     clash: null,
     purses: Object.fromEntries(starts.map(({ faction }) => [faction, def.purse])),
     explored: {},
