@@ -5,6 +5,7 @@ import { groundCost } from "../ground.ts";
 import { distance, type Hex, hexKey, reachable, sameHex } from "../hex.ts";
 import type { Rng } from "../rng.ts";
 import { type Rules, unitDef } from "../rules.ts";
+import { remember } from "../world/sight.ts";
 import {
   cityOn,
   type Find,
@@ -37,9 +38,21 @@ export function spawnMorning(rules: Rules, world: WorldState, rng: Rng): WorldSt
   const def = spawnsOf(rules);
   const cycle = cycleOf(rules);
   if (!def || !cycle) return world;
-  if (appearsOn(rules, world.day)) return appear(rules, def, world, rng);
+  if (appearsOn(rules, world.day)) return announced(world, appear(rules, def, world, rng));
   const begins = levelOn(cycle, world.day) !== null && levelOn(cycle, world.day - 1) === null;
-  return begins ? vanish(world) : world;
+  return begins ? announced(world, vanish(world)) : world;
+}
+
+/** Everyone hears what has appeared or gone on ground they know, or nobody could plan with it. */
+function announced(before: WorldState, after: WorldState): WorldState {
+  const changed = [...before.finds, ...after.finds].filter(
+    (find) => before.finds.includes(find) !== after.finds.includes(find),
+  );
+  return after.factions.reduce((world, faction) => {
+    const known = new Set(world.explored[faction] ?? []);
+    const heard = changed.map(({ hex }) => hexKey(hex)).filter((key) => known.has(key));
+    return remember(world, faction, new Set(heard));
+  }, after);
 }
 
 function vanish(world: WorldState): WorldState {

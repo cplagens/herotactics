@@ -152,7 +152,8 @@ until the battle is over. This interruption is the trickiest part of the flow an
 computes hexes elsewhere.
 
 **Visibility:** `viewFor(state, faction)` removes everything a faction cannot see, and the random state. Events are filtered the
-same way. The interface and AI only get this view.
+same way. The interface and AI only get this view. What a faction remembers of places out of sight is part of the state (`world.remembered`), and a
+plan is checked against that knowledge (`core/world/known.ts`), so that a refusal gives nothing away.
 
 ### 5.1 Several players
 
@@ -213,7 +214,9 @@ Character comes from weights per faction, which are part of the story. The AI kn
 **Difficulty** consists of two independent values in the game state, `world` and `battle` (D18, GAME_DESIGN §7). Each sets the search
 budget and error rate of its own AI; `world` also sets the income of AI factions. Mistakes are drawn from `random` in the game state, which `apply` moves on with every command, so replays stay valid. Levels are `easy`, `normal`, `hard`, `hardest`; values for battles in `src/ai/battle/skill.ts`.
 
-Every AI command carries a `reason`. It helps with debugging and feeds the scout reports for the player.
+`planWorld` gives every command with a `reason`; `npm run world -- --log` shows them for a whole game. The AI keeps no plans: it is asked
+again after every command and answers to what it sees then. Strength is compared as damage times health of both armies (`strategy/might.ts`);
+measured, an army with 150 % of the guards' might wins almost always.
 
 Battles between AI factions use the same battle AI without display.
 

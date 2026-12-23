@@ -7,6 +7,7 @@ import { healed, MAX_SQUADS } from "./city.ts";
 import type { WorldEvent } from "./commands.ts";
 import { canPay, change, minus, purseOf } from "./economy.ts";
 import { levelOf } from "./learning.ts";
+import { discover } from "./sight.ts";
 import { type Find, findOn, guardOn, type Hero, type WorldState, worldFields } from "./state.ts";
 
 type Step = { readonly world: WorldState; readonly events: readonly WorldEvent[] };
@@ -84,12 +85,6 @@ function affected(rules: Rules, world: WorldState, hero: Hero, choice: ChoiceDef
 
 /** The very same world if there was nothing new to see. */
 function withSight(rules: Rules, world: WorldState, { hex, faction }: Hero, far: number): WorldState {
-  const known = world.explored[faction] ?? [];
-  const before = new Set(known);
-  const added = [...worldFields(rules, world).values()]
-    .filter((field) => distance(field.hex, hex) <= far)
-    .map((field) => hexKey(field.hex))
-    .filter((key) => !before.has(key));
-  if (added.length === 0) return world;
-  return { ...world, explored: { ...world.explored, [faction]: [...known, ...added] } };
+  const near = [...worldFields(rules, world).values()].filter((field) => distance(field.hex, hex) <= far);
+  return discover(world, faction, new Set(near.map((field) => hexKey(field.hex))));
 }

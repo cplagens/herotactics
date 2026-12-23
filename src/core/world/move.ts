@@ -17,7 +17,8 @@ import {
 import { findBuilding, findSkill, heroDefOf, type Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
-import { explore, knownFields, strangersInSight } from "./sight.ts";
+import { knownWorld } from "./known.ts";
+import { explore, inSight, knownFields, remember, strangersInSight } from "./sight.ts";
 import {
   changeHero,
   cityOn,
@@ -57,6 +58,10 @@ export function heroPathsToday(rules: Rules, world: WorldState, hero: Hero): Pat
     .flatMap(({ hex }) => pathTo(reached, hex) ?? []);
 }
 
+/** Every hex the hero could ever get to, with what it costs. */
+export const heroReach = (rules: Rules, world: WorldState, hero: Hero): ReturnType<typeof reachable> =>
+  reachable(hero.hex, Number.MAX_SAFE_INTEGER, stepCost(rules, world, hero));
+
 /** Movement points for a whole day. */
 export function marchOf(rules: Rules, world: WorldState, { unit, faction, skills }: Hero): number {
   const own = world.cities.filter((city) => city.faction === faction).flatMap(({ buildings }) => buildings);
@@ -92,7 +97,8 @@ export type Walk = { readonly world: WorldState; readonly events: readonly World
 /** Checks every step: commands may come from another device. */
 export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonly Hex[]): Walk | RuleError {
   const { faction } = hero;
-  const refusal = pathRefusal(rules, before, hero, path);
+  // What is not in sight may be different by now: they find out on the way
+  const refusal = pathRefusal(rules, knownWorld(rules, before, faction), hero, path);
   if (refusal) return refusal;
   const fields = worldFields(rules, before);
   const strangers = strangersInSight(rules, before, faction);
@@ -100,6 +106,7 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
   let { moves } = hero;
   const walked = [hero.hex];
   const found: WorldEvent[] = [];
+  let surprised = false;
   for (const step of path.slice(1)) {
     const from = fields.get(hexKey(walked.at(-1) ?? hero.hex));
     const to = fields.get(hexKey(step));
@@ -117,11 +124,13 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
     const entered = enter(rules, world, hero, to.hex, moves);
     world = entered.world;
     found.push(...entered.events);
+    surprised ||= remember(before, faction, inSight(rules, world, faction)) !== before;
     // Someone new: time to think again
     if (hasNew(strangers, strangersInSight(rules, world, faction))) break;
   }
   if (walked.length === 1 && !world.clash) return "noMoves";
   const revealed =
+    surprised ||
     world.explored[faction] !== before.explored[faction] ||
     hasNew(strangers, strangersInSight(rules, world, faction));
   const moved: WorldEvent = { type: "heroMoved", faction, hero: hero.id, path: walked, moves, revealed };
@@ -141,8 +150,10 @@ export function enter(rules: Rules, before: WorldState, hero: Hero, hex: Hex, mo
 }
 
 function takeOutpost(world: WorldState, hex: Hex, owner: FactionId): WorldState {
+  const before = outpostOn(world, hex)?.owner;
   const outposts = world.outposts.map((one) => (sameHex(one.hex, hex) ? { ...one, owner } : one));
-  return { ...world, outposts };
+  // Whoever has lost it knows who has it now, even if nobody else of theirs is near
+  return before ? remember({ ...world, outposts }, before, new Set([hexKey(hex)])) : { ...world, outposts };
 }
 
 function pathRefusal(rules: Rules, world: WorldState, hero: Hero, path: readonly Hex[]): RuleError | null {

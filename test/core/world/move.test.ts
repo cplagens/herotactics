@@ -96,7 +96,8 @@ test("a view holds what the faction knows, and rules work on it as on the game",
   assert.deepEqual(legalCommands(mini, view, "amber"), legalCommands(mini, start, "amber"));
   assert.deepEqual(legalCommands(mini, start, "violet"), []);
   const { events } = act(start, go(start, 2, 2));
-  assert.deepEqual([eventsFor(events, "violet"), eventsFor(events, "amber")], [[], events]);
+  const heard = (faction: string) => eventsFor(mini, start, events, faction);
+  assert.deepEqual([heard("violet"), heard("amber")], [[], events]);
 });
 
 test("every legal command is accepted, and only a walk over known ground can be taken back", () => {

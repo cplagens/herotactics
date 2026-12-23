@@ -1,7 +1,7 @@
 // A game whose rules run in this browser: one person, or several in turn on the same device (ARCHITECTURE §5.1).
 import { activeFaction, apply, legalCommands, revealsNothing } from "../core/apply.ts";
 import { foresee } from "../core/battle/foresee.ts";
-import type { Command, GameEvent } from "../core/commands.ts";
+import { type Command, type GameEvent, isWorldCommand } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
 import type { FactionId, GameState } from "../core/state.ts";
 import { eventsFor, type PlayerView, viewFor } from "../core/visibility.ts";
@@ -44,12 +44,13 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   };
 
   const accept = (next: GameState, all: readonly GameEvent[], command: Command) => {
-    const events = eventsFor(all, viewer);
+    const events = eventsFor(rules, state, all, viewer);
     const same = activeFaction(next) === viewer && isHuman(viewer);
     before = same && revealsNothing(events) ? state : null;
     state = next;
     onStep?.(state, command);
-    publish(events);
+    // A battle among others: nothing of it is told, and there are hundreds of commands
+    if (events.length > 0 || isWorldCommand(command) || view().state.battle) publish(events);
     const active = activeFaction(state);
     if (active !== null && active !== viewer && isHuman(active)) {
       viewer = active;

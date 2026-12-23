@@ -29,6 +29,7 @@
     "battle": "node scripts/agent/battle-text.mjs",
     "replay": "node scripts/agent/replay.mjs",
     "sim": "node scripts/agent/sim.mjs",
+    "world": "node scripts/agent/world.mjs",
     "test": "node --test \"test/**/*.test.{mjs,ts}\"",
     "check": "npm run types && npm run lint && npm run stories && npm test && npm run build && npm run size"
   },

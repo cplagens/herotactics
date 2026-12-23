@@ -37,5 +37,5 @@ self.onmessage = ({ data }) => {
   const alone = { ...view, world: null };
   if (data.type === "advise") self.postMessage(adviseBattle(rules, alone));
   else if (view.battle && !view.battle.winner) self.postMessage(playBattle(rules, alone));
-  else self.postMessage(playWorld(view));
+  else self.postMessage(playWorld(rules, view));
 };

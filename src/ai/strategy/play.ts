@@ -1,8 +1,98 @@
-// The AI on the world map. For now it only lets the days pass: rivals with goals come in phase 4 (ARCHITECTURE §6).
-
+// The AI on the world map (ARCHITECTURE §6). Asked again after every command, so it always answers to what it sees now
+// and keeps no plans. It gets a view and knows no more than a person in its place.
+import { hexKey, sameHex } from "../../core/hex.ts";
+import { findDef, type Rules } from "../../core/rules.ts";
 import type { PlayerView } from "../../core/visibility.ts";
+import { legalWorldCommands } from "../../core/world/apply.ts";
+import { guestOf } from "../../core/world/city.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
+import { findOf } from "../../core/world/finds.ts";
+import { heroPath, heroPathsToday } from "../../core/world/move.ts";
+import { cityOn, findHero, type Hero, type WorldState } from "../../core/world/state.ts";
+import { bestBuilding, bestRecruit } from "./cities.ts";
+import { hurtsTomorrow } from "./danger.ts";
+import { goalsFor, woundsOf } from "./goals.ts";
+import { choiceWorth } from "./worth.ts";
 
-export function playWorld({ battle }: PlayerView): WorldCommand {
-  return { type: battle ? "closeBattle" : "endDay" };
+/** `reason` is for whoever looks for mistakes: `npm run world -- --log`. */
+export type WorldPlan = { readonly command: WorldCommand; readonly reason: string };
+
+/** With fewer squads, hiring comes before building. */
+const ARMY = 4;
+
+export const playWorld = (rules: Rules, view: PlayerView): WorldCommand => planWorld(rules, view).command;
+
+export function planWorld(rules: Rules, { world, battle }: PlayerView): WorldPlan {
+  if (battle) return { command: { type: "closeBattle" }, reason: "the battle is over" };
+  if (!world) throw new Error("The AI was asked without a world");
+  const legal = legalWorldCommands(rules, world);
+  const own = world.heroes.filter(({ faction }) => faction === world.turn);
+  return (
+    grow(rules, world, legal) ??
+    spend(rules, world, legal) ??
+    own.map((hero) => travel(rules, world, hero)).find((plan) => plan !== null) ?? {
+      command: { type: "endDay" },
+      reason: "nothing left to do",
+    }
+  );
+}
+
+/** What costs no time: skills, finds, better squads. */
+function grow(rules: Rules, world: WorldState, legal: readonly WorldCommand[]): WorldPlan | null {
+  let best: WorldPlan | null = null;
+  let highest = Number.NEGATIVE_INFINITY;
+  for (const command of legal) {
+    if (command.type === "learn") return { command, reason: "learn" };
+    if (command.type === "evolve") return { command, reason: "a better squad" };
+    if (command.type !== "choose") continue;
+    const hero = findHero(world, command.hero);
+    const find = hero && findOf(world, hero);
+    const choice = find && findDef(rules, find.find).choices.find(({ id }) => id === command.choice);
+    if (!hero || !choice) continue;
+    const worth = choiceWorth(rules, choice, woundsOf(rules, hero));
+    if (worth > highest) [best, highest] = [{ command, reason: "the best choice" }, worth];
+  }
+  return best;
+}
+
+function spend(rules: Rules, world: WorldState, legal: readonly WorldCommand[]): WorldPlan | null {
+  const building = bestBuilding(
+    rules,
+    world,
+    legal.filter((command) => command.type === "build"),
+  );
+  const recruits = legal.filter((command) => command.type === "recruit");
+  const [first] = recruits;
+  const city = first && cityOn(world, first.city);
+  const hero = city && guestOf(world, city);
+  const recruit =
+    hero &&
+    bestRecruit(
+      rules,
+      world,
+      hero,
+      recruits.filter((one) => sameHex(one.city, city.hex)),
+    );
+  if (recruit && (hero.squads.length < ARMY || !building)) return { command: recruit, reason: "hire" };
+  return building && { command: building, reason: "build" };
+}
+
+/** Towards the best goal, as far as today allows. Null: the hero stays where they are. */
+function travel(rules: Rules, world: WorldState, hero: Hero): WorldPlan | null {
+  const today = new Set(
+    heroPathsToday(rules, world, hero).map(({ hexes }) => hexKey(hexes.at(-1) ?? hero.hex)),
+  );
+  for (const { hex, reason } of goalsFor(rules, world, hero)) {
+    if (sameHex(hex, hero.hex)) return null;
+    const path = heroPath(rules, world, hero, hex)?.hexes ?? [];
+    const steps = path.filter((step, index) => index === 0 || today.has(hexKey(step)));
+    // Not to where the ground will hurt them, unless something waits there that is worth it today
+    while (steps.length > 1 && steps.length < path.length) {
+      const last = steps.at(-1);
+      if (last && !hurtsTomorrow(rules, world, hero, last)) break;
+      steps.pop();
+    }
+    if (steps.length > 1) return { command: { type: "moveHero", hero: hero.id, path: steps }, reason };
+  }
+  return null;
 }

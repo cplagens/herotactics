@@ -2,25 +2,25 @@
 import type { BattleState } from "./battle/state.ts";
 import type { GameEvent } from "./commands.ts";
 import { isWorldEvent } from "./commands.ts";
-import { hexKey } from "./hex.ts";
+import { type Hex, hexKey } from "./hex.ts";
 import { createRng, seedRng } from "./rng.ts";
 import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
+import { knownWorld } from "./world/known.ts";
 import { inSight } from "./world/sight.ts";
-import type { WorldState } from "./world/state.ts";
 
 export type PlayerView = GameState;
 
 /**
  * Hides the random numbers, or a preview or an AI could know the luck of a hit beforehand. In their place come others
- * that depend on them, for the mistakes of the AI. Of the world map, it leaves what the faction has explored and who
- * is in sight. Everyone in a battle sees all of it, others on the world map nothing.
+ * that depend on them, for the mistakes of the AI. Of the world map, it leaves what the faction knows
+ * (`knownWorld`). Everyone in a battle sees all of it, others on the world map nothing.
  */
 export function viewFor(rules: Rules, state: GameState, faction: FactionId): PlayerView {
   return {
     ...state,
     random: seedRng(createRng(state.random).int(2 ** 32), "view"),
-    world: state.world && worldFor(rules, state.world, faction),
+    world: state.world && knownWorld(rules, state.world, faction),
     battle: state.battle && (!state.world || fights(state.battle, faction)) ? state.battle : null,
   };
 }
@@ -28,28 +28,35 @@ export function viewFor(rules: Rules, state: GameState, faction: FactionId): Pla
 const fights = ({ sides }: BattleState, faction: FactionId) =>
   sides.attacker === faction || sides.defender === faction;
 
-function worldFor(rules: Rules, world: WorldState, faction: FactionId): WorldState {
+/**
+ * What `faction` hears of a command, given the state before it. Everything about its own doings; of others only what
+ * happened in sight, and of a walk only the part that did.
+ */
+export function eventsFor(
+  rules: Rules,
+  { world, battle }: GameState,
+  events: readonly GameEvent[],
+  faction: FactionId,
+): readonly GameEvent[] {
+  if (!world) return events;
+  const takesPart = battle !== null && fights(battle, faction);
+  const told = events.filter((event) => (isWorldEvent(event) ? event.faction === faction : takesPart));
+  if (told.length === events.length) return events;
   const seen = inSight(rules, world, faction);
-  const known = new Set(world.explored[faction] ?? []);
-  return {
-    ...world,
-    heroes: world.heroes.filter((hero) => hero.faction === faction || seen.has(hexKey(hero.hex))),
-    // From others one sees that there is a city, not what goes on inside
-    cities: world.cities.flatMap((city) => {
-      if (city.faction === faction) return [city];
-      return known.has(hexKey(city.hex)) ? [{ ...city, buildings: [], site: null, recruited: false }] : [];
-    }),
-    outposts: world.outposts.filter(({ hex }) => known.has(hexKey(hex))),
-    guards: world.guards.filter(({ hex }) => known.has(hexKey(hex))),
-    finds: world.finds.filter(({ hex }) => known.has(hexKey(hex))),
-    away: world.away.filter(({ hero }) => hero.faction === faction),
-    purses: { [faction]: world.purses[faction] ?? {} },
-    explored: { [faction]: world.explored[faction] ?? [] },
-  };
-}
-
-/** Of what others do on the world map, nothing is told yet: what is in sight afterwards shows in the view. */
-export function eventsFor(events: readonly GameEvent[], faction: FactionId): readonly GameEvent[] {
-  const told = events.filter((event) => !isWorldEvent(event) || event.faction === faction);
-  return told.length === events.length ? events : told;
+  const sees = (hex: Hex) => seen.has(hexKey(hex));
+  return events.flatMap((event): GameEvent[] => {
+    if (told.includes(event)) return [event];
+    if (!isWorldEvent(event)) return [];
+    switch (event.type) {
+      case "heroMoved": {
+        const path = event.path.filter(sees);
+        return path.length > 0 ? [{ ...event, path }] : [];
+      }
+      case "outpostTaken":
+      case "battleStarted":
+        return sees(event.hex) ? [event] : [];
+      default:
+        return [];
+    }
+  });
 }

@@ -8,6 +8,7 @@ import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
 import { applyWorld, legalWorldCommands } from "./world/apply.ts";
 import { clashBattle, settle } from "./world/clash.ts";
+import { everyoneLooks } from "./world/sight.ts";
 
 /** Checks the rules, not who sent the command: that is up to the session, which knows the players. */
 export function apply(rules: Rules, state: GameState, command: Command): Result {
@@ -18,12 +19,17 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
       if (!state.battle) return { ok: false, reason: "noBattle" };
       if (!state.battle.winner) return { ok: false, reason: "battleRuns" };
       const { world, events } = settle(rules, state.world, state.battle);
-      return { ok: true, state: { ...state, random, world, battle: null }, events };
+      return {
+        ok: true,
+        state: { ...state, random, world: everyoneLooks(rules, world), battle: null },
+        events,
+      };
     }
     if (state.battle) return { ok: false, reason: "battleRuns" };
     const result = applyWorld(rules, state.world, command, createRng(state.random));
     if (!result.ok) return result;
-    const { world, events } = result;
+    const { events } = result;
+    const world = everyoneLooks(rules, result.world);
     const battle = world.clash && clashBattle(rules, world);
     return { ok: true, state: { ...state, random, world, battle }, events };
   }

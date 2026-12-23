@@ -9,6 +9,7 @@ import { inSight, knownFields } from "./core/world/sight.ts";
 import {
   findOn,
   type Hero,
+  type HeroId,
   originalFields,
   outpostOn,
   type WorldState,
@@ -95,6 +96,13 @@ function piecesOf(story: StoryPack, looks: UnitLooks, world: WorldState): Piece[
       army(id, hex, unit, faction, squads.length + 1),
     ),
   ];
+}
+
+/** The world while somebody walks: whoever comes out of the fog or goes into it is seen on the way all the same. */
+export function withWalker(before: WorldState, after: WorldState, id: HeroId, hex: Hex): WorldState {
+  const hero = [...after.heroes, ...before.heroes].find((one) => one.id === id);
+  if (!hero) return before;
+  return { ...before, heroes: [...before.heroes.filter((one) => one.id !== id), { ...hero, hex }] };
 }
 
 export function colourOf({ look }: StoryPack, faction: FactionId | null) {

@@ -1,11 +1,17 @@
 // Events of the world map as lines of the log. Null: seen on the map, not worth a line.
+import type { FactionId } from "../../core/state.ts";
 import type { WorldEvent } from "../../core/world/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { Amounts, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 
-export function worldEventText(story: Pick<StoryPack, "texts" | "heroes">, event: WorldEvent): string | null {
+export function worldEventText(
+  story: Pick<StoryPack, "texts" | "heroes">,
+  event: WorldEvent,
+  viewer: FactionId,
+): string | null {
   const { texts } = story;
+  if (event.faction !== viewer) return othersText(story, event);
   switch (event.type) {
     case "heroMoved":
       return null;
@@ -71,6 +77,19 @@ export function worldEventText(story: Pick<StoryPack, "texts" | "heroes">, event
       return amountsText({ texts }, event.balance, true);
     case "supplyMissing":
       return t("worldEvent.supplyMissing", { resource: storyText(texts, `resource.${event.resource}`) });
+  }
+}
+
+/** What others do in sight of the player. */
+function othersText({ texts }: Pick<StoryPack, "texts">, event: WorldEvent): string | null {
+  const faction = storyText(texts, `faction.${event.faction}`);
+  switch (event.type) {
+    case "outpostTaken":
+      return t("worldEvent.outpostLost", { faction, outpost: storyText(texts, `outpost.${event.outpost}`) });
+    case "battleStarted":
+      return t("worldEvent.othersFight", { faction, against: storyText(texts, `faction.${event.against}`) });
+    default:
+      return null;
   }
 }
 

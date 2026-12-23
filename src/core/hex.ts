@@ -32,6 +32,12 @@ export function fromOffset(column: number, row: number): Hex {
   return { q: column - Math.floor(row / 2), r: row };
 }
 
+/** The other way round: where a hex stands in the rows of a map. */
+export const toOffset = ({ q, r }: Hex): { readonly column: number; readonly row: number } => ({
+  column: q + Math.floor(r / 2),
+  row: r,
+});
+
 /** The six hexes around `hex`, in the order of DIRECTIONS. May lie outside the map. */
 export function neighbours(hex: Hex): Hex[] {
   return DIRECTIONS.map((step) => ({ q: hex.q + step.q, r: hex.r + step.r }));

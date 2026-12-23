@@ -6,7 +6,7 @@ import type { GameState } from "./state.ts";
 import { viewFor } from "./visibility.ts";
 
 /** Goes up with every change of `GameState` that old saves do not have, together with a step in `MIGRATIONS`. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** The way to a state, for `npm run replay`: `commands` lead from `from` to it. */
 export type Replay = { readonly from: GameState; readonly commands: readonly Command[] };
@@ -25,7 +25,7 @@ const FORMAT = "herotactics-save";
 
 type Json = { readonly [key: string]: unknown };
 /** Each turns the state of one version into that of the next; the first one starts from version 1. */
-const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience];
+const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience, withMemory];
 
 export function toSave(rules: Rules, state: GameState, replay: Replay | null): Save {
   return {
@@ -90,6 +90,32 @@ function withExperience(state: Json): Json {
       guards: (world.guards as Json[]).map((guard) => ({ ...guard, squads: squads(guard.squads) })),
     },
   };
+}
+
+/** 2 → 3: factions remember places instead of knowing how they are now. */
+function withMemory(state: Json): Json {
+  const world = state.world as Json | null;
+  if (!world) return state;
+  const explored = world.explored as { readonly [faction: string]: readonly string[] };
+  const memoryOf = (keys: readonly string[]) => {
+    const known = (list: unknown) =>
+      (list as Json[]).filter(({ hex }) => {
+        const { q, r } = hex as { readonly q: number; readonly r: number };
+        return keys.includes(`${q},${r}`);
+      });
+    const cities = known(world.cities).map((city) => ({
+      ...city,
+      buildings: [],
+      site: null,
+      recruited: false,
+    }));
+    const [outposts, guards, finds] = [world.outposts, world.guards, world.finds].map(known);
+    return { cities, outposts, guards, finds };
+  };
+  const remembered = Object.fromEntries(
+    Object.entries(explored).map(([faction, keys]) => [faction, memoryOf(keys)]),
+  );
+  return { ...state, world: { ...world, remembered } };
 }
 
 const isObject = (value: unknown): value is Json =>

@@ -104,7 +104,8 @@ goes on instead of the next one starting.
 *A whole game against one to three AI factions that explore, build and attack.*
 
 - [ ] Faction turns one after another, including an attack in the middle of a rival's turn
-- [ ] World AI: expand, build up, defend
+- [x] World AI: expand and build up
+- [ ] World AI: defend
 - [ ] World AI: attack, retreat, plan with module forecasts
 - [ ] World difficulty: four levels for AI and economy, set separately from the battle level when a game starts (GD §7)
 - [ ] Show rivals' turns, scout reports, rumours

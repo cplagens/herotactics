@@ -72,7 +72,8 @@ With several players, see §4.8.
 - **Neutral guards** hold a hex, mostly an outpost. They never move and nobody gets past them: entering their hex starts a battle, and
   whoever wins stands on it and finds the reward. Once seen, their squads and the reward are known. They keep their losses, the rest
   heal 34 % per day.
-- Fog of war: unexplored / explored / in sight. AI factions are bound by it too. A hero sees 4 hexes far, one more for each
+- Fog of war: unexplored / explored / in sight. Out of sight, a place stays on the map as it was last seen: who holds it now, or whether the
+  guards are still there, shows only at the next look. Whoever loses an outpost knows it at once, and what a rule module puts on known ground is told to all. AI factions are bound by it too. A hero sees 4 hexes far, one more for each
   level of height they stand on.
 - **Travel:** a hero has movement points for each day (about 10) and pays the same for terrain and climbing as a squad in battle;
   cliffs are impassable here too. They walk only over explored ground and stop when someone new comes into sight. A longer way takes

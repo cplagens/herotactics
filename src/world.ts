@@ -3,9 +3,9 @@
 import { unitLooks, unitPictures } from "./battleLooks.ts";
 import { type Command, isWorldEvent } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
+import type { WorldEvent } from "./core/world/commands.ts";
 import { findOf } from "./core/world/finds.ts";
-import { heroPath } from "./core/world/move.ts";
-import { type City, guardOn, type Hero, type WorldState } from "./core/world/state.ts";
+import { type City, guardOn, type Hero, type HeroId, type WorldState } from "./core/world/state.ts";
 import { t } from "./i18n/i18n.ts";
 import { createKeeper, type Game } from "./keeper.ts";
 import { readSetting } from "./platform/settings.ts";
@@ -13,18 +13,21 @@ import { localSession } from "./session/local.ts";
 import type { SessionUpdate, SessionView } from "./session/session.ts";
 import { workerAi } from "./session/workerAi.ts";
 import type { StoryPack } from "./story/types.ts";
-import { unitLetters } from "./ui/battle/names.ts";
+import { unitLetters, unitName } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { isSoon } from "./ui/world/calendar.ts";
 import { cityScreen } from "./ui/world/cityScreen.ts";
 import { findScreen } from "./ui/world/findScreen.ts";
 import { heroScreen } from "./ui/world/heroScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
-import type { WorldInfo } from "./ui/world/worldInfo.ts";
+import { factionName } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
-import { showWorld, type WorldPicture, type WorldView } from "./view/game.ts";
+import { showWorld, type WorldView } from "./view/game.ts";
 import { type WorldBattle, worldBattle } from "./worldBattle.ts";
-import { coastOf, goalsOf, groundOf, reachToday, wayOf } from "./worldPicture.ts";
+import { type Reading, readChoice } from "./worldChoice.ts";
+import { coastOf, goalsOf, groundOf, withWalker } from "./worldPicture.ts";
+
+type Walked = Extract<WorldEvent, { readonly type: "heroMoved" }>;
 
 export type OpenWorld = {
   readonly element: HTMLElement;
@@ -76,32 +79,9 @@ export function openWorld(
   }
   const heroNow = (): Hero | null => worldNow().heroes.find((hero) => hero.faction === faction) ?? null;
 
-  /** What the choice means: one answer for the map and the panel. */
-  const read = (): { info: WorldInfo; picture: WorldPicture; go: Command | null } => {
-    const world = worldNow();
-    const hero = heroNow();
-    const mine = shown.active === shown.viewer;
-    const coast = coastShown() ? coastOf(story, world, faction) : null;
-    const calm = { ...ground, coast, active: hero?.id ?? null, reach: [], chosen: null, way: null };
-    if (playing)
-      return { info: hero ? { kind: "hero", hero } : { kind: "waiting" }, picture: calm, go: null };
-    const away = world.away.find((one) => one.hero.faction === faction);
-    if (!hero && away) return { info: { kind: "away", away }, picture: calm, go: null };
-    if (!hero || !mine) return { info: { kind: "waiting" }, picture: calm, go: null };
-    const picture = { ...calm, reach: reachToday(story, world, hero) };
-    if (!chosen || sameHex(chosen, hero.hex)) return { info: { kind: "hero", hero }, picture, go: null };
-    const path = heroPath(story, world, hero, chosen);
-    if (!path) {
-      const info: WorldInfo = { kind: "hex", hex: chosen, days: null, refusal: "noWay" };
-      return { info, picture: { ...picture, chosen }, go: null };
-    }
-    const { way, days } = wayOf(story, world, hero, path.hexes);
-    const tired = (way?.today ?? 0) < 2;
-    return {
-      info: { kind: "hex", hex: chosen, days, refusal: tired ? "noMoves" : null },
-      picture: { ...picture, chosen, way },
-      go: tired ? null : { type: "moveHero", hero: hero.id, path: path.hexes },
-    };
+  const read = (): Reading => {
+    const coast = coastShown() ? coastOf(story, worldNow(), faction) : null;
+    return readChoice(story, shown, { ...ground, coast }, playing, chosen);
   };
 
   /** What the player wants to see of the calendar. By itself it shows when a change is near. */
@@ -171,8 +151,8 @@ export function openWorld(
       draw();
       for (const event of update.events) {
         if (!isWorldEvent(event)) continue;
-        if (event.type === "heroMoved") await map?.walk(event.hero, event.path, speed);
-        const text = worldEventText(story, event);
+        if (event.type === "heroMoved") await walk(event, update.view, speed);
+        const text = worldEventText(story, event, faction);
         if (text) screen.tell(text);
       }
       shown = update.view;
@@ -182,10 +162,35 @@ export function openWorld(
       if (update.events.some(({ type }) => type === "heroMoved") && findNow()) open = "find";
       if (update.view.state.battle) startBattle(update.view);
       else map ??= openMap();
-      if (hero && update.events.length > 0) map?.focus(hero.hex);
+      const mine = update.events.some((event) => isWorldEvent(event) && event.faction === faction);
+      if (hero && mine) map?.focus(hero.hex);
     }
     playing = false;
     if (!battle) draw();
+  };
+
+  /** Rivals who were announced since the morning. */
+  const sighted = new Set<HeroId>();
+  const walk = async (event: Walked, after: SessionView, speed: number) => {
+    const { hero, path } = event;
+    const [start] = path;
+    if (event.faction !== faction && start && after.state.world) {
+      const staged = withWalker(worldNow(), after.state.world, hero, start);
+      const { pieces } = groundOf(story, looks, staged, faction, ground);
+      map?.show({ ...read().picture, pieces });
+      map?.focus(start);
+      const unit = staged.heroes.find(({ id }) => id === hero)?.unit;
+      if (unit && !sighted.has(hero)) {
+        screen.tell(
+          t("worldEvent.sighted", {
+            hero: unitName(story, unit),
+            faction: factionName(story, event.faction),
+          }),
+        );
+      }
+      sighted.add(hero);
+    } else sighted.clear();
+    await map?.walk(hero, path, speed);
   };
 
   // The map goes away for a battle: a phone should not have to carry both

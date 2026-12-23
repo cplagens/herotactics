@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { availableParallelism } from "node:os";
 // sim – AI against AI in bulk: win rates, length, damage per unit. Before and after every change of values or AI.
 //
 // Usage:   npm run sim -- [--story great-ebb] [--battles 80] [--squads 4] [--seed 1] [--budget normal] [--versus hard] [--map shoals] [--luck 0]
@@ -16,19 +15,20 @@ import { availableParallelism } from "node:os";
 // Output:  win rates (goal 45–55 %), rounds (goal 5–8), one line per unit
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { isMainThread, workerData } from "node:worker_threads";
 import { SKILLS } from "../../src/ai/battle/skill.ts";
 import { fail, helpFrom } from "../lib/cli.mjs";
 import { playPractice, playSim, practiceJobs, practiceText, simText, withValues } from "../lib/sim.mjs";
 import { fixturesRoot, packDirs, readPack, storiesRoot } from "../lib/stories.mjs";
+import { inThreads, workOn } from "../lib/threads.mjs";
 
 if (isMainThread) {
   helpFrom(import.meta.url);
   await main().catch((error) => fail(error.message));
 } else {
-  const { dir, set, options, jobs, next } = workerData;
+  const { dir, set, options, jobs } = workerData;
   const rules = withValues(await readPack(dir), set);
-  const play = (index) => {
+  workOn((index) => {
     if (!jobs) return playSim(rules, { ...options, index });
     const job = jobs[index];
     return playPractice(
@@ -36,12 +36,7 @@ if (isMainThread) {
       rules.battles.find(({ id }) => id === job.id),
       job,
     );
-  };
-  const total = jobs?.length ?? options.battles;
-  // Each takes the next one when it is done: with fixed shares, everyone would wait for the slowest core
-  for (let index = Atomics.add(next, 0, 1); index < total; index = Atomics.add(next, 0, 1)) {
-    parentPort.postMessage({ index, result: play(index) });
-  }
+  });
 }
 
 async function main() {
@@ -81,24 +76,7 @@ async function main() {
 
   const rules = withValues(await readPack(dir), values.set);
   const jobs = values.practice ? practiceJobs(rules, options) : null;
-  const results = [];
-  const next = new Int32Array(new SharedArrayBuffer(4));
-  const threads = Math.min(availableParallelism(), jobs?.length ?? options.battles);
-  await Promise.all(
-    Array.from(
-      { length: threads },
-      () =>
-        new Promise((resolve, reject) => {
-          const worker = new Worker(new URL(import.meta.url), {
-            workerData: { dir, set: values.set, options, jobs, next },
-          });
-          worker.on("message", ({ index, result }) => {
-            results[index] = result;
-          });
-          worker.on("error", reject);
-          worker.on("exit", resolve);
-        }),
-    ),
-  );
+  const data = { dir, set: values.set, options, jobs };
+  const results = await inThreads(import.meta.url, data, jobs?.length ?? options.battles);
   console.log(jobs ? practiceText(jobs, results) : simText(rules, results, options));
 }

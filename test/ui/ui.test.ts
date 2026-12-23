@@ -54,7 +54,8 @@ test("the address names a world, and events of the map become lines", () => {
   const hash = worldHash("a", "b-c");
   assert.deepEqual([storyFrom(hash), worldFrom(hash), worldFrom(storyHash("a"))], ["a", "b-c", null]);
   const taken = { type: "outpostTaken", faction: "amber", outpost: "vault", hex } as const;
-  assert.equal(worldEventText(mini, taken), "Taken: Vault");
+  assert.equal(worldEventText(mini, taken, "amber"), "Taken: Vault");
+  assert.equal(worldEventText(mini, taken, "violet"), "Amber crew has taken: Vault");
 });
 
 test("saves have an address, and stand together by game", () => {

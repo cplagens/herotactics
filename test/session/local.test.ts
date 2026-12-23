@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate as settle } from "node:timers/promises";
-import { playWorld } from "../../src/ai/strategy/play.ts";
 import { legalCommands } from "../../src/core/apply.ts";
 import type { BattleCommand } from "../../src/core/commands.ts";
 import type { Controller, GameState } from "../../src/core/state.ts";
@@ -211,7 +210,7 @@ test("on the world map factions take turns, and nobody hears what the others do"
   const session = localSession({
     rules,
     state: yard({ amber: "human", violet: "ai" }),
-    ai: async (view) => playWorld(view),
+    ai: async () => ({ type: "endDay" }),
     onError: (error) => assert.fail(String(error)),
   });
   session.subscribe((update) => updates.push(update));

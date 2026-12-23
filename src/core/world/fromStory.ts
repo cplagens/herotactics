@@ -70,6 +70,7 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
     clash: null,
     purses: Object.fromEntries(starts.map(({ faction }) => [faction, def.purse])),
     explored: {},
+    remembered: {},
     nextId: next,
   };
   return {

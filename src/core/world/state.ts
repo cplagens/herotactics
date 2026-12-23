@@ -76,6 +76,15 @@ export type Find = {
   readonly passing: boolean;
 };
 
+/** Places as a faction has last seen them. Those in sight are always as they are now. */
+export type Memory = {
+  /** From outside: without what goes on in them. */
+  readonly cities: readonly City[];
+  readonly outposts: readonly Outpost[];
+  readonly guards: readonly Guard[];
+  readonly finds: readonly Find[];
+};
+
 /** A hero who was routed. `days`: mornings until they are back. */
 export type Away = { readonly hero: Hero; readonly days: number };
 
@@ -98,6 +107,8 @@ export type WorldState = {
   readonly purses: Readonly<Record<FactionId, Amounts>>;
   /** What each faction has ever seen. */
   readonly explored: Readonly<Record<FactionId, readonly HexKey[]>>;
+  /** What each faction knows of the places there. */
+  readonly remembered: Readonly<Record<FactionId, Memory>>;
   /** For the next squad, guard or find: ids are never used twice. */
   readonly nextId: number;
 };
