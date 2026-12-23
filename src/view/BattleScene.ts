@@ -4,8 +4,10 @@ import type Phaser from "phaser";
 import type { BattleState, Squad, SquadId } from "../core/battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
+import type { Frame, Label } from "./beats.ts";
 import { HexScene, type HexSceneOptions, toNumber, vectors } from "./HexScene.ts";
-import { hexCentre, hexCorners, type Point } from "./hexLayout.ts";
+import { hexCentre, hexCorners } from "./hexLayout.ts";
+import { BAR, barAt, lifted, RADIUS, TokenPainter, type UnitLooks } from "./tokens.ts";
 
 export type BattlePicture = {
   readonly battle: BattleState;
@@ -18,42 +20,58 @@ export type BattlePicture = {
     readonly health: readonly { readonly squad: SquadId; readonly before: number; readonly after: number }[];
     readonly area: readonly Hex[];
   } | null;
+  /** While something is played. `battle` is then the one of this moment. */
+  readonly motion: Frame | null;
 };
 
 export type BattleSceneOptions = Omit<HexSceneOptions, "fields"> & {
   readonly picture: BattlePicture;
-  /** By unit id: what its token says, and its full health. */
-  readonly units: ReadonlyMap<string, { readonly letters: string; readonly health: number }>;
+  readonly units: UnitLooks;
   readonly onTap: (hex: Hex | null) => void;
   /** Mouse only. */
   readonly onPoint: (hex: Hex | null) => void;
+  /** Before each picture, with the milliseconds since the last one. */
+  readonly onTick: (passed: number) => void;
 };
 
-const RADIUS = 17;
-/** Tokens sit a little higher, to leave room for the bar below. */
-const LIFT = 5;
-const BAR = { width: 30, height: 5, top: 16 };
+const NO_LABELS: readonly Label[] = [];
 
 type Graphics = Phaser.GameObjects.Graphics;
 
 export class BattleScene extends HexScene {
   private readonly options: BattleSceneOptions;
   private picture: BattlePicture;
-  private tokens: Phaser.GameObjects.Container | null = null;
+  private readonly painter: TokenPainter;
+  private layer: Phaser.GameObjects.Container | null = null;
+  private readonly tokens = new Map<
+    SquadId,
+    { readonly squad: Squad; readonly active: boolean; readonly container: Phaser.GameObjects.Container }
+  >();
+  private flying: Graphics | null = null;
+  private labels = NO_LABELS;
+  private labelTexts: Phaser.GameObjects.Text[] = [];
   private forecast: Phaser.GameObjects.Container | null = null;
 
   constructor(options: BattleSceneOptions) {
     super("battle", { ...options, fields: fieldsOf(options.picture.battle) });
     this.options = options;
     this.picture = options.picture;
+    this.painter = new TokenPainter(this, options.theme, options.pixelRatio, options.units);
   }
 
   override create(): void {
     super.create();
-    this.tokens = this.add.container();
+    this.layer = this.add.container();
     this.forecast = this.add.container();
+    this.flying = this.add.graphics();
     this.drawTokens();
     this.drawForecast();
+    this.drawMotion();
+  }
+
+  override update(time: number, delta: number): void {
+    super.update(time, delta);
+    this.options.onTick(delta);
   }
 
   /** May come before Phaser has started: `create` then draws the latest picture. */
@@ -61,9 +79,10 @@ export class BattleScene extends HexScene {
     const before = this.picture.battle;
     this.picture = picture;
     if (picture.battle.board !== before.board) this.changeFields(fieldsOf(picture.battle));
-    if (picture.battle !== before) this.drawTokens();
+    this.drawTokens();
     this.drawMarks();
     this.drawForecast();
+    this.drawMotion();
   }
 
   protected override tapped(field: Field | null): void {
@@ -75,11 +94,11 @@ export class BattleScene extends HexScene {
   }
 
   protected override paintMarks(marks: Graphics): void {
-    const { battle, targets, chosen, preview } = this.picture;
+    const { battle, targets, chosen, preview, motion } = this.picture;
     const { surface, accent } = this.theme.colours;
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
     marks.fillStyle(toNumber(accent), 0.35);
-    for (const hex of preview?.area ?? []) marks.fillPoints(vectors(hexCorners(hex)), true);
+    for (const hex of preview?.area ?? motion?.area ?? []) marks.fillPoints(vectors(hexCorners(hex)), true);
     // A dot on free ground, a ring around a squad: different shapes, not only different colours
     for (const hex of targets) {
       if (taken.has(hexKey(hex))) {
@@ -97,41 +116,52 @@ export class BattleScene extends HexScene {
   }
 
   private drawTokens(): void {
-    const layer = this.tokens;
+    const { layer, painter } = this;
     if (!layer) return;
-    layer.removeAll(true);
-    const { battle } = this.picture;
+    const { battle, motion } = this.picture;
     for (const squad of battle.squads) {
-      if (squad.health > 0) this.drawToken(layer, squad, squad.hex, 1);
+      const moving = motion?.squads.get(squad.id);
+      const active = squad.id === battle.active && !battle.winner;
+      let token = this.tokens.get(squad.id);
+      // New letters are expensive and motion comes 60 times a second: only what looks different is drawn anew
+      if (!token || token.squad !== squad || token.active !== active) {
+        token?.container.destroy();
+        token = { squad, active, container: painter.token(battle, squad) };
+        layer.add(token.container);
+        this.tokens.set(squad.id, token);
+      }
+      const { x, y } = moving?.at ?? hexCentre(squad.hex);
+      // A squad that was just routed stays until it has faded
+      const visible = squad.health > 0 || moving !== undefined;
+      token.container
+        .setPosition(x, y)
+        .setAlpha(moving?.alpha ?? 1)
+        .setVisible(visible);
     }
   }
 
-  private drawToken(layer: Phaser.GameObjects.Container, squad: Squad, hex: Hex, alpha: number): void {
-    const { battle } = this.picture;
-    const { colours } = this.theme;
-    const unit = this.options.units.get(squad.unit);
-    const faction = this.colourOf(squad);
-    const at = lifted(hex);
-    const graphics = this.add.graphics().setAlpha(alpha);
-    layer.add(graphics);
-    if (squad.id === battle.active && !battle.winner) {
-      outlineShape(graphics, squad, at, RADIUS + 4, 4, toNumber(colours.accent));
+  private drawMotion(): void {
+    const { flying, painter } = this;
+    if (!flying) return;
+    const { surface, accent, text } = this.theme.colours;
+    const { shot = null, labels = NO_LABELS, rise = 0 } = this.picture.motion ?? {};
+    flying.clear();
+    if (shot) {
+      const { x, y } = shot;
+      flying.fillStyle(toNumber(surface), 1).fillCircle(x, y, 8);
+      flying.fillStyle(toNumber(accent), 1).fillCircle(x, y, 5);
     }
-    fillShape(graphics, squad, at, RADIUS + 2, toNumber(colours.text));
-    fillShape(graphics, squad, at, RADIUS + 1, faction);
-    fillShape(graphics, squad, at, RADIUS - 3, toNumber(colours.surface));
-    // A shield is a second ring inside, poison three drops
-    if (squad.shield > 0) outlineShape(graphics, squad, at, RADIUS - 5, 2, toNumber(colours.text));
-    if (squad.poison) {
-      graphics.fillStyle(toNumber(colours.text), 1);
-      for (const step of [-5, 0, 5]) graphics.fillCircle(at.x + step, at.y - 10, 1.8);
+    if (labels !== this.labels) {
+      this.labels = labels;
+      for (const old of this.labelTexts) old.destroy();
+      this.labelTexts = labels.map((label) =>
+        painter.label(hexCentre(label.hex), label.text, 19, text).setStroke(surface, 5),
+      );
     }
-    const { left, top } = barAt(hex);
-    graphics.fillStyle(toNumber(colours.text), 1);
-    graphics.fillRect(left - 1, top - 1, BAR.width + 2, BAR.height + 2);
-    graphics.fillStyle(toNumber(colours.surface), 1).fillRect(left, top, BAR.width, BAR.height);
-    graphics.fillStyle(faction, 1).fillRect(left, top, this.barWidth(squad, squad.health), BAR.height);
-    layer.add(this.label(at, unit?.letters ?? "?", 15, colours.text).setAlpha(alpha));
+    this.labelTexts.forEach((label, index) => {
+      const hex = labels[index]?.hex;
+      if (hex) label.setY(lifted(hex).y - RADIUS - 9 - 12 * rise);
+    });
   }
 
   private drawForecast(): void {
@@ -150,7 +180,10 @@ export class BattleScene extends HexScene {
       graphics.lineStyle(3, toNumber(accent), 1).strokePoints(line);
       const squad = squadOf(id);
       const goal = hexes.at(-1);
-      if (squad && goal && !sameHex(goal, squad.hex)) this.drawToken(layer, squad, goal, 0.75);
+      if (squad && goal && !sameHex(goal, squad.hex)) {
+        const { x, y } = hexCentre(goal);
+        layer.add(this.painter.token(battle, squad).setPosition(x, y).setAlpha(0.75));
+      }
     }
     // On top of the tokens
     const loss = this.add.graphics();
@@ -158,71 +191,23 @@ export class BattleScene extends HexScene {
     for (const { squad: id, before, after } of preview.health) {
       const squad = squadOf(id);
       if (!squad) continue;
-      const { left, top } = barAt(squad.hex);
-      const [from, to] = [this.barWidth(squad, before), this.barWidth(squad, after)];
+      const { left, top } = barAt(hexCentre(squad.hex));
+      const [from, to] = [this.painter.barWidth(squad, before), this.painter.barWidth(squad, after)];
       loss.fillStyle(toNumber(accent), 1);
       loss.fillRect(left + Math.min(from, to), top, Math.abs(to - from), BAR.height);
       const { x, y } = lifted(squad.hex);
       const change = after < before ? `−${before - after}` : `+${after - before}`;
-      const label = this.label({ x, y: y - RADIUS - 9 }, after === 0 ? `${change} ✕` : change, 19, text);
+      const label = this.painter.label(
+        { x, y: y - RADIUS - 9 },
+        after === 0 ? `${change} ✕` : change,
+        19,
+        text,
+      );
       layer.add(label.setStroke(surface, 5));
     }
-  }
-
-  private label(at: Point, text: string, size: number, colour: string): Phaser.GameObjects.Text {
-    const style = { fontFamily: this.theme.font, fontSize: `${size}px`, fontStyle: "bold", color: colour };
-    // Sharp up to a zoom of 1.5
-    const resolution = this.pixelRatio * 1.5;
-    return this.add.text(at.x, at.y, text, { ...style, resolution }).setOrigin(0.5);
-  }
-
-  private barWidth(squad: Squad, health: number): number {
-    const most = this.options.units.get(squad.unit)?.health ?? squad.health;
-    return (BAR.width * Math.min(health, most)) / most;
-  }
-
-  private colourOf(squad: Squad): number {
-    const faction = this.theme.factions[this.picture.battle.sides[squad.side]];
-    return toNumber(faction?.colour ?? this.theme.colours.muted);
   }
 }
 
 function fieldsOf(battle: BattleState): FieldMap {
   return new Map(Object.entries(battle.board) as [HexKey, Field][]);
-}
-
-function lifted(hex: Hex): Point {
-  const { x, y } = hexCentre(hex);
-  return { x, y: y - LIFT };
-}
-
-function barAt(hex: Hex): { left: number; top: number } {
-  const { x, y } = hexCentre(hex);
-  return { left: x - BAR.width / 2, top: y + BAR.top };
-}
-
-// Round for the attacker, square for the defender: sides differ without colour, even if a faction fights itself
-function fillShape(
-  graphics: Graphics,
-  { side }: Squad,
-  { x, y }: Point,
-  radius: number,
-  colour: number,
-): void {
-  graphics.fillStyle(colour, 1);
-  if (side === "attacker") graphics.fillCircle(x, y, radius);
-  else graphics.fillRoundedRect(x - radius, y - radius, 2 * radius, 2 * radius, 4);
-}
-
-function outlineShape(
-  graphics: Graphics,
-  { side }: Squad,
-  { x, y }: Point,
-  radius: number,
-  width: number,
-  colour: number,
-): void {
-  graphics.lineStyle(width, colour, 1);
-  if (side === "attacker") graphics.strokeCircle(x, y, radius);
-  else graphics.strokeRoundedRect(x - radius, y - radius, 2 * radius, 2 * radius, 4);
 }

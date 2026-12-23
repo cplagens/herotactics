@@ -42,7 +42,7 @@ export function createDirector(start: SessionUpdate["view"], options: DirectorOp
 
   /** Goes on to the next beat that has something to see. With `hurry` there is none. */
   const advance = (hurry: boolean) => {
-    // A listener may add or skip: the loop already running takes care of it
+    // A listener may add an update: the loop already running takes care of it
     if (advancing) return;
     advancing = true;
     try {

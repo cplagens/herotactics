@@ -269,8 +269,14 @@ select {
   border-bottom: 1px solid var(--muted);
 }
 
-.battle-header > a {
+.battle-header > .button {
   flex-shrink: 0;
+}
+
+/* The order bar in between takes what is left */
+.battle-header > button {
+  min-width: 4.5em;
+  margin-left: auto;
 }
 
 .order-bar {

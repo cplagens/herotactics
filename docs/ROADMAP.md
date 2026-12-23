@@ -61,7 +61,7 @@ goes on instead of the next one starting.
 - [x] Ebb: one hero each with 2 spells, paid with spell power
 - [x] `session` interface with the local session (§5.1); view and interface use nothing else
 - [x] Battle scene: board, tokens, order bar, exact preview; two players on one device until there is an AI
-- [ ] `director`: events as animation, speed, skip
+- [x] `director`: events as animation, speed, skip
 - [ ] Battle AI in a worker (§6); `npm run sim`
 - [ ] Battle difficulty: four levels through search budget and error rate, chosen before a battle (GD §7)
 - [ ] Undo a move, wait, defend, retreat; battle report

@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { activeFaction, apply, legalCommands } from "../../src/core/apply.ts";
+import type { BattleState } from "../../src/core/battle/state.ts";
+import type { GameEvent } from "../../src/core/commands.ts";
+import { fromOffset } from "../../src/core/hex.ts";
+import type { GameState } from "../../src/core/state.ts";
+import type { SessionUpdate } from "../../src/session/session.ts";
+import { afterEvent, beatsOf, type Frame, frameOf } from "../../src/view/beats.ts";
+import { createDirector, type Speed } from "../../src/view/director.ts";
+import { hexCentre } from "../../src/view/hexLayout.ts";
+import { at, battleOf, play, rules } from "../fixtures/battle.ts";
+
+const viewOf = (state: GameState): SessionUpdate["view"] => ({
+  viewer: "amber",
+  state,
+  active: activeFaction(state),
+  legal: [],
+});
+
+function battleIn(state: GameState): BattleState {
+  assert.ok(state.battle);
+  return state.battle;
+}
+
+/** A director with a list of all it reports. */
+function stage(start: GameState, speed: Speed = 1) {
+  const told: GameEvent["type"][] = [];
+  const shown: SessionUpdate[] = [];
+  const frames: Frame[] = [];
+  const director = createDirector(viewOf(start), {
+    speed,
+    onEvents: (events) => told.push(...events.map(({ type }) => type)),
+    onFrame: (frame) => frames.push(frame),
+    onShown: (update) => shown.push(update),
+  });
+  return { director, told, shown, frames };
+}
+
+const duel = () => battleOf([at("welder", 1, 2)], [at("welder", 2, 2)]);
+const attack = { type: "attack", squad: "a1", target: "d1" } as const;
+
+// What the board shows of a battle; the rest does not need to be right before the next view arrives
+const visible = ({ board, squads, round, active, winner }: BattleState) => ({
+  board,
+  round,
+  active,
+  winner,
+  squads: squads.map(({ id, hex, health, shield, poison, power }) => ({
+    id,
+    hex,
+    health,
+    shield,
+    poison,
+    power,
+  })),
+});
+
+test("played events end where the rules end, in whole battles with every unit", () => {
+  const units = [...rules.units, ...rules.heroes].map(({ id }) => id);
+  const seen = new Set<string>();
+  for (let seed = 0; seed < 40; seed++) {
+    const unit = (offset: number) => units[(seed + offset) % units.length] as string;
+    let state = battleOf([at(unit(0), 0, 2), at(unit(1), 1, 2)], [at(unit(2), 3, 2), at(unit(3), 4, 2)]);
+    for (let step = 0; step < 60 && !battleIn(state).winner; step++) {
+      const legal = legalCommands(rules, state, activeFaction(state) ?? "");
+      // Moves are most of the list: every other time something else, if there is anything
+      const deeds = legal.filter(({ type }) => type !== "moveSquad" && type !== "endTurn");
+      const choice = step % 2 === 0 && deeds.length > 0 ? deeds : legal;
+      const command = choice[(seed * 7 + step * 13) % choice.length];
+      assert.ok(command);
+      const result = apply(rules, state, command);
+      assert.ok(result.ok);
+      for (const { type } of result.events) seen.add(type);
+      const played = result.events.reduce(afterEvent, battleIn(state));
+      assert.deepEqual(visible(played), visible(battleIn(result.state)));
+      state = result.state;
+    }
+  }
+  for (const type of ["squadHit", "squadShoved", "areaStruck", "poisonHurt", "squadHealed", "spellCast"]) {
+    assert.ok(seen.has(type), `${type} never happened`);
+  }
+});
+
+test("a move runs through every hex of its way", () => {
+  const start = battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]);
+  const { events } = play(start, { type: "moveSquad", squad: "a1", to: fromOffset(2, 2) });
+  const [beat] = beatsOf(battleIn(start), events);
+  assert.ok(beat);
+  assert.deepEqual(frameOf(beat, 0).squads.get("a1")?.at, hexCentre(fromOffset(0, 2)));
+  assert.deepEqual(frameOf(beat, 0.5).squads.get("a1")?.at, hexCentre(fromOffset(1, 2)));
+  assert.deepEqual(frameOf(beat, 1).squads.get("a1")?.at, hexCentre(fromOffset(2, 2)));
+});
+
+test("health changes when the blow lands, and whoever is routed fades", () => {
+  const start = battleOf([at("welder", 1, 2)], [at("welder", 2, 2)], { d1: { health: 1 } });
+  const [beat] = beatsOf(battleIn(start), play(start, attack).events);
+  assert.ok(beat);
+  assert.deepEqual(
+    beat.events.map(({ type }) => type),
+    ["squadHit", "squadRouted"],
+  );
+  const health = (time: number) => frameOf(beat, time).battle.squads.find(({ id }) => id === "d1")?.health;
+  assert.deepEqual([health(0), health(0.5)], [1, 0]);
+  assert.equal(frameOf(beat, 0.5).squads.get("d1")?.alpha, 1);
+  assert.equal(frameOf(beat, 1).squads.get("d1")?.alpha, 0);
+});
+
+test("updates wait for each other, and the view comes after its events", () => {
+  const start = duel();
+  const first = play(start, attack);
+  const second = play(first.state, { type: "endTurn", squad: "d1" });
+  const { director, told, shown } = stage(start);
+  director.add({ events: first.events, view: viewOf(first.state) });
+  director.add({ events: second.events, view: viewOf(second.state) });
+  assert.deepEqual([told, shown.length, director.playing()], [["squadHit"], 0, true]);
+  for (let tick = 0; tick < 100; tick++) director.tick(50);
+  assert.deepEqual(
+    told,
+    [...first.events, ...second.events].map(({ type }) => type),
+  );
+  assert.deepEqual(
+    shown.map(({ view }) => view.state),
+    [first.state, second.state],
+  );
+  assert.equal(director.playing(), false);
+});
+
+test("skipping leaves out no event and no view", () => {
+  const start = duel();
+  const { state, events } = play(start, attack);
+  const { director, told, shown, frames } = stage(start);
+  director.add({ events, view: viewOf(state) });
+  director.add({ events: [], view: { ...viewOf(state), viewer: "violet" } });
+  const before = frames.length;
+  director.skip();
+  assert.deepEqual(
+    told,
+    events.map(({ type }) => type),
+  );
+  assert.deepEqual(
+    shown.map(({ view }) => view.viewer),
+    ["amber", "violet"],
+  );
+  assert.deepEqual([frames.length, director.playing()], [before, false]);
+});
+
+test("double speed takes half the time, and off takes none", () => {
+  const start = duel();
+  const { state, events } = play(start, attack);
+  const ticks = (speed: Speed) => {
+    const { director } = stage(start, speed);
+    director.add({ events, view: viewOf(state) });
+    let count = 0;
+    for (; director.playing(); count++) director.tick(5);
+    return count;
+  };
+  assert.equal(ticks(1), 2 * ticks(2));
+  assert.equal(ticks(0), 0);
+});
+
+test("switching animations off in the middle shows the end at once", () => {
+  const start = duel();
+  const { state, events } = play(start, attack);
+  const { director, shown } = stage(start);
+  director.add({ events, view: viewOf(state) });
+  director.setSpeed(0);
+  assert.deepEqual([shown.length, director.playing()], [1, false]);
+});

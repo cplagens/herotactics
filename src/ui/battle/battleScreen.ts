@@ -23,19 +23,27 @@ export type BattleHandlers = {
   readonly onConfirm: () => void;
   readonly onEndTurn: () => void;
   readonly onAgain: () => void;
+  readonly onSpeed: (speed: Speed) => void;
 };
+
+/** How fast events are played, 0 = not at all. */
+export type Speed = 0 | 1 | 2;
+const NEXT_SPEED = { 1: 2, 2: 0, 0: 1 } as const;
 
 /** What the panel explains. `events`: what the chosen command would do. */
 export type Info =
   | { readonly kind: "hint" }
+  /** Events are still being played. "Do it" then skips them. */
+  | { readonly kind: "playing" }
   | { readonly kind: "preview"; readonly events: readonly GameEvent[] }
   | { readonly kind: "hex"; readonly hex: Hex; readonly refusal: Refusal | null };
 
 export type BattleScreen = {
   readonly element: HTMLElement;
   readonly boardArea: HTMLElement;
-  /** A step of the game. */
-  readonly update: (view: SessionView, events: readonly GameEvent[]) => void;
+  /** A step of the game, once its events have been told. */
+  readonly update: (view: SessionView) => void;
+  readonly tell: (battle: BattleState, events: readonly GameEvent[]) => void;
   /** Something else was chosen, the game is the same. */
   readonly choose: (action: Action, info: Info) => void;
 };
@@ -47,6 +55,7 @@ export function battleScreen(
   story: StoryPack,
   def: BattleDef,
   letters: ReadonlyMap<string, string>,
+  startSpeed: Speed,
   handlers: BattleHandlers,
 ): BattleScreen {
   const boardArea = el("div", {
@@ -62,6 +71,20 @@ export function battleScreen(
   const confirm = button(t("battle.confirm"), handlers.onConfirm, "primary");
   const end = button(t("battle.endTurn"), handlers.onEndTurn);
   const again = button(t("battle.again"), handlers.onAgain, "primary");
+  let speed = startSpeed;
+  const pace = button("", () => {
+    speed = NEXT_SPEED[speed];
+    drawPace();
+    handlers.onSpeed(speed);
+  });
+  const drawPace = () => {
+    const text = t(`battle.speed.${speed}`);
+    const name = t("battle.speed", { speed: text });
+    pace.textContent = text;
+    pace.setAttribute("aria-label", name);
+    pace.title = name;
+  };
+  drawPace();
   const buttons = el("div", { class: "battle-buttons" }, next, confirm, end);
 
   const element = el(
@@ -73,6 +96,7 @@ export function battleScreen(
       el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("battle.back")),
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `battle.${def.id}`)),
       order.element,
+      pace,
     ),
     boardArea,
     el(
@@ -126,13 +150,14 @@ export function battleScreen(
       const reason = shown.refusal ? [el("p", {}, t(`reason.${shown.refusal}`))] : [];
       return [...reason, ...hexInfo(story, battle, shown.hex)];
     }
+    if (shown.kind === "playing") return [el("p", { class: "muted" }, t("battle.playing"))];
     return [el("p", { class: "muted" }, actionText(story, battle, action) ?? t("battle.hint"))];
   };
 
   return {
     element,
     boardArea,
-    update(latest, events) {
+    update(latest) {
       view = latest;
       const { battle } = latest.state;
       if (!battle) return;
@@ -141,13 +166,15 @@ export function battleScreen(
       const round = t("battle.round", { round: battle.round });
       heading.textContent = active && !battle.winner ? `${unitName(story, active.unit)} · ${round}` : round;
       drawActions(battle, latest.legal);
-      // Newest first, so that it is in sight without scrolling
-      for (const event of events) log.prepend(el("li", {}, eventText(story, battle, event)));
-      while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
       if (battle.winner && !again.isConnected) {
         buttons.replaceChildren(again);
         again.focus();
       }
+    },
+    tell(battle, events) {
+      // Newest first, so that it is in sight without scrolling
+      for (const event of events) log.prepend(el("li", {}, eventText(story, battle, event)));
+      while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
     },
     choose(action, shown) {
       const battle = view?.state.battle;
@@ -156,8 +183,12 @@ export function battleScreen(
         toggle.element.setAttribute("aria-pressed", String(sameAction(toggle.action, action)));
       }
       // Not `disabled`: that would take the focus away from whoever just pressed the button
-      confirm.setAttribute("aria-disabled", String(shown.kind !== "preview"));
-      next.setAttribute("aria-disabled", String(commandsOf(action, view.legal).length === 0));
+      const playing = shown.kind === "playing";
+      // One button for both: the focus stays, and Enter skips what Enter has started
+      confirm.textContent = t(playing ? "battle.skip" : "battle.confirm");
+      confirm.setAttribute("aria-disabled", String(!playing && shown.kind !== "preview"));
+      next.setAttribute("aria-disabled", String(playing || commandsOf(action, view.legal).length === 0));
+      end.setAttribute("aria-disabled", String(playing));
       info.replaceChildren(...infoOf(battle, action, shown));
     },
   };

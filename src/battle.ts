@@ -3,9 +3,10 @@
 import { battleGame } from "./core/battle/fromStory.ts";
 import type { Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
+import { readSetting, writeSetting } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
 import type { BattleDef, StoryPack } from "./story/types.ts";
-import { battleScreen, type Info } from "./ui/battle/battleScreen.ts";
+import { battleScreen, type Info, type Speed } from "./ui/battle/battleScreen.ts";
 import {
   type Action,
   BASIC,
@@ -17,6 +18,8 @@ import {
 } from "./ui/battle/choice.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { ownEvents, previewMarks } from "./ui/battle/preview.ts";
+import type { Frame } from "./view/beats.ts";
+import { createDirector } from "./view/director.ts";
 import { type BattlePicture, showBattle } from "./view/game.ts";
 
 export type OpenBattle = {
@@ -35,6 +38,14 @@ type Choice = {
   readonly passing: boolean;
 };
 const NOTHING: Choice = { action: BASIC, hex: null, command: null, passing: false };
+/** Always the same ones, so that the board sees at once that nothing has changed. */
+const UNMARKED = { targets: [], chosen: null, preview: null };
+
+function startSpeed(): Speed {
+  const stored = readSetting("speed");
+  if (stored === "0" || stored === "1" || stored === "2") return Number(stored) as Speed;
+  return matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
+}
 
 export function openBattle(
   story: StoryPack,
@@ -54,20 +65,42 @@ export function openBattle(
   let choice = NOTHING;
   let draw = (_picture: BattlePicture) => {};
 
+  // What the player sees. The session can be ahead of it while events are played.
+  let shown = session.view();
+  let frame: Frame | null = null;
+  const speed = startSpeed();
+  const director = createDirector(shown, {
+    speed,
+    onEvents: (events) => screen.tell(battleNow(), events),
+    onFrame(next) {
+      const begins = frame === null;
+      frame = next;
+      if (begins) choose(NOTHING);
+      else draw({ ...UNMARKED, battle: next.battle, motion: next });
+    },
+    onShown(update) {
+      shown = update.view;
+      frame = null;
+      screen.update(shown);
+      choose(NOTHING);
+    },
+  });
+
   const battleNow = () => {
-    const { battle } = session.view().state;
+    const { battle } = shown.state;
     if (!battle) throw new Error("The session has no battle");
     return battle;
   };
 
   /** What the choice means: one preview for the board and the panel. */
   const read = (): { info: Info; picture: BattlePicture } => {
+    if (frame) {
+      return { info: { kind: "playing" }, picture: { ...UNMARKED, battle: frame.battle, motion: frame } };
+    }
     const battle = battleNow();
     const { action, hex, command } = choice;
-    const targets = commandsOf(action, session.view().legal).flatMap(
-      (legal) => targetHex(battle, legal) ?? [],
-    );
-    const picture = { battle, targets, chosen: hex, preview: null };
+    const targets = commandsOf(action, shown.legal).flatMap((legal) => targetHex(battle, legal) ?? []);
+    const picture = { battle, targets, chosen: hex, preview: null, motion: null };
     if (battle.winner || !hex) return { info: { kind: "hint" }, picture };
     if (!command) {
       const wish = wishAt(action, battle, hex);
@@ -99,16 +132,28 @@ export function openBattle(
 
   const pick = (hex: Hex | null, passing: boolean) => {
     const { action } = choice;
-    const command = hex && commandAt(action, battleNow(), session.view().legal, hex);
+    const command = hex && commandAt(action, battleNow(), shown.legal, hex);
     choose({ action, hex, command, passing });
   };
 
-  const screen = battleScreen(story, def, letters, {
-    onAction: (action) => choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action }),
-    onInspect: (hex) => choose({ ...NOTHING, action: choice.action, hex }),
+  /** While something is played, any input only skips it: what it was meant for may be gone by then. */
+  const skipped = () => {
+    if (!director.playing()) return false;
+    director.skip();
+    return true;
+  };
+
+  const screen = battleScreen(story, def, letters, speed, {
+    onAction(action) {
+      if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
+    },
+    onInspect(hex) {
+      if (!skipped()) choose({ ...NOTHING, action: choice.action, hex });
+    },
     onNext() {
+      if (skipped()) return;
       const battle = battleNow();
-      const commands = commandsOf(choice.action, session.view().legal);
+      const commands = commandsOf(choice.action, shown.legal);
       const at = choice.command ? commands.findIndex((command) => sameTarget(command, choice.hex)) : -1;
       const command = commands[(at + 1) % commands.length];
       if (command) choose({ ...choice, command, hex: targetHex(battle, command), passing: false });
@@ -118,22 +163,24 @@ export function openBattle(
       }
     },
     onConfirm() {
-      if (choice.command) send(choice.command);
+      if (!skipped() && choice.command) send(choice.command);
     },
     onEndTurn() {
-      const command = session.view().legal.find(({ type }) => type === "endTurn");
+      if (skipped()) return;
+      const command = shown.legal.find(({ type }) => type === "endTurn");
       if (command) send(command);
     },
     onAgain,
+    onSpeed(next) {
+      writeSetting("speed", String(next));
+      director.setSpeed(next);
+    },
   });
 
   return {
     element: screen.element,
     start() {
-      session.subscribe(({ events, view }) => {
-        screen.update(view, events);
-        choose(NOTHING);
-      });
+      session.subscribe(director.add);
       const board = showBattle({
         parent: screen.boardArea,
         theme: story.look.theme,
@@ -145,17 +192,20 @@ export function openBattle(
           ]),
         ),
         onTap(hex) {
+          if (skipped()) return;
           const { command } = choice;
           if (hex && command && choice.hex && sameHex(hex, choice.hex)) send(command);
           else pick(hex, false);
         },
         onPoint(hex) {
+          if (director.playing()) return;
           if (hex) pick(hex, true);
           else if (choice.passing) choose({ ...NOTHING, action: choice.action });
         },
+        onTick: director.tick,
       });
       draw = board.show;
-      screen.update(session.view(), []);
+      screen.update(shown);
       choose(NOTHING);
       session.start();
       return () => {
