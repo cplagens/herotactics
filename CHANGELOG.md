@@ -2,6 +2,20 @@
 
 What changes for players, newest version first.
 
+## 0.9.0 – 2026-12-23
+
+Rivals: the world map is now a whole game that you can win or lose.
+
+- A rival plays on the same map, by the same rules as you and without seeing more than you do. It explores, builds, hires, takes places, attacks, defends its city and runs from whoever is too strong.
+- Before a game you choose how good the rivals are and, separately, how well the computer fights in battle.
+- Heroes fight each other, and cities change hands. If a rival attacks you during its turn, you play the battle yourself. A militia helps to defend your city.
+- Whoever has no city for 5 days is out, and whoever has neither a city nor a hero is out at once. The last one left wins. After a defeat you can go back to an earlier morning.
+- What you see of places out of sight is what you saw there last.
+- A switch on the title screen shows frame rate, answer times of the computer and storage.
+- Your saved games from 0.8.0 still work.
+- Known: the Deepfolk are stronger than the Harbour League at the moment.
+- Not there yet: truce and peace, and quick battles.
+
 ## 0.8.0 – 2026-12-23
 
 The tide comes back, heroes learn, and your game is still there tomorrow.
