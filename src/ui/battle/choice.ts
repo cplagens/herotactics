@@ -65,7 +65,23 @@ export function commandAt(
     const target = targetHex(battle, command);
     return target !== null && sameHex(target, hex);
   };
-  return commandsOf(action, legal).find(matches) ?? null;
+  return commandsOf(action, legal).find(matches) ?? endAt(action, battle, legal, hex);
+}
+
+/**
+ * "Done here": the active squad itself, once it has moved. Not before, because whoever taps a squad to look at it
+ * would lose its turn with a second tap.
+ */
+function endAt(action: Action, battle: BattleState, legal: readonly Command[], hex: Hex): Command | null {
+  const active = battle.squads.find(({ id }) => id === battle.active);
+  if (action.kind !== "basic" || !battle.moved || !active || !sameHex(active.hex, hex)) return null;
+  return legal.find(({ type }) => type === "endTurn") ?? null;
+}
+
+/** The end of the turn, if nothing else is left to do. */
+export function onlyEnd(legal: readonly Command[]): Command | null {
+  const [first] = legal;
+  return legal.length === 1 && first?.type === "endTurn" ? first : null;
 }
 
 /** What the player probably wanted on a hex where nothing is legal, so that the rules can say why not. */

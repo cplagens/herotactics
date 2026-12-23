@@ -2,6 +2,7 @@
 // done yet. Belongs to the entry point, because view and ui do not know each other (ARCHITECTURE §4).
 import { createAutomatic } from "./automatic.ts";
 import { portraits, unitLooks } from "./battleLooks.ts";
+import { legalCommands } from "./core/apply.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { battleGame } from "./core/battle/fromStory.ts";
 import { reachOf } from "./core/battle/reach.ts";
@@ -12,17 +13,19 @@ import { readSetting, writeSetting } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
 import { workerAi } from "./session/workerAi.ts";
 import type { BattleDef, StoryPack } from "./story/types.ts";
-import { battleScreen, type Info, type Speed } from "./ui/battle/battleScreen.ts";
+import { battleScreen, type Speed } from "./ui/battle/battleScreen.ts";
 import {
   type Action,
   actionOf,
   BASIC,
   commandAt,
   commandsOf,
+  onlyEnd,
   sameAction,
   targetHex,
   wishAt,
 } from "./ui/battle/choice.ts";
+import type { Info } from "./ui/battle/infoText.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { previewMarks } from "./ui/battle/preview.ts";
 import type { Opponent } from "./ui/battle/setupScreen.ts";
@@ -111,6 +114,9 @@ export function openBattle(
       screen.setAutomatic(automatic.has(shown.viewer));
       choose(NOTHING);
       automatic.go();
+      // Nobody should have to press a button where there is nothing to decide
+      const end = automatic.has(shown.viewer) ? null : onlyEnd(shown.legal);
+      if (end) send(end);
     },
   });
 
@@ -130,7 +136,8 @@ export function openBattle(
     const targets = commandsOf(action, shown.legal).flatMap((legal) => targetHex(battle, legal) ?? []);
     const squad = battle.squads.find((other) => hex && isStanding(other) && sameHex(other.hex, hex)) ?? null;
     // Besides an ability or a spell it would only cover what those do
-    const asked = squad && !battle.winner && (!command || command.type === "attack");
+    const ending = command?.type === "endTurn";
+    const asked = squad && !battle.winner && (!command || command.type === "attack" || ending);
     const reach = asked ? { ...reachOf(story, battle, squad), faction: battle.sides[squad.side] } : null;
     const picture = {
       battle,
@@ -154,8 +161,10 @@ export function openBattle(
     const result = session.preview(command);
     if (!result.ok) return { info: { kind: "hex", hex, refusal: result.reason }, picture };
     const { events } = result;
+    const lasts = command.type === "moveSquad" && !onlyEnd(legalCommands(story, result.state, shown.viewer));
+    const ends = ending ? "now" : command.type !== "moveSquad" || lasts ? null : "then";
     return {
-      info: { kind: "preview", events, followUp, target: asked ? squad : null },
+      info: { kind: "preview", events, followUp, target: asked ? squad : null, ends },
       picture: { ...picture, preview: previewMarks(battle, events) },
     };
   };
@@ -279,8 +288,10 @@ export function openBattle(
         units: looks,
         onTap(hex) {
           if (skipped()) return;
-          const { command } = choice;
-          if (hex && command && choice.hex && sameHex(hex, choice.hex)) send(command);
+          const { command, passing } = choice;
+          // After a move the mouse still rests on the squad: the click that ends its turn must be meant
+          const stray = passing && command?.type === "endTurn";
+          if (hex && command && choice.hex && sameHex(hex, choice.hex) && !stray) send(command);
           else pick(hex, false);
         },
         onPoint(hex) {

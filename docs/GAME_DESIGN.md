@@ -145,7 +145,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Order:** by initiative, the queue for this and the next round is always visible. **Wait** moves a squad back once per round.
   With equal initiative the sides alternate, the attacker first.
 - **A turn:** move and one action (attack, ability, spell, defend). Each squad has 1 normal attack and 1–2 abilities, no more.
-  The move comes first: the action ends the turn. Own squads let each other through, enemies block.
+  The move comes first: the action ends the turn. It also ends by itself when nothing is left to do after the move; the
+  preview says so beforehand. Own squads let each other through, enemies block.
 - **A little luck** (on trial, §10): a hit does up to 15 % more or less than the formula, every amount equally likely. The
   spread is rounded: none up to 3 damage, 1 up to 9, 2 up to 16. It applies to attacks, counterattacks and blasts. Everything
   else is exact. The preview shows both ends, and says "possibly" where luck decides whether something happens at all.
@@ -203,7 +204,7 @@ A squad below half health deals 25 % less. Rounded down once at the end, at leas
 | One mistake ruins 3 hours | Autosave each turn, **go back up to 10 turns**; routed instead of dead; heroes return |
 | What can that squad do to me? | Health, damage and armour stand on the token, a bow with the range marks whoever strikes from a distance; bigger figures take more, bigger weapons deal more; a tap shows where it can go and strike in its next turn, enemies too |
 | No idea what a good move is | "Suggest" shows the turn the strongest AI would play, with the same preview |
-| Slip of the finger | Undo moves until something new has been revealed; confirmation for attacks |
+| Slip of the finger | Every command takes two taps, with a preview in between; undo a move as long as the squad can still act |
 | The AI cheats | It sees and pays the same as you. If a difficulty level gives bonuses, the menu lists them |
 | Long won, still 2 hours to go | Rivals offer surrender once you clearly dominate; the story can set an end, as the tide does in The Great Ebb |
 | Tedious routine | Quick battle, build queues, "next hero who can move" button |

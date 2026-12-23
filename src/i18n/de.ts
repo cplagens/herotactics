@@ -42,6 +42,10 @@ export const de = {
   "battle.log": "Verlauf",
   "battle.hint":
     "Gefärbt: Dorthin kann die Einheit. Umrandet: Den Gegner trifft sie. Tippen: Vorschau, noch einmal: ausführen.",
+  "battle.hintMoved":
+    "Tippe ein Ziel an oder wähle eine Fähigkeit. Fertig? Dann tippe zweimal auf deine Einheit.",
+  "battle.ends.now": "Noch einmal tippen: Zug beenden.",
+  "battle.ends.then": "Danach endet der Zug, denn es bleibt nichts zu tun.",
   "battle.next": "Nächstes Ziel",
   "battle.advise": "Vorschlag",
   "battle.advising": "Sucht einen guten Zug …",

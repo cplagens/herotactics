@@ -41,6 +41,9 @@ export const en = {
   "battle.log": "Log",
   "battle.hint":
     "Coloured: the squad can go there. Ringed: it can hit this enemy. Tap: preview, tap again: do it.",
+  "battle.hintMoved": "Tap a target or choose an ability. Done? Then tap your squad twice.",
+  "battle.ends.now": "Tap again: end the turn.",
+  "battle.ends.then": "The turn ends after that, as nothing is left to do.",
   "battle.next": "Next target",
   "battle.advise": "Suggest",
   "battle.advising": "Looking for a good move …",

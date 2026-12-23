@@ -6,7 +6,7 @@ import { battleGame } from "../../src/core/battle/fromStory.ts";
 import type { Command } from "../../src/core/commands.ts";
 import { fromOffset } from "../../src/core/hex.ts";
 import type { GameState } from "../../src/core/state.ts";
-import { BASIC, commandAt, commandsOf, targetHex, wishAt } from "../../src/ui/battle/choice.ts";
+import { BASIC, commandAt, commandsOf, onlyEnd, targetHex, wishAt } from "../../src/ui/battle/choice.ts";
 import { eventText, foreseenText } from "../../src/ui/battle/eventText.ts";
 import { unitLetters } from "../../src/ui/battle/names.ts";
 import { previewMarks } from "../../src/ui/battle/preview.ts";
@@ -23,6 +23,11 @@ function run(state: GameState, command: Command) {
   const result = foresee(rules, state, command);
   assert.ok(result.ok);
   return result.events;
+}
+function after(state: GameState, command: Command): GameState {
+  const result = foresee(rules, state, command);
+  assert.ok(result.ok);
+  return result.state;
 }
 
 test("the address names story and battle", () => {
@@ -69,6 +74,26 @@ test("a hex means move, attack or the chosen ability", () => {
     target: enemy,
   });
   assert.equal(commandAt(push, battle, legal, fromOffset(0, 2)), null);
+});
+
+test("tapping the active squad ends its turn, but only after its move", () => {
+  const state = battleOf([at("slinger", 0, 2)], [at("welder", 4, 2)]);
+  const before = look(state, "amber");
+  assert.equal(commandAt(BASIC, before.battle, before.legal, fromOffset(0, 2)), null);
+  const moved = after(state, { type: "moveSquad", squad: "a1", to: fromOffset(1, 2) });
+  const { battle, legal } = look(moved, "amber");
+  assert.deepEqual(commandAt(BASIC, battle, legal, fromOffset(1, 2)), { type: "endTurn", squad: "a1" });
+});
+
+test("the turn is over by itself only when nothing else is left", () => {
+  const state = battleOf([at("welder", 0, 2)], [at("welder", 3, 2)]);
+  assert.equal(onlyEnd(look(state, "amber").legal), null);
+  const far = after(state, { type: "moveSquad", squad: "a1", to: fromOffset(1, 2) });
+  assert.deepEqual(onlyEnd(look(far, "amber").legal), { type: "endTurn", squad: "a1" });
+  const near = after(state, { type: "moveSquad", squad: "a1", to: fromOffset(2, 2) });
+  assert.equal(onlyEnd(look(near, "amber").legal), null);
+  // While it is someone else's turn
+  assert.equal(onlyEnd([]), null);
 });
 
 test("stepping through targets reaches every legal move and attack, attacks first", () => {
