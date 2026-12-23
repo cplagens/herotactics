@@ -1,8 +1,8 @@
 // What the AI builds and whom it hires.
 import { findBuilding, type Rules, unitDef } from "../../core/rules.ts";
-import { offersOf } from "../../core/world/city.ts";
+import { MAX_SQUADS, offersOf } from "../../core/world/city.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
-import { balanceOf, purseOf } from "../../core/world/economy.ts";
+import { balanceOf, canPay, purseOf } from "../../core/world/economy.ts";
 import { type City, cityOn, type Hero, type WorldState } from "../../core/world/state.ts";
 import { mightOf } from "./might.ts";
 import { HORIZON, worthOf } from "./worth.ts";
@@ -22,6 +22,8 @@ const SHORT = 3;
 const ENOUGH = 2;
 /** For so many days the stores have to last. */
 const STORES = 8;
+/** Percent of the might of now that a new squad has to bring, or an old one stays. */
+const CLEARLY = 108;
 
 /** The best of these buildings for its price, null if there is none. */
 export function bestBuilding(rules: Rules, world: WorldState, builds: readonly Build[]): Build | null {
@@ -79,6 +81,30 @@ export function bestRecruit(
     if (might > highest) [best, highest] = [recruit, might];
   }
   return best;
+}
+
+/**
+ * A squad that a hero with a full army in this city should send away, because somebody clearly better can be hired
+ * today. Null if nobody is.
+ */
+export function squadToReplace(rules: Rules, world: WorldState, city: City, hero: Hero): string | null {
+  if (city.recruited || hero.squads.length < MAX_SQUADS) return null;
+  // Wounds heal: they count as if everyone were well
+  const well = hero.squads.map(({ id, unit }) => ({ id, unit, health: unitDef(rules, unit).health }));
+  const now = mightOf(rules, [hero, ...well]);
+  const purse = purseOf(world, hero.faction);
+  let weakest: string | null = null;
+  let highest = Math.floor((now * CLEARLY) / 100);
+  for (const unit of offersOf(rules, city)) {
+    const { cost = {}, health } = unitDef(rules, unit);
+    if (!canPay(purse, cost) || !canFeed(rules, world, hero.faction, unit)) continue;
+    for (const { id } of well) {
+      const kept = well.filter((squad) => squad.id !== id);
+      const might = mightOf(rules, [hero, ...kept, { unit, health }]);
+      if (might > highest) [weakest, highest] = [id, might];
+    }
+  }
+  return weakest;
 }
 
 export function canFeed(rules: Rules, world: WorldState, faction: string, unit: string): boolean {

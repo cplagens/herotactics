@@ -13,7 +13,7 @@ const MAX_COMMANDS = 5000;
 export function playWorldGame(rules, world, { days, seed, level = "normal", log = false }) {
   const { starts } = rules.worlds.find(({ id }) => id === world);
   const controllers = Object.fromEntries(starts.map(({ faction }) => [faction, "ai"]));
-  let state = worldGame(rules, world, { controllers, difficulty: level, seed });
+  let state = worldGame(rules, world, { controllers, difficulty: { battle: level, world: level }, seed });
   const lines = [];
   const battles = { won: 0, lost: 0 };
   let today = 0;

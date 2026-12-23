@@ -6,7 +6,7 @@
   "state": {
     "story": "mini",
     "controllers": { "amber": "human", "violet": "ai" },
-    "difficulty": { "battle": "normal" },
+    "difficulty": { "battle": "normal", "world": "normal" },
     "random": [4093121796, 180414968, 2218266106, 17],
     "world": {
       "id": "yard",
@@ -229,7 +229,7 @@
     "from": {
       "story": "mini",
       "controllers": { "amber": "human", "violet": "ai" },
-      "difficulty": { "battle": "normal" },
+      "difficulty": { "battle": "normal", "world": "normal" },
       "random": [2960978690, 2273305845, 2557273734, 17],
       "world": {
         "id": "yard",

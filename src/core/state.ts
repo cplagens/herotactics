@@ -13,8 +13,8 @@ export type Difficulty = (typeof DIFFICULTIES)[number];
 export type GameState = {
   readonly story: string;
   readonly controllers: Readonly<Record<FactionId, Controller>>;
-  /** `battle` counts only where a person fights against the AI. */
-  readonly difficulty: { readonly battle: Difficulty };
+  /** `battle` counts only where a person fights against the AI, `world` for the AI on the world map and its income. */
+  readonly difficulty: { readonly battle: Difficulty; readonly world: Difficulty };
   /** Changes with every command. Decides the luck of its hits. Whoever plays gets other numbers (`viewFor`). */
   readonly random: RngState;
   /** Null for a battle that was chosen on its own. */

@@ -422,8 +422,9 @@ function checkWorld(world, pack) {
   problems.push(...checkGuards(world, pack));
   problems.push(...checkPlaces(world, pack));
   try {
+    const difficulty = { battle: "normal", world: "normal" };
     const controllers = Object.fromEntries(factions.map((faction) => [faction, "ai"]));
-    const game = worldGame(pack, world.id, { controllers, difficulty: "normal", seed: 0 }).world;
+    const game = worldGame(pack, world.id, { controllers, difficulty, seed: 0 }).world;
     // Every fight that can happen needs a map with room for both
     const spawned = pack.modules
       .flatMap(({ faction, armies = [] }) => armies.map((army) => ({ faction, army })))

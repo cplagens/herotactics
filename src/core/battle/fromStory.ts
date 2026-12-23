@@ -40,7 +40,7 @@ export function battleGame(
   return {
     story: rules.id,
     controllers,
-    difficulty: { battle: difficulty },
+    difficulty: { battle: difficulty, world: "normal" },
     random: seedRng(seed, "game"),
     world: null,
     battle,

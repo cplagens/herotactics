@@ -5,6 +5,7 @@ import { hurtsTomorrow } from "../../src/ai/strategy/danger.ts";
 import { goalsFor } from "../../src/ai/strategy/goals.ts";
 import { armyOf, mightOf, oddsOf } from "../../src/ai/strategy/might.ts";
 import { planWorld } from "../../src/ai/strategy/play.ts";
+import { daring, STRATEGIES } from "../../src/ai/strategy/skill.ts";
 import { fromOffset, sameHex } from "../../src/core/hex.ts";
 import type { Rules } from "../../src/core/rules.ts";
 import type { GameState } from "../../src/core/state.ts";
@@ -54,7 +55,7 @@ test("hires, builds, and goes out to take places", () => {
 test("attacks guards only with an army that can win", () => {
   const guard = fromOffset(0, 5);
   const wants = (state: GameState) =>
-    goalsFor(mini, worldOf(viewFor(mini, state, "amber")), heroOf(state)).some(({ hex }) =>
+    goalsFor(mini, worldOf(viewFor(mini, state, "amber")), heroOf(state), STRATEGIES.normal).some(({ hex }) =>
       sameHex(hex, guard),
     );
   assert.equal(wants(armed(20)), true);
@@ -66,7 +67,10 @@ test("attacks guards only with an army that can win", () => {
 
 test("goes home to rest when hurt", () => {
   const hurt = withHero(armed(3), { hex: fromOffset(1, 4), health: 3 });
-  assert.equal(goalsFor(mini, worldOf(hurt), heroOf(hurt))[0]?.reason, "rest and hire at home");
+  assert.equal(
+    goalsFor(mini, worldOf(hurt), heroOf(hurt), STRATEGIES.normal)[0]?.reason,
+    "rest and hire at home",
+  );
 });
 
 test("does not sleep where the ground will change", () => {
@@ -84,4 +88,45 @@ test("does not sleep where the ground will change", () => {
     state = act(state, next.command).state;
   }
   assert.equal(bad(state), false);
+});
+
+const PILOT = "s4";
+const rivals = (difficulty: GameState["difficulty"]["world"] = "hard"): GameState => {
+  const start = yard({ amber: "ai", violet: "ai" });
+  return { ...start, difficulty: { ...start.difficulty, world: difficulty } };
+};
+const squadsOf = (size: number, health = 20) =>
+  Array.from({ length: size }, (_, index) => ({ id: `y${index}`, unit: "welder", health, experience: 0 }));
+const reasonsFor = (state: GameState): string[] =>
+  goalsFor(
+    mini,
+    worldOf(viewFor(mini, state, "amber")),
+    heroOf(state),
+    STRATEGIES[state.difficulty.world],
+  ).map(({ reason }) => reason);
+
+test("goes for the city of a rival when strong enough, and dares more as the days go by", () => {
+  const strong = withHero(rivals(), { hex: fromOffset(8, 3), squads: squadsOf(6) });
+  assert.equal(reasonsFor(strong)[0], "take a city");
+  const weak = withHero(strong, { squads: squadsOf(1, 8) });
+  assert.ok(!reasonsFor(weak).includes("take a city"));
+  const { hard, easy } = STRATEGIES;
+  assert.ok(daring(easy, 5) > daring(hard, 5));
+  assert.ok(daring(hard, 50) < daring(hard, 5));
+});
+
+test("beats weaker rivals and gets away from stronger ones", () => {
+  const met = withHero(rivals(), { hex: fromOffset(5, 4), squads: squadsOf(6) });
+  const beside = withHero(met, { hex: fromOffset(7, 5), squads: [] }, PILOT);
+  assert.ok(reasonsFor(beside).includes("beat a rival"));
+  const hunted = withHero(withHero(beside, { squads: [] }), { squads: squadsOf(6) }, PILOT);
+  assert.ok(!reasonsFor(hunted).includes("beat a rival"));
+  assert.ok(reasonsFor(hunted).includes("get away from somebody stronger"));
+});
+
+test("goes home when a rival comes near who is too strong for the citizens", () => {
+  const away = withHero(rivals(), { hex: fromOffset(4, 4), squads: squadsOf(5) });
+  const threat = withHero(away, { hex: fromOffset(5, 3), squads: squadsOf(6) }, PILOT);
+  assert.ok(reasonsFor(threat).includes("defend a city"));
+  assert.ok(!reasonsFor(away).includes("defend a city"));
 });

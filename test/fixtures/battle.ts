@@ -55,7 +55,7 @@ export function battleOf(
   return freeze({
     story: ground.rules.id,
     controllers: { [ground.attacker]: "human", [ground.defender]: "ai" },
-    difficulty: { battle: "hardest" },
+    difficulty: { battle: "hardest", world: "normal" },
     random: seedRng(1, "game"),
     world: null,
     // Without luck, so that tests can name exact values

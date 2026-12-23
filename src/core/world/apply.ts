@@ -2,6 +2,7 @@
 import type { RuleError } from "../commands.ts";
 import type { Rng } from "../rng.ts";
 import { type Rules, unitDef } from "../rules.ts";
+import type { FactionId } from "../state.ts";
 import { build, buildRefusal, dismiss, offersOf, plansFor, recruit, recruitRefusal } from "./city.ts";
 import type { WorldCommand, WorldEvent } from "./commands.ts";
 import { endDay } from "./day.ts";
@@ -21,7 +22,13 @@ const answer = (
 /** `closeBattle` needs the battle: `apply` in core/apply.ts takes care of it. */
 export type MapCommand = Exclude<WorldCommand, { readonly type: "closeBattle" }>;
 
-export function applyWorld(rules: Rules, world: WorldState, command: MapCommand, rng: Rng): WorldResult {
+export function applyWorld(
+  rules: Rules,
+  world: WorldState,
+  command: MapCommand,
+  rng: Rng,
+  share: (faction: FactionId) => number,
+): WorldResult {
   switch (command.type) {
     case "moveHero": {
       const hero = ownHero(world, command.hero);
@@ -48,7 +55,7 @@ export function applyWorld(rules: Rules, world: WorldState, command: MapCommand,
       return answer(hero ? choose(rules, world, hero, command.choice) : "noHero");
     }
     case "endDay":
-      return answer(endDay(rules, world, rng));
+      return answer(endDay(rules, world, rng, share));
   }
 }
 

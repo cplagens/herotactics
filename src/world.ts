@@ -194,7 +194,9 @@ export function openWorld(
   };
 
   // The map goes away for a battle: a phone should not have to carry both
+  let lastFight: Hex | null = null;
   const startBattle = (begun: SessionView) => {
+    lastFight = begun.state.world?.clash?.hex ?? null;
     map?.close();
     map = null;
     chosen = null;
@@ -212,7 +214,7 @@ export function openWorld(
       parent: screen.mapArea,
       theme: story.look.theme,
       picture: read().picture,
-      start: heroNow()?.hex ?? pages.home()?.hex ?? { q: 0, r: 0 },
+      start: heroNow()?.hex ?? pages.home()?.hex ?? lastFight ?? { q: 0, r: 0 },
       onTap: pick,
     });
 

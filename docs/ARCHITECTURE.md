@@ -212,7 +212,9 @@ A hopeless battle it leaves (`giveUp.ts`). After a battle `report.ts` looks for 
 Character comes from weights per faction, which are part of the story. The AI knows roles and forecasts, no faction names.
 
 **Difficulty** consists of two independent values in the game state, `world` and `battle` (D18, GAME_DESIGN §7). Each sets the search
-budget and error rate of its own AI; `world` also sets the income of AI factions. Mistakes are drawn from `random` in the game state, which `apply` moves on with every command, so replays stay valid. Levels are `easy`, `normal`, `hard`, `hardest`; values for battles in `src/ai/battle/skill.ts`.
+budget and error rate of its own AI; `world` also sets the income of AI factions (`shareOf` in `core/world/economy.ts`). Mistakes are drawn from `random` in the game state, which `apply` moves on with every command, so replays stay valid. Levels are `easy`, `normal`, `hard`, `hardest`; values for battles in `src/ai/battle/skill.ts`, for the world map in
+`src/ai/strategy/skill.ts`: how often it takes a goal that is only good, and how much mightier it wants to be before it attacks. From day 20 on it
+dares more every day, or two equal rivals would never fight.
 
 `planWorld` gives every command with a `reason`; `npm run world -- --log` shows them for a whole game. The AI keeps no plans: it is asked
 again after every command and answers to what it sees then. Strength is compared as damage times health of both armies (`strategy/might.ts`);

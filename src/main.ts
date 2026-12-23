@@ -129,8 +129,10 @@ function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent): void 
 }
 
 function showWorldSetup(story: StoryPack, def: WorldDef): void {
-  const screen = worldSetup(story, def, levelFrom(readSetting("opponent")), (choice) => {
+  const levels = { level: levelFrom(readSetting("opponent")), rivals: levelFrom(readSetting("rivals")) };
+  const screen = worldSetup(story, def, levels, (choice) => {
     writeSetting("opponent", choice.level);
+    writeSetting("rivals", choice.rivals);
     showWorld(story, createGame(story, def.id, choice));
   });
   show(screen, worldTitle(story, def));

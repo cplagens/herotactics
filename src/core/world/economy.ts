@@ -1,12 +1,18 @@
 // Resources of a faction (GAME_DESIGN §4.4): what comes in, what the squads use up, and what happens if it runs out.
 import type { Amounts } from "../../story/types.ts";
 import { findBuilding, findSkill, type Rules, unitDef } from "../rules.ts";
-import type { FactionId } from "../state.ts";
+import type { Difficulty, FactionId, GameState } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
 import type { WorldState } from "./state.ts";
 
 /** Percent of its full health that a squad loses for each day without supplies. Nobody is routed by it. */
 export const HUNGER = 25;
+
+/** Percent of the usual income for an AI at each difficulty (GAME_DESIGN §7). A person always gets all of it. */
+const SHARES: Readonly<Record<Difficulty, number>> = { easy: 80, normal: 100, hard: 100, hardest: 120 };
+
+export const shareOf = ({ controllers, difficulty }: GameState, faction: FactionId): number =>
+  controllers[faction] === "ai" ? SHARES[difficulty.world] : 100;
 
 export function sumOf(...all: readonly Amounts[]): Amounts {
   const sum: Record<string, number> = {};
@@ -58,10 +64,11 @@ export function upkeepOf(rules: Rules, world: WorldState, faction: FactionId): A
 }
 
 /** What a day changes, for each resource of the story. */
-export function balanceOf(rules: Rules, world: WorldState, faction: FactionId): Amounts {
+export function balanceOf(rules: Rules, world: WorldState, faction: FactionId, share = 100): Amounts {
+  const income = Object.entries(incomeOf(rules, world, faction));
   return sumOf(
     Object.fromEntries(rules.resources.map(({ id }) => [id, 0])),
-    incomeOf(rules, world, faction),
+    Object.fromEntries(income.map(([id, amount]) => [id, Math.floor((amount * share) / 100)])),
     minus(upkeepOf(rules, world, faction)),
   );
 }
@@ -71,8 +78,10 @@ export function supply(
   rules: Rules,
   before: WorldState,
   faction: FactionId,
+  /** Percent of the usual income. */
+  share: number,
 ): { readonly world: WorldState; readonly events: readonly WorldEvent[] } {
-  const balance = balanceOf(rules, before, faction);
+  const balance = balanceOf(rules, before, faction, share);
   let world = change(before, faction, balance);
   const events: WorldEvent[] = [{ type: "supplied", faction, balance }];
   for (const [resource, amount] of Object.entries(purseOf(world, faction))) {

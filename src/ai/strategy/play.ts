@@ -1,6 +1,7 @@
 // The AI on the world map (ARCHITECTURE §6). Asked again after every command, so it always answers to what it sees now
 // and keeps no plans. It gets a view and knows no more than a person in its place.
 import { hexKey, sameHex } from "../../core/hex.ts";
+import { createRng, type Rng } from "../../core/rng.ts";
 import { findDef, type Rules } from "../../core/rules.ts";
 import type { PlayerView } from "../../core/visibility.ts";
 import { legalWorldCommands } from "../../core/world/apply.ts";
@@ -9,9 +10,10 @@ import type { WorldCommand } from "../../core/world/commands.ts";
 import { findOf } from "../../core/world/finds.ts";
 import { heroPath, heroPathsToday } from "../../core/world/move.ts";
 import { cityOn, findHero, type Hero, type WorldState } from "../../core/world/state.ts";
-import { bestBuilding, bestRecruit } from "./cities.ts";
+import { bestBuilding, bestRecruit, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
 import { goalsFor, woundsOf } from "./goals.ts";
+import { STRATEGIES, type Strategy } from "./skill.ts";
 import { choiceWorth } from "./worth.ts";
 
 /** `reason` is for whoever looks for mistakes: `npm run world -- --log`. */
@@ -19,18 +21,22 @@ export type WorldPlan = { readonly command: WorldCommand; readonly reason: strin
 
 /** With fewer squads, hiring comes before building. */
 const ARMY = 4;
+const NEXT_BEST = 4;
 
 export const playWorld = (rules: Rules, view: PlayerView): WorldCommand => planWorld(rules, view).command;
 
-export function planWorld(rules: Rules, { world, battle }: PlayerView): WorldPlan {
+export function planWorld(rules: Rules, { world, battle, difficulty, random }: PlayerView): WorldPlan {
   if (battle) return { command: { type: "closeBattle" }, reason: "the battle is over" };
   if (!world) throw new Error("The AI was asked without a world");
+  const strategy = STRATEGIES[difficulty.world];
   const legal = legalWorldCommands(rules, world);
   const own = world.heroes.filter(({ faction }) => faction === world.turn);
   return (
     grow(rules, world, legal) ??
     spend(rules, world, legal) ??
-    own.map((hero) => travel(rules, world, hero)).find((plan) => plan !== null) ?? {
+    own
+      .map((hero) => travel(rules, world, hero, strategy, createRng(random)))
+      .find((plan) => plan !== null) ?? {
       command: { type: "endDay" },
       reason: "nothing left to do",
     }
@@ -74,15 +80,25 @@ function spend(rules: Rules, world: WorldState, legal: readonly WorldCommand[]):
       recruits.filter((one) => sameHex(one.city, city.hex)),
     );
   if (recruit && (hero.squads.length < ARMY || !building)) return { command: recruit, reason: "hire" };
-  return building && { command: building, reason: "build" };
+  if (building) return { command: building, reason: "build" };
+  for (const home of world.cities.filter(({ faction }) => faction === world.turn)) {
+    const guest = guestOf(world, home);
+    const squad = guest && squadToReplace(rules, world, home, guest);
+    if (squad)
+      return { command: { type: "dismiss", hero: guest.id, squad }, reason: "room for a better one" };
+  }
+  return null;
 }
 
 /** Towards the best goal, as far as today allows. Null: the hero stays where they are. */
-function travel(rules: Rules, world: WorldState, hero: Hero): WorldPlan | null {
+function travel(rules: Rules, world: WorldState, hero: Hero, strategy: Strategy, rng: Rng): WorldPlan | null {
   const today = new Set(
     heroPathsToday(rules, world, hero).map(({ hexes }) => hexKey(hexes.at(-1) ?? hero.hex)),
   );
-  for (const { hex, reason } of goalsFor(rules, world, hero)) {
+  const goals = goalsFor(rules, world, hero, strategy);
+  // A mistake is a goal that is only good, as people pick one, and nothing foolish
+  if (rng.int(100) < strategy.mistakes) goals.unshift(...goals.splice(rng.int(NEXT_BEST), 1));
+  for (const { hex, reason } of goals) {
     if (sameHex(hex, hero.hex)) return null;
     const path = heroPath(rules, world, hero, hex)?.hexes ?? [];
     const steps = path.filter((step, index) => index === 0 || today.has(hexKey(step)));

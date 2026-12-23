@@ -3,7 +3,7 @@ import type { WorldStartDef } from "../../story/types.ts";
 import { fromOffset, hexKey } from "../hex.ts";
 import { seedRng } from "../rng.ts";
 import { findWorld, heroDefOf, moveCostOf, type Rules, unitDef } from "../rules.ts";
-import type { Controller, Difficulty, FactionId, GameState } from "../state.ts";
+import type { Controller, FactionId, GameState } from "../state.ts";
 import { explore } from "./sight.ts";
 import type { Hero, WorldState } from "./state.ts";
 import { originalFields } from "./state.ts";
@@ -11,7 +11,7 @@ import { originalFields } from "./state.ts";
 export type WorldOptions = {
   /** Who plays, and who decides for them. Other starts of the world stay empty. */
   readonly controllers: Readonly<Record<FactionId, Controller>>;
-  readonly difficulty: Difficulty;
+  readonly difficulty: GameState["difficulty"];
   /** Unsigned 32-bit integer. */
   readonly seed: number;
 };
@@ -76,7 +76,7 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
   return {
     story: rules.id,
     controllers,
-    difficulty: { battle: difficulty },
+    difficulty,
     random: seedRng(seed, "game"),
     world: start.factions.reduce((world, faction) => explore(rules, world, faction), start),
     battle: null,

@@ -113,7 +113,7 @@ test("gives up when it is hopeless, but not in round 1 and never for a person", 
 test("the level counts only against a person", () => {
   const state = battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]);
   for (const battle of DIFFICULTIES) {
-    const game = { ...state, difficulty: { battle } };
+    const game = { ...state, difficulty: { battle, world: "normal" as const } };
     assert.equal(skillIn(game), SKILLS[battle]);
     assert.equal(skillIn({ ...game, controllers: { amber: "ai", violet: "ai" } }), SKILLS.normal);
   }
@@ -122,7 +122,7 @@ test("the level counts only against a person", () => {
 test("advice is a whole turn: a move with the action after it, all of it legal", () => {
   const state = {
     ...battleOf([at("slinger", 0, 2)], [at("welder", 4, 2)], { d1: { health: 2 } }),
-    difficulty: { battle: "easy" },
+    difficulty: { battle: "easy", world: "normal" },
   } as const;
   const advice = adviseBattle(rules, state);
   assert.deepEqual(
@@ -141,7 +141,7 @@ test("advice is a whole turn: a move with the action after it, all of it legal",
 test("every command moves the random numbers on, and the same game goes the same way", () => {
   const start = {
     ...battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]),
-    difficulty: { battle: "easy" },
+    difficulty: { battle: "easy", world: "normal" },
   } as const;
   const run = () => {
     let state: GameState = start;

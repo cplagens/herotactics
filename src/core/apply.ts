@@ -8,6 +8,7 @@ import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
 import { applyWorld, legalWorldCommands } from "./world/apply.ts";
 import { clashBattle, settle } from "./world/clash.ts";
+import { shareOf } from "./world/economy.ts";
 import { everyoneLooks } from "./world/sight.ts";
 
 /** Checks the rules, not who sent the command: that is up to the session, which knows the players. */
@@ -26,7 +27,9 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
       };
     }
     if (state.battle) return { ok: false, reason: "battleRuns" };
-    const result = applyWorld(rules, state.world, command, createRng(state.random));
+    const result = applyWorld(rules, state.world, command, createRng(state.random), (faction) =>
+      shareOf(state, faction),
+    );
     if (!result.ok) return result;
     const { events } = result;
     const world = everyoneLooks(rules, result.world);

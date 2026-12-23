@@ -57,3 +57,16 @@ test("nobody sees what others own", () => {
   assert.deepEqual(Object.keys(worldOf(viewFor(mini, both, "amber")).purses), ["amber"]);
   assert.deepEqual(worldOf(both).cities[1]?.hex, fromOffset(10, 2));
 });
+
+test("the difficulty changes the income of the AI, never that of a person", () => {
+  const morning = (controller: "ai" | "human", world: "easy" | "normal" | "hardest") => {
+    const start = yard({ amber: controller });
+    const state = { ...start, difficulty: { ...start.difficulty, world } };
+    return act(state, { type: "endDay" }).events.find((event) => event.type === "supplied");
+  };
+  const usual = morning("ai", "normal");
+  assert.deepEqual(morning("human", "easy"), usual);
+  assert.deepEqual(morning("human", "hardest"), usual);
+  assert.notDeepEqual(morning("ai", "easy"), usual);
+  assert.notDeepEqual(morning("ai", "hardest"), usual);
+});

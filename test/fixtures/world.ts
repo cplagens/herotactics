@@ -18,7 +18,9 @@ export function yard(
   controllers: Readonly<Record<string, Controller>> = { amber: "human" },
   rules: Rules = mini,
 ): GameState {
-  return freeze(worldGame(rules, "yard", { controllers, difficulty: "normal", seed: 1 }));
+  return freeze(
+    worldGame(rules, "yard", { controllers, difficulty: { battle: "normal", world: "normal" }, seed: 1 }),
+  );
 }
 
 export function worldOf({ world }: GameState): WorldState {

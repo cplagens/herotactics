@@ -6,6 +6,7 @@ import { MAX_SQUADS, offersOf } from "../../core/world/city.ts";
 import { canPay, purseOf } from "../../core/world/economy.ts";
 import { heroReach, isHostile, marchOf } from "../../core/world/move.ts";
 import {
+  cityOn,
   findOn,
   guardOn,
   type Hero,
@@ -14,15 +15,15 @@ import {
   outpostOn,
   type WorldState,
 } from "../../core/world/state.ts";
-import { canFeed } from "./cities.ts";
+import { canFeed, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
 import { armyOf, mightOf, oddsOf } from "./might.ts";
+import { guessedDefence, isHunted, needsHelp, preyOn, rivalsOf } from "./rivals.ts";
+import { daring, type Strategy } from "./skill.ts";
 import { choiceWorth, HORIZON, worthOf } from "./worth.ts";
 
 export type Goal = { readonly hex: Hex; readonly rating: number; readonly reason: string };
 
-/** Percent of the might of the enemy that is needed to attack. Measured: at 150 almost every battle is won. */
-const ODDS = 170;
 /** For each percent of missing health, and for each squad that could be hired. */
 const WOUND = 4;
 const HIRE = 90;
@@ -31,17 +32,33 @@ const UNSEEN = 4;
 const BATTLE = 20;
 /** A night on ground that hurts everyone: worth it for an outpost, not for a look around. */
 const BAD_NIGHT = 150;
+/** To beat a rival. A city is worth more than any outpost, and everything to whoever has none. */
+const RIVAL = 250;
+const CITY = 1500;
+const ONLY_CITY = 5000;
+/** Percent of the might needed by whoever has nothing left to lose. */
+const DESPERATE = 60;
+/** To save a city of one's own. */
+const SAVE = 1200;
+/** To be at home while somebody stronger is about, and what it costs to go where they can get at the hero. */
+const SHELTER = 300;
+const HUNTED = 300;
 
 /** Every place worth going to, the best first. The hex of the hero itself means: stay. */
-export function goalsFor(rules: Rules, world: WorldState, hero: Hero): Goal[] {
+export function goalsFor(rules: Rules, world: WorldState, hero: Hero, strategy: Strategy): Goal[] {
   const reached = heroReach(rules, world, hero);
   const march = marchOf(rules, world, hero);
   const might = mightOf(rules, armyOf(hero));
+  const bold = daring(strategy, world.day);
+  const own = world.cities.filter(({ faction }) => faction === hero.faction);
   const goals: Goal[] = [];
   const add = (hex: Hex, value: number, reason: string) => {
     const way = sameHex(hex, hero.hex) ? 0 : reached.get(hexKey(hex))?.cost;
     if (way === undefined || value <= 0) return;
-    const price = way > 0 && way <= hero.moves && hurtsTomorrow(rules, world, hero, hex) ? BAD_NIGHT : 0;
+    const today = way > 0 && way <= hero.moves;
+    const price =
+      (today && hurtsTomorrow(rules, world, hero, hex) ? BAD_NIGHT : 0) +
+      (!own.some((city) => sameHex(city.hex, hex)) && isHunted(rules, world, hero, hex) ? HUNTED : 0);
     if (value <= price) return;
     goals.push({ hex, rating: Math.floor(((value - price) * 100 * march) / (march + way)), reason });
   };
@@ -50,7 +67,7 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero): Goal[] {
   const prize = (hex: Hex): number | null => {
     const guard = guardOn(world, hex);
     if (!guard) return 0;
-    if (oddsOf(might, mightOf(rules, guard.squads)) < ODDS) return null;
+    if (oddsOf(might, mightOf(rules, guard.squads)) < strategy.guards) return null;
     return worthOf(rules, guard.reward) + BATTLE;
   };
 
@@ -74,10 +91,24 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero): Goal[] {
     const won = outpostOn(world, hex) || findOn(world, hex) ? null : prize(hex);
     if (won) add(hex, won, "beat guards");
   }
+  for (const rival of rivalsOf(world, hero)) {
+    if (oddsOf(might, mightOf(rules, preyOn(rules, world, rival))) < bold) continue;
+    // In their city it is about the city, see below
+    if (!cityOn(world, rival.hex)) add(rival.hex, RIVAL, "beat a rival");
+  }
   for (const city of world.cities) {
-    if (city.faction !== hero.faction) continue;
+    if (city.faction !== hero.faction) {
+      const odds = oddsOf(might, mightOf(rules, guessedDefence(rules, world, city)));
+      if (odds >= (own.length > 0 ? bold : DESPERATE)) {
+        add(city.hex, own.length > 0 ? CITY : ONLY_CITY, "take a city");
+      }
+      continue;
+    }
     const guest = heroOn(world, city.hex);
     if (guest && guest.id !== hero.id) continue;
+    if (needsHelp(rules, world, city, hero)) add(city.hex, SAVE, "defend a city");
+    else if (isHunted(rules, world, hero, hero.hex))
+      add(city.hex, SHELTER, "get away from somebody stronger");
     add(city.hex, wounds * WOUND + hopeOf(rules, world, hero, city.hex), "rest and hire at home");
   }
   for (const { hex, unseen } of frontier(rules, world, hero, reached)) add(hex, unseen * UNSEEN, "explore");
@@ -107,6 +138,7 @@ function hopeOf(rules: Rules, world: WorldState, hero: Hero, hex: Hex): number {
   const some = offersOf(rules, city).some(
     (unit) => canPay(purse, unitDef(rules, unit).cost ?? {}) && canFeed(rules, world, hero.faction, unit),
   );
+  if (squadToReplace(rules, world, city, hero)) return HIRE;
   return some ? HIRE * Math.max(0, MAX_SQUADS - hero.squads.length) : 0;
 }
 

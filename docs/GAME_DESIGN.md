@@ -257,7 +257,7 @@ fighting takes Storm for the world and Calm water for battles. Both use the same
 
 | Level | World map: AI | World map: economy | Battle: AI | For whom |
 |---|---|---|---|---|
-| Calm water (*Flaute*) | makes mistakes, rarely attacks first | AI −20 % | looks only at its own move, makes mistakes | Story, first game |
+| Calm water (*Flaute*) | makes mistakes, attacks only when far stronger | AI −20 % | looks only at its own move, makes mistakes | Story, first game |
 | Breeze (*Brise*) | solid, defends well | equal | solid, checks your strongest reply | Default for both |
 | Storm (*Sturm*) | looks further ahead, exploits terrain cycles | equal | looks further ahead, uses terrain and combinations | Experienced players |
 | Hurricane (*Orkan*) | like Storm, coordinates allies | AI +20 % | like Storm, searches deepest, no mistakes | Who has beaten Storm |

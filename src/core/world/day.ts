@@ -16,22 +16,28 @@ import { cityOn, fieldAt, type Hero, originalFields, type WorldState } from "./s
 
 type Step = { readonly world: WorldState; readonly events: readonly WorldEvent[] };
 
-export function endDay(rules: Rules, world: WorldState, rng: Rng): Step {
+/** `share`: percent of its income that a faction gets. */
+export function endDay(
+  rules: Rules,
+  world: WorldState,
+  rng: Rng,
+  share: (faction: FactionId) => number,
+): Step {
   const next = world.factions[world.factions.indexOf(world.turn) + 1];
   const turn = next ?? (world.factions[0] as FactionId);
   const later = next ? world : spawnMorning(rules, guardsRest(rules, { ...world, day: world.day + 1 }), rng);
-  return startTurn(rules, { ...later, turn });
+  return startTurn(rules, { ...later, turn }, share(turn));
 }
 
 /** What happens at the start of the turn of a faction, before it decides anything. */
-function startTurn(rules: Rules, before: WorldState): Step {
+function startTurn(rules: Rules, before: WorldState, share: number): Step {
   const { turn: faction, day } = before;
   const began: WorldEvent = { type: "dayStarted", faction, day };
   // On the first day everyone has what the world gives them, whoever begins
   if (day === 1) return { world: before, events: [began] };
   // First the buildings, so that a new one counts from its first morning
   const built = cityMorning(before);
-  const supplied = supply(rules, built.world, faction);
+  const supplied = supply(rules, built.world, faction, share);
   const back = heroesReturn(rules, supplied.world);
   const hurt: WorldEvent[] = [];
   const heroes = back.world.heroes.map((hero) => {
