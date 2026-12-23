@@ -16,6 +16,7 @@ const viewOf = (state: GameState): SessionUpdate["view"] => ({
   state,
   active: activeFaction(state),
   legal: [],
+  canUndo: false,
 });
 
 function battleIn(state: GameState): BattleState {

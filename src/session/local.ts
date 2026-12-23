@@ -1,5 +1,5 @@
 // A game whose rules run in this browser: one person, or several in turn on the same device (ARCHITECTURE §5.1).
-import { activeFaction, apply, legalCommands } from "../core/apply.ts";
+import { activeFaction, apply, legalCommands, revealsNothing } from "../core/apply.ts";
 import type { Command, GameEvent } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
 import type { FactionId, GameState } from "../core/state.ts";
@@ -21,6 +21,8 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
   const listeners = new Set<(update: SessionUpdate) => void>();
   let state = initial;
   let viewer = firstViewer(initial);
+  /** The state before the last command, if its player may still take it back. */
+  let before: GameState | null = null;
   let started = false;
   let closed = false;
 
@@ -30,15 +32,17 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
   const view = (): SessionView => {
     const seen = viewFor(state, viewer);
     const legal = isHuman(viewer) ? legalCommands(rules, seen, viewer) : [];
-    return { viewer, state: seen, active: activeFaction(state), legal };
+    return { viewer, state: seen, active: activeFaction(state), legal, canUndo: before !== null };
   };
 
-  const publish = (events: readonly GameEvent[]) => {
-    const update = { events, view: view() };
+  const publish = (events: readonly GameEvent[]) => tell({ events, view: view() });
+  const tell = (update: SessionUpdate) => {
     for (const listener of [...listeners]) listener(update);
   };
 
   const accept = (next: GameState, events: readonly GameEvent[]) => {
+    const same = activeFaction(next) === viewer && isHuman(viewer);
+    before = same && revealsNothing(events) ? state : null;
     state = next;
     publish(events);
     const active = activeFaction(state);
@@ -86,6 +90,16 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
       accept(result.state, result.events);
       if (started) void playOthers();
       return { ok: true };
+    },
+    async undo() {
+      // As with `send`
+      await null;
+      if (closed) throw new Error("The session is closed");
+      if (!before) return false;
+      state = before;
+      before = null;
+      tell({ events: [], view: view(), undone: true });
+      return true;
     },
     subscribe(listener) {
       listeners.add(listener);

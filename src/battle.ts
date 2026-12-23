@@ -103,6 +103,7 @@ export function openBattle(
     onShown(update) {
       shown = update.view;
       frame = null;
+      if (update.undone) screen.tellUndone();
       screen.update(shown);
       choose(NOTHING);
     },
@@ -220,6 +221,11 @@ export function openBattle(
     },
     onConfirm() {
       if (!skipped() && choice.command) send(choice.command);
+    },
+    onUndo() {
+      if (skipped() || !shown.canUndo) return;
+      choose(NOTHING);
+      session.undo().catch(onError);
     },
     onEndTurn() {
       if (skipped()) return;

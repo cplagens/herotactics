@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate as settle } from "node:timers/promises";
+import { legalCommands } from "../../src/core/apply.ts";
 import type { Command } from "../../src/core/commands.ts";
 import type { Controller, GameState } from "../../src/core/state.ts";
 import { type ChooseCommand, localSession } from "../../src/session/local.ts";
@@ -90,6 +91,51 @@ test("the preview is what then happens, and changes nothing", async () => {
   await session.send(attack);
   assert.deepEqual(updates[0]?.events, preview.events);
   assert.deepEqual(updates[0]?.view.state, preview.state);
+});
+
+test("a move can be taken back until the squad does something else", async () => {
+  const { session, updates } = open("human", "ai", { ai: () => new Promise(() => {}) });
+  session.start();
+  const before = session.view();
+  assert.equal(before.canUndo, false);
+  assert.equal(await session.undo(), false);
+
+  const move = before.legal.find(({ type }) => type === "moveSquad");
+  assert.ok(move);
+  await session.send(move);
+  assert.equal(session.view().canUndo, true);
+  // A refused command does not cost the chance
+  assert.equal((await session.send(move)).ok, false);
+  assert.equal(await session.undo(), true);
+  assert.deepEqual(session.view(), before);
+  assert.deepEqual(updates.at(-1), { events: [], view: before, undone: true });
+  assert.equal(await session.undo(), false);
+
+  await session.send(move);
+  await session.send(end("a1"));
+  assert.equal(session.view().canUndo, false);
+  assert.equal(await session.undo(), false);
+});
+
+test("an attack cannot be taken back, nor can the next person undo the turn before", async () => {
+  const { session } = open("human", "human", {
+    state: battleOf([at("slinger", 1, 2)], [at("welder", 4, 2)]),
+  });
+  await session.send({ type: "attack", squad: "a1", target: "d1" });
+  assert.equal(session.view().viewer, "violet");
+  assert.equal(session.view().canUndo, false);
+  assert.equal(await session.undo(), false);
+});
+
+test("the move of an AI cannot be taken back", async () => {
+  const { session, updates } = open("ai", "human", {
+    ai: async (view, faction) =>
+      legalCommands(rules, view, faction).find(({ type }) => type === "moveSquad") ?? end("a1"),
+  });
+  session.start();
+  await settle();
+  assert.equal(updates[0]?.events[0]?.type, "squadMoved");
+  assert.ok(updates.every(({ view }) => !view.canUndo));
 });
 
 test("after the battle nobody is active and the reason says why", async () => {

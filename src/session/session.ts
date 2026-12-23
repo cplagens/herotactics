@@ -13,6 +13,8 @@ export type SessionView = {
   readonly active: FactionId | null;
   /** What the viewer can do now, empty while it is someone else's turn. */
   readonly legal: readonly Command[];
+  /** Whether the viewer can take back their last command. */
+  readonly canUndo: boolean;
 };
 
 /**
@@ -20,7 +22,12 @@ export type SessionView = {
  * whoever plays events queues the updates. A new `viewer` always comes in an update of its own, without events:
  * the place for a handover screen.
  */
-export type SessionUpdate = { readonly events: readonly GameEvent[]; readonly view: SessionView };
+export type SessionUpdate = {
+  readonly events: readonly GameEvent[];
+  readonly view: SessionView;
+  /** The last command was taken back: the view is the one before it, and there are no events. */
+  readonly undone?: true;
+};
 
 export type SendResult = { readonly ok: true } | { readonly ok: false; readonly reason: Refusal };
 
@@ -35,6 +42,8 @@ export type Session = {
   preview(command: Command): Preview;
   /** Answers whether the command was accepted. What it did comes as an update, before the answer. */
   send(command: Command): Promise<SendResult>;
+  /** Takes back the last command, as long as `canUndo`. Answers whether it did; the update comes before that. */
+  undo(): Promise<boolean>;
   /** Returns the function that ends the subscription. */
   subscribe(listener: (update: SessionUpdate) => void): () => void;
   /** Call once everyone has subscribed: only then do others begin to play. */

@@ -52,6 +52,8 @@ export const de = {
   "battle.speed.0": "» aus",
   "battle.speed.1": "» 1×",
   "battle.speed.2": "» 2×",
+  "battle.undo": "Zurücknehmen",
+  "battle.undone": "Bewegung zurückgenommen.",
   "battle.endTurn": "Zug beenden",
   "battle.again": "Noch einmal",
   "battle.reload": "{name} (lädt: {turns})",

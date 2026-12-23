@@ -51,6 +51,8 @@ export const en = {
   "battle.speed.0": "» off",
   "battle.speed.1": "» 1×",
   "battle.speed.2": "» 2×",
+  "battle.undo": "Undo",
+  "battle.undone": "Move taken back.",
   "battle.endTurn": "End turn",
   "battle.again": "Play again",
   "battle.reload": "{name} (reloads: {turns})",

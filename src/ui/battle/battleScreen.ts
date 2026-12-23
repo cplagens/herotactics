@@ -23,6 +23,7 @@ export type BattleHandlers = {
   readonly onNext: () => void;
   readonly onAdvise: () => void;
   readonly onConfirm: () => void;
+  readonly onUndo: () => void;
   readonly onEndTurn: () => void;
   readonly onAgain: () => void;
   readonly onSpeed: (speed: Speed) => void;
@@ -58,6 +59,8 @@ export type BattleScreen = {
   /** A step of the game, once its events have been told. */
   readonly update: (view: SessionView) => void;
   readonly tell: (battle: BattleState, events: readonly GameEvent[]) => void;
+  /** The last command was taken back. */
+  readonly tellUndone: () => void;
   /** Something else was chosen, the game is the same. */
   readonly choose: (action: Action, info: Info) => void;
 };
@@ -84,6 +87,7 @@ export function battleScreen(
   const next = button(t("battle.next"), handlers.onNext);
   const advise = button(t("battle.advise"), handlers.onAdvise);
   const confirm = button(t("battle.confirm"), handlers.onConfirm, "primary");
+  const undo = button(t("battle.undo"), handlers.onUndo);
   const end = button(t("battle.endTurn"), handlers.onEndTurn);
   const again = button(t("battle.again"), handlers.onAgain, "primary");
   let speed = startSpeed;
@@ -100,7 +104,7 @@ export function battleScreen(
     pace.title = name;
   };
   drawPace();
-  const buttons = el("div", { class: "battle-buttons" }, next, confirm, advise, end);
+  const buttons = el("div", { class: "battle-buttons" }, next, confirm, advise, undo, end);
 
   const element = el(
     "div",
@@ -180,6 +184,12 @@ export function battleScreen(
     return [el("p", { class: "muted" }, actionText(story, battle, action) ?? t("battle.hint"))];
   };
 
+  /** Newest first, so that it is in sight without scrolling. */
+  const addLine = (text: string) => {
+    log.prepend(el("li", {}, text));
+    while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
+  };
+
   return {
     element,
     boardArea,
@@ -198,10 +208,10 @@ export function battleScreen(
       }
     },
     tell(battle, events) {
-      // Newest first, so that it is in sight without scrolling
-      for (const event of events) log.prepend(el("li", {}, eventText(story, battle, event)));
-      while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
+      for (const event of events) addLine(eventText(story, battle, event));
     },
+    // A line of its own instead of removing one: a screen reader announces only what is added
+    tellUndone: () => addLine(t("battle.undone")),
     choose(action, shown) {
       const battle = view?.state.battle;
       if (!view || !battle) return;
@@ -216,6 +226,7 @@ export function battleScreen(
       next.setAttribute("aria-disabled", String(playing || commandsOf(action, view.legal).length === 0));
       const idle = playing || shown.kind === "advising" || view.legal.length === 0;
       advise.setAttribute("aria-disabled", String(idle));
+      undo.setAttribute("aria-disabled", String(playing || !view.canUndo));
       end.setAttribute("aria-disabled", String(playing || view.legal.length === 0));
       info.replaceChildren(...infoOf(battle, action, shown));
     },

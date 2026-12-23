@@ -68,7 +68,8 @@ goes on instead of the next one starting.
 - [ ] Hardest battle level: search several turns ahead. Today it is no stronger than `hard` (51 to 49 % in 80 battles); after the balance
 - [x] Hint button: shows what the strongest AI would do with this turn, as a preview
 - [x] Values on the tokens (health, armour, range); tapping a squad shows where it can go and strike in its next turn
-- [ ] Undo a move, wait, defend, retreat; battle report
+- [x] Undo a move, until the squad does something else
+- [ ] Wait, defend, retreat; battle report
 - [ ] 6 puzzle-like practice battles that double as a tutorial
 - [ ] Balance: win rates 45–55 % between the factions
 
