@@ -105,7 +105,7 @@ test("legal commands offer what the city can do, and all are accepted", () => {
   const legal = legalCommands(mini, start, "amber").filter(({ type }) => type !== "moveHero");
   assert.deepEqual(
     legal.map(({ type }) => type),
-    ["build", "recruit", "dismiss", "dismiss", "endDay"],
+    ["build", "recruit", "dismiss", "dismiss", "trade", "endDay"],
   );
   for (const command of legal) act(start, command);
 });

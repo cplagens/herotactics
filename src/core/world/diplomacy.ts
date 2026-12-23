@@ -4,6 +4,7 @@ import type { Hex } from "../hex.ts";
 import type { Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
+import { canPay, change, minus, moneyOf, purseOf } from "./economy.ts";
 import {
   cityOn,
   guardOn,
@@ -89,6 +90,50 @@ export function answerOffer(
   return {
     world: { ...world, offers, treaties: [...world.treaties.filter((one) => one !== before), treaty] },
     events: [{ type: "treatyMade", faction, with: from, kind, until }],
+  };
+}
+
+/** So much money is one point of opinion. */
+export const POINT = 10;
+/** More points than this nobody can buy. */
+export const MOST_GIFT = 30;
+/** Points of a gift or a breach that are forgotten each day. */
+export const FORGET = 2;
+
+/** What the tribute of `by` still counts for `to`. */
+export function giftOf(world: WorldState, by: FactionId, to: FactionId): number {
+  const gift = world.gifts.find((one) => one.by === by && one.to === to);
+  return gift ? Math.max(0, gift.points - FORGET * (world.day - gift.day)) : 0;
+}
+
+export function tributeRefusal(
+  rules: Rules,
+  world: WorldState,
+  to: FactionId,
+  amount: number,
+): RuleError | null {
+  if (to === world.turn || !world.factions.includes(to)) return "nobodyThere";
+  if (!Number.isSafeInteger(amount) || amount < POINT) return "notOffered";
+  return canPay(purseOf(world, world.turn), { [moneyOf(rules)]: amount }) ? null : "tooPoor";
+}
+
+/** The money is theirs at once. */
+export function payTribute(
+  rules: Rules,
+  before: WorldState,
+  to: FactionId,
+  amount: number,
+): Step | RuleError {
+  const refusal = tributeRefusal(rules, before, to, amount);
+  if (refusal) return refusal;
+  const { turn: by, day } = before;
+  const money = { [moneyOf(rules)]: amount };
+  const points = Math.min(MOST_GIFT, giftOf(before, by, to) + Math.floor(amount / POINT));
+  const paid = change(change(before, by, minus(money)), to, money);
+  const others = before.gifts.filter((one) => one.by !== by || one.to !== to);
+  return {
+    world: { ...paid, gifts: [...others, { by, to, day, points }] },
+    events: [{ type: "tributePaid", faction: by, to, money }],
   };
 }
 

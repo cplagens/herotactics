@@ -56,6 +56,8 @@ const HARMLESS: ReadonlySet<GameEvent["type"]> = new Set([
   "experienceGained",
   // The other one has not heard of it yet
   "treatyOffered",
+  "tributePaid",
+  "traded",
 ]);
 
 /**

@@ -67,6 +67,13 @@ export function worldEventText(
       return t("worldEvent.squadDismissed", { unit: unitName(story, event.unit) });
     case "treatyOffered":
       return t("worldEvent.offered", { faction: storyText(texts, `faction.${event.to}`) });
+    case "tributePaid":
+      return t("worldEvent.tribute", {
+        money: amountsText(story, event.money),
+        faction: storyText(texts, `faction.${event.to}`),
+      });
+    case "traded":
+      return t("worldEvent.traded", { deal: amountsText(story, event.deal, true) });
     case "offerRefused":
       return null;
     case "treatyMade":
@@ -134,6 +141,8 @@ function othersText(
     case "surrendered":
       if (event.to === viewer) return t("worldEvent.surrendered", { faction });
       return t("worldEvent.othersSurrender", { faction, to: storyText(texts, `faction.${event.to}`) });
+    case "tributePaid":
+      return t("worldEvent.tributeFrom", { faction, money: amountsText({ texts }, event.money) });
     case "offerRefused":
       return t("worldEvent.refused", { faction });
     case "treatyMade":

@@ -3,7 +3,7 @@
 import { distance, type Hex, toOffset } from "../hex.ts";
 import { findBuilding, type Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
-import { treatyOf } from "./diplomacy.ts";
+import { FORGET, giftOf, treatyOf } from "./diplomacy.ts";
 import { armyOf, mightOf, oddsOf } from "./might.ts";
 import type { WorldState } from "./state.ts";
 
@@ -19,7 +19,8 @@ export type AttitudeReason =
   | "almostWon"
   | "commonEnemy"
   | "kept"
-  | "broken";
+  | "broken"
+  | "gift";
 
 export type Attitude = {
   readonly value: number;
@@ -54,8 +55,6 @@ const ALMOST_WON = -60;
 const COMMON_ENEMY = 10;
 const MOST_KEPT = 20;
 const BROKEN = -40;
-/** Points of it that are forgotten each day. */
-const FORGET = 2;
 
 export function attitudeOf(rules: Rules, known: WorldState, faction: FactionId, toward: FactionId): Attitude {
   const reasons: { reason: AttitudeReason; amount: number }[] = [];
@@ -97,6 +96,7 @@ export function attitudeOf(rules: Rules, known: WorldState, faction: FactionId, 
   if (treaty) add("kept", Math.min(MOST_KEPT, known.day - treaty.since));
   const breach = known.broken.find(({ by, to }) => by === toward && to === faction);
   if (breach) add("broken", Math.min(0, BROKEN + FORGET * (known.day - breach.day)));
+  add("gift", giftOf(known, toward, faction));
   return { value: reasons.reduce((sum, { amount }) => sum + amount, 0), reasons };
 }
 

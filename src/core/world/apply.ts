@@ -6,11 +6,12 @@ import type { FactionId } from "../state.ts";
 import { build, buildRefusal, dismiss, offersOf, plansFor, recruit, recruitRefusal } from "./city.ts";
 import type { WorldCommand, WorldEvent } from "./commands.ts";
 import { endDay } from "./day.ts";
-import { answerOffer, breakTreaty, isBreakable, offerRefusal, offerTreaty } from "./diplomacy.ts";
+import { answerOffer, breakTreaty, isBreakable, offerRefusal, offerTreaty, payTribute } from "./diplomacy.ts";
 import { choiceRefusal, choicesOf, choose, findOf } from "./finds.ts";
 import { evolve, evolveRefusal, learn, skillOffers } from "./learning.ts";
 import { heroPathsToday, ownHero, walk } from "./move.ts";
 import type { Hero, WorldState } from "./state.ts";
+import { trade, tradeRefusal } from "./trade.ts";
 
 type WorldResult =
   | { readonly ok: true; readonly world: WorldState; readonly events: readonly WorldEvent[] }
@@ -61,6 +62,10 @@ export function applyWorld(
       return answer(answerOffer(rules, world, command.from, command.accept));
     case "breakTreaty":
       return answer(breakTreaty(world, command.with));
+    case "trade":
+      return answer(trade(rules, world, command.resource, command.amount));
+    case "payTribute":
+      return answer(payTribute(rules, world, command.to, command.amount));
     case "endDay":
       return answer(endDay(rules, world, rng, share));
   }
@@ -87,6 +92,11 @@ export function legalWorldCommands(rules: Rules, world: WorldState): WorldComman
     ...own.flatMap((hero) => progressOf(rules, world, hero)),
     ...own.flatMap(({ id, squads }) =>
       squads.map((squad): WorldCommand => ({ type: "dismiss", hero: id, squad: squad.id })),
+    ),
+    ...rules.resources.flatMap(({ id }) =>
+      [1, -1]
+        .filter((amount) => !tradeRefusal(rules, world, id, amount))
+        .map((amount): WorldCommand => ({ type: "trade", resource: id, amount })),
     ),
     ...diplomacyOf(world),
     { type: "endDay" },

@@ -138,6 +138,8 @@ const WORLD_COMMANDS: Readonly<Record<WorldCommand["type"], true>> = {
   offerTreaty: true,
   answerOffer: true,
   breakTreaty: true,
+  trade: true,
+  payTribute: true,
   closeBattle: true,
   endDay: true,
 };

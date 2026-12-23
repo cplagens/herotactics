@@ -29,6 +29,10 @@ export type WorldCommand =
   | { readonly type: "answerOffer"; readonly from: FactionId; readonly accept: boolean }
   /** Holds until the end of the day. */
   | { readonly type: "breakTreaty"; readonly with: FactionId }
+  /** Bought for money, or sold with an `amount` below 0. */
+  | { readonly type: "trade"; readonly resource: string; readonly amount: number }
+  /** Money for a better opinion. */
+  | { readonly type: "payTribute"; readonly to: FactionId; readonly amount: number }
   /** Back to the world map, once the battle is decided. */
   | { readonly type: "closeBattle" }
   /** The turn of the faction is over. After the last one a new day begins. */
@@ -81,6 +85,9 @@ export type WorldEvent = { readonly faction: FactionId } & (
   | { readonly type: "dayStarted"; readonly day: number }
   | { readonly type: "treatyOffered"; readonly to: FactionId; readonly kind: OfferKind }
   | { readonly type: "offerRefused"; readonly from: FactionId; readonly kind: OfferKind }
+  | { readonly type: "tributePaid"; readonly to: FactionId; readonly money: Amounts }
+  /** What the purse has gained and lost by it. */
+  | { readonly type: "traded"; readonly deal: Amounts }
   /** All that was theirs belongs to `to` now. Everyone hears of it. */
   | { readonly type: "surrendered"; readonly to: FactionId }
   /** Of these three everyone hears. `until`: the last day. */

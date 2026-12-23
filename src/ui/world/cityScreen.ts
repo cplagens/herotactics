@@ -24,6 +24,7 @@ import { el } from "../el.ts";
 import { card, dialogHeader, fillDialog, group, note, type OnCommand, offer } from "./dialog.ts";
 import { evolveOffers, progressFacts } from "./progress.ts";
 import { purseItems } from "./purse.ts";
+import { tradeCards } from "./tradeCards.ts";
 import { amountsText } from "./worldEventText.ts";
 import type { UnitPicture } from "./worldInfo.ts";
 
@@ -155,6 +156,7 @@ export function cityScreen(
           branch === BRANCHES[0] ? t("city.slots", { free: freeSlots(city), slots: city.slots }) : "",
         ),
       ),
+      tradeCards(story, world, faction, onCommand),
       ...(hero
         ? [
             group(

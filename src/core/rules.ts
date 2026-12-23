@@ -48,6 +48,10 @@ export function spellDef(rules: Rules, id: string): SpellDef {
   return find("spell", rules.spells, id);
 }
 
+export function resourceRole(rules: Rules, id: string): Rules["resources"][number]["role"] {
+  return find("resource", rules.resources, id).role;
+}
+
 export function terrainDef(rules: Rules, id: string): TerrainDef {
   return find("terrain", rules.terrain, id);
 }

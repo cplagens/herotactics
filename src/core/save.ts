@@ -6,7 +6,7 @@ import type { GameState } from "./state.ts";
 import { viewFor } from "./visibility.ts";
 
 /** Goes up with every change of `GameState` that old saves do not have, together with a step in `MIGRATIONS`. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** The way to a state, for `npm run replay`: `commands` lead from `from` to it. */
 export type Replay = { readonly from: GameState; readonly commands: readonly Command[] };
@@ -25,7 +25,7 @@ const FORMAT = "herotactics-save";
 
 type Json = { readonly [key: string]: unknown };
 /** Each turns the state of one version into that of the next; the first one starts from version 1. */
-const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience, withMemory, withTreaties];
+const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience, withMemory, withTreaties, withGifts];
 
 export function toSave(rules: Rules, state: GameState, replay: Replay | null): Save {
   return {
@@ -137,6 +137,12 @@ function withTreaties(state: Json): Json {
     ...state,
     world: { ...world, guards: guards(world.guards), remembered, treaties: [], offers: [], broken: [] },
   };
+}
+
+/** 4 → 5: factions pay tribute. */
+function withGifts(state: Json): Json {
+  const world = state.world as Json | null;
+  return world ? { ...state, world: { ...world, gifts: [] } } : state;
 }
 
 const isObject = (value: unknown): value is Json =>

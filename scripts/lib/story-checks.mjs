@@ -116,6 +116,10 @@ function checkValues(pack) {
     if (!pack.heroes.some((hero) => hero.spells.includes(spell.id))) problems.push(`${at}: no hero has it`);
   }
   for (const hero of pack.heroes) problems.push(...checkHero(hero, pack));
+  for (const { id, trade = 0 } of factions) {
+    if (!Number.isSafeInteger(trade) || trade < 0)
+      problems.push(`faction.${id}: trade ${trade} is not an integer from 0`);
+  }
   if (factions.filter(({ neutral }) => !neutral).length < 2) problems.push("fewer than 2 factions to play");
   if (maps.length === 0) problems.push("no map");
   problems.push(...checkModules(pack));

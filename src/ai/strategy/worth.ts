@@ -1,11 +1,9 @@
 // What things are worth to the AI, all in the same coin: one unit of money. It knows roles, no names of a story.
 import type { Rules } from "../../core/rules.ts";
+import { WORTH } from "../../core/world/trade.ts";
 
-type ResourceDef = Rules["resources"][number];
 type ChoiceDef = Rules["finds"][number]["choices"][number];
 type Amounts = Readonly<Record<string, number>>;
-
-const ROLES: Readonly<Record<ResourceDef["role"], number>> = { money: 1, build: 10, upkeep: 10, rare: 40 };
 
 /** Days for which an income is counted. */
 export const HORIZON = 10;
@@ -17,7 +15,7 @@ const REVEAL = 8;
 const SQUAD = 90;
 
 export function worthOf(rules: Rules, amounts: Amounts): number {
-  return rules.resources.reduce((sum, { id, role }) => sum + (amounts[id] ?? 0) * ROLES[role], 0);
+  return rules.resources.reduce((sum, { id, role }) => sum + (amounts[id] ?? 0) * WORTH[role], 0);
 }
 
 /** `wounds`: percent of health that is missing. */

@@ -22,6 +22,12 @@ export function sumOf(...all: readonly Amounts[]): Amounts {
   return sum;
 }
 
+export function moneyOf(rules: Rules): string {
+  const money = rules.resources.find(({ role }) => role === "money");
+  if (!money) throw new Error("The story has no money");
+  return money.id;
+}
+
 export const minus = (amounts: Amounts): Amounts =>
   Object.fromEntries(Object.entries(amounts).map(([resource, amount]) => [resource, 0 - amount]));
 

@@ -49,6 +49,8 @@ export type FactionDef = {
   readonly neutral?: true;
   // Each city brings this every day, whatever is built in it
   readonly income?: Amounts;
+  // Percent points off the price of everything it trades
+  readonly trade?: number;
 };
 
 // A squad is one of these on the board (GAME_DESIGN §5, §6). All values are integers.

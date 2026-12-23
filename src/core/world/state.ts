@@ -126,6 +126,13 @@ export type WorldState = {
   readonly offers: readonly Offer[];
   /** Who has ended a treaty before its time, with whom, and when. Nobody forgets that soon. */
   readonly broken: readonly { readonly by: FactionId; readonly to: FactionId; readonly day: number }[];
+  /** What `by` has paid `to` in tribute: worth so many `points` to them on that day. */
+  readonly gifts: readonly {
+    readonly by: FactionId;
+    readonly to: FactionId;
+    readonly day: number;
+    readonly points: number;
+  }[];
   /** Then the game is over. */
   readonly winner: FactionId | null;
   /** The battle that is running: who has attacked, and which hex they want to enter. */

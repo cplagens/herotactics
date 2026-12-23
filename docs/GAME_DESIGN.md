@@ -120,6 +120,10 @@ Every morning brings the income of cities and outposts, minus the upkeep of all 
 it loses 25 % of its full health per day, but never its last point: too large an army is a mistake one can recover from. The screen warns
 the day before. Heroes need no upkeep.
 
+**Trade:** whoever has a city buys and sells anything for money, as much as they can pay. Worth: `build` and `upkeep` 10, `rare` 40. A buyer pays 300 % of it, a
+seller gets a third; every treaty takes 50 points off, a faction of traders has its own discount (`trade`), 150 % is the least. The AI buys only what is missing for
+something it can then pay for.
+
 ### 4.5 Cities
 
 Few but important: 1 at the start, typically 3–5 late in the game. One building at a time, one per slot (6–9 slots depending on
@@ -146,6 +150,9 @@ other one thinks 40 points less of them, which fades by 2 a day. The AI decides 
 ends a peace at −20. Base −10 (only one can win); land near their cities, a city taken from them, being far ahead, a weak army and a broken
 treaty count against, a strong army in sight, a common enemy and each day of a kept treaty count for it. It judges only by what it knows. Without a
 city, or against somebody without one, it does not make peace.
+
+**Tribute:** money given to a rival is theirs at once and improves their attitude by 1 for each 10, by 30 at most; 2 points fade each day. The AI pays none so
+far. **Alliance** waits for a map with at least three factions: with two, it would only mean that the game never ends.
 
 **Surrender** is a third kind of offer. Whoever accepts it gets all cities and outposts of the other one, who is out. The AI offers it from day 20 on, every
 fourth day, to somebody who holds twice as much land (a city counts as 4 outposts) and has an army twice as strong in its sight; it always accepts one. A refusal has no

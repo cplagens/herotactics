@@ -74,6 +74,7 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
     treaties: [],
     offers: [],
     broken: [],
+    gifts: [],
     winner: null,
     clash: null,
     purses: Object.fromEntries(starts.map(({ faction }) => [faction, def.purse])),

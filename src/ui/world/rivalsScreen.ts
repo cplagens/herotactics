@@ -1,15 +1,27 @@
 // The others: war or treaty with each of them, what an AI thinks of the player and why, and what can be offered.
 import type { FactionId } from "../../core/state.ts";
 import { type Attitude, BEATEN, PEACE_FROM, TRUCE_FROM } from "../../core/world/attitude.ts";
-import { isBreakable, offerRefusal, TRUCE, treatyOf } from "../../core/world/diplomacy.ts";
+import {
+  isBreakable,
+  MOST_GIFT,
+  offerRefusal,
+  POINT,
+  TRUCE,
+  treatyOf,
+  tributeRefusal,
+} from "../../core/world/diplomacy.ts";
+import { moneyOf } from "../../core/world/economy.ts";
 import type { Offer, OfferKind, WorldState } from "../../core/world/state.ts";
 import { t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { button } from "../button.ts";
 import { el } from "../el.ts";
 import { dialogHeader, fillDialog, note, type OnCommand } from "./dialog.ts";
-import { signedText } from "./worldEventText.ts";
+import { amountsText, signedText } from "./worldEventText.ts";
 import { factionName } from "./worldInfo.ts";
+
+/** Paid at once: a good part of a truce, for a day or two of income. */
+const TRIBUTE = 100;
 
 /** By faction: of those that the AI plays, what they think of the player. */
 export type Attitudes = Readonly<Record<FactionId, Attitude>>;
@@ -68,6 +80,13 @@ export function rivalsScreen(story: StoryPack, onCommand: OnCommand, onClose: ()
       ...kinds.map((kind) =>
         labelled(t(`rivals.offer.${kind}`), () => onCommand({ type: "offerTreaty", to: rival, kind })),
       ),
+      ...(tributeRefusal(story, world, rival, TRIBUTE)
+        ? []
+        : [
+            labelled(t("rivals.tribute", { money: amountsText(story, { [moneyOf(story)]: TRIBUTE }) }), () =>
+              onCommand({ type: "payTribute", to: rival, amount: TRIBUTE }),
+            ),
+          ]),
       ...(isBreakable(world, rival)
         ? [labelled(t("rivals.break"), () => onCommand({ type: "breakTreaty", with: rival }))]
         : []),
@@ -105,6 +124,7 @@ export function rivalsScreen(story: StoryPack, onCommand: OnCommand, onClose: ()
           ),
         ),
         el("p", { class: "muted" }, t("rivals.hint", { days: TRUCE })),
+        el("p", { class: "muted" }, t("rivals.tributeHint", { points: TRIBUTE / POINT, most: MOST_GIFT })),
       );
     },
   };

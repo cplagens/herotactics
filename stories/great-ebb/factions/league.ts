@@ -3,6 +3,8 @@ import type { FactionDef, HeroDef, SpellDef, UnitDef } from "../../../src/story/
 export const league = {
   id: "league",
   income: { gold: 50, salvage: 2, water: 4 },
+  // Traders by birth (docs/stories/great-ebb.md §2)
+  trade: 50,
 } satisfies FactionDef;
 
 // Each line: tier 1, then tier 2. Values are first guesses until `npm run sim` can measure them.

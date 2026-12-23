@@ -14,6 +14,7 @@ import { bestBuilding, bestRecruit, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
 import { negotiate } from "./diplomacy.ts";
 import { goalsFor, woundsOf } from "./goals.ts";
+import { shop } from "./shop.ts";
 import { STRATEGIES, type Strategy } from "./skill.ts";
 import { choiceWorth } from "./worth.ts";
 
@@ -39,6 +40,7 @@ export function planWorld(rules: Rules, view: PlayerView, standIn = false): Worl
     (standIn ? null : negotiate(rules, world)) ??
     grow(rules, world, legal) ??
     spend(rules, world, legal, standIn) ??
+    (standIn ? null : purchase(rules, world)) ??
     own
       .map((hero) => travel(rules, world, hero, strategy, createRng(random), standIn))
       .find((plan) => plan !== null) ?? {
@@ -99,6 +101,11 @@ function spend(
       return { command: { type: "dismiss", hero: guest.id, squad }, reason: "room for a better one" };
   }
   return null;
+}
+
+function purchase(rules: Rules, world: WorldState): WorldPlan | null {
+  const command = shop(rules, world);
+  return command && { command, reason: "buy what is missing" };
 }
 
 /** Towards the best goal, as far as today allows. Null: the hero stays where they are. */
