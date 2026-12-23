@@ -47,8 +47,8 @@ export type BattleSceneOptions = Omit<HexSceneOptions, "fields"> & {
   readonly onTick: (passed: number) => void;
 };
 
-/** From the middle of a token up to what happens to it. */
-const LABEL = RADIUS + 13;
+/** From the middle of a token up to what happens to it: clear of the bow above its head. */
+const LABEL = RADIUS + 35;
 const NO_LABELS: readonly Label[] = [];
 
 type Graphics = Phaser.GameObjects.Graphics;
@@ -131,17 +131,17 @@ export class BattleScene extends HexScene {
     marks.fillStyle(toNumber(accent), 0.35);
     for (const hex of preview?.area ?? motion?.area ?? [])
       marks.fillPoints(vectors(this.cornersOf(hex)), true);
-    // A dot on free ground, a ring around a squad: different shapes, not only different colours
+    // A tile on free ground, a ring around a squad: different shapes, not only different colours
     for (const hex of targets) {
       if (taken.has(hexKey(hex))) {
         this.outline(marks, hex);
         continue;
       }
-      this.dot(marks, hex, accent);
+      this.tile(marks, hex, accent);
     }
     if (reach) {
       for (const hex of reach.moves)
-        this.dot(marks, hex, this.theme.factions[reach.faction]?.colour ?? accent);
+        this.tile(marks, hex, this.theme.factions[reach.faction]?.colour ?? accent);
       const rim = rimOf(reach.strikes).map(({ hex, edge }) => {
         const corners = this.cornersOf(hex);
         return vectors([corners[edge], corners[(edge + 1) % 6]].filter((corner) => corner !== undefined));
@@ -160,11 +160,12 @@ export class BattleScene extends HexScene {
     }
   }
 
-  /** "Can go there". */
-  private dot(marks: Graphics, hex: Hex, colour: Colour): void {
-    const { x, y } = this.centreOf(hex);
-    marks.fillStyle(toNumber(this.theme.colours.surface), 1).fillCircle(x, y, 7);
-    marks.fillStyle(toNumber(colour), 1).fillCircle(x, y, 5);
+  /** "Can go there". The light line keeps it visible on ground of a similar colour. */
+  private tile(marks: Graphics, hex: Hex, colour: Colour): void {
+    const corners = vectors(this.cornersOf(hex, 0.8));
+    marks.fillStyle(toNumber(colour), 0.4).fillPoints(corners, true);
+    marks.lineStyle(4.5, toNumber(this.theme.colours.surface), 1).strokePoints(corners, true, true);
+    marks.lineStyle(2, toNumber(colour), 1).strokePoints(corners, true, true);
   }
 
   private drawTokens(): void {

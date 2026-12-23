@@ -10,6 +10,7 @@ import { BASIC, commandAt, commandsOf, targetHex, wishAt } from "../../src/ui/ba
 import { eventText, foreseenText } from "../../src/ui/battle/eventText.ts";
 import { unitLetters } from "../../src/ui/battle/names.ts";
 import { previewMarks } from "../../src/ui/battle/preview.ts";
+import { squadFacts } from "../../src/ui/battle/squadText.ts";
 import { battleFrom, battleHash, isPractice, practiceHash, storyFrom } from "../../src/ui/route.ts";
 import { at, battleOf, rules } from "../fixtures/battle.ts";
 import mini from "../fixtures/stories/mini/story.ts";
@@ -144,6 +145,15 @@ test("events are told in the words of the story", () => {
   assert.equal(eventText(mini, battle, { ...hit, absorbed: 0 }), "Welders → Slingers: 3 damage, 9 left");
   assert.match(eventText(mini, battle, { ...hit, absorbed: 2 }), /9 left \(shield: 2\)$/);
   assert.equal(eventText(mini, battle, { type: "battleEnded", winner: "defender" }), "Victory: Violet crew");
+});
+
+test("the values of a squad begin with whether it strikes from a distance, abilities included", () => {
+  const { battle } = look(
+    battleOf([at("slinger", 0, 2), at("launcher", 0, 3)], [at("welder", 4, 2)]),
+    "amber",
+  );
+  const kinds = battle.squads.map((squad) => squadFacts(rules, squad)[0]);
+  assert.deepEqual(kinds, ["Ranged", "Ranged", "Melee"]);
 });
 
 test("no two units share their letters", () => {

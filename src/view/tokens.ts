@@ -21,7 +21,7 @@ export type UnitLook = {
   readonly health: number;
   readonly attack: number;
   readonly armour: number;
-  /** 1 = only neighbours: then the token does not mention it. */
+  /** 1 = only neighbours: then the token has no bow. */
   readonly range: number;
 };
 
@@ -40,12 +40,26 @@ const SHIELD: readonly Point[] = [
   { x: 0, y: 8.5 },
   { x: -6.5, y: 3 },
 ];
-const ARROW: readonly Point[] = [
-  { x: -6, y: -6.5 },
-  { x: 4, y: -6.5 },
-  { x: 9.5, y: 0 },
-  { x: 4, y: 6.5 },
-  { x: -6, y: 6.5 },
+/** A drawn bow with its arrow, for whoever strikes from a distance. */
+const BOW: readonly (readonly Point[])[] = [
+  [
+    { x: -2, y: -6 },
+    { x: 1.5, y: -4 },
+    { x: 3, y: 0 },
+    { x: 1.5, y: 4 },
+    { x: -2, y: 6 },
+    { x: -5, y: 0 },
+    { x: -2, y: -6 },
+  ],
+  [
+    { x: -5, y: 0 },
+    { x: 7, y: 0 },
+  ],
+  [
+    { x: 4.5, y: -2.5 },
+    { x: 7, y: 0 },
+    { x: 4.5, y: 2.5 },
+  ],
 ];
 /** For the damage. */
 const BURST: readonly Point[] = Array.from({ length: 16 }, (_, index) => {
@@ -145,8 +159,21 @@ export class TokenPainter {
     // What it deals on the left, what it takes on the right
     if (look) badge({ x: -side, y: 0 }, look.attack, colours.accent, BURST);
     if (look && look.armour > 0) badge({ x: side, y: 0 }, look.armour, colours.text, SHIELD);
-    if (look && look.range > 1) badge({ x: -1, y: 1 }, look.range, colours.text, ARROW);
+    if (look && look.range > 1) texts.push(this.bow(graphics, { x: 0, y: -49 }, look.range));
     return [graphics, ...texts];
+  }
+
+  /** Above the head, away from the other values, so that its mere presence says "strikes from a distance". */
+  private bow(graphics: Graphics, at: Point, range: number): Phaser.GameObjects.Text {
+    const { colours } = this.theme;
+    const [text, surface] = [toNumber(colours.text), toNumber(colours.surface)];
+    graphics.fillStyle(surface, 1).fillRoundedRect(at.x - 15, at.y - 9.5, 30, 19, 6);
+    graphics.fillStyle(text, 1).fillRoundedRect(at.x - 13.5, at.y - 8, 27, 16, 5);
+    graphics.lineStyle(1.6, surface, 1);
+    for (const line of BOW) {
+      graphics.strokePoints(vectors(line.map(({ x, y }) => ({ x: at.x - 5 + x, y: at.y + y }))));
+    }
+    return this.label({ x: at.x + 8, y: at.y }, String(range), 12, colours.surface);
   }
 
   label(at: Point, text: string, size: number, colour: string): Phaser.GameObjects.Text {

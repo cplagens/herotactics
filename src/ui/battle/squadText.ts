@@ -1,4 +1,6 @@
 // Values of a squad and what its abilities and spells do, as short texts.
+
+import { strikeRange } from "../../core/battle/reach.ts";
 import type { Squad } from "../../core/battle/state.ts";
 import { heroDef, type Rules, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -7,6 +9,7 @@ import type { AbilityDef, StoryPack } from "../../story/types.ts";
 export function squadFacts(rules: Rules, squad: Squad): string[] {
   const { health, attack, armour, speed, range, initiative } = unitDef(rules, squad.unit);
   const facts = [
+    t(strikeRange(rules, squad.unit) > 1 ? "squad.ranged" : "squad.melee"),
     t("squad.health", { health: squad.health, most: health }),
     t("squad.attack", { attack }),
     t("squad.armour", { armour }),

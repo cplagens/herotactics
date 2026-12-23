@@ -201,7 +201,7 @@ A squad below half health deals 25 % less. Rounded down once at the end, at leas
 | "Unlucky!" | Every attack hits; luck is small and the preview shows both ends |
 | Attack out of nowhere | Scout reports with direction and rough strength; every rival army must cross visible regions |
 | One mistake ruins 3 hours | Autosave each turn, **go back up to 10 turns**; routed instead of dead; heroes return |
-| What can that squad do to me? | Health, damage, armour and range stand on the token; bigger figures take more, bigger weapons deal more; a tap shows where it can go and strike in its next turn, enemies too |
+| What can that squad do to me? | Health, damage and armour stand on the token, a bow with the range marks whoever strikes from a distance; bigger figures take more, bigger weapons deal more; a tap shows where it can go and strike in its next turn, enemies too |
 | No idea what a good move is | "Suggest" shows the turn the strongest AI would play, with the same preview |
 | Slip of the finger | Undo moves until something new has been revealed; confirmation for attacks |
 | The AI cheats | It sees and pays the same as you. If a difficulty level gives bonuses, the menu lists them |
