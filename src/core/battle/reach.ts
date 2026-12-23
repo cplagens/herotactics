@@ -41,6 +41,12 @@ export function strikeRange(rules: Rules, unit: string): number {
   return furthest(range, abilities);
 }
 
+/** The most a unit can hit with, by attack or ability, before armour, cover and height. */
+export function strikePower(rules: Rules, unit: string): number {
+  const { attack, abilities = [] } = unitDef(rules, unit);
+  return Math.max(attack, ...abilities.map((ability) => (ability.use === "blast" ? ability.attack : 0)));
+}
+
 function furthest(range: number, effects: readonly AbilityDef[]): number {
   return Math.max(range, ...effects.map((effect) => hurtsUpTo(effect, range)));
 }

@@ -418,6 +418,20 @@ select {
   cursor: pointer;
 }
 
+/* The figure fills the chip, health stands in front of it */
+.order-chip canvas {
+  width: 38px;
+  height: 38px;
+  margin: -4px 0 -14px;
+}
+
+.order-chip canvas + span {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--surface);
+  font-weight: bold;
+}
+
 .order-chip.defender {
   border-radius: 4px;
 }

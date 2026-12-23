@@ -1,8 +1,9 @@
 // A battle on the screen: connects session, battlefield and panel, and keeps what the player has chosen but not
 // done yet. Belongs to the entry point, because view and ui do not know each other (ARCHITECTURE §4).
+import { portraits, unitLooks } from "./battleLooks.ts";
 import { apply } from "./core/apply.ts";
 import { battleGame } from "./core/battle/fromStory.ts";
-import { reachOf, strikeRange } from "./core/battle/reach.ts";
+import { reachOf } from "./core/battle/reach.ts";
 import { isStanding } from "./core/battle/state.ts";
 import type { Command, GameEvent } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
@@ -83,6 +84,7 @@ export function openBattle(
     onError,
   });
   const letters = unitLetters(story);
+  const looks = unitLooks(story, letters);
   let choice = NOTHING;
   let draw = (_picture: BattlePicture) => {};
   let turn = (_steps: number) => {};
@@ -189,7 +191,7 @@ export function openBattle(
     return true;
   };
 
-  const screen = battleScreen(story, def, letters, speed, {
+  const screen = battleScreen(story, def, letters, portraits(story, def, looks), speed, {
     onAction(action) {
       if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
     },
@@ -250,12 +252,7 @@ export function openBattle(
         parent: screen.boardArea,
         theme: story.look.theme,
         picture: read().picture,
-        units: new Map(
-          [...story.units, ...story.heroes].map(({ id, health, armour }) => [
-            id,
-            { letters: letters.get(id) ?? "?", health, armour, range: strikeRange(story, id) },
-          ]),
-        ),
+        units: looks,
         onTap(hex) {
           if (skipped()) return;
           const { command } = choice;

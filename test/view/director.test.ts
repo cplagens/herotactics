@@ -107,6 +107,17 @@ test("health changes when the blow lands, and whoever is routed fades", () => {
   assert.equal(frameOf(beat, 1).squads.get("d1")?.alpha, 0);
 });
 
+test("whoever strikes looks at its target, and whoever is routed falls", () => {
+  const start = battleOf([at("welder", 1, 2)], [at("welder", 2, 2)], { d1: { health: 1 } });
+  const [beat] = beatsOf(battleIn(start), play(start, attack).events);
+  assert.ok(beat);
+  const acts = (time: number) => frameOf(beat, time).acts;
+  assert.equal(acts(0.1).get("a1")?.clip, "strike");
+  const { x, y } = spotOf(fromOffset(2, 2));
+  assert.deepEqual([acts(0.1).get("a1")?.towards?.x, acts(0.1).get("a1")?.towards?.y], [x, y]);
+  assert.deepEqual([acts(0.9).get("d1")?.clip, acts(1).get("d1")?.time], ["fall", 1]);
+});
+
 test("updates wait for each other, and the view comes after its events", () => {
   const start = duel();
   const first = play(start, attack);

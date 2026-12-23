@@ -1,5 +1,6 @@
 // What a story pack contains (ARCHITECTURE §7.1). Data only: a pack becomes JSON, so no functions, no undefined.
 // Grows with the rules: modules and victory conditions get their types together with the code using them.
+import type { FigureDef } from "./figure.ts";
 
 // Raise it when old packs no longer load. The loader accepts exactly this number.
 export type EngineVersion = 1;
@@ -114,6 +115,8 @@ export type StoryLook = {
   readonly theme: Theme;
   // Look key → file in the pack's look/ folder. A key without a file gets a neutral token.
   readonly assets: Readonly<Record<string, string>>;
+  // By look key, e.g. "unit.archer". Without one the squad is a neutral token.
+  readonly figures?: Readonly<Record<string, FigureDef>>;
 };
 
 // Colours as "#rrggbb": CSS and Phaser both read them

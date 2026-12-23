@@ -4,6 +4,7 @@ import { battles } from "./battles.ts";
 import { deepfolk, deepfolkHeroes, deepfolkSpells, deepfolkUnits } from "./factions/deepfolk.ts";
 import { league, leagueHeroes, leagueSpells, leagueUnits } from "./factions/league.ts";
 import { assets } from "./look/assets.ts";
+import { figures } from "./look/figures/index.ts";
 import { theme } from "./look/theme.ts";
 import { practiceMaps } from "./maps/practice.ts";
 import { shoals } from "./maps/shoals.ts";
@@ -25,5 +26,5 @@ export default {
   maps: [shoals, ...practiceMaps],
   battles,
   texts: { en, de },
-  look: { theme, assets },
+  look: { theme, assets, figures },
 } satisfies StoryPack;

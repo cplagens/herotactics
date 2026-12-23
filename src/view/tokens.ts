@@ -1,45 +1,57 @@
-// Squads as tokens: shape, letters, health bar and what is on them.
+// Squads as tokens: a figure or letters, health bar and what is on them.
 import type Phaser from "phaser";
 import type { BattleState, Squad } from "../core/battle/state.ts";
-import type { Theme } from "../story/types.ts";
+import type { FigureDef } from "../story/figure.ts";
+import type { Colour, Theme } from "../story/types.ts";
+import type { Inks } from "./figures/draw.ts";
+import { FigureImage } from "./figures/FigureImage.ts";
+import type { Moment } from "./figures/pose.ts";
+import type { Build } from "./figures/size.ts";
 import type { Point } from "./hexLayout.ts";
 import { toNumber, vectors } from "./paint.ts";
 
-/** By unit id: what its token says. */
-export type UnitLooks = ReadonlyMap<
-  string,
-  {
-    readonly letters: string;
-    /** When unhurt. */
-    readonly health: number;
-    readonly armour: number;
-    /** 1 = only neighbours: then the token does not mention it. */
-    readonly range: number;
-  }
->;
+/** By unit id: what its token shows. */
+export type UnitLooks = ReadonlyMap<string, UnitLook>;
+export type UnitLook = {
+  readonly letters: string;
+  /** Without one there are the letters. */
+  readonly figure: FigureDef | null;
+  readonly build: Build;
+  /** When unhurt. */
+  readonly health: number;
+  readonly attack: number;
+  readonly armour: number;
+  /** 1 = only neighbours: then the token does not mention it. */
+  readonly range: number;
+};
 
 type Graphics = Phaser.GameObjects.Graphics;
 
 export const RADIUS = 17;
 /** Tokens stand upright on the ground, with the bar at their feet. */
 const LIFT = 12;
-export const BAR = { width: 34, height: 11, top: 7 };
+export const BAR = { width: 30, height: 11, top: 9 };
 
-/** Armour on the left, range on the right: told apart by shape, around a number in the middle. */
+/** Told apart by shape, each around a number. */
 const SHIELD: readonly Point[] = [
-  { x: -7, y: -8 },
-  { x: 7, y: -8 },
-  { x: 7, y: 3 },
-  { x: 0, y: 9 },
-  { x: -7, y: 3 },
+  { x: -6.5, y: -7 },
+  { x: 6.5, y: -7 },
+  { x: 6.5, y: 3 },
+  { x: 0, y: 8.5 },
+  { x: -6.5, y: 3 },
 ];
 const ARROW: readonly Point[] = [
-  { x: -6, y: -8 },
-  { x: 5, y: -8 },
-  { x: 11, y: 0 },
-  { x: 5, y: 8 },
-  { x: -6, y: 8 },
+  { x: -6, y: -6.5 },
+  { x: 4, y: -6.5 },
+  { x: 9.5, y: 0 },
+  { x: 4, y: 6.5 },
+  { x: -6, y: 6.5 },
 ];
+/** For the damage. */
+const BURST: readonly Point[] = Array.from({ length: 16 }, (_, index) => {
+  const [angle, far] = [(index * Math.PI) / 8, index % 2 === 0 ? 10.5 : 7.5];
+  return { x: Math.cos(angle) * far, y: Math.sin(angle) * far };
+});
 
 export class TokenPainter {
   private readonly scene: Phaser.Scene;
@@ -54,47 +66,87 @@ export class TokenPainter {
     this.units = units;
   }
 
-  /** The origin of the container is the centre of the hex, so moving it moves everything. */
-  token(battle: BattleState, squad: Squad): Phaser.GameObjects.Container {
+  lookOf(squad: Squad): UnitLook | undefined {
+    return this.units.get(squad.unit);
+  }
+
+  figureImage(): FigureImage {
+    // Sharp up to a zoom of 1.25
+    return new FigureImage(this.scene, this.pixelRatio * 1.25);
+  }
+
+  container(): Phaser.GameObjects.Container {
+    return this.scene.add.container();
+  }
+
+  /** What lies under the figure. Without a figure the whole token. */
+  ground(battle: BattleState, squad: Squad): Phaser.GameObjects.GameObject[] {
     const { colours } = this.theme;
-    const faction = this.colourOf(battle, squad);
-    const at = { x: 0, y: -LIFT };
     const graphics = this.scene.add.graphics();
+    const text = toNumber(colours.text);
+    const active = squad.id === battle.active && !battle.winner;
+    const look = this.lookOf(squad);
     // The shadow ties the token to its hex
-    graphics.fillStyle(toNumber(colours.text), 0.3).fillEllipse(0, 6, 46, 20);
-    if (squad.id === battle.active && !battle.winner) {
-      outlineShape(graphics, squad, at, RADIUS + 4, 4, toNumber(colours.accent));
+    graphics.fillStyle(text, 0.3).fillEllipse(0, look?.figure ? 0 : 6, 46, look?.figure ? 32 : 20);
+    if (look?.figure) {
+      if (!active) return [graphics];
+      graphics.lineStyle(6, toNumber(colours.surface), 1).strokeEllipse(0, -2, 48, 34);
+      graphics.lineStyle(3.5, toNumber(colours.accent), 1).strokeEllipse(0, -2, 48, 34);
+      return [graphics];
     }
-    fillShape(graphics, squad, at, RADIUS + 2, toNumber(colours.text));
-    fillShape(graphics, squad, at, RADIUS + 1, faction);
+    const at = { x: 0, y: -LIFT };
+    if (active) outlineShape(graphics, squad, at, RADIUS + 4, 4, toNumber(colours.accent));
+    fillShape(graphics, squad, at, RADIUS + 2, text);
+    fillShape(graphics, squad, at, RADIUS + 1, this.colourOf(battle, squad));
     fillShape(graphics, squad, at, RADIUS - 3, toNumber(colours.surface));
-    // A shield is a second ring inside, poison three drops
-    if (squad.shield > 0) outlineShape(graphics, squad, at, RADIUS - 5, 2, toNumber(colours.text));
+    return [graphics, this.label(at, look?.letters ?? "?", 15, colours.text)];
+  }
+
+  /** Health and values, on top of the figure. */
+  values(battle: BattleState, squad: Squad): Phaser.GameObjects.GameObject[] {
+    const { colours } = this.theme;
+    const graphics = this.scene.add.graphics();
+    const [text, surface] = [toNumber(colours.text), toNumber(colours.surface)];
+    const at = { x: 0, y: -LIFT };
+    // A shield is a shell around the squad, poison three drops
+    if (squad.shield > 0) {
+      graphics.fillStyle(surface, 0.1).fillEllipse(at.x, at.y - 2, 42, 46);
+      graphics.lineStyle(2.5, text, 1).strokeEllipse(at.x, at.y - 2, 43, 47);
+      graphics.lineStyle(1.5, surface, 1).strokeEllipse(at.x, at.y - 2, 42, 46);
+    }
     if (squad.poison) {
-      graphics.fillStyle(toNumber(colours.text), 1);
-      for (const step of [-5, 0, 5]) graphics.fillCircle(at.x + step, at.y - 10, 1.8);
+      for (const [x, y] of [
+        [-20, -22],
+        [-15, -29],
+        [-23, -31],
+      ] as const) {
+        graphics.fillStyle(surface, 1).fillCircle(x, y, 3.8);
+        graphics.fillStyle(text, 1).fillCircle(x, y, 2.6);
+      }
     }
     const { left, top } = barAt({ x: 0, y: 0 });
-    graphics.fillStyle(toNumber(colours.text), 1);
-    graphics.fillRect(left - 1, top - 1, BAR.width + 2, BAR.height + 2);
-    graphics.fillStyle(toNumber(colours.surface), 1).fillRect(left, top, BAR.width, BAR.height);
-    graphics.fillStyle(faction, 1).fillRect(left, top, this.barWidth(squad, squad.health), BAR.height);
-    const look = this.units.get(squad.unit);
-    const letters = this.label(at, look?.letters ?? "?", 15, colours.text);
-    const health = this.label({ x: 0, y: top + BAR.height / 2 }, String(squad.health), 12, colours.text);
+    graphics.fillStyle(text, 1).fillRect(left - 1, top - 1, BAR.width + 2, BAR.height + 2);
+    graphics.fillStyle(surface, 1).fillRect(left, top, BAR.width, BAR.height);
+    graphics.fillStyle(this.colourOf(battle, squad), 1);
+    graphics.fillRect(left, top, this.barWidth(squad, squad.health), BAR.height);
+    const middle = top + BAR.height / 2;
+    const health = this.label({ x: 0, y: middle }, String(squad.health), 12, colours.text);
     // Readable on the full and on the empty part of the bar
-    health.setStroke(colours.surface, 3);
-    const texts = [letters, health];
-    const badge = (x: number, value: number, corners: readonly Point[]) => {
-      const middle = { x, y: at.y - RADIUS + 4 };
-      const shape = vectors(corners.map((corner) => ({ x: middle.x + corner.x, y: middle.y + corner.y })));
-      graphics.fillStyle(toNumber(colours.text), 1).fillPoints(shape, true);
-      graphics.lineStyle(1.5, toNumber(colours.surface), 1).strokePoints(shape, true, true);
-      texts.push(this.label(middle, String(value), 12, colours.surface));
+    const texts = [health.setStroke(colours.surface, 3)];
+    const badge = (at: Point, value: number, colour: Colour, corners: readonly Point[]) => {
+      const shape = vectors(corners.map((corner) => ({ x: at.x + corner.x, y: at.y + corner.y })));
+      graphics.fillStyle(toNumber(colour), 1).fillPoints(shape, true);
+      graphics.lineStyle(1.2, surface, 1).strokePoints(shape, true, true);
+      texts.push(this.label(at, String(value), 11, colours.surface));
     };
-    if (look && look.armour > 0) badge(-RADIUS + 3, look.armour, SHIELD);
-    if (look && look.range > 1) badge(RADIUS - 3, look.range, ARROW);
-    return this.scene.add.container(0, 0, [graphics, ...texts]);
+    const look = this.lookOf(squad);
+    const side = 20;
+    // Beside the stand: further down they would cover, or be covered by, whoever stands in front
+    // What it deals on the left, what it takes on the right
+    if (look) badge({ x: -side, y: 0 }, look.attack, colours.accent, BURST);
+    if (look && look.armour > 0) badge({ x: side, y: 0 }, look.armour, colours.text, SHIELD);
+    if (look && look.range > 1) badge({ x: -1, y: 1 }, look.range, colours.text, ARROW);
+    return [graphics, ...texts];
   }
 
   label(at: Point, text: string, size: number, colour: string): Phaser.GameObjects.Text {
@@ -110,8 +162,72 @@ export class TokenPainter {
   }
 
   private colourOf(battle: BattleState, squad: Squad): number {
-    const faction = this.theme.factions[battle.sides[squad.side]];
-    return toNumber(faction?.colour ?? this.theme.colours.muted);
+    return toNumber(this.inksOf(battle, squad).faction);
+  }
+
+  inksOf(battle: BattleState, squad: Squad): Inks {
+    const { factions, colours } = this.theme;
+    return { faction: factions[battle.sides[squad.side]]?.colour ?? colours.muted, ink: colours.text };
+  }
+}
+
+/** One squad on the board, in two halves: its numbers stay readable when somebody stands in front of its figure. */
+export class Token {
+  /** The origin of both is the centre of the hex, so moving them moves everything. */
+  readonly body: Phaser.GameObjects.Container;
+  readonly numbers: Phaser.GameObjects.Container;
+  /** Where it looks on the ground. Null: it has not looked anywhere yet. */
+  heading: number | null = null;
+  private readonly painter: TokenPainter;
+  private figure: FigureImage | null = null;
+  private squad: Squad | null = null;
+  private active = false;
+
+  constructor(painter: TokenPainter) {
+    this.painter = painter;
+    this.body = painter.container();
+    this.numbers = painter.container();
+  }
+
+  /** New letters are expensive and motion comes 60 times a second: only what looks different is drawn anew. */
+  update(battle: BattleState, squad: Squad): void {
+    const active = squad.id === battle.active && !battle.winner;
+    if (this.squad === squad && this.active === active) return;
+    const { body, numbers, painter } = this;
+    this.squad = squad;
+    this.active = active;
+    if (painter.lookOf(squad)?.figure) this.figure ??= painter.figureImage();
+    if (this.figure) body.remove(this.figure.image);
+    body.removeAll(true);
+    numbers.removeAll(true);
+    body.add(painter.ground(battle, squad));
+    if (this.figure) body.add(this.figure.image);
+    numbers.add(painter.values(battle, squad));
+  }
+
+  place({ x, y }: Point, alpha: number): void {
+    for (const half of [this.body, this.numbers]) half.setPosition(x, y).setAlpha(alpha).setVisible(true);
+  }
+
+  hide(): void {
+    for (const half of [this.body, this.numbers]) half.setVisible(false);
+  }
+
+  /** `angle`: how the map is turned. `calm`: see `FigureImage.show`. */
+  pose(battle: BattleState, moment: Moment, angle: number, calm = false, passed = 0): void {
+    const { figure, squad, painter } = this;
+    if (!figure || !squad) return;
+    const look = painter.lookOf(squad);
+    if (!look?.figure) return;
+    const view = {
+      figure: look.figure,
+      build: look.build,
+      moment,
+      heading: (this.heading ?? 0) + angle,
+      round: squad.side === "attacker",
+      inks: painter.inksOf(battle, squad),
+    };
+    figure.show(view, calm, passed);
   }
 }
 

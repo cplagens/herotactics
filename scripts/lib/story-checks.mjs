@@ -11,6 +11,7 @@ const COLOUR = /^#[0-9a-f]{6}$/;
 const ROLES = ["money", "build", "upkeep", "rare"];
 const ASSET_TYPES = [".svg", ".png", ".webp"];
 const MAX_HEIGHT = 3;
+const MAX_PARTS = 48;
 const MAX_SVG_BYTES = 8 * 1024;
 const MAX_STORY_BYTES = 15 * 1024 * 1024; // ARCHITECTURE §12
 const MIN_CONTRAST = 4.5; // WCAG AA for text (§11)
@@ -39,6 +40,7 @@ export function checkPack(pack, dir) {
     ...checkTexts(pack),
     ...checkTheme(pack),
     ...checkAssets(pack, dir),
+    ...checkFigures(pack),
   ];
 }
 
@@ -283,6 +285,39 @@ function checkAssets(pack, dir) {
     const file = join(entry.parentPath, entry.name).slice(look.length + 1);
     if (entry.isFile() && ASSET_TYPES.includes(extname(file)) && !used.has(file)) {
       problems.push(`look/${file} is not in assets`);
+    }
+  }
+  return problems;
+}
+
+// Every part is drawn many times a second
+function checkFigures(pack) {
+  const problems = [];
+  const keys = [...pack.units.map(({ id }) => `unit.${id}`), ...pack.heroes.map(({ id }) => `hero.${id}`)];
+  for (const [key, { bones, parts, weapon = [], clips }] of Object.entries(pack.look.figures ?? {})) {
+    const problem = (text) => problems.push(`figures.${key}: ${text}`);
+    if (!keys.includes(key)) problem("belongs to nothing");
+    if (parts.length > MAX_PARTS) problem(`${parts.length} parts, allowed: ${MAX_PARTS}`);
+    for (const id of Object.keys(bones)) {
+      const seen = new Set();
+      for (let at = id; at !== undefined; at = bones[at]?.parent) {
+        if (!bones[at]) problem(`bone "${id}" hangs on the unknown bone "${at}"`);
+        if (seen.has(at)) problem(`bone "${id}" hangs on itself`);
+        if (!bones[at] || seen.has(at)) break;
+        seen.add(at);
+      }
+    }
+    const tracks = Object.values(clips).flatMap((clip) => Object.entries(clip.tracks));
+    const named = [...parts.flatMap(({ bone }) => bone ?? []), ...weapon, ...tracks.map(([bone]) => bone)];
+    for (const bone of new Set(named)) if (!bones[bone]) problem(`unknown bone "${bone}"`);
+    for (const { shape, paint, points } of parts) {
+      if (paint !== "faction" && !COLOUR.test(paint)) problem(`"${paint}" is not a colour`);
+      if (shape === "plate" && points.length < 3) problem("a plate needs 3 points");
+    }
+    for (const [bone, track] of tracks) {
+      const times = track.map(({ time }) => time);
+      const rising = times.every((time, index) => time >= 0 && time <= 1 && !(time <= times[index - 1]));
+      if (!rising) problem(`the times for "${bone}" do not rise from 0 to 1`);
     }
   }
   return problems;

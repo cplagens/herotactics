@@ -2,7 +2,8 @@
 // Works out no rules: events carry the results, and the next state of the game has the last word (see director.ts).
 import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
 import type { GameEvent } from "../core/commands.ts";
-import { distance, type Hex, hexKey } from "../core/hex.ts";
+import { distance, type Hex, hexKey, sameHex } from "../core/hex.ts";
+import type { ClipName } from "../story/figure.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
 
 export type Beat = {
@@ -16,11 +17,21 @@ export type Beat = {
 
 export type Label = { readonly hex: Hex; readonly text: string };
 
+/** What a figure does. `time`: from 0 to 1, for "move" one for each hex. */
+export type Act = {
+  readonly clip: ClipName;
+  readonly time: number;
+  /** Looks there instead of at the nearest enemy. */
+  readonly towards: Spot | null;
+};
+
 /** One moment of a beat. */
 export type Frame = {
   readonly battle: BattleState;
   /** Squads that are not at rest: where they are now, and how visible. */
   readonly squads: ReadonlyMap<SquadId, { readonly at: Spot; readonly alpha: number }>;
+  /** Whoever is not in here just stands there. */
+  readonly acts: ReadonlyMap<SquadId, Act>;
   /** Something on its way to a target. */
   readonly shot: Spot | null;
   readonly area: readonly Hex[];
@@ -31,9 +42,11 @@ export type Frame = {
 
 /** When a blow lands: only then health and terrain change. */
 const IMPACT = 0.35;
-const FADE_FROM = 0.6;
-const PER_STEP = 130;
-const ROUTED = 200;
+const FADE_FROM = 0.8;
+const DEED = 600;
+const PER_STEP = 220;
+/** Time to fall over. */
+const ROUTED = 600;
 
 export function beatsOf(start: BattleState, events: readonly GameEvent[]): Beat[] {
   const beats: Beat[] = [];
@@ -61,17 +74,18 @@ function belongsTo(lead: GameEvent, next: GameEvent | undefined): boolean {
 function durationOf(event: GameEvent): number {
   switch (event.type) {
     case "squadMoved":
-    case "squadShoved":
       return PER_STEP * Math.max(1, event.path.length - 1);
+    case "squadShoved":
+      return Math.max(DEED, PER_STEP * (event.path.length - 1));
     case "areaStruck":
-      return 700;
+      return 800;
     case "roundStarted":
     case "turnStarted":
     case "battleEnded":
     case "squadRouted":
       return 0;
     default:
-      return 450;
+      return DEED;
   }
 }
 
@@ -148,29 +162,49 @@ export function frameOf(beat: Beat, time: number): Frame {
   const squads = new Map<SquadId, { at: Spot; alpha: number }>();
   const placeOf = (hex: Hex) => spotOf(hex, before.board[hexKey(hex)]?.height ?? 0);
   const centreOf = (id: SquadId) => placeOf(hexOf(before, id));
+  const acts = new Map<SquadId, Act>();
   let shot: Spot | null = null;
   const area: Hex[] = [];
+
+  /** From the blow to the end of the beat. */
+  const since = Math.max(0, (time - IMPACT) / (1 - IMPACT));
+  const suffer = (id: SquadId) => {
+    if (landed) acts.set(id, { clip: "hurt", time: since, towards: null });
+  };
+  /** Looks at what it is doing something to, unless that is one of its own. */
+  const cast = (id: SquadId, goal: Hex) => {
+    const own = findSquad(before, id);
+    const foe = before.squads.some(
+      ({ side, hex, health }) => health > 0 && side !== own?.side && sameHex(hex, goal),
+    );
+    acts.set(id, { clip: "cast", time, towards: foe ? placeOf(goal) : null });
+  };
 
   /** Next to each other they lunge, from afar something flies. */
   const reach = (id: SquadId, goal: Hex) => {
     const from = findSquad(before, id);
     if (!from) return;
     const [start, end] = [placeOf(from.hex), placeOf(goal)];
-    if (distance(from.hex, goal) > 1) {
+    const far = distance(from.hex, goal) > 1;
+    acts.set(id, { clip: far ? "shoot" : "strike", time, towards: end });
+    if (far) {
       if (!landed) shot = between(start, end, time / IMPACT);
       return;
     }
     const out = landed ? (1 - time) / (1 - IMPACT) : time / IMPACT;
-    squads.set(id, { at: between(start, end, 0.4 * out), alpha: 1 });
+    squads.set(id, { at: between(start, end, 0.25 * out), alpha: 1 });
   };
 
   for (const event of events) {
     switch (event.type) {
       case "squadMoved":
         squads.set(event.squad, { at: along(event.path.map(placeOf), time), alpha: 1 });
+        acts.set(event.squad, { clip: "move", time: time * (event.path.length - 1), towards: null });
         break;
       case "squadShoved":
         squads.set(event.target, { at: along(event.path.map(placeOf), 1 - (1 - time) ** 2), alpha: 1 });
+        cast(event.squad, hexOf(before, event.target));
+        acts.set(event.target, { clip: "hurt", time, towards: null });
         break;
       case "areaStruck":
         reach(event.squad, event.target);
@@ -178,28 +212,34 @@ export function frameOf(beat: Beat, time: number): Frame {
         break;
       case "squadHit":
         if (events[0]?.type !== "areaStruck") reach(event.squad, hexOf(before, event.target));
+        suffer(event.target);
         if (landed) squads.set(event.target, { at: shaken(centreOf(event.target), time), alpha: 1 });
         break;
       case "squadFell":
       case "poisonHurt":
+        suffer(event.squad);
         if (landed) squads.set(event.squad, { at: shaken(centreOf(event.squad), time), alpha: 1 });
         break;
       case "spellCast":
         area.push(event.target);
+        cast(event.squad, event.target);
         break;
       case "terrainChanged":
         area.push(event.hex);
+        cast(event.squad, event.hex);
         break;
       case "squadHealed":
       case "squadShielded":
       case "squadPoisoned":
         area.push(hexOf(before, event.target));
+        cast(event.squad, hexOf(before, event.target));
         break;
       case "squadRouted": {
         const at = squads.get(event.squad)?.at ?? centreOf(event.squad);
         const alpha = 1 - Math.max(0, time - FADE_FROM) / (1 - FADE_FROM);
         // Without health it would no longer be drawn: the entry keeps it on the board until it has faded
         squads.set(event.squad, { at, alpha });
+        acts.set(event.squad, { clip: "fall", time: since, towards: null });
         break;
       }
     }
@@ -207,10 +247,11 @@ export function frameOf(beat: Beat, time: number): Frame {
   return {
     battle: landed ? after : before,
     squads,
+    acts,
     shot,
     area,
     labels: landed ? labels : [],
-    rise: landed ? (time - IMPACT) / (1 - IMPACT) : 0,
+    rise: since,
   };
 }
 

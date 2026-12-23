@@ -14,7 +14,7 @@ import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, BASIC, commandsOf, sameAction } from "./choice.ts";
 import { eventText } from "./eventText.ts";
 import { unitName } from "./names.ts";
-import { orderBar } from "./orderBar.ts";
+import { orderBar, type Portraits } from "./orderBar.ts";
 import { abilityText, skillTexts, squadFacts } from "./squadText.ts";
 
 export type BattleHandlers = {
@@ -72,6 +72,7 @@ export function battleScreen(
   story: StoryPack,
   def: BattleDef,
   letters: ReadonlyMap<string, string>,
+  portraits: Portraits,
   startSpeed: Speed,
   handlers: BattleHandlers,
 ): BattleScreen {
@@ -79,7 +80,7 @@ export function battleScreen(
     class: "board-area",
     attrs: { role: "img", "aria-label": t("battle.board") },
   });
-  const order = orderBar(story, letters, handlers.onInspect);
+  const order = orderBar(story, letters, portraits, handlers.onInspect);
   const heading = el("h2");
   const actions = el("div", { class: "battle-actions" });
   const info = el("div", { class: "battle-info", attrs: { "aria-live": "polite" } });

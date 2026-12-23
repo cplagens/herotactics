@@ -1,6 +1,6 @@
 // Who acts when: the rest of this round and the whole next one. Tapping a squad shows its values.
 import { turnQueue } from "../../core/battle/order.ts";
-import type { BattleState, Squad } from "../../core/battle/state.ts";
+import type { BattleState, Side, Squad } from "../../core/battle/state.ts";
 import type { Hex } from "../../core/hex.ts";
 import { unitDef } from "../../core/rules.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -10,9 +10,13 @@ import { unitName } from "./names.ts";
 
 export type OrderBar = { readonly element: HTMLElement; readonly update: (battle: BattleState) => void };
 
+/** A picture of a unit on a side, null if there is none: then it is known by its letters. */
+export type Portraits = (unit: string, side: Side) => HTMLCanvasElement | null;
+
 export function orderBar(
   story: StoryPack,
   letters: ReadonlyMap<string, string>,
+  portraits: Portraits,
   onInspect: (hex: Hex) => void,
 ): OrderBar {
   const element = el("ol", { class: "order-bar", attrs: { "aria-label": t("battle.order") } });
@@ -33,7 +37,7 @@ export function orderBar(
           attrs: { type: "button", "aria-label": name, title: name },
           on: { click: () => onInspect(squad.hex) },
         },
-        el("strong", {}, letters.get(squad.unit) ?? "?"),
+        portraits(squad.unit, squad.side) ?? el("strong", {}, letters.get(squad.unit) ?? "?"),
         el("span", {}, String(squad.health)),
       ),
     );

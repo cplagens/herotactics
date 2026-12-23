@@ -1,4 +1,4 @@
-// The battlefield: ground, squads as tokens, and what the chosen command would do. Shows what it is given and
+// The battlefield: ground, squads as figures, and what the chosen command would do. Shows what it is given and
 // reports hexes; what a tap means is decided outside.
 import type Phaser from "phaser";
 import type { Reach } from "../core/battle/reach.ts";
@@ -8,10 +8,12 @@ import type { Field, FieldMap } from "../core/map.ts";
 import type { FactionId } from "../core/state.ts";
 import type { Colour } from "../story/types.ts";
 import type { Frame, Label } from "./beats.ts";
+import { headingTo, headingToNearest, turnTowards } from "./figures/facing.ts";
+import { clipOf, type Moment } from "./figures/pose.ts";
 import { HexScene, type HexSceneOptions } from "./HexScene.ts";
-import { rimOf } from "./hexLayout.ts";
+import { rimOf, type Spot, spotOf } from "./hexLayout.ts";
 import { toNumber, vectors } from "./paint.ts";
-import { BAR, barAt, lifted, RADIUS, TokenPainter, type UnitLooks } from "./tokens.ts";
+import { BAR, barAt, lifted, RADIUS, Token, TokenPainter, type UnitLooks } from "./tokens.ts";
 
 export type BattlePicture = {
   readonly battle: BattleState;
@@ -40,6 +42,8 @@ export type BattleSceneOptions = Omit<HexSceneOptions, "fields"> & {
   readonly onTick: (passed: number) => void;
 };
 
+/** From the middle of a token up to what happens to it. */
+const LABEL = RADIUS + 13;
 const NO_LABELS: readonly Label[] = [];
 
 type Graphics = Phaser.GameObjects.Graphics;
@@ -49,10 +53,14 @@ export class BattleScene extends HexScene {
   private picture: BattlePicture;
   private readonly painter: TokenPainter;
   private layer: Phaser.GameObjects.Container | null = null;
-  private readonly tokens = new Map<
-    SquadId,
-    { readonly squad: Squad; readonly active: boolean; readonly container: Phaser.GameObjects.Container }
-  >();
+  private numbers: Phaser.GameObjects.Container | null = null;
+  private readonly tokens = new Map<SquadId, Token>();
+  /** Where squads would stand after the chosen command. */
+  private readonly ghosts = new Map<SquadId, Token>();
+  private ghostLayer: Phaser.GameObjects.Container | null = null;
+  private lines: Graphics | null = null;
+  /** Milliseconds since the start, for whoever waits. */
+  private clock = 0;
   private flying: Graphics | null = null;
   private labels = NO_LABELS;
   private labelTexts: Phaser.GameObjects.Text[] = [];
@@ -68,6 +76,9 @@ export class BattleScene extends HexScene {
   override create(): void {
     super.create();
     this.layer = this.add.container();
+    this.numbers = this.add.container();
+    this.lines = this.add.graphics();
+    this.ghostLayer = this.add.container();
     this.forecast = this.add.container();
     this.flying = this.add.graphics();
     this.drawSquads();
@@ -76,6 +87,8 @@ export class BattleScene extends HexScene {
   override update(time: number, delta: number): void {
     super.update(time, delta);
     this.options.onTick(delta);
+    this.clock += delta;
+    this.drawFigures(delta);
   }
 
   /** May come before Phaser has started: `create` then draws the latest picture. */
@@ -150,30 +163,71 @@ export class BattleScene extends HexScene {
   }
 
   private drawTokens(): void {
-    const { layer, painter } = this;
-    if (!layer) return;
+    const { layer, numbers, painter } = this;
+    if (!layer || !numbers) return;
     const { battle, motion } = this.picture;
     for (const squad of battle.squads) {
       const moving = motion?.squads.get(squad.id);
-      const active = squad.id === battle.active && !battle.winner;
       let token = this.tokens.get(squad.id);
-      // New letters are expensive and motion comes 60 times a second: only what looks different is drawn anew
-      if (!token || token.squad !== squad || token.active !== active) {
-        token?.container.destroy();
-        token = { squad, active, container: painter.token(battle, squad) };
-        layer.add(token.container);
+      if (!token) {
+        token = new Token(painter);
+        layer.add(token.body);
+        numbers.add(token.numbers);
         this.tokens.set(squad.id, token);
       }
-      const { x, y } = moving ? this.pointOf(moving.at) : this.centreOf(squad.hex);
+      token.update(battle, squad);
       // A squad that was just routed stays until it has faded
-      const visible = squad.health > 0 || moving !== undefined;
-      token.container
-        .setPosition(x, y)
-        .setAlpha(moving?.alpha ?? 1)
-        .setVisible(visible);
+      if (squad.health > 0 || moving) token.place(this.pointOf(this.spotNow(squad)), moving?.alpha ?? 1);
+      else token.hide();
     }
+    this.drawFigures(0);
     // Whoever stands further to the front covers those behind
     layer.sort("y");
+    numbers.sort("y");
+  }
+
+  /** What everyone does and where they look, at this moment. */
+  private drawFigures(passed: number): void {
+    const { battle, motion } = this.picture;
+    const still = this.still();
+    battle.squads.forEach((squad, index) => {
+      const token = this.tokens.get(squad.id);
+      if (!token?.body.visible) return;
+      const act = motion?.acts.get(squad.id);
+      const goal = act?.towards
+        ? headingTo(this.spotNow(squad), act.towards)
+        : this.headingFrom(this.spotNow(squad), squad, token.heading);
+      // Nobody left to look at: stays as it is
+      if (goal !== null) {
+        token.heading = still || token.heading === null ? goal : turnTowards(token.heading, goal, passed);
+      }
+      token.pose(battle, act ?? this.waiting(squad, index, still), this.angle, !act, passed);
+    });
+  }
+
+  private waiting(squad: Squad, index: number, still: boolean): Moment {
+    const { winner } = this.picture.battle;
+    const clip = winner ? (winner === squad.side ? "win" : "lose") : "idle";
+    if (still) return { clip, time: 0 };
+    const figure = this.painter.lookOf(squad)?.figure;
+    const duration = (figure && clipOf(figure, clip)?.duration) ?? 2000;
+    // Not all in step
+    return { clip, time: this.clock / duration + index * 0.37 };
+  }
+
+  private headingFrom(spot: Spot, squad: Squad, heading: number | null): number | null {
+    const enemies = this.picture.battle.squads.filter(
+      ({ side, health }) => side !== squad.side && health > 0,
+    );
+    return headingToNearest(
+      spot,
+      enemies.map((enemy) => this.spotNow(enemy)),
+      heading,
+    );
+  }
+
+  private spotNow({ id, hex }: Squad): Spot {
+    return this.picture.motion?.squads.get(id)?.at ?? spotOf(hex, this.heightOf(hex));
   }
 
   private drawMotion(): void {
@@ -183,7 +237,7 @@ export class BattleScene extends HexScene {
     const { shot = null, labels = NO_LABELS, rise = 0 } = this.picture.motion ?? {};
     flying.clear();
     if (shot) {
-      const { x, y } = this.pointOf(shot);
+      const { x, y } = lifted(this.pointOf(shot));
       flying.fillStyle(toNumber(surface), 1).fillCircle(x, y, 8);
       flying.fillStyle(toNumber(accent), 1).fillCircle(x, y, 5);
     }
@@ -198,29 +252,37 @@ export class BattleScene extends HexScene {
       const hex = labels[index]?.hex;
       if (!hex) return;
       const { x, y } = lifted(this.centreOf(hex));
-      label.setPosition(x, y - RADIUS - 9 - 12 * rise);
+      label.setPosition(x, y - LABEL - 12 * rise);
     });
   }
 
   private drawForecast(): void {
-    const layer = this.forecast;
-    if (!layer) return;
+    const { forecast: layer, ghostLayer, lines } = this;
+    if (!layer || !ghostLayer || !lines) return;
     layer.removeAll(true);
+    lines.clear();
+    for (const ghost of this.ghosts.values()) ghost.hide();
     const { battle, preview } = this.picture;
     if (!preview) return;
     const { surface, accent, text } = this.theme.colours;
     const squadOf = (id: SquadId) => battle.squads.find((squad) => squad.id === id);
-    const graphics = this.add.graphics();
-    layer.add(graphics);
     for (const { squad: id, hexes } of preview.paths) {
       const line = vectors(hexes.map((hex) => this.centreOf(hex)));
-      graphics.lineStyle(6, toNumber(surface), 1).strokePoints(line);
-      graphics.lineStyle(3, toNumber(accent), 1).strokePoints(line);
+      lines.lineStyle(6, toNumber(surface), 1).strokePoints(line);
+      lines.lineStyle(3, toNumber(accent), 1).strokePoints(line);
       const squad = squadOf(id);
       const goal = hexes.at(-1);
       if (squad && goal && !sameHex(goal, squad.hex)) {
-        const { x, y } = this.centreOf(goal);
-        layer.add(this.painter.token(battle, squad).setPosition(x, y).setAlpha(0.75));
+        let ghost = this.ghosts.get(id);
+        if (!ghost) {
+          ghost = new Token(this.painter);
+          ghostLayer.add([ghost.body, ghost.numbers]);
+          this.ghosts.set(id, ghost);
+        }
+        ghost.update(battle, squad);
+        ghost.heading = this.headingFrom(spotOf(goal, this.heightOf(goal)), squad, null);
+        ghost.pose(battle, { clip: "idle", time: 0 }, this.angle);
+        ghost.place(this.centreOf(goal), 0.75);
       }
     }
     // On top of the tokens
@@ -235,12 +297,7 @@ export class BattleScene extends HexScene {
       loss.fillRect(left + Math.min(from, to), top, Math.abs(to - from), BAR.height);
       const { x, y } = lifted(this.centreOf(squad.hex));
       const change = after < before ? `−${before - after}` : `+${after - before}`;
-      const label = this.painter.label(
-        { x, y: y - RADIUS - 9 },
-        after === 0 ? `${change} ✕` : change,
-        19,
-        text,
-      );
+      const label = this.painter.label({ x, y: y - LABEL }, after === 0 ? `${change} ✕` : change, 19, text);
       layer.add(label.setStroke(surface, 5));
     }
   }

@@ -1,7 +1,7 @@
 // Boards and units: test/fixtures/battle.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reachOf, strikeRange } from "../../../src/core/battle/reach.ts";
+import { reachOf, strikePower, strikeRange } from "../../../src/core/battle/reach.ts";
 import type { BattleState, Squad } from "../../../src/core/battle/state.ts";
 import { fromOffset, hexKey } from "../../../src/core/hex.ts";
 import { at, battleOf, rules } from "../../fixtures/battle.ts";
@@ -36,6 +36,9 @@ test("a squad that has moved this turn strikes only from where it stands", () =>
 test("a blast counts with its radius, but not while it is still reloading", () => {
   assert.equal(strikeRange(rules, "launcher"), 5);
   assert.equal(strikeRange(rules, "welder"), 1);
+  // Its blast is stronger than its attack
+  assert.equal(strikePower(rules, "launcher"), 8);
+  assert.equal(strikePower(rules, "welder"), 9);
   const still = { active: "d1", moved: true };
   assert.ok(reach("launcher", {}, still).strikes(0, 4));
   assert.ok(!reach("launcher", { reload: [1] }, still).strikes(0, 4));

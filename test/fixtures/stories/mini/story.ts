@@ -1,6 +1,7 @@
 // The second story from the start (ARCHITECTURE §7.4): small, dry and different, so that nothing in the engine
 // silently relies on the first one. In one file, because it stays this small.
 import type { StoryPack } from "../../../../src/story/types.ts";
+import { figures } from "./look/figures.ts";
 import { theme } from "./look/theme.ts";
 
 export default {
@@ -171,5 +172,5 @@ export default {
       "battle.drill": "Übung",
     },
   },
-  look: { theme, assets: { "faction.amber": "amber.svg" } },
+  look: { theme, figures, assets: { "faction.amber": "amber.svg" } },
 } satisfies StoryPack;

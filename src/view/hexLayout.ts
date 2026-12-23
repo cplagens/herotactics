@@ -18,7 +18,7 @@ export type Box = {
 export const HEX_SIZE = 32;
 const HALF_WIDTH = (HEX_SIZE * Math.sqrt(3)) / 2;
 /** How much of its depth the ground keeps. Flatter looks better, but leaves less room for fingers and squads. */
-const TILT = 0.7;
+export const TILT = 0.7;
 /** How far one level of height lifts a hex. */
 export const LEVEL = 11;
 /** Thickness of the ground at height 0, visible at the front edge of the map. */

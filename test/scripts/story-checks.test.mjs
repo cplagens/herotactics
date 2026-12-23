@@ -35,6 +35,18 @@ const broken = {
     (p) => Object.assign(p.battles[0].attacker.squads[0], { column: 1, row: 1 }),
     /battle\.drill: Squad a1 cannot stand on/,
   ],
+  "figure of nothing": [
+    (p) => (p.look.figures["unit.ghost"] = p.look.figures["unit.welder"]),
+    /figures\.unit\.ghost: belongs to nothing/,
+  ],
+  "figure with a loose part": [
+    (p) => (p.look.figures["unit.welder"].parts[0].bone = "wing"),
+    /figures\.unit\.welder: unknown bone "wing"/,
+  ],
+  "bone in a circle": [
+    (p) => (p.look.figures["unit.welder"].bones.body.parent = "arm"),
+    /figures\.unit\.welder: bone "arm" hangs on itself/,
+  ],
   "folder name": [(p) => (p.id = "other"), /differs from the folder/],
   "double id": [(p) => (p.factions[1].id = "deck"), /"deck" is used twice/],
   "no money": [(p) => (p.resources[0].role = "rare"), /no resource with the role "money"/],

@@ -24,6 +24,7 @@
     "size": "node scripts/build/check-size.mjs",
     "icons": "node scripts/build/icons.mjs",
     "offline": "node scripts/build/check-offline.mjs",
+    "figures": "node scripts/agent/figures.mjs",
     "shot": "node scripts/build/shot.mjs",
     "battle": "node scripts/agent/battle-text.mjs",
     "sim": "node scripts/agent/sim.mjs",

@@ -121,6 +121,8 @@ Difficulty levels: *Flaute*, *Brise*, *Sturm*, *Orkan*.
 - **Style: an old nautical chart come to life.** Ink lines, contour lines, paper tone, one signal colour per faction;
   squads as clear silhouettes on tokens. It fits the theme, is drawn as SVG, stays legible on a phone and
   can be made without a big art team.
+- Units are figures like painted miniatures on a stand: `stories/great-ebb/look/figures/`. League: people with hats, tools and iron.
+  Deepfolk: fish, turtle, eels, mermaids, jellyfish. Tier 2 is recognizable as the same line, with more on it.
 - Colour is never the only signal: every faction also has a crest and a token shape.
 - Short, dry humour in event texts; the world itself is taken seriously.
 - Sound: wind, creaking wood, distant surf; music sparse.

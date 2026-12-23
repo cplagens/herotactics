@@ -43,10 +43,10 @@ export abstract class HexScene extends Phaser.Scene {
   protected readonly theme: Theme;
   protected readonly pixelRatio: number;
   private fields: FieldMap;
-  private readonly still: () => boolean;
+  protected readonly still: () => boolean;
   private bounds: Box;
   /** How the map is turned now, and where it is turning to. */
-  private angle = 0;
+  protected angle = 0;
   private goal = 0;
   private viewport: Viewport = { x: 0, y: 0, zoom: 1 };
   private ground: Phaser.GameObjects.Graphics | null = null;
@@ -160,7 +160,7 @@ export abstract class HexScene extends Phaser.Scene {
     return hexCorners(hex, this.heightOf(hex), scale, this.angle);
   }
 
-  private heightOf(hex: Hex): number {
+  protected heightOf(hex: Hex): number {
     return this.fields.get(hexKey(hex))?.height ?? 0;
   }
 

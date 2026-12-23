@@ -15,6 +15,7 @@ export type MapViewOptions = {
 };
 
 export type BattleViewOptions = Omit<BattleSceneOptions, "pixelRatio"> & { readonly parent: HTMLElement };
+export { portraitOf } from "./figures/draw.ts";
 export type { BattlePicture };
 export type MapView = {
   /** Turns by steps of 60°, clockwise if positive. */

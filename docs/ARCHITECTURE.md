@@ -272,6 +272,10 @@ something else.
 animated figure. `theme.ts` sets the CSS variables, which Phaser uses too, plus font, terrain drawing, effects
 per ability, music and title screen. A missing image is replaced by a neutral token.
 
+Figures (`look.figures`, types in `src/story/figure.ts`) are data too: simple solids on joints, plus clips such as `idle`, `move`,
+`strike`, `fall` and `win`. `src/view/figures/` turns them into a picture for any direction. The engine decides the rest: squads look
+at the nearest enemy, or at their target while they strike; more health makes a bigger figure, more damage a bigger weapon.
+
 This lets one story look like an ink-drawn nautical chart and another like a neon space station. Fixed: the arrangement of the controls and the
 minimum requirements for legibility (§11).
 
@@ -412,6 +416,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D19 | Repository and game live in the GitHub organization `herotactics` | Own web address, so storage is no longer shared with the maintainer's other projects (§9) |
 | D20 | The repository is named `herotactics.github.io` | Only then is the game at the root of the address, without a subfolder (§9) |
 | D21 | Map and board are seen at an angle and can be turned, with height as raised columns; hexes, rules and the text board stay as they are. Squads and marks are never hidden by high ground | Height can be seen at a glance; what matters for a decision stays visible |
+| D22 | Figures are solids on joints, computed and drawn on a canvas in the browser; no sprite sheets, no 3D library | Correct from every side, also while the map turns; a few KB per unit; without a graphic artist (§7.3) |
 
 ## 16. Open questions for the maintainer
 
