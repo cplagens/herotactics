@@ -17,6 +17,10 @@ export const de = {
   "terrain.trench": "Graben",
   "faction.league": "Hafenbund",
   "faction.deepfolk": "Tiefenvolk",
+  "faction.league.intro":
+    "Leute aus den gestrandeten Häfen: zähe Trupps, die jeden Boden halten. Beginnt im trockenen Westen.",
+  "faction.deepfolk.intro":
+    "Sie lebten im Meer und wollen es zurück: schnell im Wasser, langsam auf trockenem Grund. Beginnt im Flachwasser des Ostens.",
   "unit.league.dockhand": "Hafenarbeiter",
   "unit.league.pikeman": "Pikeniere",
   "unit.league.harpooner": "Harpuniere",
@@ -47,6 +51,11 @@ export const de = {
   "map.ridge": "Der Höhenrücken",
   "map.ledge": "Der Sims",
   "map.narrows": "Die Enge",
+  "world.three-fords": "Die drei Furten",
+  "outpost.market": "Marktplatz",
+  "outpost.wreck": "Wrack",
+  "outpost.spring": "Quelle",
+  "outpost.pearlbank": "Perlenbank",
   "battle.ford": "Kampf um die Furt",
   "battle.pincers": "In die Zange",
   "battle.pincers.lesson":

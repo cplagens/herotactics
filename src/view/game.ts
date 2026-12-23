@@ -1,10 +1,12 @@
 // Starts Phaser inside an HTML element. The only file that main.ts needs from this layer.
 import Phaser from "phaser";
+import type { Hex } from "../core/hex.ts";
 import { type Field, readMap } from "../core/map.ts";
 import type { MapDef, Theme } from "../story/types.ts";
 import { type BattlePicture, BattleScene, type BattleSceneOptions } from "./BattleScene.ts";
 import type { HexScene } from "./HexScene.ts";
 import { MapScene } from "./MapScene.ts";
+import { type Piece, type WorldPicture, WorldScene, type WorldSceneOptions } from "./WorldScene.ts";
 
 export type MapViewOptions = {
   /** Needs a size from CSS; the map follows it. */
@@ -16,13 +18,24 @@ export type MapViewOptions = {
 
 export type BattleViewOptions = Omit<BattleSceneOptions, "pixelRatio"> & { readonly parent: HTMLElement };
 export { portraitOf } from "./figures/draw.ts";
-export type { BattlePicture };
+export type { BattlePicture, Piece, WorldPicture };
 export type MapView = {
   /** Turns by steps of 60°, clockwise if positive. */
   readonly turn: (steps: number) => void;
   readonly close: () => void;
 };
 export type BattleView = MapView & { readonly show: (picture: BattlePicture) => void };
+
+export type WorldViewOptions = Omit<WorldSceneOptions, "pixelRatio"> & { readonly parent: HTMLElement };
+export type WorldView = MapView & {
+  readonly show: (picture: WorldPicture) => void;
+  /** Resolves once the piece has arrived. */
+  readonly walk: (id: string, path: readonly Hex[], speed: number) => Promise<void>;
+  /** Ends a walk at once. */
+  readonly hurry: () => void;
+  /** Moves the map to a hex, unless it is well in sight. */
+  readonly focus: (hex: Hex) => void;
+};
 
 /** Phones report up to 4. More than 2 costs a lot of pixels that nobody sees. */
 const MAX_PIXEL_RATIO = 2;
@@ -45,6 +58,23 @@ export function showBattle({ parent, ...options }: BattleViewOptions): BattleVie
     return scene;
   });
   return { show: (picture) => scene?.present(picture), turn: (steps) => scene?.turn(steps), close };
+}
+
+/** Shows the world map. */
+export function showWorld({ parent, ...options }: WorldViewOptions): WorldView {
+  let scene: WorldScene | null = null;
+  const close = startGame(parent, options.theme, (pixelRatio) => {
+    scene = new WorldScene({ ...options, pixelRatio });
+    return scene;
+  });
+  return {
+    show: (picture) => scene?.present(picture),
+    walk: (id, path, speed) => scene?.walkAlong(id, path, speed) ?? Promise.resolve(),
+    hurry: () => scene?.hurry(),
+    focus: (hex) => scene?.focus(hex),
+    turn: (steps) => scene?.turn(steps),
+    close,
+  };
 }
 
 function startGame(

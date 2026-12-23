@@ -1,0 +1,84 @@
+// Frame around the world map: the day above, what is chosen and the buttons beside it. Everything can be done with
+// these buttons alone, so keyboard and screen reader do not need the map.
+import type { WorldState } from "../../core/world/state.ts";
+import { storyText, t } from "../../i18n/i18n.ts";
+import type { StoryPack } from "../../story/types.ts";
+import { button, enable } from "../button.ts";
+import { el } from "../el.ts";
+import { storyHash } from "../route.ts";
+import { type Turn, turnButtons } from "../turnButtons.ts";
+import { type UnitPicture, type WorldInfo, worldInfo } from "./worldInfo.ts";
+
+export type WorldHandlers = {
+  readonly onGo: () => void;
+  /** Goes through the places worth a visit. */
+  readonly onNext: () => void;
+  readonly onUndo: () => void;
+  readonly onEndDay: () => void;
+  readonly onTurn: (by: Turn) => void;
+};
+
+export type WorldShown = {
+  readonly world: WorldState;
+  readonly info: WorldInfo;
+  readonly can: { readonly go: boolean; readonly undo: boolean; readonly act: boolean };
+};
+
+export type WorldScreen = {
+  readonly element: HTMLElement;
+  readonly mapArea: HTMLElement;
+  readonly show: (shown: WorldShown) => void;
+  readonly tell: (text: string) => void;
+};
+
+const MAX_LOG = 30;
+
+export function worldScreen(
+  story: StoryPack,
+  id: string,
+  picture: UnitPicture,
+  handlers: WorldHandlers,
+): WorldScreen {
+  const mapArea = el("div", { class: "board-area", attrs: { role: "img", "aria-label": t("world.map") } });
+  const day = el("strong", { class: "world-day" });
+  const info = el("div", { class: "battle-info", attrs: { "aria-live": "polite" } });
+  const log = el("ol", { class: "battle-log muted", attrs: { role: "log", "aria-label": t("battle.log") } });
+  const go = button(t("world.go"), handlers.onGo, "primary");
+  const next = button(t("battle.next"), handlers.onNext);
+  const undo = button(t("battle.undo"), handlers.onUndo);
+  const endDay = button(t("world.endDay"), handlers.onEndDay);
+  const element = el(
+    "div",
+    { class: "battle-screen" },
+    el(
+      "header",
+      { class: "battle-header" },
+      el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("world.leave")),
+      el("h1", { class: "visually-hidden" }, storyText(story.texts, `world.${id}`)),
+      day,
+    ),
+    el("div", { class: "board-frame" }, mapArea, turnButtons(handlers.onTurn)),
+    el(
+      "section",
+      { class: "battle-side" },
+      el("div", { class: "battle-text", attrs: { tabindex: 0 } }, info, log),
+      el("div", { class: "battle-buttons" }, go, next, undo, endDay),
+    ),
+  );
+  return {
+    element,
+    mapArea,
+    show({ world, info: shown, can }) {
+      day.textContent = t("world.day", { day: world.day });
+      info.replaceChildren(...worldInfo(story, world, shown, picture));
+      enable(go, can.go);
+      enable(next, can.act);
+      enable(undo, can.undo);
+      enable(endDay, can.act);
+    },
+    tell(text) {
+      log.prepend(el("li", {}, text));
+      while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
+    },
+  };
+}

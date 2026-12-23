@@ -30,7 +30,10 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
  */
 export function revealsNothing(events: readonly GameEvent[]): boolean {
   return events.every(
-    (event) => event.type === "squadMoved" || (event.type === "heroMoved" && !event.revealed),
+    (event) =>
+      event.type === "squadMoved" ||
+      event.type === "outpostTaken" ||
+      (event.type === "heroMoved" && !event.revealed),
   );
 }
 

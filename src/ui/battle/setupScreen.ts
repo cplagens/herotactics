@@ -2,6 +2,7 @@
 import { DIFFICULTIES, type Difficulty } from "../../core/state.ts";
 import { language, storyText, t } from "../../i18n/i18n.ts";
 import type { BattleDef, StoryPack } from "../../story/types.ts";
+import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { backLink, lessonOf } from "../practiceScreen.ts";
 
@@ -28,25 +29,11 @@ export function setupScreen(
   const { id, attacker, defender } = def;
   let opponent = chosen;
   const faction = (side: BattleDef["attacker"]) => storyText(story.texts, `faction.${side.faction}`);
-  const choice = (value: Opponent) =>
-    el(
-      "label",
-      { class: "opponent" },
-      el("input", {
-        attrs: { type: "radio", name: "opponent", value, checked: value === chosen },
-        on: {
-          change: () => {
-            opponent = value;
-          },
-        },
-      }),
-      el(
-        "span",
-        {},
-        el("strong", {}, opponentName(story, value)),
-        el("span", { class: "muted" }, t(`opponentInfo.${value}`)),
-      ),
-    );
+  const cards = OPPONENTS.map((value) => ({
+    value,
+    title: opponentName(story, value),
+    text: t(`opponentInfo.${value}`),
+  }));
   return el(
     "form",
     {
@@ -67,6 +54,8 @@ export function setupScreen(
     ),
     ...(def.practice ? [el("p", { class: "lesson" }, lessonOf(story, def))] : []),
     el("p", {}, t("setup.sides", { own: faction(attacker), other: faction(defender) })),
-    el("fieldset", { class: "opponents" }, el("legend", {}, t("setup.opponent")), ...OPPONENTS.map(choice)),
+    choiceCards("opponent", t("setup.opponent"), cards, chosen, (value) => {
+      opponent = value;
+    }),
   );
 }

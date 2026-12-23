@@ -39,7 +39,7 @@ export class FigureImage {
   show(view: FigureView, calm: boolean, passed: number): void {
     const { drawn } = this;
     this.age += passed;
-    const turned = drawn?.heading !== view.heading;
+    const turned = drawn?.heading !== view.heading || drawn.inks.faction !== view.inks.faction;
     if (drawn && !turned) {
       const { clip, time } = drawn.moment;
       if (clip === view.moment.clip && (time === view.moment.time || (calm && this.age < CALM))) return;

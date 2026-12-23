@@ -5,16 +5,18 @@ import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n
 import { type Offline, startOffline } from "./platform/offline.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
-import type { BattleDef, StoryIndexEntry, StoryPack } from "./story/types.ts";
+import type { BattleDef, StoryIndexEntry, StoryPack, WorldDef } from "./story/types.ts";
 import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScreen.ts";
 import { setVars } from "./ui/el.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
 import { practiceScreen } from "./ui/practiceScreen.ts";
-import { battleFrom, isPractice, storyFrom } from "./ui/route.ts";
+import { battleFrom, isPractice, storyFrom, worldFrom } from "./ui/route.ts";
 import { themeVars } from "./ui/theme.ts";
 import { type TitleScreen, titleScreen } from "./ui/titleScreen.ts";
+import { levelFrom, type WorldChoice, worldSetup } from "./ui/world/worldSetup.ts";
 import { showMap } from "./view/game.ts";
+import { openWorld } from "./world.ts";
 
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("index.html has no #app element");
@@ -83,6 +85,9 @@ function showPractice(story: StoryPack): void {
   setVars(app, themeVars(story.look.theme));
 }
 
+const worldTitle = (story: StoryPack, { id }: WorldDef) =>
+  `${storyText(story.texts, `world.${id}`)} – Herotactics`;
+
 const battleTitle = (story: StoryPack, def: BattleDef) =>
   `${storyText(story.texts, `battle.${def.id}`)} – Herotactics`;
 
@@ -100,14 +105,33 @@ function showSetup(story: StoryPack, def: BattleDef): void {
 function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent): void {
   const battle = openBattle(story, def, opponent, {
     onAgain: () => showBattle(story, def, opponent),
-    onError: (error) => {
-      console.error(error);
-      show(errorScreen(() => void openAddress()));
-    },
+    onError: failed,
   });
   show(battle.element, battleTitle(story, def));
   setVars(app, themeVars(story.look.theme));
   leaveScreen = battle.start();
+}
+
+function showWorldSetup(story: StoryPack, def: WorldDef): void {
+  const screen = worldSetup(story, def, levelFrom(readSetting("opponent")), (choice) => {
+    writeSetting("opponent", choice.level);
+    showWorld(story, def, choice);
+  });
+  show(screen, worldTitle(story, def));
+  setVars(app, themeVars(story.look.theme));
+}
+
+function showWorld(story: StoryPack, def: WorldDef, choice: WorldChoice): void {
+  const world = openWorld(story, def.id, choice, failed);
+  show(world.element, worldTitle(story, def));
+  setVars(app, themeVars(story.look.theme));
+  leaveScreen = world.start();
+}
+
+/** A game cannot go on: nothing is left but to start again. */
+function failed(error: unknown): void {
+  console.error(error);
+  show(errorScreen(() => void openAddress()));
 }
 
 async function openAddress(): Promise<void> {
@@ -125,7 +149,9 @@ async function openAddress(): Promise<void> {
       const story = await loadStory(readStoryFile, entry);
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
+      const world = story.worlds.find(({ id }) => id === worldFrom(location.hash));
       if (battle) showSetup(story, battle);
+      else if (world) showWorldSetup(story, world);
       else if (isPractice(location.hash)) showPractice(story);
       else showStory(story);
     } else {

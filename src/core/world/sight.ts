@@ -3,16 +3,23 @@ import { distance, type HexKey, hexKey } from "../hex.ts";
 import type { FieldMap } from "../map.ts";
 import { heroDefOf, type Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
+import { REGION } from "./regions.ts";
 import { fieldAt, type WorldState, worldFields } from "./state.ts";
+
+const CITY_SIGHT = 4;
 
 /** Hexes in sight right now. Whoever stands higher sees further, by one hex for each level. */
 export function inSight(rules: Rules, world: WorldState, faction: FactionId): Set<HexKey> {
-  const eyes = world.heroes
-    .filter((hero) => hero.faction === faction)
-    .map(({ hex, unit }) => ({
-      hex,
-      far: heroDefOf(rules, unit).sight + (fieldAt(rules, world, hex)?.height ?? 0),
-    }));
+  const eyes = [
+    ...world.heroes
+      .filter((hero) => hero.faction === faction)
+      .map(({ hex, unit }) => ({
+        hex,
+        far: heroDefOf(rules, unit).sight + (fieldAt(rules, world, hex)?.height ?? 0),
+      })),
+    ...world.cities.filter((city) => city.faction === faction).map(({ hex }) => ({ hex, far: CITY_SIGHT })),
+    ...world.outposts.filter(({ owner }) => owner === faction).map(({ hex }) => ({ hex, far: REGION })),
+  ];
   const seen = new Set<HexKey>();
   for (const [key, field] of worldFields(rules, world)) {
     if (eyes.some(({ hex, far }) => distance(hex, field.hex) <= far)) seen.add(key);

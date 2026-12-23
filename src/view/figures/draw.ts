@@ -33,6 +33,8 @@ export type FigureView = {
   /** Where it looks on the screen: 0 = right, clockwise. */
   readonly heading: number;
   readonly round: boolean;
+  /** Buildings have none. Missing = there is one. */
+  readonly stand?: boolean;
   readonly build: Build;
   readonly inks: Inks;
 };
@@ -41,8 +43,7 @@ export type FigureView = {
 export function drawFigure(
   context: CanvasRenderingContext2D,
   scale: number,
-  { figure, moment, heading, round, build, inks }: FigureView,
-  stand = true,
+  { figure, moment, heading, round, stand = true, build, inks }: FigureView,
 ): void {
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);

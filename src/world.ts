@@ -1,0 +1,196 @@
+// A game on the world map on the screen: connects session, map and panel, and keeps what the player has chosen but
+// not done yet. Belongs to the entry point, like battle.ts.
+import { unitLooks, unitPictures } from "./battleLooks.ts";
+import { type Command, isWorldEvent } from "./core/commands.ts";
+import { type Hex, sameHex } from "./core/hex.ts";
+import { worldGame } from "./core/world/fromStory.ts";
+import { heroPath } from "./core/world/move.ts";
+import type { Hero, WorldState } from "./core/world/state.ts";
+import { readSetting } from "./platform/settings.ts";
+import { localSession } from "./session/local.ts";
+import type { SessionUpdate } from "./session/session.ts";
+import { workerAi } from "./session/workerAi.ts";
+import type { StoryPack } from "./story/types.ts";
+import { unitLetters } from "./ui/battle/names.ts";
+import { worldEventText } from "./ui/world/worldEventText.ts";
+import type { WorldInfo } from "./ui/world/worldInfo.ts";
+import { worldScreen } from "./ui/world/worldScreen.ts";
+import type { WorldChoice } from "./ui/world/worldSetup.ts";
+import { showWorld, type WorldPicture, type WorldView } from "./view/game.ts";
+import { groundOf, reachToday, wayOf } from "./worldPicture.ts";
+
+export type OpenWorld = {
+  readonly element: HTMLElement;
+  /** Call once the element is in the page. Returns the function that ends the game. */
+  readonly start: () => () => void;
+};
+
+export function openWorld(
+  story: StoryPack,
+  id: string,
+  { faction, level }: WorldChoice,
+  onError: (error: unknown) => void,
+): OpenWorld {
+  const ai = workerAi(story);
+  const session = localSession({
+    rules: story,
+    state: worldGame(story, id, {
+      controllers: { [faction]: "human" },
+      difficulty: level,
+      seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
+    }),
+    ai: ai.choose,
+    onError,
+  });
+  const looks = unitLooks(story, unitLetters(story));
+  let map: WorldView | null = null;
+
+  // What the player sees. The session can be ahead of it while a hero walks.
+  let shown = session.view();
+  let ground = groundOf(story, looks, worldNow(), faction, null);
+  /** The hex asked about. Stays when the day ends on the way there. */
+  let chosen: Hex | null = null;
+  const waiting: SessionUpdate[] = [];
+  let playing = false;
+
+  function worldNow(): WorldState {
+    const { world } = shown.state;
+    if (!world) throw new Error("The session has no world");
+    return world;
+  }
+  const heroNow = (): Hero | null => worldNow().heroes.find((hero) => hero.faction === faction) ?? null;
+
+  /** What the choice means: one answer for the map and the panel. */
+  const read = (): { info: WorldInfo; picture: WorldPicture; go: Command | null } => {
+    const world = worldNow();
+    const hero = heroNow();
+    const mine = shown.active === shown.viewer;
+    const calm = { ...ground, active: hero?.id ?? null, reach: [], chosen: null, way: null };
+    if (playing)
+      return { info: hero ? { kind: "hero", hero } : { kind: "waiting" }, picture: calm, go: null };
+    if (!hero || !mine) return { info: { kind: "waiting" }, picture: calm, go: null };
+    const picture = { ...calm, reach: reachToday(story, world, hero) };
+    if (!chosen || sameHex(chosen, hero.hex)) return { info: { kind: "hero", hero }, picture, go: null };
+    const path = heroPath(story, world, hero, chosen);
+    if (!path) {
+      const info: WorldInfo = { kind: "hex", hex: chosen, days: null, refusal: "noWay" };
+      return { info, picture: { ...picture, chosen }, go: null };
+    }
+    const { way, days } = wayOf(story, world, hero, path.hexes);
+    const tired = (way?.today ?? 0) < 2;
+    return {
+      info: { kind: "hex", hex: chosen, days, refusal: tired ? "noMoves" : null },
+      picture: { ...picture, chosen, way },
+      go: tired ? null : { type: "moveHero", hero: hero.id, path: path.hexes },
+    };
+  };
+
+  const draw = () => {
+    const { info, picture, go } = read();
+    const act = !playing && shown.active === shown.viewer;
+    screen.show({ world: worldNow(), info, can: { go: go !== null, undo: act && shown.canUndo, act } });
+    map?.show(picture);
+  };
+
+  const send = (command: Command) => void session.send(command).catch(onError);
+
+  /** One update after another: a hero first walks, then the map shows what they have found. */
+  const play = async () => {
+    if (playing) return;
+    playing = true;
+    for (let update = waiting.shift(); update; update = waiting.shift()) {
+      const speed = Number(readSetting("speed") ?? "1");
+      draw();
+      for (const event of update.events) {
+        if (!isWorldEvent(event)) continue;
+        if (event.type === "heroMoved") await map?.walk(event.hero, event.path, speed);
+        const text = worldEventText(story, event);
+        if (text) screen.tell(text);
+      }
+      shown = update.view;
+      ground = groundOf(story, looks, worldNow(), faction, ground);
+      const hero = heroNow();
+      if (hero && chosen && sameHex(hero.hex, chosen)) chosen = null;
+      if (hero && update.events.length > 0) map?.focus(hero.hex);
+    }
+    playing = false;
+    draw();
+  };
+
+  /** While a hero walks, any input only lets them arrive. */
+  const hurried = () => {
+    if (playing) map?.hurry();
+    return playing;
+  };
+
+  const pick = (hex: Hex | null) => {
+    if (hurried()) return;
+    const { go } = read();
+    if (hex && chosen && sameHex(hex, chosen) && go) return send(go);
+    chosen = hex;
+    draw();
+  };
+
+  /** Places the hero can go to that are not theirs yet, the nearest first. */
+  const goals = (): Hex[] => {
+    const [world, hero] = [worldNow(), heroNow()];
+    if (!hero) return [];
+    return world.outposts
+      .filter(({ owner }) => owner !== faction)
+      .flatMap(({ hex }) => {
+        const path = heroPath(story, world, hero, hex);
+        return path ? [{ hex, cost: path.cost }] : [];
+      })
+      .sort((a, b) => a.cost - b.cost)
+      .map(({ hex }) => hex);
+  };
+
+  const screen = worldScreen(story, id, unitPictures(story, looks), {
+    onGo() {
+      if (hurried()) return;
+      const { go } = read();
+      if (go) send(go);
+    },
+    onNext() {
+      if (hurried()) return;
+      const places = goals();
+      const at = places.findIndex((hex) => chosen && sameHex(hex, chosen));
+      chosen = places[(at + 1) % places.length] ?? null;
+      if (chosen) map?.focus(chosen);
+      draw();
+    },
+    onUndo() {
+      if (hurried() || !shown.canUndo) return;
+      chosen = null;
+      session.undo().catch(onError);
+    },
+    onEndDay() {
+      if (!hurried() && shown.active === shown.viewer) send({ type: "endDay" });
+    },
+    onTurn: (by) => map?.turn(by),
+  });
+
+  return {
+    element: screen.element,
+    start() {
+      session.subscribe((update) => {
+        waiting.push(update);
+        play().catch(onError);
+      });
+      map = showWorld({
+        parent: screen.mapArea,
+        theme: story.look.theme,
+        picture: read().picture,
+        start: heroNow()?.hex ?? { q: 0, r: 0 },
+        onTap: pick,
+      });
+      draw();
+      session.start();
+      return () => {
+        session.close();
+        ai.close();
+        map?.close();
+      };
+    },
+  };
+}

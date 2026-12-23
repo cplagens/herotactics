@@ -234,7 +234,7 @@ export function openBattle(
     onError,
   });
 
-  const screen = battleScreen(story, def, letters, portraits(story, def, looks), speed, {
+  const screen = battleScreen(story, def, letters, portraits(story, battleNow().sides, looks), speed, {
     onAction(action) {
       if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
     },

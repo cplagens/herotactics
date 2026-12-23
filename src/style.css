@@ -538,6 +538,32 @@ select {
   list-style: none;
 }
 
+/* World map: the same frame as a battle */
+.world-day {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.army {
+  margin: 4px 0;
+}
+
+.army li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.army canvas {
+  width: 34px;
+  height: 34px;
+}
+
+.army-name {
+  flex: 1;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

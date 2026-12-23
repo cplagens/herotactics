@@ -33,6 +33,12 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
     factions: starts.map(({ faction }) => faction),
     turn: first.faction,
     heroes: starts.map((one) => startHero(rules, id, one, newId)),
+    cities: starts.map(({ faction, column, row }) => ({ faction, hex: fromOffset(column, row) })),
+    outposts: def.outposts.map(({ outpost, column, row }) => ({
+      outpost,
+      hex: fromOffset(column, row),
+      owner: null,
+    })),
     explored: {},
   };
   return {

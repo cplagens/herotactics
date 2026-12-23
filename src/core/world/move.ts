@@ -3,11 +3,31 @@
 
 import type { RuleError } from "../commands.ts";
 import { groundCost } from "../ground.ts";
-import { distance, findPath, type Hex, hexKey, type Path, pathTo, reachable, type StepCost } from "../hex.ts";
-import type { Rules } from "../rules.ts";
+import {
+  distance,
+  findPath,
+  type Hex,
+  hexKey,
+  type Path,
+  pathTo,
+  reachable,
+  type StepCost,
+  sameHex,
+} from "../hex.ts";
+import { heroDefOf, type Rules } from "../rules.ts";
+import type { FactionId } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
 import { explore, knownFields, strangersInSight } from "./sight.ts";
-import { changeHero, findHero, type Hero, heroOn, type WorldState, worldFields } from "./state.ts";
+import {
+  changeHero,
+  cityOn,
+  findHero,
+  type Hero,
+  heroOn,
+  outpostOn,
+  type WorldState,
+  worldFields,
+} from "./state.ts";
 
 /** Only over ground the faction knows. Heroes stand in the way of each other. */
 function stepCost(rules: Rules, world: WorldState, hero: Hero): StepCost {
@@ -15,6 +35,8 @@ function stepCost(rules: Rules, world: WorldState, hero: Hero): StepCost {
   return (from, to) => {
     const field = known.get(hexKey(to));
     if (!field || heroOn(world, to)) return null;
+    // Cities of others cannot be entered: there are no sieges yet
+    if ((cityOn(world, to)?.faction ?? hero.faction) !== hero.faction) return null;
     return groundCost(rules, hero.unit, known.get(hexKey(from)), field);
   };
 }
@@ -32,6 +54,26 @@ export function heroPathsToday(rules: Rules, world: WorldState, hero: Hero): Pat
     .flatMap(({ hex }) => pathTo(reached, hex) ?? []);
 }
 
+/** For each hex of a way the day on which the hero gets there: 0 = today. */
+export function daysOnWay(rules: Rules, world: WorldState, hero: Hero, path: readonly Hex[]): number[] {
+  const fields = worldFields(rules, world);
+  const { march } = heroDefOf(rules, hero.unit);
+  let { moves: left } = hero;
+  let day = 0;
+  return path.map((hex, index) => {
+    const from = path[index - 1];
+    const to = fields.get(hexKey(hex));
+    if (!from || !to) return day;
+    const cost = groundCost(rules, hero.unit, fields.get(hexKey(from)), to) ?? 0;
+    if (cost > left) {
+      day++;
+      left = march;
+    }
+    left -= cost;
+    return day;
+  });
+}
+
 export type Walk = { readonly world: WorldState; readonly events: readonly WorldEvent[] };
 
 /** Checks every step: commands may come from another device. */
@@ -44,6 +86,7 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
   let world = before;
   let { moves } = hero;
   const walked = [hero.hex];
+  const taken: WorldEvent[] = [];
   for (const step of path.slice(1)) {
     const from = fields.get(hexKey(walked.at(-1) ?? hero.hex));
     const to = fields.get(hexKey(step));
@@ -51,7 +94,13 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
     if (!to || cost === null || cost > moves || heroOn(world, to.hex)) break;
     moves -= cost;
     walked.push(to.hex);
-    world = explore(rules, changeHero(world, hero.id, { hex: to.hex, moves }), faction);
+    world = changeHero(world, hero.id, { hex: to.hex, moves });
+    const outpost = outpostOn(world, to.hex);
+    if (outpost && outpost.owner !== faction) {
+      world = takeOutpost(world, to.hex, faction);
+      taken.push({ type: "outpostTaken", faction, outpost: outpost.outpost, hex: to.hex });
+    }
+    world = explore(rules, world, faction);
     // Someone new: time to think again
     if (hasNew(strangers, strangersInSight(rules, world, faction))) break;
   }
@@ -59,7 +108,15 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
   const revealed =
     world.explored[faction] !== before.explored[faction] ||
     hasNew(strangers, strangersInSight(rules, world, faction));
-  return { world, events: [{ type: "heroMoved", faction, hero: hero.id, path: walked, moves, revealed }] };
+  return {
+    world,
+    events: [{ type: "heroMoved", faction, hero: hero.id, path: walked, moves, revealed }, ...taken],
+  };
+}
+
+function takeOutpost(world: WorldState, hex: Hex, owner: FactionId): WorldState {
+  const outposts = world.outposts.map((one) => (sameHex(one.hex, hex) ? { ...one, owner } : one));
+  return { ...world, outposts };
 }
 
 function pathRefusal(rules: Rules, world: WorldState, hero: Hero, path: readonly Hex[]): RuleError | null {

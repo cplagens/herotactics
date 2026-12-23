@@ -143,6 +143,7 @@ export default {
       },
     },
   ],
+  outposts: [{ id: "workshop" }, { id: "vault" }],
   worlds: [
     {
       // A wall with one gap in the north and one in the south, and a step that only a slope leads up to
@@ -160,6 +161,10 @@ export default {
         { faction: "amber", column: 1, row: 2, hero: "foreman", squads: ["welder", "slinger"] },
         { faction: "violet", column: 10, row: 2, hero: "pilot", squads: ["welder"] },
       ],
+      outposts: [
+        { outpost: "workshop", column: 2, row: 5 },
+        { outpost: "vault", column: 7, row: 4 },
+      ],
     },
   ],
   texts: {
@@ -173,6 +178,8 @@ export default {
       "terrain.bulkhead": "Bulkhead",
       "faction.amber": "Amber crew",
       "faction.violet": "Violet crew",
+      "faction.amber.intro": "They repair.",
+      "faction.violet.intro": "They fly.",
       "unit.welder": "Welders",
       "unit.slinger": "Slingers",
       "unit.winch": "Winch crew",
@@ -184,6 +191,8 @@ export default {
       "hero.foreman": "The Foreman",
       "hero.pilot": "The Pilot",
       "world.yard": "The Yard",
+      "outpost.workshop": "Workshop",
+      "outpost.vault": "Vault",
       "map.hangar": "Hangar",
       "battle.drill": "Drill",
     },
@@ -197,6 +206,8 @@ export default {
       "terrain.bulkhead": "Schott",
       "faction.amber": "Gelbe Mannschaft",
       "faction.violet": "Violette Mannschaft",
+      "faction.amber.intro": "Sie reparieren.",
+      "faction.violet.intro": "Sie fliegen.",
       "unit.welder": "Schweißer",
       "unit.slinger": "Schleuderer",
       "unit.winch": "Windenmannschaft",
@@ -208,6 +219,8 @@ export default {
       "hero.foreman": "Die Vorarbeiterin",
       "hero.pilot": "Der Pilot",
       "world.yard": "Der Hof",
+      "outpost.workshop": "Werkstatt",
+      "outpost.vault": "Tresor",
       "map.hangar": "Hangar",
       "battle.drill": "Übung",
     },

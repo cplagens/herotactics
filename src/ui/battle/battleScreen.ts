@@ -8,6 +8,7 @@ import { heroDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { SessionView } from "../../session/session.ts";
 import type { BattleDef, StoryPack } from "../../story/types.ts";
+import { button } from "../button.ts";
 import { el } from "../el.ts";
 import { backLink } from "../practiceScreen.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
@@ -221,12 +222,4 @@ function retreatQuestion(onRetreat: () => void) {
   };
   offer(false);
   return { element, offer };
-}
-
-function button(text: string, onPress: () => void, extra = ""): HTMLButtonElement {
-  // The second click of a double click would hit whatever the first one brought up
-  const click = (event: Event) => {
-    if (!(event instanceof MouseEvent) || event.detail <= 1) onPress();
-  };
-  return el("button", { class: `button ${extra}`.trim(), attrs: { type: "button" }, on: { click } }, text);
 }

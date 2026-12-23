@@ -4,7 +4,7 @@ import { type Hex, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { Theme } from "../story/types.ts";
 import { Gestures } from "./gestures.ts";
-import { drawGround } from "./ground.ts";
+import { drawGround, graphicsInk } from "./ground.ts";
 import {
   type Box,
   boundsOf,
@@ -34,6 +34,9 @@ const KEY_ZOOM_PER_SECOND = 3;
 /** Turning: after this many milliseconds about a third of the way is left. */
 const TURN_PACE = 90;
 
+/** Draws all fields of the map anew. */
+export type Ground = { readonly draw: (fields: FieldMap, angle: number) => void };
+
 type Keys = Record<
   "left" | "right" | "up" | "down" | "plus" | "minus" | "numPlus" | "numMinus",
   { isDown: boolean }
@@ -49,7 +52,7 @@ export abstract class HexScene extends Phaser.Scene {
   protected angle = 0;
   private goal = 0;
   private viewport: Viewport = { x: 0, y: 0, zoom: 1 };
-  private ground: Phaser.GameObjects.Graphics | null = null;
+  private ground: Ground | null = null;
   private marks: Phaser.GameObjects.Graphics | null = null;
   private keys: Keys | null = null;
   private hovered: Hex | null = null;
@@ -71,12 +74,23 @@ export abstract class HexScene extends Phaser.Scene {
   protected abstract paintMarks(marks: Phaser.GameObjects.Graphics): void;
 
   create(): void {
-    this.ground = this.add.graphics();
+    this.ground = this.createGround();
     this.marks = this.add.graphics();
     this.drawFields();
     this.drawMarks();
     this.listen();
     this.show(fit(this.bounds, this.screen()));
+  }
+
+  /** Lies under everything else. A large map brings its own. */
+  protected createGround(): Ground {
+    const graphics = this.add.graphics();
+    return {
+      draw: (fields, angle) => {
+        graphics.clear();
+        drawGround(graphicsInk(graphics), fields.values(), this.theme, angle);
+      },
+    };
   }
 
   override update(_time: number, delta: number): void {
@@ -128,11 +142,21 @@ export abstract class HexScene extends Phaser.Scene {
   protected changeFields(fields: FieldMap): void {
     if (fields === this.fields) return;
     this.fields = fields;
+    this.bounds = boundsOf(fields.values(), this.angle);
     this.drawFields();
   }
 
-  private drawFields(): void {
-    if (this.ground) drawGround(this.ground, this.fields, this.theme, this.angle);
+  /** Puts a hex into the middle, if it is not in sight anyway or `always`. */
+  protected lookAt(hex: Hex, always: boolean, zoom = this.viewport.zoom): void {
+    const { x, y } = this.centreOf(hex);
+    const { width, height } = this.screen();
+    const inside = (from: number, to: number, size: number) => Math.abs(to - from) * zoom < size * 0.36;
+    if (!always && inside(this.viewport.x, x, width) && inside(this.viewport.y, y, height)) return;
+    this.show({ x, y, zoom });
+  }
+
+  protected drawFields(): void {
+    this.ground?.draw(this.fields, this.angle);
   }
 
   protected drawMarks(): void {

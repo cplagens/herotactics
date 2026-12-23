@@ -84,6 +84,7 @@ src/
   platform/   saves, service worker, audio unlock, file export
   main.ts     wires everything up
   battle.ts   the same for one battle: session, battlefield and panel, and what the player has chosen
+  world.ts    the same for a game on the world map
   sw.js       offline cache
 host/         LAN relay, a Go program without game rules (§5.1)
 stories/      one folder per story (§7): data, texts, look
@@ -229,7 +230,8 @@ stories/great-ebb/
   terrain.ts      terrain types as properties
   factions/       one file per faction: traits, heroes, units, buildings, AI weights
   spells.ts  events.ts
-  maps/  campaign/
+  outposts.ts     kinds of places that can be taken
+  maps/  campaign/  maps of battles, and `worlds`: map, starts and places of a game on the world map
   battles.ts      single battles: map, factions, who stands where; `practice: true` = lesson, with the text `battle.<id>.lesson`
   texts/          en.ts, de.ts: all names and texts of the story
   look/           theme.ts (colours, font, map style, effects), assets.ts (key → file), images, sound
@@ -278,6 +280,9 @@ per ability, music and title screen. A missing image is replaced by a neutral to
 Figures (`look.figures`, types in `src/story/figure.ts`) are data too: simple solids on joints, plus clips such as `idle`, `move`,
 `strike`, `fall` and `win`. `src/view/figures/` turns them into a picture for any direction. The engine decides the rest: squads look
 at the nearest enemy, or at their target while they strike; more health makes a bigger figure, more damage a bigger weapon.
+
+Cities and outposts are figures as well (`city.<faction>`, `outpost.<id>`). The ground of the world map is baked into tiles
+(`src/view/groundTiles.ts`) and only drawn again where something changes; that is why this map turns in one step.
 
 This lets one story look like an ink-drawn nautical chart and another like a neon space station. Fixed: the arrangement of the controls and the
 minimum requirements for legibility (§11).

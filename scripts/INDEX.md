@@ -21,7 +21,7 @@ documentation (`helpFrom`). Output stays small, errors go through `fail()`. Logi
 | `build/icons.mjs` | PNG app icons from `public/icons/logo.svg` | `npm run icons`, after a change of the logo | ✅ |
 | `lib/browser.mjs` | `withPage`: drives a headless Chrome, for other scripts | – | ✅ |
 | `build/shot.mjs` | Headless screenshot as a phone, `mini` included; reports page errors. `--tap x,y`, `--pinch x,y,factor`, `--run <js>`, `--lang`; `?fixture=` from phase 2 | `npm run shot -- "#story=mini" --width 844` | ✅ |
-| `agent/figures.mjs` | Picture of the figures of a story, large: from six sides, or with `--clip` in the moments of a movement | `npm run figures -- [--only league.dockhand] [--clip strike]` | ✅ |
+| `agent/figures.mjs` | Picture of the figures of a story, places included, large: from six sides, or with `--clip` in the moments of a movement | `npm run figures -- [--only league.dockhand] [--clip strike]` | ✅ |
 | `agent/release-push.mjs` | Push main + tag, wait for the Pages run and the live version | `node scripts/agent/release-push.mjs [--dry-run]` | ✅ |
 | `agent/battle-text.mjs` | Battle from `test/fixtures/battles.ts` as ASCII board + event list, own moves with `--do`, `--ai` lets the AI play; replaces most screenshots; logic in `lib/battle-text.mjs` | `npm run battle -- <fixture> [--turns 3] [--do "2,2 d1 end"]` | ✅ |
 | `agent/sim.mjs` | AI vs. AI in bulk: win rates, length, damage per unit; win rates per map, `--map` plays only one; `--set` tries other values without touching the pack, `--luck` another amount of luck; `--versus` compares two levels or search budgets; `--practice` plays the practice battles rashly and well; logic in `lib/sim.mjs` | `npm run sim -- [--story great-ebb] [--battles 80]` | ✅ |

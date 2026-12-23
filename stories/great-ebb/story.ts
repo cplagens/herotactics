@@ -8,6 +8,8 @@ import { figures } from "./look/figures/index.ts";
 import { theme } from "./look/theme.ts";
 import { practiceMaps } from "./maps/practice.ts";
 import { shoals, shoalsFlooded } from "./maps/shoals.ts";
+import { threeFords } from "./maps/threeFords.ts";
+import { outposts } from "./outposts.ts";
 import { resources } from "./resources.ts";
 import { terrain } from "./terrain.ts";
 import { de } from "./texts/de.ts";
@@ -25,7 +27,8 @@ export default {
   heroes: [...leagueHeroes, ...deepfolkHeroes],
   maps: [shoals, shoalsFlooded, ...practiceMaps],
   battles,
-  worlds: [],
+  outposts,
+  worlds: [threeFords],
   texts: { en, de },
   look: { theme, assets, figures },
 } satisfies StoryPack;

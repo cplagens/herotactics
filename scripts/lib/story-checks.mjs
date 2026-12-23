@@ -29,6 +29,7 @@ export function contentIds(pack) {
     hero: ids(pack.heroes),
     map: ids(pack.maps),
     battle: ids(pack.battles),
+    outpost: ids(pack.outposts),
     world: ids(pack.worlds),
   };
 }
@@ -230,7 +231,10 @@ function checkWorld(world, pack) {
 function checkTexts(pack) {
   const problems = [];
   const lessons = pack.battles.filter(({ practice }) => practice).map(({ id }) => `battle.${id}.lesson`);
-  const required = ["story.name", "story.intro", ...contentKeys(pack), ...lessons];
+  // For the choice before a game
+  const sides = new Set(pack.worlds.flatMap(({ starts }) => starts.map(({ faction }) => faction)));
+  const intros = [...sides].map((id) => `faction.${id}.intro`);
+  const required = ["story.name", "story.intro", ...contentKeys(pack), ...lessons, ...intros];
   // Own names for the levels: all four or none, a mixture has no order anyone could see
   const levels = DIFFICULTIES.map((id) => `difficulty.${id}`);
   if (Object.values(pack.texts).some((table) => levels.some((key) => key in table))) required.push(...levels);
@@ -317,7 +321,12 @@ function checkAssets(pack, dir) {
 // Every part is drawn many times a second
 function checkFigures(pack) {
   const problems = [];
-  const keys = [...pack.units.map(({ id }) => `unit.${id}`), ...pack.heroes.map(({ id }) => `hero.${id}`)];
+  const keys = [
+    ...pack.units.map(({ id }) => `unit.${id}`),
+    ...pack.heroes.map(({ id }) => `hero.${id}`),
+    ...pack.outposts.map(({ id }) => `outpost.${id}`),
+    ...pack.worlds.flatMap(({ starts }) => starts.map(({ faction }) => `city.${faction}`)),
+  ];
   for (const [key, { bones, parts, weapon = [], clips }] of Object.entries(pack.look.figures ?? {})) {
     const problem = (text) => problems.push(`figures.${key}: ${text}`);
     if (!keys.includes(key)) problem("belongs to nothing");

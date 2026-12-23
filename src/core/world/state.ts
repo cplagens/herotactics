@@ -23,6 +23,17 @@ export type Hero = {
   readonly squads: readonly ArmySquad[];
 };
 
+/** Named by its hex. */
+export type City = { readonly hex: Hex; readonly faction: FactionId };
+
+/** Named by its hex as well. */
+export type Outpost = {
+  readonly hex: Hex;
+  /** The kind, an id of the story. */
+  readonly outpost: string;
+  readonly owner: FactionId | null;
+};
+
 export type WorldState = {
   /** Id of the world in the story. */
   readonly id: string;
@@ -32,6 +43,8 @@ export type WorldState = {
   readonly factions: readonly FactionId[];
   readonly turn: FactionId;
   readonly heroes: readonly Hero[];
+  readonly cities: readonly City[];
+  readonly outposts: readonly Outpost[];
   /** What each faction has ever seen. */
   readonly explored: Readonly<Record<FactionId, readonly HexKey[]>>;
 };
@@ -57,6 +70,14 @@ export function findHero(world: WorldState, id: HeroId): Hero | undefined {
 
 export function heroOn(world: WorldState, hex: Hex): Hero | undefined {
   return world.heroes.find((hero) => sameHex(hero.hex, hex));
+}
+
+export function cityOn(world: WorldState, hex: Hex): City | undefined {
+  return world.cities.find((city) => sameHex(city.hex, hex));
+}
+
+export function outpostOn(world: WorldState, hex: Hex): Outpost | undefined {
+  return world.outposts.find((outpost) => sameHex(outpost.hex, hex));
 }
 
 export function changeHero(world: WorldState, id: HeroId, change: Partial<Hero>): WorldState {

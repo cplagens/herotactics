@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opponentFrom, opponentName } from "../../src/ui/battle/setupScreen.ts";
 import { describeField } from "../../src/ui/fieldPanel.ts";
-import { storyFrom, storyHash } from "../../src/ui/route.ts";
+import { storyFrom, storyHash, worldFrom, worldHash } from "../../src/ui/route.ts";
 import { themeVars } from "../../src/ui/theme.ts";
+import { worldEventText } from "../../src/ui/world/worldEventText.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 
 const hex = { q: 0, r: 0 };
@@ -37,4 +38,11 @@ test("the level before a battle: remembered, and named by the story if it wants 
   ]);
   assert.equal(opponentName(mini, "easy"), "Easy");
   assert.equal(opponentName({ texts: { en: { "difficulty.easy": "Drizzle" } } }, "easy"), "Drizzle");
+});
+
+test("the address names a world, and events of the map become lines", () => {
+  const hash = worldHash("a", "b-c");
+  assert.deepEqual([storyFrom(hash), worldFrom(hash), worldFrom(storyHash("a"))], ["a", "b-c", null]);
+  const taken = { type: "outpostTaken", faction: "amber", outpost: "vault", hex } as const;
+  assert.equal(worldEventText(mini, taken), "Taken: Vault");
 });

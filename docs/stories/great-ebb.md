@@ -107,6 +107,9 @@ Four, each with one clear job:
 
 Fresh water limits army size: whoever wants more must hold springs. That creates places worth fighting over.
 
+First world map: **The Three Fords** (`maps/threeFords.ts`). A trench splits it from north to south; high and dry in the west (League),
+low and wet in the east (Deepfolk), about five days from city to city. Outposts: market, wreck, spring, pearl bank.
+
 ### 4.3 Victory conditions
 
 - **Domination** as in GD §4.7.

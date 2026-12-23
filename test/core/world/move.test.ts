@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { activeFaction, legalCommands, revealsNothing } from "../../../src/core/apply.ts";
 import { distance, fromOffset, hexKey } from "../../../src/core/hex.ts";
 import { eventsFor, viewFor } from "../../../src/core/visibility.ts";
-import { heroPath } from "../../../src/core/world/move.ts";
+import { daysOnWay, heroPath } from "../../../src/core/world/move.ts";
 import { inSight, knownFields } from "../../../src/core/world/sight.ts";
 import mini from "../../fixtures/stories/mini/story.ts";
 import { act, FOREMAN, go, heroOf, hexes, refused, withHero, worldOf, yard } from "../../fixtures/world.ts";
@@ -22,14 +22,21 @@ test("a hero walks, pays for the ground and sees more of the world", () => {
   assert.deepEqual([heroOf(state).hex, heroOf(state).moves], [fromOffset(3, 4), 3]);
   assert.ok(knownFields(mini, worldOf(state), "amber").size > known);
   // What was seen once stays known, but only what is near is in sight
-  const seen = inSight(mini, worldOf(state), "amber");
-  const [west] = hexes([0, 0]);
-  assert.ok(west && !seen.has(hexKey(west)) && worldOf(state).explored.amber?.includes(hexKey(west)));
+  const far = withHero(start, { hex: fromOffset(8, 3) });
+  const left = hexKey(fromOffset(8, 5));
+  const gone = worldOf(act(far, go(far, 8, 0)).state);
+  assert.deepEqual(
+    [inSight(mini, worldOf(far), "amber").has(left), inSight(mini, gone, "amber").has(left)],
+    [true, false],
+  );
+  assert.ok(gone.explored.amber?.includes(left));
 });
 
 test("a long way takes several days", () => {
   const start = withHero(yard(), { moves: 2 });
   const first = act(start, go(start, 3, 4)).state;
+  const way = heroPath(mini, worldOf(start), heroOf(start), fromOffset(3, 4))?.hexes ?? [];
+  assert.deepEqual(daysOnWay(mini, worldOf(start), heroOf(start), way), [0, 0, 0, 1]);
   assert.equal(heroOf(first).moves, 0);
   assert.equal(refused(first, go(first, 3, 4)), "noMoves");
   const next = act(first, endDay).state;

@@ -1,0 +1,96 @@
+// What the world map shows of a game. Belongs to the entry point, like battleLooks.ts: it brings together the rules,
+// the look of the story and the choice of the player.
+import { type Hex, hexKey } from "./core/hex.ts";
+import type { FactionId } from "./core/state.ts";
+import { daysOnWay, heroPathsToday } from "./core/world/move.ts";
+import { territoryOf } from "./core/world/regions.ts";
+import { inSight, knownFields } from "./core/world/sight.ts";
+import { type Hero, type WorldState, worldFields } from "./core/world/state.ts";
+import { storyText } from "./i18n/i18n.ts";
+import type { StoryPack } from "./story/types.ts";
+import type { Piece, WorldPicture } from "./view/game.ts";
+import type { UnitLooks } from "./view/tokens.ts";
+
+/** What stays the same as long as the game does: worked out once for each step. */
+export type WorldGround = Pick<WorldPicture, "fields" | "faded" | "borders" | "pieces">;
+
+const PLAIN = { size: 1, weapon: 1 };
+
+export function groundOf(
+  story: StoryPack,
+  looks: UnitLooks,
+  world: WorldState,
+  viewer: FactionId,
+  before: WorldGround | null,
+): WorldGround {
+  const known = knownFields(story, world, viewer);
+  // The same object as long as nothing was discovered: the map then stays as it is drawn
+  const fields = before?.fields.size === known.size ? before.fields : known;
+  const seen = inSight(story, world, viewer);
+  const faded = new Set([...fields.keys()].filter((key) => !seen.has(key)));
+  return { fields, faded, borders: bordersOf(story, world, fields), pieces: piecesOf(story, looks, world) };
+}
+
+function bordersOf(story: StoryPack, world: WorldState, known: WorldGround["fields"]) {
+  const lands = new Map<FactionId, Hex[]>();
+  const fields = worldFields(story, world);
+  for (const [key, faction] of territoryOf(story, world)) {
+    const field = fields.get(key);
+    if (field && known.has(key)) lands.set(faction, [...(lands.get(faction) ?? []), field.hex]);
+  }
+  return [...lands].map(([faction, hexes]) => ({ colour: colourOf(story, faction), hexes }));
+}
+
+function piecesOf(story: StoryPack, looks: UnitLooks, world: WorldState): Piece[] {
+  const figures = story.look.figures ?? {};
+  const place = (key: string, hex: Hex, faction: FactionId | null, name: string): Piece => ({
+    id: hexKey(hex),
+    hex,
+    figure: figures[key] ?? null,
+    letters: name.slice(0, 1).toUpperCase(),
+    build: PLAIN,
+    colour: colourOf(story, faction),
+    walks: false,
+    badge: null,
+  });
+  return [
+    ...world.cities.map(({ hex, faction }) =>
+      place(`city.${faction}`, hex, faction, storyText(story.texts, `faction.${faction}`)),
+    ),
+    ...world.outposts.map(({ hex, outpost, owner }) =>
+      place(`outpost.${outpost}`, hex, owner, storyText(story.texts, `outpost.${outpost}`)),
+    ),
+    ...world.heroes.map(({ id, hex, unit, faction }): Piece => {
+      const look = looks.get(unit);
+      return {
+        id,
+        hex,
+        figure: look?.figure ?? null,
+        letters: look?.letters ?? "?",
+        build: look?.build ?? PLAIN,
+        colour: colourOf(story, faction),
+        walks: true,
+        badge: null,
+      };
+    }),
+  ];
+}
+
+export function colourOf({ look }: StoryPack, faction: FactionId | null) {
+  const { factions, colours } = look.theme;
+  return (faction !== null && factions[faction]?.colour) || colours.muted;
+}
+
+/** Where a hero can still get to today, without the hex they stand on. */
+export const reachToday = (story: StoryPack, world: WorldState, hero: Hero): Hex[] =>
+  heroPathsToday(story, world, hero).flatMap(({ hexes }) => hexes.at(-1) ?? []);
+
+export function wayOf(
+  story: StoryPack,
+  world: WorldState,
+  hero: Hero,
+  hexes: readonly Hex[],
+): { readonly way: WorldPicture["way"]; readonly days: number } {
+  const days = daysOnWay(story, world, hero, hexes);
+  return { way: { hexes, today: days.filter((day) => day === 0).length }, days: days.at(-1) ?? 0 };
+}

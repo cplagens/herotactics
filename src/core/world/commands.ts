@@ -24,5 +24,7 @@ export type WorldEvent = { readonly faction: FactionId } & (
       /** Whether the player has learned something by it: new ground, or someone who was not in sight. */
       readonly revealed: boolean;
     }
+  /** Comes after the walk that ended or led there. */
+  | { readonly type: "outpostTaken"; readonly outpost: string; readonly hex: Hex }
   | { readonly type: "dayStarted"; readonly day: number }
 );

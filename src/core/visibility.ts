@@ -25,9 +25,12 @@ export function viewFor(rules: Rules, state: GameState, faction: FactionId): Pla
 
 function worldFor(rules: Rules, world: WorldState, faction: FactionId): WorldState {
   const seen = inSight(rules, world, faction);
+  const known = new Set(world.explored[faction] ?? []);
   return {
     ...world,
     heroes: world.heroes.filter((hero) => hero.faction === faction || seen.has(hexKey(hero.hex))),
+    cities: world.cities.filter(({ faction: owner, hex }) => owner === faction || known.has(hexKey(hex))),
+    outposts: world.outposts.filter(({ hex }) => known.has(hexKey(hex))),
     explored: { [faction]: world.explored[faction] ?? [] },
   };
 }

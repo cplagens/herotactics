@@ -1,0 +1,108 @@
+// What the panel beside the world map says: about the hero, or about the hex the player asks about.
+import type { RuleError } from "../../core/commands.ts";
+import type { Hex } from "../../core/hex.ts";
+import { heroDefOf, unitDef } from "../../core/rules.ts";
+import type { FactionId } from "../../core/state.ts";
+import { cityOn, fieldAt, type Hero, outpostOn, type WorldState } from "../../core/world/state.ts";
+import { storyText, t } from "../../i18n/i18n.ts";
+import type { StoryPack } from "../../story/types.ts";
+import { unitName } from "../battle/names.ts";
+import { el } from "../el.ts";
+import { describeField } from "../fieldPanel.ts";
+
+/** A picture of a unit in the colours of a faction, null if there is none. */
+export type UnitPicture = (unit: string, faction: FactionId) => HTMLCanvasElement | null;
+
+export type WorldInfo =
+  | { readonly kind: "hero"; readonly hero: Hero }
+  | {
+      readonly kind: "hex";
+      readonly hex: Hex;
+      /** Days until the hero is there, 0 = today. */
+      readonly days: number | null;
+      readonly refusal: RuleError | null;
+    }
+  | { readonly kind: "waiting" };
+
+export const factionName = (story: Pick<StoryPack, "texts">, faction: FactionId): string =>
+  storyText(story.texts, `faction.${faction}`);
+
+export function worldInfo(
+  story: StoryPack,
+  world: WorldState,
+  info: WorldInfo,
+  picture: UnitPicture,
+): Node[] {
+  switch (info.kind) {
+    case "hero":
+      return [...heroInfo(story, info.hero, picture), el("p", { class: "muted" }, t("world.hint"))];
+    case "hex":
+      return hexInfo(story, world, info);
+    case "waiting":
+      return [el("p", {}, t("world.waiting"))];
+  }
+}
+
+export function heroInfo(story: StoryPack, hero: Hero, picture: UnitPicture): Node[] {
+  const { march } = heroDefOf(story, hero.unit);
+  return [
+    el("h2", {}, unitName(story, hero.unit)),
+    el("p", {}, t("world.moves", { moves: hero.moves, most: march })),
+    armyList(story, hero.faction, [hero, ...hero.squads], picture),
+  ];
+}
+
+export function armyList(
+  story: StoryPack,
+  faction: FactionId,
+  squads: readonly { readonly unit: string; readonly health: number }[],
+  picture: UnitPicture,
+): HTMLElement {
+  return el(
+    "ul",
+    { class: "army" },
+    ...squads.map(({ unit, health }) =>
+      el(
+        "li",
+        {},
+        picture(unit, faction) ?? "",
+        el("span", { class: "army-name" }, unitName(story, unit)),
+        el("strong", {}, t("world.health", { health, most: unitDef(story, unit).health })),
+      ),
+    ),
+  );
+}
+
+function hexInfo(
+  story: StoryPack,
+  world: WorldState,
+  { hex, days, refusal }: Extract<WorldInfo, { kind: "hex" }>,
+): Node[] {
+  const field = fieldAt(story, world, hex);
+  if (!field) return [];
+  const { name, facts } = describeField(story, field);
+  const place = placeInfo(story, world, hex);
+  return [
+    ...(place ? [el("h2", {}, place.name), el("p", {}, place.text)] : []),
+    ...(place ? [el("p", {}, name)] : [el("h2", {}, name)]),
+    el("ul", { class: "facts" }, ...facts.map((fact) => el("li", {}, fact))),
+    ...(days === null ? [] : [el("p", {}, days === 0 ? t("world.today") : t("world.days", { days }))]),
+    ...(refusal ? [el("p", { class: "muted" }, t(`reason.${refusal}`))] : []),
+  ];
+}
+
+function placeInfo(
+  story: StoryPack,
+  world: WorldState,
+  hex: Hex,
+): { readonly name: string; readonly text: string } | null {
+  const city = cityOn(world, hex);
+  if (city) return { name: t("world.city"), text: factionName(story, city.faction) };
+  const outpost = outpostOn(world, hex);
+  if (!outpost) return null;
+  const { owner } = outpost;
+  return {
+    name: storyText(story.texts, `outpost.${outpost.outpost}`),
+    text: owner ? t("world.owner", { faction: factionName(story, owner) }) : t("world.noOwner"),
+  };
+}

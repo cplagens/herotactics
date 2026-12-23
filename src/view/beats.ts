@@ -301,7 +301,7 @@ function between(from: Spot, to: Spot, part: number): Spot {
   return { x: mix(from.x, to.x), y: mix(from.y, to.y), height: mix(from.height, to.height) };
 }
 
-function along(path: readonly Spot[], time: number): Spot {
+export function along(path: readonly Spot[], time: number): Spot {
   const way = time * (path.length - 1);
   const step = Math.min(Math.floor(way), path.length - 2);
   const [from, to] = [path[Math.max(0, step)], path[step + 1]];

@@ -62,7 +62,8 @@ With several players, see §4.8.
 
 - Hexes with terrain from the story and **height 0–3**. Terrain is a set of properties: movement cost, cover, danger, passable for whom.
 - About 40 × 30 hexes for a short game, 64 × 48 for a long one. Hand-made for the campaign, generated from a seed for free play.
-- **Regions** of 15–30 hexes each belong to whoever holds the outpost. They give income, sight and borders, so
+- **Regions** of about 30 hexes (everything within 3 hexes of an outpost or a city, up to the next one) belong to whoever holds
+  the outpost. Entering an outpost takes it. They give income, sight and borders, so
   territory matters as in Civilization without filling every hex.
 - Things to find: treasure with risk, places with choices, resource sites, roads, neutral guards, relics.
 - Fog of war: unexplored / explored / in sight. AI factions are bound by it too. A hero sees 4 hexes far, one more for each

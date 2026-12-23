@@ -53,16 +53,16 @@ async function sheet({ story, only, clip, scale }) {
   wanted.forEach(([key, figure], place) => {
     const index = pack.factions.findIndex(({ id }) => key.split(".")[1] === id);
     const faction = pack.factions[Math.max(0, index)].id;
+    const unit = units.find(({ id }) => key.endsWith(`.${id}`));
     for (let step = 0; step < steps; step++) {
       drawFigure(one.getContext("2d"), scale, {
         figure,
         moment: { clip: clip ?? "idle", time: clip ? step / (steps - 1) : 0 },
         heading: clip ? 0.5 : 0.4 + (step * Math.PI) / 3,
         round: index <= 0,
-        build: buildOf(
-          units.find(({ id }) => key.endsWith(`.${id}`)),
-          units,
-        ),
+        build: unit ? buildOf(unit, units) : { size: 1, weapon: 1 },
+        // Cities and outposts have no base
+        stand: Boolean(unit),
         inks: { faction: theme.factions[faction].colour, ink: theme.colours.text },
       });
       target.drawImage(one, (clip ? step : place) * width, (clip ? place : step) * height);

@@ -17,6 +17,10 @@ export const en = {
   "terrain.trench": "Trench",
   "faction.league": "Harbour League",
   "faction.deepfolk": "Deepfolk",
+  "faction.league.intro":
+    "People of the stranded ports: steady squads that hold any ground. Begins in the dry west.",
+  "faction.deepfolk.intro":
+    "They lived in the sea and want it back: fast in water, slow on dry ground. Begins in the shallows of the east.",
   "unit.league.dockhand": "Dockhands",
   "unit.league.pikeman": "Pikemen",
   "unit.league.harpooner": "Harpooners",
@@ -47,6 +51,11 @@ export const en = {
   "map.ridge": "The Ridge",
   "map.ledge": "The Ledge",
   "map.narrows": "The Narrows",
+  "world.three-fords": "The Three Fords",
+  "outpost.market": "Market",
+  "outpost.wreck": "Wreck",
+  "outpost.spring": "Spring",
+  "outpost.pearlbank": "Pearl Bank",
   "battle.ford": "Battle for the Ford",
   "battle.pincers": "Pincers",
   "battle.pincers.lesson":
