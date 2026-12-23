@@ -474,6 +474,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D36 | Surrender is an offer like a treaty, tribute a dated entry (`gifts`), the ritual a count per faction in the world state | All three use what was there: offers, fading attitude, the morning of a faction |
 | D37 | What others do out of sight becomes the event `rumour` in `eventsFor()`, without a place; scout reports are made in the morning from the full state | The secret is removed in one place, and no view ever contains it |
 | D38 | A drawn map is stored whole in the state (`WorldState.drawn`), not only its number; `mapOf()` finds the map of both kinds | A later change of the generator or a recipe must not change running games. Costs a few kB per save |
+| D39 | A barrier is an entry of its own in the battle (`BattleState.barriers`: side, last round), not a terrain | It blocks one side only and ends by itself: nobody is walled in for good, and every battle ends |
 
 ## 16. Open questions for the maintainer
 

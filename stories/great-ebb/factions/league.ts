@@ -254,7 +254,8 @@ export const leagueHeroes = [
     initiative: 9,
     range: 1,
     power: 4,
-    march: 11,
+    // With 11 the Deepfolk were first everywhere, and the better the AI plays, the more that decides (`npm run world`)
+    march: 12,
     sight: 4,
     spells: ["league.chain", "league.breakwater"],
   },

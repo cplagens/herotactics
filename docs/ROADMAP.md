@@ -132,7 +132,9 @@ First the second story, because errors in the pack format get more expensive wit
 
 Then the first story in full:
 
-- [ ] Salt Order: units, buildings, salt lines, AI weights
+- [x] Salt Order: salt lines (ability `barrier`), four units of tier 1, two single battles
+- [ ] Salt Order: figures, crest, balance against the Deepfolk (69 % on tier 1, goal 45–55), battles of 9–11 rounds (goal 5–8)
+- [ ] Salt Order: heroes with spells and skills, buildings, tiers 2 and 3, a start on a world map, AI weights
 - [ ] Reefgrowth: units, buildings, growth, split and merge, AI weights
 - [x] Tier 3 with forks for the League and the Deepfolk (the other factions bring theirs along)
 - [x] Balance of the factions on the world map: 11 to 8 for the League with 13 open (32 games, seeds 1–32, 50 days); before the heroes for hire marched
@@ -144,10 +146,11 @@ Then the first story in full:
 - [x] Map generator from a seed, with a fairness check of start positions
 - [x] Tune the four levels for world and battle. Each beats the one below. Whole games won: normal 11 to 0 against easy, hard 7 to 3 against normal (16 games each),
   hardest 30 to 15 against hard (64 games). Battles (80 each): 65, 56 and 58 %. Mixing needs no values of its own: the battle level counts only against a person
-- [ ] Balance of the factions at the upper levels: in the 32 games hard against hardest with seeds 17–32 the Deepfolk won 17 to 6
+- [x] Balance of the factions at the upper levels: the harbourmaster marches 12 instead of 11. League to Deepfolk in 32 games each (seeds 1–32, 50 days):
+  normal 12 to 11 (before 11 to 8), hard 8 to 9 (before 7 to 12), hardest 10 to 12 (before 8 to 14)
 - [ ] Final artwork for Ebb (Ebb §5; figures for all three tiers of the first two factions are done), `docs/ASSETS.md`
 - [ ] Sound and music
-- [ ] Full keyboard control, contrast, reduced motion (§11)
+- [x] Full keyboard control, contrast, reduced motion (§11)
 
 Then playing together in the LAN (§5.1, GD §4.8):
 
