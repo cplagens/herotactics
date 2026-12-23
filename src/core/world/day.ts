@@ -12,6 +12,7 @@ import type { WorldEvent } from "./commands.ts";
 import { offersLapse, treatiesEnd } from "./diplomacy.ts";
 import { supply } from "./economy.ts";
 import { marchOf } from "./move.ts";
+import { scoutReports } from "./scouts.ts";
 import { explore } from "./sight.ts";
 import { cityOn, fieldAt, type Hero, originalFields, type WorldState } from "./state.ts";
 import { also, countExile, judgeOwn } from "./victory.ts";
@@ -69,7 +70,10 @@ function startTurn(rules: Rules, before: WorldState, share: number): Step {
   const ground = groundNews(rules, day, faction);
   return {
     world,
-    events: [began, ...peace.events, ...ground, ...built.events, ...supplied.events, ...back.events, ...hurt],
+    events: [
+      ...[began, ...peace.events, ...ground, ...built.events, ...supplied.events, ...back.events, ...hurt],
+      ...scoutReports(rules, world, faction),
+    ],
   };
 }
 

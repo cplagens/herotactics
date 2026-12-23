@@ -5,6 +5,9 @@ import { storyText, t } from "../../i18n/i18n.ts";
 import type { Amounts, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 
+/** In the order of DIRECTIONS in core/hex.ts, as the map lies before it is turned. */
+const HEADINGS = ["east", "northeast", "northwest", "west", "southwest", "southeast"] as const;
+
 export function worldEventText(
   story: Pick<StoryPack, "texts" | "heroes">,
   event: WorldEvent,
@@ -76,7 +79,15 @@ export function worldEventText(
       return t("worldEvent.treatyOver", { faction: storyText(texts, `faction.${event.with}`) });
     case "factionFell":
     case "gameWon":
+    case "rumour":
       return null;
+    case "armyReported":
+      return t("worldEvent.armyReported", {
+        faction: storyText(texts, `faction.${event.rival}`),
+        heading: t(`heading.${HEADINGS[event.heading] ?? "east"}`),
+        days: event.days,
+        strength: t(`strength.${event.strength}`),
+      });
     case "dayStarted":
       return t("world.day", { day: event.day });
     case "groundChanged":
@@ -131,6 +142,10 @@ function othersText(
     case "treatyBroken":
       if (event.with === viewer) return t("worldEvent.betrayed", { faction });
       return t("worldEvent.othersBroken", { faction, with: storyText(texts, `faction.${event.with}`) });
+    case "rumour":
+      return event.of === "cityTaken"
+        ? t("worldEvent.rumourCity", { faction, from: storyText(texts, `faction.${event.from}`) })
+        : t("worldEvent.rumourRouted", { faction });
     case "factionFell":
       return t("worldEvent.factionFell", { faction });
     case "cityTaken":

@@ -5,6 +5,7 @@ import {
   findPath,
   fromOffset,
   type Hex,
+  headingOf,
   hexKey,
   line,
   neighbours,
@@ -138,4 +139,13 @@ test("rows of a map become neighbouring hexes, odd rows shifted to the right", (
   assert.equal(distance(fromOffset(1, 1), fromOffset(1, 2)), 1);
   assert.equal(distance(fromOffset(1, 1), fromOffset(2, 2)), 1);
   assert.equal(distance(fromOffset(1, 1), fromOffset(0, 2)), 2);
+});
+
+test("a heading is the direction that leads closest, also between two of them", () => {
+  const start = at(3, 3);
+  for (const [index, next] of neighbours(start).entries()) {
+    assert.equal(headingOf(start, next), index);
+    assert.equal(headingOf(start, at(start.q + 5 * (next.q - 3), start.r + 5 * (next.r - 3))), index);
+  }
+  assert.equal(headingOf(start, at(9, 2)), 0);
 });

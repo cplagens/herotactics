@@ -206,7 +206,7 @@ test("without humans one watches and cannot interfere; closing stops the AIs", a
   await assert.rejects(session.send(end("a1")));
 });
 
-test("on the world map factions take turns, and nobody hears what the others do", async () => {
+test("on the world map factions take turns, and only scouts tell what the others do", async () => {
   const updates: SessionUpdate[] = [];
   const session = localSession({
     rules,
@@ -220,7 +220,7 @@ test("on the world map factions take turns, and nobody hears what the others do"
   await settle();
   assert.deepEqual(steps(updates), [
     ["amber", "violet"],
-    ["amber", "amber", "dayStarted", "supplied"],
+    ["amber", "amber", "dayStarted", "supplied", "armyReported"],
   ]);
   assert.deepEqual(
     updates.map(({ view }) => view.state.world?.heroes.length),

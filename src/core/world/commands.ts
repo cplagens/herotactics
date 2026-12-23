@@ -3,6 +3,7 @@ import type { Amounts } from "../../story/types.ts";
 import type { SquadId } from "../battle/state.ts";
 import type { Hex } from "../hex.ts";
 import type { FactionId } from "../state.ts";
+import type { Strength } from "./scouts.ts";
 import type { HeroId, OfferKind, TreatyKind } from "./state.ts";
 
 export type WorldCommand =
@@ -109,6 +110,21 @@ export type WorldEvent = { readonly faction: FactionId } & (
     }
   /** The changed ground has cost the hero or their squads health. */
   | { readonly type: "groundHurt"; readonly hero: HeroId; readonly unit: string }
+  /**
+   * An army of `rival` that nobody sees yet is at most a few `days` from this city. `heading`: place in DIRECTIONS.
+   * `strength`: against the strongest hero of the faction.
+   */
+  | {
+      readonly type: "armyReported";
+      readonly rival: FactionId;
+      readonly city: Hex;
+      readonly heading: number;
+      readonly days: number;
+      readonly strength: Strength;
+    }
+  /** What somebody hears of an event they did not see, never where it was. `from`: whose city it was. */
+  | { readonly type: "rumour"; readonly of: "cityTaken"; readonly from: FactionId }
+  | { readonly type: "rumour"; readonly of: "heroRouted" }
   /** What the day has brought, minus upkeep. */
   | { readonly type: "supplied"; readonly balance: Amounts }
   /** The purse was empty: the squads that need this have lost health. */

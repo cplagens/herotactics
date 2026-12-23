@@ -44,6 +44,7 @@ export function eventsFor(
   if (told.length === events.length) return events;
   const seen = inSight(rules, world, faction);
   const sees = (hex: Hex) => seen.has(hexKey(hex));
+  const fought = events.some((event) => event.type === "battleSettled" && event.faction === faction);
   return events.flatMap((event): GameEvent[] => {
     if (told.includes(event)) return [event];
     if (!isWorldEvent(event)) return [];
@@ -65,7 +66,11 @@ export function eventsFor(
       case "outpostTaken":
         return sees(event.hex) ? [event] : [];
       case "cityTaken":
-        return event.from === faction || sees(event.hex) ? [event] : [];
+        if (event.from === faction || sees(event.hex)) return [event];
+        return [{ type: "rumour", faction: event.faction, of: "cityTaken", from: event.from }];
+      case "heroRouted":
+        // Whoever was in that battle knows it better
+        return fought ? [] : [{ type: "rumour", faction: event.faction, of: "heroRouted" }];
       case "battleStarted":
         return event.against === faction || sees(event.hex) ? [event] : [];
       default:

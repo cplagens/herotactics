@@ -58,6 +58,10 @@ each city, recruit, trade, negotiate. Then rivals move. What your scouts can see
 the rest stays hidden and turns up as rumours. If a rival attacks you, the battle opens in the middle of its turn.
 With several players, see §4.8.
 
+**Scout reports:** each morning one hears of every army of an enemy that nobody sees but that could reach a city in two days: from which side, how far, and
+whether it is weaker, about equal or stronger than one's own strongest hero, never where exactly. **Rumours:** when a city changes hands or a
+hero is routed out of sight, everyone hears that it happened, not where.
+
 ### 4.2 Map
 
 - Hexes with terrain from the story and **height 0–3**. Terrain is a set of properties: movement cost, cover, danger, passable for whom.

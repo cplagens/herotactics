@@ -43,6 +43,14 @@ export function neighbours(hex: Hex): Hex[] {
   return DIRECTIONS.map((step) => ({ q: hex.q + step.q, r: hex.r + step.r }));
 }
 
+/** The one of DIRECTIONS that leads closest to `to`, by its place in the list. */
+export function headingOf(from: Hex, to: Hex): number {
+  const [q, r] = [to.q - from.q, to.r - from.r];
+  // Twice the scalar product, so that it stays an integer in the slanted grid
+  const along = DIRECTIONS.map((step) => 2 * (q * step.q + r * step.r) + q * step.r + r * step.q);
+  return along.indexOf(Math.max(...along));
+}
+
 export function distance(a: Hex, b: Hex): number {
   const q = a.q - b.q;
   const r = a.r - b.r;
