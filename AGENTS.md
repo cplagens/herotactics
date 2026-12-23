@@ -60,7 +60,7 @@ From Phase 2: `npm run battle` · `npm run sim`.
 - Code, comments and commits in English. Comments explain *why*.
 
 ## Git
-- Commit only when asked, ask before every push. Exception: skill `release`.
+- Claude: commits, pushes and releases as in `CLAUDE.md`. Other agents: commit only when asked, ask before every push. Exception: skill `release`.
 - Conventional commits: `feat(battle): …`, `fix(core): …`, `docs: …`.
 - Public docs in English, `docs/STATUS.md` in German. New architecture decision → one line in ARCHITECTURE §15.
 
