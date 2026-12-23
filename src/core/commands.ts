@@ -132,6 +132,8 @@ const WORLD_COMMANDS: Readonly<Record<WorldCommand["type"], true>> = {
   build: true,
   recruit: true,
   dismiss: true,
+  learn: true,
+  evolve: true,
   closeBattle: true,
   endDay: true,
 };
@@ -176,7 +178,9 @@ export type RuleError =
   | "noHeroHere"
   | "soldOut"
   | "armyFull"
-  | "noSquad";
+  | "noSquad"
+  | "notReady"
+  | "notInCity";
 
 export type Result =
   | { readonly ok: true; readonly state: GameState; readonly events: readonly GameEvent[] }

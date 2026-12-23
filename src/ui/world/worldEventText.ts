@@ -23,6 +23,22 @@ export function worldEventText(story: Pick<StoryPack, "texts" | "heroes">, event
         ...(found ? [t("worldEvent.reward", { reward: found })] : []),
       ].join(" ");
     }
+    case "experienceGained": {
+      const { unit, amount, level } = event;
+      const hero = unitName(story, unit);
+      const gained = t("worldEvent.experience", { amount });
+      return level === null ? gained : `${gained}. ${t("worldEvent.level", { hero, level })}`;
+    }
+    case "skillLearned":
+      return t("worldEvent.skillLearned", {
+        hero: unitName(story, event.unit),
+        skill: storyText(texts, `skill.${event.skill}`),
+      });
+    case "squadEvolved":
+      return t("worldEvent.squadEvolved", {
+        unit: unitName(story, event.unit),
+        to: unitName(story, event.to),
+      });
     case "heroRouted":
       return t("worldEvent.heroRouted", { hero: unitName(story, event.unit), days: event.days });
     case "heroReturned":

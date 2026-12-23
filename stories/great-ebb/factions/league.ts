@@ -18,6 +18,7 @@ export const leagueUnits = [
     range: 1,
     cost: { gold: 50 },
     upkeep: { water: 1 },
+    evolves: { to: ["league.pikeman"], experience: 150 },
     abilities: [{ use: "push", distance: 1 }],
   },
   {
@@ -43,6 +44,7 @@ export const leagueUnits = [
     range: 3,
     cost: { gold: 60 },
     upkeep: { water: 1 },
+    evolves: { to: ["league.whaler"], experience: 150 },
     abilities: [{ use: "pull", distance: 1 }],
   },
   {
@@ -68,6 +70,7 @@ export const leagueUnits = [
     range: 1,
     cost: { gold: 70 },
     upkeep: { water: 1 },
+    evolves: { to: ["league.cannoneer"], experience: 150 },
     abilities: [{ use: "blast", range: 3, radius: 1, attack: 9, reload: 1 }],
   },
   {
@@ -93,6 +96,7 @@ export const leagueUnits = [
     range: 1,
     cost: { gold: 60 },
     upkeep: { water: 1 },
+    evolves: { to: ["league.barber"], experience: 150 },
     abilities: [{ use: "heal", amount: 8 }],
   },
   {

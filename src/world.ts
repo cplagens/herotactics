@@ -16,6 +16,7 @@ import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { isSoon } from "./ui/world/calendar.ts";
 import { cityScreen } from "./ui/world/cityScreen.ts";
+import { heroScreen } from "./ui/world/heroScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import type { WorldInfo } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
@@ -113,10 +114,12 @@ export function openWorld(
       viewer: faction,
       calendar: coastShown(),
       info,
-      can: { go: go && goKind(go), undo: act && shown.canUndo, act, city: cityState() },
+      can: { go: go && goKind(go), undo: act && shown.canUndo, act, city: cityState(), hero: heroState() },
     });
     map?.show(picture);
-    if (!playing) city.show(worldNow(), faction, inside ? homeNow() : null);
+    if (playing) return;
+    city.show(worldNow(), faction, open === "city" ? homeNow() : null);
+    heroPage.show(worldNow(), open === "hero" ? heroNow() : null);
   };
 
   const goKind = (command: Command) => {
@@ -130,6 +133,11 @@ export function openWorld(
   const cityState = () => {
     if (!homeNow()) return null;
     return shown.legal.some(({ type }) => type === "build" || type === "recruit") ? "useful" : "open";
+  };
+
+  const heroState = () => {
+    if (!heroNow()) return null;
+    return shown.legal.some(({ type }) => type === "learn") ? "choice" : "open";
   };
 
   const send = (command: Command) => void session.send(command).catch(onError);
@@ -217,19 +225,17 @@ export function openWorld(
   };
 
   const picture = unitPictures(story, looks);
-  /** The city the player is looking at. */
-  let inside = false;
+  /** The page that lies over the map. */
+  let open: "city" | "hero" | null = null;
+  const command = (chosen: Command) => {
+    if (!playing) send(chosen);
+  };
+  const close = () => {
+    open = null;
+  };
   const homeNow = (): City | null => worldNow().cities.find((city) => city.faction === faction) ?? null;
-  const city = cityScreen(
-    story,
-    picture,
-    (command) => {
-      if (!playing) send(command);
-    },
-    () => {
-      inside = false;
-    },
-  );
+  const city = cityScreen(story, picture, command, close);
+  const heroPage = heroScreen(story, picture, command, close);
 
   const screen = worldScreen(story, id, picture, {
     onGo() {
@@ -252,7 +258,12 @@ export function openWorld(
     },
     onCity() {
       if (hurried() || !homeNow()) return;
-      inside = true;
+      open = "city";
+      draw();
+    },
+    onHero() {
+      if (hurried() || !heroNow()) return;
+      open = "hero";
       draw();
     },
     onCalendar() {
@@ -268,7 +279,7 @@ export function openWorld(
     onTurn: (by) => map?.turn(by),
   });
 
-  screen.element.append(city.element);
+  screen.element.append(city.element, heroPage.element);
   const element = el("div", { class: "world-game" }, screen.element);
   return {
     element,

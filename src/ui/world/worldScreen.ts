@@ -18,6 +18,7 @@ export type WorldHandlers = {
   readonly onNext: () => void;
   readonly onUndo: () => void;
   readonly onCity: () => void;
+  readonly onHero: () => void;
   readonly onSave: () => void;
   /** Shows or hides how far the ground will change. */
   readonly onCalendar: () => void;
@@ -37,6 +38,8 @@ export type WorldShown = {
     readonly undo: boolean;
     readonly act: boolean;
     readonly city: "useful" | "open" | null;
+    /** `choice`: a skill can be learned. Null: the hero is away. */
+    readonly hero: "choice" | "open" | null;
   };
 };
 
@@ -70,6 +73,7 @@ export function worldScreen(
   const next = button(t("battle.next"), handlers.onNext);
   const undo = button(t("battle.undo"), handlers.onUndo);
   const city = button(t("world.openCity"), handlers.onCity);
+  const hero = button(t("world.openHero"), handlers.onHero);
   const endDay = button(t("world.endDay"), handlers.onEndDay);
   const element = el(
     "div",
@@ -89,7 +93,7 @@ export function worldScreen(
       "section",
       { class: "battle-side" },
       el("div", { class: "battle-text", attrs: { tabindex: 0 } }, info, log),
-      el("div", { class: "battle-buttons" }, go, next, city, undo, endDay),
+      el("div", { class: "battle-buttons" }, go, next, city, hero, undo, endDay),
     ),
   );
   return {
@@ -110,6 +114,8 @@ export function worldScreen(
       enable(undo, can.undo);
       enable(endDay, can.act);
       enable(city, can.act && can.city !== null);
+      enable(hero, can.act && can.hero !== null);
+      hero.classList.toggle("primary", can.act && can.hero === "choice");
       // Something can be begun there: easily forgotten while the hero is far away
       city.classList.toggle("primary", can.act && can.city === "useful");
     },

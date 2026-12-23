@@ -672,6 +672,12 @@ select {
   display: block;
 }
 
+.city-actions {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
 .city-refusal {
   max-width: 8.5em;
   color: var(--muted);

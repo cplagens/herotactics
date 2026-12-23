@@ -14,6 +14,7 @@ import { threeFords } from "./maps/threeFords.ts";
 import { modules } from "./modules.ts";
 import { outposts } from "./outposts.ts";
 import { resources } from "./resources.ts";
+import { skills } from "./skills.ts";
 import { terrain } from "./terrain.ts";
 import { de } from "./texts/de.ts";
 import { en } from "./texts/en.ts";
@@ -28,6 +29,7 @@ export default {
   units: [...leagueUnits, ...deepfolkUnits, ...drownedUnits],
   spells: [...leagueSpells, ...deepfolkSpells],
   heroes: [...leagueHeroes, ...deepfolkHeroes],
+  skills,
   maps: [shoals, shoalsFlooded, ...practiceMaps],
   battles,
   outposts,

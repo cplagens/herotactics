@@ -17,6 +17,10 @@ export type WorldCommand =
   | { readonly type: "recruit"; readonly city: Hex; readonly unit: string }
   /** Sends a squad away for good. */
   | { readonly type: "dismiss"; readonly hero: HeroId; readonly squad: SquadId }
+  /** One of the skills the hero can choose from. */
+  | { readonly type: "learn"; readonly hero: HeroId; readonly skill: string }
+  /** The squad becomes `unit`. */
+  | { readonly type: "evolve"; readonly hero: HeroId; readonly squad: SquadId; readonly unit: string }
   /** Back to the world map, once the battle is decided. */
   | { readonly type: "closeBattle" }
   /** The turn of the faction is over. After the last one a new day begins. */
@@ -46,6 +50,16 @@ export type WorldEvent = { readonly faction: FactionId } & (
       readonly lost: readonly string[];
       readonly reward: Amounts;
     }
+  /** `level`: set if the hero has reached a new one. */
+  | {
+      readonly type: "experienceGained";
+      readonly hero: HeroId;
+      readonly unit: string;
+      readonly amount: number;
+      readonly level: number | null;
+    }
+  | { readonly type: "skillLearned"; readonly hero: HeroId; readonly unit: string; readonly skill: string }
+  | { readonly type: "squadEvolved"; readonly hero: HeroId; readonly unit: string; readonly to: string }
   | { readonly type: "heroRouted"; readonly hero: HeroId; readonly unit: string; readonly days: number }
   | { readonly type: "heroReturned"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "buildingBegun"; readonly building: string; readonly days: number }

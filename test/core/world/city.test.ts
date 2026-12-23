@@ -86,7 +86,7 @@ test("a squad can be sent away", () => {
 
 test("rest in an own city heals, a clinic faster, and it speeds heroes up", () => {
   const hurt = (state: GameState) =>
-    withHero(state, { health: 1, squads: [{ id: "w", unit: "welder", health: 1 }] });
+    withHero(state, { health: 1, squads: [{ id: "w", unit: "welder", health: 1, experience: 0 }] });
   const morning = act(hurt(yard()), endDay).state;
   assert.deepEqual([heroOf(morning).health, heroOf(morning).squads[0]?.health], [10, 8]);
   const outside = act(hurt(withHero(yard(), { hex: fromOffset(1, 3) })), endDay).state;

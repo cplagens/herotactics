@@ -65,10 +65,10 @@ test("harms whoever is not at home there, but never takes the last point", () =>
   const outside = withHero(yard({ amber: "human" }, rules), {
     hex: fromOffset(2, 4),
     squads: [
-      { id: "a", unit: "welder", health: 20 },
-      { id: "b", unit: "welder", health: 2 },
+      { id: "a", unit: "welder", health: 20, experience: 0 },
+      { id: "b", unit: "welder", health: 2, experience: 0 },
       // Has a cost of its own for rubble
-      { id: "c", unit: "slinger", health: 12 },
+      { id: "c", unit: "slinger", health: 12, experience: 0 },
     ],
   });
   const { state, events } = sleep(outside, 2);

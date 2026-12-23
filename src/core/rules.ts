@@ -2,6 +2,7 @@
 import type {
   BuildingDef,
   HeroDef,
+  SkillDef,
   SpellDef,
   StoryPack,
   TerrainDef,
@@ -28,6 +29,10 @@ export function heroDefOf(rules: Rules, id: string): HeroDef {
 
 export function findBuilding(rules: Rules, id: string): BuildingDef {
   return find("building", rules.buildings, id);
+}
+
+export function findSkill(rules: Rules, id: string): SkillDef {
+  return find("skill", rules.skills, id);
 }
 
 export function findWorld(rules: Rules, id: string): WorldDef {

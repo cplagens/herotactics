@@ -27,7 +27,12 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
   }
   let next = 1;
   const newId = () => `s${next++}`;
-  const newSquad = (unit: string) => ({ id: newId(), unit, health: unitDef(rules, unit).health });
+  const newSquad = (unit: string) => ({
+    id: newId(),
+    unit,
+    health: unitDef(rules, unit).health,
+    experience: 0,
+  });
   const heroes = starts.map((one) => startHero(rules, id, one, newId));
   const start: WorldState = {
     id,
@@ -85,6 +90,13 @@ function startHero(rules: Rules, id: string, start: WorldStartDef, newId: () => 
     hex,
     moves: march,
     health,
-    squads: start.squads.map((unit) => ({ id: newId(), unit, health: unitDef(rules, unit).health })),
+    experience: 0,
+    skills: [],
+    squads: start.squads.map((unit) => ({
+      id: newId(),
+      unit,
+      health: unitDef(rules, unit).health,
+      experience: 0,
+    })),
   };
 }

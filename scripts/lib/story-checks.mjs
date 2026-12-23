@@ -28,6 +28,7 @@ export function contentIds(pack) {
     unit: ids(pack.units),
     spell: ids(pack.spells),
     hero: ids(pack.heroes),
+    skill: ids(pack.skills),
     map: ids(pack.maps),
     battle: ids(pack.battles),
     building: ids(pack.buildings),
@@ -88,6 +89,17 @@ function checkValues(pack) {
   for (const { id, income } of factions) {
     problems.push(...checkAmounts(`faction.${id}: income`, income, resources));
   }
+  for (const { id, evolves } of units) {
+    if (!evolves) continue;
+    if (!Number.isSafeInteger(evolves.experience) || evolves.experience < 1)
+      problems.push(`unit.${id}: evolves with experience ${evolves.experience}, not a positive integer`);
+    for (const to of evolves.to) {
+      if (!units.some((unit) => unit.id === to)) problems.push(`unit.${id}: evolves to unknown unit "${to}"`);
+      if (!pack.buildings.some(({ recruits = [] }) => recruits.includes(to)))
+        problems.push(`unit.${id}: no city can have "${to}", so it never evolves`);
+    }
+  }
+  for (const skill of pack.skills) problems.push(...checkSkill(skill, pack));
   for (const building of pack.buildings) problems.push(...checkBuilding(building, pack));
   for (const { id, income } of pack.outposts) {
     problems.push(...checkAmounts(`outpost.${id}: income`, income, resources));
@@ -154,6 +166,22 @@ const moduleKeys = ({ modules }) =>
     ...(MODULES[module]?.texts ?? []).map((part) => `module.${module}.${part}`),
   ]);
 
+const PATHS = ["war", "magic", "world"];
+
+function checkSkill({ id, faction, path, income, ...values }, pack) {
+  const at = `skill.${id}`;
+  const problems = checkAmounts(`${at}: income`, income, pack.resources);
+  if (!pack.heroes.some((hero) => hero.faction === faction))
+    problems.push(`${at}: no hero of "${faction}" can learn it`);
+  if (!PATHS.includes(path)) problems.push(`${at}: unknown path "${path}"`);
+  if (!income && Object.keys(values).length === 0) problems.push(`${at}: does nothing`);
+  for (const [name, value] of Object.entries(values)) {
+    if (!Number.isSafeInteger(value) || value < 1)
+      problems.push(`${at}: ${name} ${value} is not a positive integer`);
+  }
+  return problems;
+}
+
 const BRANCHES = ["economy", "military", "lore"];
 
 function checkBuilding(building, pack) {
@@ -187,7 +215,11 @@ function checkAmounts(at, amounts = {}, resources) {
   ]);
 }
 
-function checkUnit(at, { id: _, upkeep: __, cost: ___, moveCosts = {}, abilities = [], ...values }, terrain) {
+function checkUnit(
+  at,
+  { id: _, upkeep: __, cost: ___, evolves: ____, moveCosts = {}, abilities = [], ...values },
+  terrain,
+) {
   const problems = checkAbilities(at, abilities, terrain);
   for (const [on, cost] of Object.entries(moveCosts)) {
     if (!terrain.some((entry) => entry.id === on))

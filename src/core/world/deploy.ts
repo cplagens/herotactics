@@ -7,6 +7,8 @@ import type { Field, FieldMap } from "../map.ts";
 import { moveCostOf, type Rules, unitDef } from "../rules.ts";
 import type { ArmySquad } from "./state.ts";
 
+type Deployed = Pick<ArmySquad, "id" | "unit" | "health">;
+
 /** Columns at the edge where a side can stand. */
 const ZONE = 3;
 /** What a neighbour counts, in rows away from the middle. */
@@ -15,7 +17,7 @@ const CROWD = 2;
 const columnOf = ({ q, r }: Hex) => q + Math.floor(r / 2);
 
 /** Throws if there is no room: a map this small is a mistake of the story. */
-export function deploy(rules: Rules, board: FieldMap, side: Side, army: readonly ArmySquad[]): Placement[] {
+export function deploy(rules: Rules, board: FieldMap, side: Side, army: readonly Deployed[]): Placement[] {
   const fields = [...board.values()];
   const wide = Math.max(...fields.map(({ hex }) => columnOf(hex))) + 1;
   const middle = Math.max(...fields.map(({ hex }) => hex.r)) / 2;
@@ -23,10 +25,10 @@ export function deploy(rules: Rules, board: FieldMap, side: Side, army: readonly
   /** 0 = at the own edge. */
   const depthOf = ({ hex }: Field) => (side === "attacker" ? columnOf(hex) : wide - 1 - columnOf(hex));
   const own = fields.filter((field) => depthOf(field) < zone);
-  const shoots = ({ unit }: ArmySquad) => unitDef(rules, unit).range > 1;
+  const shoots = ({ unit }: Deployed) => unitDef(rules, unit).range > 1;
   const taken = new Set<HexKey>();
 
-  const place = (squad: ArmySquad): Placement => {
+  const place = (squad: Deployed): Placement => {
     const depth = shoots(squad) ? Math.max(0, zone - 2) : zone - 1;
     // Room between them: a blast should not find everyone at once
     const crowd = (hex: Hex) => neighbours(hex).filter((other) => taken.has(hexKey(other))).length * CROWD;

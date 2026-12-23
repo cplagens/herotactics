@@ -10,7 +10,13 @@ import type { FactionId } from "../state.ts";
 export type HeroId = SquadId;
 
 /** A squad on its way, outside of battles. */
-export type ArmySquad = { readonly id: SquadId; readonly unit: string; readonly health: number };
+export type ArmySquad = {
+  readonly id: SquadId;
+  readonly unit: string;
+  readonly health: number;
+  /** Since it has become what it is. */
+  readonly experience: number;
+};
 
 export type Hero = {
   /** Also the id of the hero's squad in a battle. */
@@ -22,6 +28,10 @@ export type Hero = {
   /** Points left for today. */
   readonly moves: number;
   readonly health: number;
+  /** Of the whole life: the level follows from it. */
+  readonly experience: number;
+  /** Ids of the story, in the order in which they were learned. */
+  readonly skills: readonly string[];
   readonly squads: readonly ArmySquad[];
 };
 

@@ -23,6 +23,7 @@ export const deepfolkUnits = [
     range: 1,
     cost: { gold: 50 },
     upkeep: { water: 1 },
+    evolves: { to: ["deepfolk.shellguard"], experience: 150 },
     abilities: [{ use: "shield", range: 0, amount: 6 }],
   },
   {
@@ -50,6 +51,7 @@ export const deepfolkUnits = [
     range: 1,
     cost: { gold: 60 },
     upkeep: { water: 1 },
+    evolves: { to: ["deepfolk.stormeel"], experience: 150 },
   },
   {
     id: "deepfolk.stormeel",
@@ -76,6 +78,7 @@ export const deepfolkUnits = [
     range: 2,
     cost: { gold: 60 },
     upkeep: { water: 1 },
+    evolves: { to: ["deepfolk.tidecaller"], experience: 150 },
     abilities: [
       { use: "push", distance: 1 },
       { use: "changeTerrain", range: 3, from: floodable, to: "shallows" },
@@ -109,6 +112,7 @@ export const deepfolkUnits = [
     range: 1,
     cost: { gold: 60 },
     upkeep: { water: 1 },
+    evolves: { to: ["deepfolk.drifter"], experience: 150 },
     abilities: [{ use: "poison", range: 2, amount: 3, turns: 2 }],
   },
   {

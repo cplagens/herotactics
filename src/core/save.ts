@@ -6,7 +6,7 @@ import type { GameState } from "./state.ts";
 import { viewFor } from "./visibility.ts";
 
 /** Goes up with every change of `GameState` that old saves do not have, together with a step in `MIGRATIONS`. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** The way to a state, for `npm run replay`: `commands` lead from `from` to it. */
 export type Replay = { readonly from: GameState; readonly commands: readonly Command[] };
@@ -25,7 +25,7 @@ const FORMAT = "herotactics-save";
 
 type Json = { readonly [key: string]: unknown };
 /** Each turns the state of one version into that of the next; the first one starts from version 1. */
-const MIGRATIONS: readonly ((state: Json) => Json)[] = [];
+const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience];
 
 export function toSave(rules: Rules, state: GameState, replay: Replay | null): Save {
   return {
@@ -72,6 +72,23 @@ function probe(rules: Rules, state: GameState): void {
   for (const faction of factions) if (faction) viewFor(rules, state, faction);
   const active = activeFaction(state);
   if (active && legalCommands(rules, state, active).length === 0) throw new Error("Nothing can be done");
+}
+
+/** 1 → 2: heroes and squads learn. */
+function withExperience(state: Json): Json {
+  const world = state.world as Json | null;
+  if (!world) return state;
+  const squads = (list: unknown) => (list as Json[]).map((squad) => ({ ...squad, experience: 0 }));
+  const hero = (one: Json) => ({ ...one, experience: 0, skills: [], squads: squads(one.squads) });
+  return {
+    ...state,
+    world: {
+      ...world,
+      heroes: (world.heroes as Json[]).map(hero),
+      away: (world.away as Json[]).map((one) => ({ ...one, hero: hero(one.hero as Json) })),
+      guards: (world.guards as Json[]).map((guard) => ({ ...guard, squads: squads(guard.squads) })),
+    },
+  };
 }
 
 const isObject = (value: unknown): value is Json =>

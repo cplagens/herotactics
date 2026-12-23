@@ -1,11 +1,12 @@
 // From the world map into a battle and back (GAME_DESIGN §5): who fights where, and what is left of them afterwards.
-import { type BattleState, startBattle } from "../battle/state.ts";
+import { type BattleState, isStanding, startBattle } from "../battle/state.ts";
 import { readMap } from "../map.ts";
 import { findWorld, type Rules, unitDef } from "../rules.ts";
 import { healed, REST } from "./city.ts";
 import type { WorldEvent } from "./commands.ts";
 import { deploy } from "./deploy.ts";
 import { change } from "./economy.ts";
+import { lessonOf, levelOf, skillSum, taught } from "./learning.ts";
 import { enter, marchOf } from "./move.ts";
 import {
   type ArmySquad,
@@ -42,12 +43,14 @@ export function clashBattle(rules: Rules, world: WorldState): BattleState {
   if (!map) throw new Error(`World ${world.id} has no battle map for "${terrain}"`);
   const board = readMap(map);
   const { faction, unit, health } = hero;
+  const army = deploy(rules, board, "attacker", [{ id: hero.id, unit, health }, ...hero.squads]);
+  const [shield, power] = [skillSum(rules, hero, "shield"), skillSum(rules, hero, "power")];
   return startBattle(rules, {
     board,
     sides: {
       attacker: {
         faction,
-        squads: deploy(rules, board, "attacker", [{ id: hero.id, unit, health }, ...hero.squads]),
+        squads: army.map((one) => ({ ...one, shield, power: one.id === hero.id ? power : 0 })),
       },
       defender: { faction: guard.faction, squads: deploy(rules, board, "defender", guard.squads) },
     },
@@ -74,11 +77,18 @@ export function settle(rules: Rules, before: WorldState, battle: BattleState): S
   const kept = new Set(squads.map(({ id }) => id));
   const lost = hero.squads.filter(({ id }) => !kept.has(id)).map(({ unit }) => unit);
   const health = Math.max(least, healthOf(hero));
+  const lesson = lessonOf(rules, battle, "attacker");
+  const stood = new Set(battle.squads.filter(isStanding).map(({ id }) => id));
   const events: WorldEvent[] = [
     { type: "battleSettled", faction, hero: hero.id, won, lost, reward: won ? guard.reward : {} },
   ];
   const world: WorldState = { ...before, clash: null };
-  const home: Hero = { ...hero, health, squads };
+  const home = taught(rules, { ...hero, health, squads }, lesson, stood);
+  if (home.experience > hero.experience) {
+    const level = levelOf(home) > levelOf(hero) ? levelOf(home) : null;
+    const { id, unit } = hero;
+    events.push({ type: "experienceGained", faction, hero: id, unit, amount: lesson, level });
+  }
   if (won) {
     const guards = world.guards.filter(({ id }) => id !== guard.id);
     const paid = change({ ...changeHero(world, hero.id, home), guards }, faction, guard.reward);

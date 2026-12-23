@@ -89,7 +89,7 @@ goes on instead of the next one starting.
 - [x] A hand-made map of 40 × 30 with regions and outposts
 - [x] Resources by role, income, upkeep
 - [x] City: slots, buildings, recruiting; city screen in HTML
-- [ ] Heroes: experience, skill choice; squads: experience, evolution
+- [x] Heroes: experience, skill choice; squads: experience, evolution (names for squads: later)
 - [x] World map → battle → back, with losses, routed squads and returning heroes
 - [x] Rule modules (§7.2); first module: terrain cycle. Ebb: tide calendar, flooding (wrecks afterwards: see places to find)
 - [x] Neutral guards who hold places, with a reward

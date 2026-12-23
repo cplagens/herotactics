@@ -1,11 +1,12 @@
 // Commands on the world map: checks and effects.
 import type { RuleError } from "../commands.ts";
-import type { Rules } from "../rules.ts";
+import { type Rules, unitDef } from "../rules.ts";
 import { build, buildRefusal, dismiss, offersOf, plansFor, recruit, recruitRefusal } from "./city.ts";
 import type { WorldCommand, WorldEvent } from "./commands.ts";
 import { endDay } from "./day.ts";
+import { evolve, evolveRefusal, learn, skillOffers } from "./learning.ts";
 import { heroPathsToday, ownHero, walk } from "./move.ts";
-import type { WorldState } from "./state.ts";
+import type { Hero, WorldState } from "./state.ts";
 
 type WorldResult =
   | { readonly ok: true; readonly world: WorldState; readonly events: readonly WorldEvent[] }
@@ -32,6 +33,14 @@ export function applyWorld(rules: Rules, world: WorldState, command: MapCommand)
       const hero = ownHero(world, command.hero);
       return answer(hero ? dismiss(world, hero, command.squad) : "noHero");
     }
+    case "learn": {
+      const hero = ownHero(world, command.hero);
+      return answer(hero ? learn(rules, world, hero, command.skill) : "noHero");
+    }
+    case "evolve": {
+      const hero = ownHero(world, command.hero);
+      return answer(hero ? evolve(rules, world, hero, command.squad, command.unit) : "noHero");
+    }
     case "endDay":
       return answer(endDay(rules, world));
   }
@@ -55,9 +64,21 @@ export function legalWorldCommands(rules: Rules, world: WorldState): WorldComman
         .filter((unit) => !recruitRefusal(rules, world, city, unit))
         .map((unit): WorldCommand => ({ type: "recruit", city: city.hex, unit })),
     ]),
+    ...own.flatMap((hero) => progressOf(rules, world, hero)),
     ...own.flatMap(({ id, squads }) =>
       squads.map((squad): WorldCommand => ({ type: "dismiss", hero: id, squad: squad.id })),
     ),
     { type: "endDay" },
+  ];
+}
+
+function progressOf(rules: Rules, world: WorldState, hero: Hero): WorldCommand[] {
+  return [
+    ...skillOffers(rules, hero).map(({ id }): WorldCommand => ({ type: "learn", hero: hero.id, skill: id })),
+    ...hero.squads.flatMap((squad) =>
+      (unitDef(rules, squad.unit).evolves?.to ?? [])
+        .filter((unit) => !evolveRefusal(rules, world, hero, squad, unit))
+        .map((unit): WorldCommand => ({ type: "evolve", hero: hero.id, squad: squad.id, unit })),
+    ),
   ];
 }

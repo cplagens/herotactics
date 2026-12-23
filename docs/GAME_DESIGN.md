@@ -154,6 +154,12 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   skills, no random junk. Three paths per faction (war, magic, world). At most 4 heroes per faction.
 - **Squads** are individuals, not stacks of 500: one health bar, experience, a name. They evolve in 3 tiers, with a
   fork at tier 3. You get attached to them, small numbers stay readable, and doubling the stack is no longer the best plan.
+- **Experience:** whoever still stands at the end of a battle, won or not, gets the full health of every routed enemy squad as experience.
+- **Levels of a hero:** from level n to the next it takes 50 × n. Each level brings one of two skills, never by chance: every path offers its next
+  step, and each time another path is left out. The choice can wait. Skills give shields at the start of a battle, spell power, healing, movement,
+  sight, income, or let squads learn faster; the values come from the story. Nothing changes attack or armour, so the numbers on a unit stay true.
+- **Evolution:** with enough experience a squad can become the next form, in a city that has that form to hire, for the difference in price.
+  Wounds stay, experience starts again at 0. That makes a veteran worth more than a new squad: cheaper, and it takes up no hire of the day.
 - A squad at zero health is **routed**, not dead: with a won battle it returns with 1 health and a scar until healed in a city.
   With a lost battle, routed squads are gone, but those who retreated in time are safe.
 - Wounds stay after a battle, for heroes too. A routed hero is back in an own city after 5 days, together with the squads that got away;

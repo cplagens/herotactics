@@ -56,6 +56,10 @@ export type Placement = {
   readonly hex: Hex;
   /** Missing = unhurt. */
   readonly health?: number;
+  /** To begin with, missing = none. */
+  readonly shield?: number;
+  /** Spell power on top of the usual. */
+  readonly power?: number;
 };
 export type BattleSetup = {
   readonly board: FieldMap;
@@ -75,10 +79,10 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     waited: false,
     defending: false,
     countered: false,
-    shield: 0,
+    shield: squad.shield ?? 0,
     poison: null,
     reload: (unitDef(rules, squad.unit).abilities ?? []).map(() => 0),
-    power: heroDef(rules, squad.unit)?.power ?? 0,
+    power: (heroDef(rules, squad.unit)?.power ?? 0) + (squad.power ?? 0),
   });
   const squads: Squad[] = [
     ...attacker.squads.map(place("attacker")),

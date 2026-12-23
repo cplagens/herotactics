@@ -86,6 +86,9 @@ Heroes, so far one each. Breath 4, every spell costs 2:
 | **Harbourmaster** (*Hafenmeister*), League | Tough, stands at the front | **Anchor Chain** (*Ankerkette*): pulls 3 hexes. **Breakwater** (*Wellenbrecher*): shield of 14 |
 | **Oracle** (*Orakel*), Deepfolk | Ranged, fast in water, fragile | **Surge** (*Flutwelle*): pushes 3 hexes. **Wellspring** (*Quell*): heals 16 |
 
+Skills (`stories/great-ebb/skills.ts`): per faction three paths of three steps. Squads of tier 1 become tier 2 with 150 experience, that is two or
+three won battles against the Drowned.
+
 ## 4. World rules and resources
 
 Terrain: salt plain, sand, coral forest, reef, silt, shallows, trench. Deepfolk pay double on salt and sand, but only 1 in

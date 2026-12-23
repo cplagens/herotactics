@@ -15,6 +15,7 @@ export type StoryPack = {
   readonly units: readonly UnitDef[];
   readonly spells: readonly SpellDef[];
   readonly heroes: readonly HeroDef[];
+  readonly skills: readonly SkillDef[];
   readonly maps: readonly MapDef[];
   readonly battles: readonly BattleDef[];
   readonly outposts: readonly OutpostDef[];
@@ -67,6 +68,8 @@ export type UnitDef = {
   readonly cost?: Amounts;
   // Used up every day on the world map
   readonly upkeep?: Amounts;
+  // With so much experience a squad can become one of these, in a city that has them to hire
+  readonly evolves?: { readonly to: readonly string[]; readonly experience: number };
   // One or two (GAME_DESIGN §6). Commands name them by position
   readonly abilities?: readonly UnitAbilityDef[];
 };
@@ -103,6 +106,28 @@ export type HeroDef = UnitDef & {
   readonly sight: number;
   // One or two spell ids
   readonly spells: readonly string[];
+};
+
+// What the heroes of a faction can learn (GAME_DESIGN §5). In each path one after the other, in the order of the pack
+export type SkillPath = "war" | "magic" | "world";
+export type SkillDef = {
+  readonly id: string;
+  readonly faction: string;
+  readonly path: SkillPath;
+  // Every squad of the hero, themselves included, begins a battle with this shield
+  readonly shield?: number;
+  // Percent more experience for the squads
+  readonly teach?: number;
+  // Spell power for each battle
+  readonly power?: number;
+  // Percent of full health that hero and squads get back every morning, wherever they are
+  readonly heal?: number;
+  // Movement points for each day
+  readonly march?: number;
+  // Hexes that the hero sees further
+  readonly sight?: number;
+  // Every day
+  readonly income?: Amounts;
 };
 
 // One string per row, one token per hex: legend letter + height 0–3, e.g. "s0 s0 c1".

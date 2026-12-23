@@ -26,6 +26,12 @@ const cycle = (changes) => (p) => {
   p.modules = [{ module: "terrainCycle", first: 3, every: 5, days: 2, height: 0, to, harm: 20, ...changes }];
 };
 const broken = {
+  "skill of nobody": [(p) => (p.skills[0].faction = "strays"), /skill\.plating: no hero of "strays"/],
+  "skill without effect": [(p) => delete p.skills[0].shield, /skill\.plating: does nothing/],
+  "evolution nobody offers": [
+    (p) => (p.units[0].evolves.to = ["medic"]),
+    /unit\.welder: no city can have "medic"/,
+  ],
   "unknown module": [(p) => (p.modules = [{ module: "weather" }]), /module\.weather is not in the catalogue/],
   "module without its texts": [cycle({}), /texts\/en: "module\.terrainCycle\.begins" is missing/],
   "cycle that never ends": [

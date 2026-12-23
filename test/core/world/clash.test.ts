@@ -103,7 +103,8 @@ test("a retreat: the routed are gone, the guards keep their wounds and recover",
   const { state: after, events } = act(lost, closeBattle);
   assert.ok(events[0]?.type === "battleSettled");
   assert.deepEqual([events[0].won, events[0].lost, events[0].reward], [false, ["welder"], {}]);
-  assert.deepEqual(heroOf(after).squads, [{ ...slinger, health: 5 }]);
+  // They still learn from the routed slingers, who had 12 health
+  assert.deepEqual(heroOf(after).squads, [{ ...slinger, health: 5, experience: 12 }]);
   assert.deepEqual(heroOf(after).hex, heroOf(state).hex);
   assert.deepEqual(guardOf(after).squads, [{ ...first, health: 2 }]);
   // 34 % of 20

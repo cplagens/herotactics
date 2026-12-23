@@ -2,7 +2,7 @@
 import type { BuildingDef } from "../../story/types.ts";
 import type { RuleError } from "../commands.ts";
 import { type Hex, sameHex } from "../hex.ts";
-import { findBuilding, type Rules, unitDef } from "../rules.ts";
+import { findBuilding, findSkill, type Rules, unitDef } from "../rules.ts";
 import type { WorldEvent } from "./commands.ts";
 import { canPay, change, minus, purseOf } from "./economy.ts";
 import { type City, changeHero, cityOn, type Hero, heroOn, type WorldState } from "./state.ts";
@@ -72,7 +72,7 @@ export function recruit(rules: Rules, world: WorldState, hex: Hex, unit: string)
   const { cost = {}, health } = unitDef(rules, unit);
   const id = `s${world.nextId}`;
   const paid = changeCity(change(world, faction, minus(cost)), hex, { recruited: true });
-  const squads = [...hero.squads, { id, unit, health }];
+  const squads = [...hero.squads, { id, unit, health, experience: 0 }];
   return {
     world: { ...changeHero(paid, hero.id, { squads }), nextId: world.nextId + 1 },
     events: [{ type: "squadRecruited", faction, hero: hero.id, unit }],
@@ -105,11 +105,15 @@ export function cityMorning(world: WorldState): Step {
   return { world: { ...world, cities }, events };
 }
 
-/** Hero and squads, if they woke up in one of their cities. */
+/** Hero and squads, if they woke up in one of their cities or if the hero knows how to care for them. */
 export function rested(rules: Rules, world: WorldState, hero: Hero): Hero {
   const city = cityOn(world, hero.hex);
-  if (city?.faction !== hero.faction) return hero;
-  const percent = REST + buildingsOf(rules, city).reduce((sum, { heal = 0 }) => sum + heal, 0);
+  const care =
+    city?.faction === hero.faction
+      ? REST + buildingsOf(rules, city).reduce((sum, { heal = 0 }) => sum + heal, 0)
+      : 0;
+  const percent = care + hero.skills.reduce((sum, id) => sum + (findSkill(rules, id).heal ?? 0), 0);
+  if (percent === 0) return hero;
   return { ...healed(rules, hero, percent), squads: hero.squads.map((one) => healed(rules, one, percent)) };
 }
 
