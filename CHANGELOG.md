@@ -2,6 +2,19 @@
 
 What changes for players, newest version first.
 
+## 0.12.0 – 2026-12-23
+
+A second way to win, scouts that warn you, rivals who give up, and trade.
+
+- The Tidal Heart: five relics lie on the map. Whoever holds three of them for eight days wins. Everyone hears when it begins, sees the days and learns which relics it is about, so it can be stopped. Tap a relic to read how many you hold.
+- Scouts: each morning you hear of enemy armies you cannot see but that could reach your city within two days, from which side they come and how strong they are.
+- Rumours tell you when a city changes hands or a hero is beaten somewhere out of sight.
+- Rivals offer to surrender once you clearly dominate. Accept, and their cities and places are yours.
+- Trade: buy and sell salvage, water and pearls for gold in your city. Every treaty makes it cheaper, and the Harbour League always pays less.
+- Tribute: give a rival gold on the page "Rivals", and for some days they think better of you.
+- The city of the Harbour League is better defended: pikemen, whalers and cannoneers keep watch. Each building now says who it adds to the city watch. The two sides are much closer to equal than before.
+- Your saved games from 0.11.0 still work. The relics appear only in new games.
+
 ## 0.11.0 – 2026-12-23
 
 The ground looks like what it is, water moves, and healing explains itself.
