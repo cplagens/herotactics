@@ -109,14 +109,19 @@ export function cityMorning(world: WorldState): Step {
 
 /** Hero and squads, if they woke up in one of their cities or if the hero knows how to care for them. */
 export function rested(rules: Rules, world: WorldState, hero: Hero): Hero {
+  const percent = careFor(rules, world, hero);
+  if (percent === 0) return hero;
+  return { ...healed(rules, hero, percent), squads: hero.squads.map((one) => healed(rules, one, percent)) };
+}
+
+/** Percent of full health they get back in the morning if the hero stays here. */
+export function careFor(rules: Rules, world: WorldState, hero: Hero): number {
   const city = cityOn(world, hero.hex);
   const care =
     city?.faction === hero.faction
       ? REST + buildingsOf(rules, city).reduce((sum, { heal = 0 }) => sum + heal, 0)
       : 0;
-  const percent = care + hero.skills.reduce((sum, id) => sum + (findSkill(rules, id).heal ?? 0), 0);
-  if (percent === 0) return hero;
-  return { ...healed(rules, hero, percent), squads: hero.squads.map((one) => healed(rules, one, percent)) };
+  return care + hero.skills.reduce((sum, id) => sum + (findSkill(rules, id).heal ?? 0), 0);
 }
 
 /** `percent` of full health. */

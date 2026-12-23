@@ -142,7 +142,7 @@ export function battleScreen(
     for (const { element } of toggles) element.remove();
     toggles = choices.map(({ action, name }) => {
       // Stays usable without a target: the panel then still says what it does
-      const quiet = commandsOf(action, legal).length === 0 ? "quiet" : "";
+      const quiet = commandsOf(story, battle, action, legal).length === 0 ? "quiet" : "";
       return { action, element: button(name, () => handlers.onAction(action), quiet) };
     });
     wait.before(...toggles.map((toggle) => toggle.element));
@@ -188,7 +188,7 @@ export function battleScreen(
       confirm.textContent = t(playing ? "battle.skip" : "battle.confirm");
       enable(confirm, playing || shown.kind === "preview");
       const busy = playing || shown.kind === "automatic";
-      enable(next, !busy && commandsOf(action, view.legal).length > 0);
+      enable(next, !busy && commandsOf(story, battle, action, view.legal).length > 0);
       const idle = busy || shown.kind === "advising" || view.legal.length === 0;
       enable(advise, !idle);
       // First in its row, so nothing moves when it comes and goes

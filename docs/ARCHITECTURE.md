@@ -372,6 +372,7 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
 
 - **Input:** mouse, touch and keyboard are equal. Nothing works only by hovering. The figure whose turn it is
   can be carried to its goal: the preview goes along, letting go does it. Or tap: the first shows the preview, the second does it.
+  Healing works the same way (`choice.ts`): onto a wounded squad, a + marks who can be healed. Other abilities need their button.
 - Map and board fill the screen, `src/hud.css` lays menu, card and buttons over the edges. In sight is only what is needed each turn;
   the rest is in the menu (`menu.ts`) or the unfolded card (`hudCard.ts`). The folded card lets taps through. Buttons that repeat
   what the map can do have the class `by-key`: they show on focus, for keyboard and screen reader.

@@ -64,25 +64,32 @@ test("a hex means move, attack or the chosen ability", () => {
   const state = battleOf([at("winch", 1, 2)], [at("welder", 2, 2)]);
   const { battle, legal } = look(state, "amber");
   const enemy = fromOffset(2, 2);
-  assert.deepEqual(commandAt(BASIC, battle, legal, enemy), { type: "attack", squad: "a1", target: "d1" });
-  assert.equal(commandAt(BASIC, battle, legal, fromOffset(0, 2))?.type, "moveSquad");
+  assert.deepEqual(commandAt(rules, battle, BASIC, legal, enemy), {
+    type: "attack",
+    squad: "a1",
+    target: "d1",
+  });
+  assert.equal(commandAt(rules, battle, BASIC, legal, fromOffset(0, 2))?.type, "moveSquad");
   const push = { kind: "ability", ability: 1 } as const;
-  assert.deepEqual(commandAt(push, battle, legal, enemy), {
+  assert.deepEqual(commandAt(rules, battle, push, legal, enemy), {
     type: "useAbility",
     squad: "a1",
     ability: 1,
     target: enemy,
   });
-  assert.equal(commandAt(push, battle, legal, fromOffset(0, 2)), null);
+  assert.equal(commandAt(rules, battle, push, legal, fromOffset(0, 2)), null);
 });
 
 test("tapping the active squad ends its turn, but only after its move", () => {
   const state = battleOf([at("slinger", 0, 2)], [at("welder", 4, 2)]);
   const before = look(state, "amber");
-  assert.equal(commandAt(BASIC, before.battle, before.legal, fromOffset(0, 2)), null);
+  assert.equal(commandAt(rules, before.battle, BASIC, before.legal, fromOffset(0, 2)), null);
   const moved = after(state, { type: "moveSquad", squad: "a1", to: fromOffset(1, 2) });
   const { battle, legal } = look(moved, "amber");
-  assert.deepEqual(commandAt(BASIC, battle, legal, fromOffset(1, 2)), { type: "endTurn", squad: "a1" });
+  assert.deepEqual(commandAt(rules, battle, BASIC, legal, fromOffset(1, 2)), {
+    type: "endTurn",
+    squad: "a1",
+  });
 });
 
 test("the turn is over by itself only when nothing else is left", () => {
@@ -98,7 +105,7 @@ test("the turn is over by itself only when nothing else is left", () => {
 
 test("stepping through targets reaches every legal move and attack, attacks first", () => {
   const { battle, legal } = look(battleOf([at("slinger", 1, 2)], [at("welder", 3, 2)]), "amber");
-  const commands = commandsOf(BASIC, legal);
+  const commands = commandsOf(rules, battle, BASIC, legal);
   assert.equal(commands[0]?.type, "attack");
   const others = legal.filter(({ type }) => ["endTurn", "wait", "retreat"].includes(type));
   assert.equal(commands.length, legal.length - others.length);
@@ -108,10 +115,29 @@ test("stepping through targets reaches every legal move and attack, attacks firs
 test("where nothing is legal, the rules explain the likely wish", () => {
   const state = battleOf([at("slinger", 0, 2), at("welder", 0, 3)], [at("welder", 4, 2)]);
   const { battle } = look(state, "amber");
-  const wish = wishAt(BASIC, battle, fromOffset(4, 2));
+  const wish = wishAt(rules, battle, BASIC, fromOffset(4, 2));
   assert.ok(wish);
   assert.deepEqual(apply(rules, state, wish), { ok: false, reason: "outOfRange" });
-  assert.equal(wishAt(BASIC, battle, fromOffset(0, 3)), null);
+  assert.equal(wishAt(rules, battle, BASIC, fromOffset(0, 3)), null);
+});
+
+test("a healer heals a wounded squad without a button", () => {
+  const near = fromOffset(1, 2);
+  const far = fromOffset(4, 4);
+  const hurt = { health: 5 };
+  const state = battleOf(
+    [at("medic", 0, 2), at("welder", 1, 2), at("slinger", 0, 1), at("winch", 4, 4)],
+    [at("welder", 4, 0)],
+    { a1: hurt, a2: hurt, a4: hurt },
+  );
+  const { battle, legal } = look(after(state, { type: "endTurn", squad: "a3" }), "amber");
+  const heal = (target: typeof near) => ({ type: "useAbility", squad: "a1", ability: 0, target });
+  assert.deepEqual(commandAt(rules, battle, BASIC, legal, near), heal(near));
+  // Itself only with the button: a tap there means something else
+  assert.equal(commandAt(rules, battle, BASIC, legal, fromOffset(0, 2)), null);
+  // Out of reach: the rules say so. Unhurt: the player only wants to know who that is
+  assert.deepEqual(wishAt(rules, battle, BASIC, far), heal(far));
+  assert.equal(wishAt(rules, battle, BASIC, fromOffset(0, 1)), null);
 });
 
 test("the preview shows both blows, but not the poison of whoever acts next", () => {

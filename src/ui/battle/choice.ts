@@ -1,12 +1,13 @@
-// What a tapped hex means in a battle: turns the chosen action and a hex into a command. Knows no rules, it only
-// searches what the session calls legal.
+// What a tapped hex means in a battle: turns the chosen action and a hex into a command. Decides nothing about rules,
+// it only searches what the session calls legal.
 
 import type { BattleState } from "../../core/battle/state.ts";
 import { isStanding } from "../../core/battle/state.ts";
 import type { BattleCommand, Command } from "../../core/commands.ts";
 import { type Hex, sameHex } from "../../core/hex.ts";
+import { type Rules, spellDef, unitDef } from "../../core/rules.ts";
 
-/** `basic`: move and attack, no button needed for either. */
+/** `basic`: move, attack and heal others, no button needed for any of them. */
 export type Action =
   | { readonly kind: "basic" }
   | { readonly kind: "ability"; readonly ability: number }
@@ -43,8 +44,46 @@ export function targetHex(battle: BattleState, command: BattleCommand): Hex | nu
   }
 }
 
-/** The legal commands of an action. Attacks come before moves: whoever steps through them sees those first. */
-export function commandsOf(action: Action, legal: readonly Command[]): BattleCommand[] {
+/** The ability with which the active squad heals, null if it has none. */
+export function healingOf(rules: Rules, battle: BattleState): number | null {
+  const active = battle.squads.find(({ id }) => id === battle.active);
+  const index = active
+    ? (unitDef(rules, active.unit).abilities ?? []).findIndex(({ use }) => use === "heal")
+    : -1;
+  return index < 0 ? null : index;
+}
+
+/**
+ * Others the active squad can heal without a button. Not itself: a tap on the active squad ends its turn, so for that
+ * the button remains.
+ */
+function healsOf(rules: Rules, battle: BattleState, legal: readonly Command[]): BattleCommand[] {
+  const healing = healingOf(rules, battle);
+  const own = battle.squads.find(({ id }) => id === battle.active)?.hex;
+  return legal.flatMap((command) =>
+    command.type === "useAbility" && command.ability === healing && own && !sameHex(command.target, own)
+      ? [command]
+      : [],
+  );
+}
+
+type Targeted = Extract<BattleCommand, { type: "useAbility" | "castSpell" }>;
+
+/** Whether a command of the active squad heals someone. */
+export function heals(rules: Rules, battle: BattleState, command: BattleCommand): command is Targeted {
+  if (command.type === "castSpell") return spellDef(rules, command.spell).use === "heal";
+  const unit = battle.squads.find(({ id }) => id === battle.active)?.unit;
+  if (command.type !== "useAbility" || unit === undefined) return false;
+  return unitDef(rules, unit).abilities?.[command.ability]?.use === "heal";
+}
+
+/** The legal commands of an action. Moves come last: whoever steps through them sees attacks and healing first. */
+export function commandsOf(
+  rules: Rules,
+  battle: BattleState,
+  action: Action,
+  legal: readonly Command[],
+): BattleCommand[] {
   if (action.kind === "ability") {
     return legal.flatMap((command) =>
       command.type === "useAbility" && command.ability === action.ability ? [command] : [],
@@ -57,13 +96,15 @@ export function commandsOf(action: Action, legal: readonly Command[]): BattleCom
   }
   return [
     ...legal.filter((command) => command.type === "attack"),
+    ...healsOf(rules, battle, legal),
     ...legal.filter((command) => command.type === "moveSquad"),
   ];
 }
 
 export function commandAt(
-  action: Action,
+  rules: Rules,
   battle: BattleState,
+  action: Action,
   legal: readonly Command[],
   hex: Hex,
 ): BattleCommand | null {
@@ -71,7 +112,7 @@ export function commandAt(
     const target = targetHex(battle, command);
     return target !== null && sameHex(target, hex);
   };
-  return commandsOf(action, legal).find(matches) ?? endAt(action, battle, legal, hex);
+  return commandsOf(rules, battle, action, legal).find(matches) ?? endAt(action, battle, legal, hex);
 }
 
 /**
@@ -96,7 +137,7 @@ export function onlyEnd(legal: readonly Command[]): BattleCommand | null {
 }
 
 /** What the player probably wanted on a hex where nothing is legal, so that the rules can say why not. */
-export function wishAt(action: Action, battle: BattleState, hex: Hex): BattleCommand | null {
+export function wishAt(rules: Rules, battle: BattleState, action: Action, hex: Hex): BattleCommand | null {
   const active = battle.squads.find(({ id }) => id === battle.active);
   if (!active) return null;
   const squad = active.id;
@@ -104,6 +145,9 @@ export function wishAt(action: Action, battle: BattleState, hex: Hex): BattleCom
   if (action.kind === "spell") return { type: "castSpell", squad, spell: action.spell, target: hex };
   const other = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
   if (!other) return { type: "moveSquad", squad, to: hex };
-  // Tapping an own squad asks about it, nothing else
-  return other.side === active.side ? null : { type: "attack", squad, target: other.id };
+  if (other.side !== active.side) return { type: "attack", squad, target: other.id };
+  // Tapping an own squad asks about it, unless it is wounded and a healer is looking at it
+  const healing = healingOf(rules, battle);
+  const wounded = other.id !== squad && other.health < unitDef(rules, other.unit).health;
+  return healing !== null && wounded ? { type: "useAbility", squad, ability: healing, target: hex } : null;
 }

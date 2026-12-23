@@ -4,6 +4,7 @@ import type { Hex } from "../../core/hex.ts";
 import { cycleOf, phaseOn } from "../../core/modules/terrainCycle.ts";
 import { unitDef } from "../../core/rules.ts";
 import type { FactionId } from "../../core/state.ts";
+import { careFor, REST } from "../../core/world/city.ts";
 import { garrisonOf } from "../../core/world/garrison.ts";
 import { armyOf, mightOf } from "../../core/world/might.ts";
 import { marchOf } from "../../core/world/move.ts";
@@ -109,7 +110,19 @@ export function heroInfo(story: StoryPack, world: WorldState, hero: Hero, pictur
     ...(warning ? [el("p", {}, el("strong", {}, warning))] : []),
     el("p", {}, t("world.moves", { moves: hero.moves, most: marchOf(story, world, hero) })),
     armyList(story, hero.faction, [hero, ...hero.squads], picture),
+    ...careInfo(story, world, hero),
   ];
+}
+
+/** How wounds heal, as long as someone has any. */
+function careInfo(story: StoryPack, world: WorldState, hero: Hero): Node[] {
+  const hurt = [hero, ...hero.squads].some(({ unit, health }) => health < unitDef(story, unit).health);
+  if (!hurt) return [];
+  const home = cityOn(world, hero.hex)?.faction === hero.faction;
+  const text = home
+    ? t("world.care", { care: careFor(story, world, hero) })
+    : t("world.careHome", { care: REST });
+  return [el("p", {}, text)];
 }
 
 export function armyList(

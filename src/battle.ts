@@ -22,6 +22,7 @@ import {
   BASIC,
   commandAt,
   commandsOf,
+  heals,
   onlyEnd,
   sameAction,
   targetHex,
@@ -66,7 +67,7 @@ const NOTHING: Choice = {
   advice: null,
 };
 /** Always the same ones, so that the board sees at once that nothing has changed. */
-const UNMARKED = { targets: [], chosen: null, reach: null, preview: null };
+const UNMARKED = { targets: [], healed: [], chosen: null, reach: null, preview: null };
 
 function startSpeed(): Speed {
   const stored = readSetting("speed");
@@ -155,7 +156,9 @@ export function openBattle(
     }
     const battle = battleNow();
     const { action, hex, command, followUp, advice, passing, carried } = choice;
-    const targets = commandsOf(action, shown.legal).flatMap((legal) => targetHex(battle, legal) ?? []);
+    const commands = commandsOf(story, battle, action, shown.legal);
+    const targets = commands.flatMap((legal) => targetHex(battle, legal) ?? []);
+    const healed = commands.flatMap((legal) => (heals(story, battle, legal) ? [legal.target] : []));
     const squad = battle.squads.find((other) => hex && isStanding(other) && sameHex(other.hex, hex)) ?? null;
     // Besides an ability or a spell it would only cover what those do
     const ending = command?.type === "endTurn";
@@ -164,6 +167,7 @@ export function openBattle(
     const picture = {
       battle,
       targets: reach ? [] : targets,
+      healed: reach ? [] : healed,
       chosen: hex,
       reach,
       preview: null,
@@ -171,12 +175,12 @@ export function openBattle(
     };
     if (battle.winner) return { info: { kind: "ended", report }, picture };
     if (automatic.has(shown.viewer))
-      return { info: { kind: "automatic" }, picture: { ...picture, targets: [] } };
+      return { info: { kind: "automatic" }, picture: { ...picture, targets: [], healed: [] } };
     if (advice) return { info: { kind: advice }, picture };
     if (!hex && shown.active !== shown.viewer) return { info: { kind: "waiting" }, picture };
-    if (!hex) return { info: { kind: "hint", known: knowsHow() }, picture };
+    if (!hex) return { info: { kind: "hint", known: knowsHow(), targets: targets.length > 0 }, picture };
     if (!command) {
-      const wish = wishAt(action, battle, hex);
+      const wish = wishAt(story, battle, action, hex);
       const answer = wish && session.preview(wish);
       const refusal = answer && !answer.ok ? answer.reason : null;
       return { info: { kind: "hex", hex, refusal }, picture };
@@ -222,7 +226,7 @@ export function openBattle(
     const { action } = choice;
     const from = activeHex();
     const home = hex !== null && from !== null && sameHex(hex, from);
-    const command = hex && !home ? commandAt(action, battleNow(), shown.legal, hex) : null;
+    const command = hex && !home ? commandAt(story, battleNow(), action, shown.legal, hex) : null;
     choose({ ...NOTHING, action, hex: home ? null : hex, command, carried: true });
     return command;
   };
@@ -233,7 +237,7 @@ export function openBattle(
 
   const pick = (hex: Hex | null, passing: boolean) => {
     const { action } = choice;
-    const command = hex && commandAt(action, battleNow(), shown.legal, hex);
+    const command = hex && commandAt(story, battleNow(), action, shown.legal, hex);
     choose({ ...NOTHING, action, hex, command, passing });
   };
 
@@ -278,7 +282,7 @@ export function openBattle(
     onNext() {
       if (skipped()) return;
       const battle = battleNow();
-      const commands = commandsOf(choice.action, shown.legal);
+      const commands = commandsOf(story, battle, choice.action, shown.legal);
       const at = choice.command ? commands.findIndex((command) => sameTarget(command, choice.hex)) : -1;
       const command = commands[(at + 1) % commands.length];
       if (command) {

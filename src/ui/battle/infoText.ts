@@ -5,11 +5,11 @@ import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { Refusal } from "../../session/session.ts";
-import type { StoryPack } from "../../story/types.ts";
+import type { AbilityDef, StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
 import { describeField } from "../fieldPanel.ts";
 import { MORE } from "../hudCard.ts";
-import { type Action, BASIC, sameAction } from "./choice.ts";
+import { type Action, healingOf } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
 import { unitName } from "./names.ts";
 import { type ReportEntry, reportText } from "./reportText.ts";
@@ -22,8 +22,11 @@ export type Confirming = "tap" | "drop" | "click";
 export type Info =
   /** The battle is over. Without a report the AI is still working on it. */
   | { readonly kind: "ended"; readonly report: readonly ReportEntry[] | null }
-  /** `known`: the player knows how to move, so it is only said in the unfolded card. */
-  | { readonly kind: "hint"; readonly known: boolean }
+  /**
+   * `known`: the player knows how to move, so it is only said in the unfolded card. `targets`: the chosen action can go
+   * somewhere now.
+   */
+  | { readonly kind: "hint"; readonly known: boolean; readonly targets: boolean }
   /** Events are still being played. "Do it" then skips them. */
   | { readonly kind: "playing" }
   /** The AI plays for the viewer. */
@@ -79,12 +82,20 @@ export function infoOf(story: StoryPack, battle: BattleState, action: Action, sh
     return [el("p", {}, el("strong", {}, t(`battle.${shown.kind}`)))];
   }
   if (shown.kind === "waiting") return [el("p", { class: "muted" }, t("battle.waiting"))];
-  const ability = actionText(story, battle, action);
+  if (shown.kind !== "hint") return [];
+  const { known, targets } = shown;
+  const def = chosenDef(story, battle, action);
+  if (def) {
+    const next = targets ? t("battle.pickTarget") : t(whyNoTarget(battle, action, def));
+    return [el("p", { class: "muted" }, def.text), el("p", {}, el("strong", {}, next))];
+  }
   return [
+    // A healer comes up now and then: said every time
+    ...(healingOf(story, battle) === null ? [] : [el("p", {}, t("battle.hintHeal"))]),
     el(
       "p",
-      { class: ability === null && shown.kind === "hint" && shown.known ? `muted ${MORE}` : "muted" },
-      ability ?? t(battle.moved ? "battle.hintMoved" : "battle.hint"),
+      { class: known ? `muted ${MORE}` : "muted" },
+      t(battle.moved ? "battle.hintMoved" : "battle.hint"),
     ),
   ];
 }
@@ -92,17 +103,23 @@ export function infoOf(story: StoryPack, battle: BattleState, action: Action, sh
 const lines = (texts: readonly string[]): HTMLElement =>
   el("ul", {}, ...texts.map((text) => el("li", {}, text)));
 
-function actionText(story: StoryPack, battle: BattleState, action: Action): string | null {
+type Chosen = { readonly def: AbilityDef; readonly cost: number; readonly text: string };
+
+/** The ability or spell behind the pressed button. */
+function chosenDef(story: StoryPack, battle: BattleState, action: Action): Chosen | null {
   const squad = findSquad(battle, battle.active);
-  if (!squad || sameAction(action, BASIC)) return null;
+  if (!squad || action.kind === "basic") return null;
   const { abilities = [], range } = unitDef(story, squad.unit);
-  const def =
-    action.kind === "ability"
-      ? abilities[action.ability]
-      : action.kind === "spell"
-        ? spellDef(story, action.spell)
-        : undefined;
-  return def ? abilityText(story, def, range) : null;
+  const spell = action.kind === "spell" ? spellDef(story, action.spell) : null;
+  const def = action.kind === "ability" ? abilities[action.ability] : spell;
+  return def ? { def, cost: spell?.cost ?? 0, text: abilityText(story, def, range) } : null;
+}
+
+function whyNoTarget(battle: BattleState, action: Action, { def, cost }: Chosen) {
+  const squad = findSquad(battle, battle.active);
+  if (action.kind === "ability" && squad?.reload[action.ability]) return "reason.reloading";
+  if (squad && squad.power < cost) return "reason.noPower";
+  return def.use === "heal" ? "battle.nobodyHurt" : "battle.noTarget";
 }
 
 const facts = (list: readonly string[]): HTMLElement =>

@@ -20,6 +20,8 @@ export type BattlePicture = {
   readonly battle: BattleState;
   /** Where the chosen action can go. */
   readonly targets: readonly Hex[];
+  /** Those among them who would be healed. */
+  readonly healed: readonly Hex[];
   /** The hex the player is asking about. */
   readonly chosen: Hex | null;
   /** What the squad asked about could do in its next turn. */
@@ -300,9 +302,15 @@ export class BattleScene extends HexScene {
     layer.removeAll(true);
     lines.clear();
     for (const ghost of this.ghosts.values()) ghost.hide();
-    const { battle, preview } = this.picture;
-    if (!preview) return;
+    const { battle, preview, healed } = this.picture;
     const { surface, accent, text } = this.theme.colours;
+    if (!preview) {
+      for (const hex of healed) {
+        const { x, y } = lifted(this.centreOf(hex));
+        layer.add(this.painter.label({ x, y: y - LABEL }, "+", 26, accent).setStroke(surface, 6));
+      }
+      return;
+    }
     const squadOf = (id: SquadId) => battle.squads.find((squad) => squad.id === id);
     for (const { squad: id, hexes } of preview.paths) {
       const line = vectors(hexes.map((hex) => this.centreOf(hex)));
