@@ -115,13 +115,18 @@ export function openBattle(
       screen.update(shown);
       screen.setAutomatic(automatic.has(shown.viewer));
       choose(NOTHING);
-      automatic.go();
-      // Nobody should have to press a button where there is nothing to decide
-      const end = automatic.has(shown.viewer) ? null : onlyEnd(shown.legal);
-      if (end) send(end);
-      if (shown.state.battle?.winner) lookBack();
+      goOn();
     },
   });
+
+  /** What happens by itself, now that the player sees the latest state. */
+  const goOn = () => {
+    automatic.go();
+    // Nobody should have to press a button where there is nothing to decide
+    const end = automatic.has(shown.viewer) ? null : onlyEnd(shown.legal);
+    if (end) send(end);
+    if (shown.state.battle?.winner) lookBack();
+  };
 
   const lookBack = () => {
     const { state, viewer } = shown;
@@ -325,6 +330,8 @@ export function openBattle(
       screen.update(shown);
       choose(NOTHING);
       session.start();
+      // A saved battle goes on where it was left
+      goOn();
       return () => {
         board.close();
       };

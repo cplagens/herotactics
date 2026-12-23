@@ -1,0 +1,78 @@
+// What a save contains, and how old ones are read (ARCHITECTURE §8). Where they are kept is up to `platform`.
+import { activeFaction, legalCommands } from "./apply.ts";
+import type { Command } from "./commands.ts";
+import type { Rules } from "./rules.ts";
+import type { GameState } from "./state.ts";
+import { viewFor } from "./visibility.ts";
+
+/** Goes up with every change of `GameState` that old saves do not have, together with a step in `MIGRATIONS`. */
+export const SAVE_VERSION = 1;
+
+/** The way to a state, for `npm run replay`: `commands` lead from `from` to it. */
+export type Replay = { readonly from: GameState; readonly commands: readonly Command[] };
+
+export type Save = {
+  readonly format: typeof FORMAT;
+  readonly saveVersion: number;
+  readonly story: string;
+  /** Only tells where a save comes from: ids of a story are permanent, so every later version can read it. */
+  readonly storyVersion: string;
+  readonly state: GameState;
+  /** Null after a migration: old commands need not lead to the same state under new rules. */
+  readonly replay: Replay | null;
+};
+const FORMAT = "herotactics-save";
+
+type Json = { readonly [key: string]: unknown };
+/** Each turns the state of one version into that of the next; the first one starts from version 1. */
+const MIGRATIONS: readonly ((state: Json) => Json)[] = [];
+
+export function toSave(rules: Rules, state: GameState, replay: Replay | null): Save {
+  return {
+    format: FORMAT,
+    saveVersion: SAVE_VERSION,
+    story: rules.id,
+    storyVersion: rules.version,
+    state,
+    replay,
+  };
+}
+
+/** The interface has a text for each. `newer`: from a later version of the program. */
+export type SaveError = "noSave" | "otherStory" | "newer" | "damaged";
+export type ReadSave =
+  { readonly ok: true; readonly save: Save } | { readonly ok: false; readonly reason: SaveError };
+
+/** `value` comes from a file or from storage, so nothing about it is certain. */
+export function readSave(rules: Rules, value: unknown): ReadSave {
+  if (!isObject(value) || value.format !== FORMAT) return { ok: false, reason: "noSave" };
+  const { saveVersion, story } = value;
+  if (story !== rules.id) return { ok: false, reason: "otherStory" };
+  if (typeof saveVersion !== "number" || !Number.isInteger(saveVersion) || saveVersion < 1) {
+    return { ok: false, reason: "damaged" };
+  }
+  if (saveVersion > SAVE_VERSION) return { ok: false, reason: "newer" };
+  try {
+    if (!isObject(value.state)) return { ok: false, reason: "damaged" };
+    const steps = MIGRATIONS.slice(saveVersion - 1);
+    const state = steps.reduce<Json>((old, step) => step(old), value.state) as unknown as GameState;
+    probe(rules, state);
+    const replay = steps.length === 0 ? ((value.replay ?? null) as Replay | null) : null;
+    return { ok: true, save: toSave(rules, state, replay) };
+  } catch {
+    return { ok: false, reason: "damaged" };
+  }
+}
+
+/** Throws unless the game can go on from here: whoever is next looks at it and searches for something to do. */
+function probe(rules: Rules, state: GameState): void {
+  if (state.story !== rules.id) throw new Error("The state belongs to another story");
+  if (!state.world && !state.battle) throw new Error("There is nothing to play");
+  const factions = new Set([...Object.keys(state.controllers), activeFaction(state)]);
+  for (const faction of factions) if (faction) viewFor(rules, state, faction);
+  const active = activeFaction(state);
+  if (active && legalCommands(rules, state, active).length === 0) throw new Error("Nothing can be done");
+}
+
+const isObject = (value: unknown): value is Json =>
+  typeof value === "object" && value !== null && !Array.isArray(value);

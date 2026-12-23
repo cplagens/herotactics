@@ -17,6 +17,7 @@ export type WorldHandlers = {
   readonly onNext: () => void;
   readonly onUndo: () => void;
   readonly onCity: () => void;
+  readonly onSave: () => void;
   readonly onEndDay: () => void;
   readonly onTurn: (by: Turn) => void;
 };
@@ -43,7 +44,7 @@ export type WorldScreen = {
 
 const MAX_LOG = 30;
 
-/** Ends the whole game. */
+/** Out of the game. It is saved and can be gone on with. */
 export const leaveLink = ({ id }: StoryPack): HTMLElement =>
   el("a", { class: "button", attrs: { href: storyHash(id) } }, t("world.leave"));
 
@@ -73,6 +74,7 @@ export function worldScreen(
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `world.${id}`)),
       day,
       purse,
+      button(t("world.save"), handlers.onSave, "quiet"),
     ),
     el("div", { class: "board-frame" }, mapArea, turnButtons(handlers.onTurn)),
     el(

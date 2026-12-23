@@ -5,7 +5,7 @@ import type { MapDef, StoryPack } from "../story/types.ts";
 import { el } from "./el.ts";
 import { fieldPanel } from "./fieldPanel.ts";
 import { practiceBattles } from "./practiceScreen.ts";
-import { battleHash, practiceHash, worldHash } from "./route.ts";
+import { battleHash, practiceHash, saveHash, savesHash, worldHash } from "./route.ts";
 import { type Turn, turnButtons } from "./turnButtons.ts";
 
 export type MapScreen = {
@@ -14,7 +14,15 @@ export type MapScreen = {
   readonly showField: (field: Field | null) => void;
 };
 
-export function mapScreen(story: StoryPack, map: MapDef, onTurn: (by: Turn) => void): MapScreen {
+/** `running`: the game played last, null if there is none to go on with. */
+export function mapScreen(
+  story: StoryPack,
+  map: MapDef,
+  running: { readonly id: string; readonly day: number } | null,
+  onTurn: (by: Turn) => void,
+): MapScreen {
+  const link = (href: string, text: string, extra = "") =>
+    el("a", { class: `button ${extra}`.trim(), attrs: { href } }, text);
   const mapArea = el("div", { class: "map-area", attrs: { role: "img", "aria-label": t("map.view") } });
   const panel = fieldPanel(story);
   const element = el(
@@ -24,26 +32,21 @@ export function mapScreen(story: StoryPack, map: MapDef, onTurn: (by: Turn) => v
     el(
       "header",
       { class: "map-header" },
-      el("a", { class: "button", attrs: { href: "#" } }, t("map.back")),
+      link("#", t("map.back")),
       el("h1", { class: "panel" }, storyText(story.texts, `map.${map.id}`)),
-      ...story.worlds.map(({ id }) =>
-        el(
-          "a",
-          { class: "button primary", attrs: { href: worldHash(story.id, id) } },
-          t("map.world", { name: storyText(story.texts, `world.${id}`) }),
-        ),
-      ),
-      ...(practiceBattles(story).length > 0
-        ? [el("a", { class: "button", attrs: { href: practiceHash(story.id) } }, t("practice.title"))]
+      ...(running
+        ? [link(saveHash(story.id, running.id), t("map.continue", { day: running.day }), "primary")]
         : []),
+      ...story.worlds.map(({ id }) => {
+        const name = storyText(story.texts, `world.${id}`);
+        return link(worldHash(story.id, id), t("map.world", { name }), running ? "" : "primary");
+      }),
+      ...(story.worlds.length > 0 ? [link(savesHash(story.id), t("saves.title"))] : []),
+      ...(practiceBattles(story).length > 0 ? [link(practiceHash(story.id), t("practice.title"))] : []),
       ...story.battles
         .filter(({ practice }) => !practice)
         .map(({ id }) =>
-          el(
-            "a",
-            { class: "button", attrs: { href: battleHash(story.id, id) } },
-            t("map.battle", { name: storyText(story.texts, `battle.${id}`) }),
-          ),
+          link(battleHash(story.id, id), t("map.battle", { name: storyText(story.texts, `battle.${id}`) })),
         ),
     ),
     panel.element,

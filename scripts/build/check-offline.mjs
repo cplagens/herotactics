@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // check-offline – plays through offline use and an update of the built game in a headless browser: everything is
 // stored, title, every story and a battle against the AI open without a server, the browser finds the app installable, a new version waits
-// for the button on the title screen, old files are removed. Also reports what the Content Security Policy blocks.
+// for the button on the title screen, old files are removed, a game on the world map is saved and survives a reload. Also reports what the Content Security Policy blocks.
 // Needs an installed Chrome, Chromium or Edge (or CHROME_PATH). Works on a copy of dist/ in tmp/.
 //
 // Usage:   npm run build && npm run offline
@@ -81,6 +81,34 @@ try {
     await evaluate(`document.querySelector(".setup-screen [type=submit]").click()`);
     await until(`document.querySelectorAll(".battle-log li").length > 0`);
     done("battle opens offline, the AI answers");
+
+    // A game on the world map: end a day, reload, and it goes on where it was, also from the start of the story
+    const [world] = JSON.parse(readFileSync(join(site, "stories", path, "story.json"), "utf8")).worlds;
+    const DAY = `document.querySelector(".world-day")?.textContent`;
+    await evaluate(`location.hash = "#story=${id}&world=${world.id}"`);
+    await until(`Boolean(document.querySelector(".setup-screen [type=submit]"))`);
+    await evaluate(`document.querySelector(".setup-screen [type=submit]").click()`);
+    await until(`Boolean(${DAY}) && location.hash.includes("save=")`);
+    const first = await evaluate(DAY);
+    await evaluate(`document.querySelector(".battle-buttons .button:last-child").click()`);
+    await until(`${DAY} !== ${JSON.stringify(first)}`);
+    const second = await evaluate(DAY);
+    // The save is written right after the day has begun
+    await until(`new Promise((done) => {
+      const open = indexedDB.open("herotactics-saves");
+      open.onsuccess = () => {
+        const all = open.result.transaction("info").objectStore("info").getAll();
+        all.onsuccess = () => {
+          open.result.close();
+          done(all.result.some(({ kind, day }) => kind === "running" && day === 2));
+        };
+      };
+    })`);
+    await send("Page.reload");
+    await until(`${DAY} === ${JSON.stringify(second)}`);
+    await evaluate(`location.hash = "#story=${id}&saves="`);
+    await until(`document.querySelectorAll(".saves li").length === 3`);
+    done("a game on the world map survives a reload");
 
     online = true;
     appendFileSync(join(site, "index.html"), "<!-- next version -->\n");

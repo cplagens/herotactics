@@ -16,9 +16,11 @@ export type LocalGame = {
   readonly ai: ChooseCommand;
   /** The AI failed or broke the rules. The game stands still then, so this must reach the player. */
   readonly onError: (error: unknown) => void;
+  /** Everything that happens, unseen by any player: for saves. Null: the last command was taken back. */
+  readonly onStep?: (state: GameState, command: Command | null) => void;
 };
 
-export function localSession({ rules, state: initial, ai, onError }: LocalGame): Session {
+export function localSession({ rules, state: initial, ai, onError, onStep }: LocalGame): Session {
   const listeners = new Set<(update: SessionUpdate) => void>();
   let state = initial;
   let viewer = firstViewer(initial);
@@ -41,11 +43,12 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
     for (const listener of [...listeners]) listener(update);
   };
 
-  const accept = (next: GameState, all: readonly GameEvent[]) => {
+  const accept = (next: GameState, all: readonly GameEvent[], command: Command) => {
     const events = eventsFor(all, viewer);
     const same = activeFaction(next) === viewer && isHuman(viewer);
     before = same && revealsNothing(events) ? state : null;
     state = next;
+    onStep?.(state, command);
     publish(events);
     const active = activeFaction(state);
     if (active !== null && active !== viewer && isHuman(active)) {
@@ -69,7 +72,7 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
         if (closed) return;
         const result = apply(rules, state, command);
         if (!result.ok) throw new Error(`AI of ${faction}: ${result.reason} ${JSON.stringify(command)}`);
-        accept(result.state, result.events);
+        accept(result.state, result.events, command);
       }
     } catch (error) {
       if (!closed) onError(error);
@@ -89,7 +92,7 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
       if (othersTurn()) return { ok: false, reason: "notYourTurn" };
       const result = apply(rules, state, command);
       if (!result.ok) return result;
-      accept(result.state, result.events);
+      accept(result.state, result.events, command);
       if (started) void playOthers();
       return { ok: true };
     },
@@ -100,6 +103,7 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
       if (!before) return false;
       state = before;
       before = null;
+      onStep?.(state, null);
       tell({ events: [], view: view(), undone: true });
       return true;
     },

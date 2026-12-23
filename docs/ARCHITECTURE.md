@@ -85,6 +85,7 @@ src/
   main.ts     wires everything up
   battle.ts   the same for one battle: session, battlefield and panel, and what the player has chosen
   world.ts    the same for a game on the world map
+  keeper.ts   its saves: writing them during the game, finding one to go on with
   sw.js       offline cache
 host/         LAN relay, a Go program without game rules (§5.1)
 stories/      one folder per story (§7): data, texts, look
@@ -310,7 +311,11 @@ square grid) are not a goal.
 ## 8. Saves and offline
 
 **Saves:** IndexedDB behind an interface in `platform/`, compressed, with `saveVersion`, story id and story version. Each story has its own save list. Migrations go step by step and are
-tested with stored old saves. Automatic: the last 10 turns plus the start of each battle. Manual slots on top.
+tested with stored old saves (`test/fixtures/saves/v<n>.json`; the test also fails if the state changes its shape without a new version).
+Automatic: where the game stands, after every command, the last 10 mornings, and the moments before the last 3 battles. Manual ones on top.
+The five games played last keep their automatic saves. `core/save.ts` knows the format, `session/recorder.ts` the moments worth
+saving, `platform/saves.ts` the storage, `keeper.ts` connects them. Every save holds the commands since the last morning, so an exported
+one is a replay file: `npm run replay -- <file>`.
 
 **Protection against loss.** WebKit limits script-writable storage for websites that go unused; apps on the home screen are
 counted separately, and their counter restarts with every use [3]. Therefore:
@@ -434,6 +439,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D25 | The order by initiative stays; a turn ends by itself or by tapping the squad, not by choosing squads freely | Decided by the maintainer on 2026-12-23: fewer buttons, same rules (GAME_DESIGN §6) |
 | D26 | A world map lies in `worlds` of the pack, not in `maps`; the state names it by id and holds only what changes. Battle and world map share the costs of ground (`core/ground.ts`) | Saves stay small, a player learns the costs once |
 | D27 | A battle on the world map is part of the same `GameState` and session (`world.clash` says who fights). It ends with the command `closeBattle`, sent by whoever began it | One save, one replay; everyone sees the end of the battle before the map goes on |
+| D28 | A running game stands in the address (`&save=<game>.running`); a loaded save replaces nothing until the first command | A reload goes on where the player was, and looking at an old day costs nothing |
 
 ## 16. Open questions for the maintainer
 

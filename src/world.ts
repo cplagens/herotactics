@@ -3,9 +3,10 @@
 import { unitLooks, unitPictures } from "./battleLooks.ts";
 import { type Command, isWorldEvent } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
-import { worldGame } from "./core/world/fromStory.ts";
 import { heroPath } from "./core/world/move.ts";
 import { type City, guardOn, type Hero, outpostOn, type WorldState } from "./core/world/state.ts";
+import { t } from "./i18n/i18n.ts";
+import { createKeeper, type Game } from "./keeper.ts";
 import { readSetting } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
 import type { SessionUpdate, SessionView } from "./session/session.ts";
@@ -17,7 +18,6 @@ import { cityScreen } from "./ui/world/cityScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import type { WorldInfo } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
-import type { WorldChoice } from "./ui/world/worldSetup.ts";
 import { showWorld, type WorldPicture, type WorldView } from "./view/game.ts";
 import { type WorldBattle, worldBattle } from "./worldBattle.ts";
 import { groundOf, reachToday, wayOf } from "./worldPicture.ts";
@@ -30,21 +30,28 @@ export type OpenWorld = {
 
 export function openWorld(
   story: StoryPack,
-  id: string,
-  { faction, level }: WorldChoice,
+  game: Game,
+  /** The game can be found under its address from now on. */
+  onRunning: () => void,
   onError: (error: unknown) => void,
 ): OpenWorld {
   const ai = workerAi(story);
   const session = localSession({
     rules: story,
-    state: worldGame(story, id, {
-      controllers: { [faction]: "human" },
-      difficulty: level,
-      seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
-    }),
+    state: game.state,
     ai: ai.choose,
     onError,
+    onStep: (state, command) => keeper.step(state, command),
   });
+  const faction = session.view().viewer;
+  const id = game.state.world?.id ?? "";
+  let complained = false;
+  const saveFailed = (error: unknown) => {
+    console.warn(error);
+    if (!complained) screen.tell(t("saves.failed"));
+    complained = true;
+  };
+  const keeper = createKeeper(story, game, faction, onRunning, saveFailed);
   const looks = unitLooks(story, unitLetters(story));
   let map: WorldView | null = null;
 
@@ -241,6 +248,9 @@ export function openWorld(
       inside = true;
       draw();
     },
+    onSave() {
+      keeper.keep().then(() => screen.tell(t("world.saved")), saveFailed);
+    },
     onEndDay() {
       if (!hurried() && shown.active === shown.viewer) send({ type: "endDay" });
     },
@@ -256,8 +266,13 @@ export function openWorld(
         waiting.push(update);
         play().catch(onError);
       });
-      map = openMap();
-      draw();
+      keeper.begin();
+      // A save can lie in the middle of a battle
+      if (shown.state.battle) startBattle(shown);
+      else {
+        map = openMap();
+        draw();
+      }
       session.start();
       return () => {
         session.close();

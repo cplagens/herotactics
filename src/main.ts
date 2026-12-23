@@ -1,7 +1,10 @@
 // Entry point: wires the layers together and changes between the screens.
 import "./style.css";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
+import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
+import { forgetsSaves, offerFile } from "./platform/files.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
+import { saves } from "./platform/saves.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { openSingle } from "./singleBattle.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
@@ -11,10 +14,11 @@ import { setVars } from "./ui/el.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
 import { practiceScreen } from "./ui/practiceScreen.ts";
-import { battleFrom, isPractice, storyFrom, worldFrom } from "./ui/route.ts";
+import { battleFrom, isPractice, isSaves, saveFrom, saveHash, storyFrom, worldFrom } from "./ui/route.ts";
+import { type SaveEntry, type SavesNotice, savesScreen } from "./ui/savesScreen.ts";
 import { themeVars } from "./ui/theme.ts";
 import { type TitleScreen, titleScreen } from "./ui/titleScreen.ts";
-import { levelFrom, type WorldChoice, worldSetup } from "./ui/world/worldSetup.ts";
+import { levelFrom, worldSetup } from "./ui/world/worldSetup.ts";
 import { showMap } from "./view/game.ts";
 import { openWorld } from "./world.ts";
 
@@ -67,12 +71,13 @@ async function showOfflineState(): Promise<void> {
   }
 }
 
-function showStory(story: StoryPack): void {
+/** `running`: the game played last. */
+function showStory(story: StoryPack, running: SaveEntry | null): void {
   const map = story.maps[0];
   if (!map) throw new Error(`Story ${story.id} has no map`);
   const { theme } = story.look;
   let turn = (_steps: number) => {};
-  const screen = mapScreen(story, map, (by) => turn(by));
+  const screen = mapScreen(story, map, running, (by) => turn(by));
   show(screen.element, `${storyText(story.texts, "story.name")} – Herotactics`);
   setVars(app, themeVars(theme));
   const view = showMap({ parent: screen.mapArea, map, theme, onPick: screen.showField });
@@ -115,17 +120,78 @@ function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent): void 
 function showWorldSetup(story: StoryPack, def: WorldDef): void {
   const screen = worldSetup(story, def, levelFrom(readSetting("opponent")), (choice) => {
     writeSetting("opponent", choice.level);
-    showWorld(story, def, choice);
+    showWorld(story, createGame(story, def.id, choice));
   });
   show(screen, worldTitle(story, def));
   setVars(app, themeVars(story.look.theme));
 }
 
-function showWorld(story: StoryPack, def: WorldDef, choice: WorldChoice): void {
-  const world = openWorld(story, def.id, choice, failed);
+function showWorld(story: StoryPack, game: Game): void {
+  const def = story.worlds.find(({ id }) => id === game.state.world?.id);
+  if (!def) throw new Error("The game has no world");
+  let open = true;
+  const onRunning = () => {
+    // A reload then goes on with the game instead of asking how to begin it
+    if (open) history.replaceState(null, "", saveHash(story.id, `${game.id}.running`));
+  };
+  const world = openWorld(story, game, onRunning, failed);
   show(world.element, worldTitle(story, def));
   setVars(app, themeVars(story.look.theme));
-  leaveScreen = world.start();
+  const stop = world.start();
+  leaveScreen = () => {
+    open = false;
+    stop();
+  };
+}
+
+async function showSaves(story: StoryPack, notice: SavesNotice = null): Promise<void> {
+  const mine = visit;
+  const entries = await saves.list(story.id).catch(() => null);
+  if (mine !== visit) return;
+  const again = (next: SavesNotice) => {
+    if (mine === visit) void showSaves(story, next);
+  };
+  const failedTo = (error: unknown) => {
+    console.warn(error);
+    again("forbidden");
+  };
+  const screen = savesScreen(story, entries ?? [], entries ? notice : "forbidden", forgetsSaves(), {
+    onExport({ id, day }) {
+      const name = `herotactics-${story.id}-${t("world.day", { day }).replace(/\W+/g, "-")}.json`;
+      saves
+        .load(id)
+        .then((save) => (save ? offerFile(name, JSON.stringify(save)) : again("gone")))
+        .catch(failedTo);
+    },
+    onDelete({ id }) {
+      saves.remove(id).then(() => again(null), failedTo);
+    },
+    onImport(file) {
+      file
+        .text()
+        .then((text) => importSave(story, text))
+        .then((error) => again(error ?? "imported"), failedTo);
+    },
+  });
+  show(screen, `${t("saves.title")} – Herotactics`);
+  setVars(app, themeVars(story.look.theme));
+}
+
+/** Null where nothing was played yet, or where the browser allows no storage. */
+async function lastPlayed(story: StoryPack): Promise<SaveEntry | null> {
+  const entries = await saves.list(story.id).catch(() => []);
+  return entries.find(({ kind }) => kind === "running") ?? null;
+}
+
+async function openSave(story: StoryPack, id: string): Promise<void> {
+  const mine = visit;
+  const loaded = await loadGame(story, id).catch((error: unknown) => {
+    console.warn(error);
+    return { ok: false, reason: "damaged" } as const;
+  });
+  if (mine !== visit) return;
+  if (loaded.ok) showWorld(story, loaded.game);
+  else await showSaves(story, loaded.reason);
 }
 
 /** A game cannot go on: nothing is left but to start again. */
@@ -150,10 +216,16 @@ async function openAddress(): Promise<void> {
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
       const world = story.worlds.find(({ id }) => id === worldFrom(location.hash));
-      if (battle) showSetup(story, battle);
+      const save = saveFrom(location.hash);
+      if (save) await openSave(story, save);
+      else if (isSaves(location.hash)) await showSaves(story);
+      else if (battle) showSetup(story, battle);
       else if (world) showWorldSetup(story, world);
       else if (isPractice(location.hash)) showPractice(story);
-      else showStory(story);
+      else {
+        const running = await lastPlayed(story);
+        if (mine === visit) showStory(story, running);
+      }
     } else {
       showTitle(stories);
       offline?.lookForUpdate();
@@ -163,7 +235,7 @@ async function openAddress(): Promise<void> {
     console.error(error);
     show(errorScreen(() => void openAddress()));
   }
-  app.removeAttribute("aria-busy");
+  if (mine === visit) app.removeAttribute("aria-busy");
 }
 
 function useLanguage(next: ReturnType<typeof language>): void {
