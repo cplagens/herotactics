@@ -48,7 +48,7 @@ export type UnitDef = {
   // Distance of the normal attack in hexes, 1 = only neighbours
   readonly range: number;
   // One or two (GAME_DESIGN §6). Commands name them by position
-  readonly abilities?: readonly AbilityDef[];
+  readonly abilities?: readonly UnitAbilityDef[];
 };
 
 // Catalogue in core/battle/abilities.ts. range: 0 = only itself, missing = range of the normal attack
@@ -61,7 +61,13 @@ export type AbilityDef = { readonly range?: number } & (
   | { readonly use: "heal"; readonly amount: number }
   // Health lost at the start of each of the next `turns` turns
   | { readonly use: "poison"; readonly amount: number; readonly turns: number }
+  // Hits friend and foe up to `radius` hexes around the target. `attack` replaces that of the unit.
+  // The range has to be given and larger than the radius, because the user must stay outside
+  | { readonly use: "blast"; readonly range: number; readonly radius: number; readonly attack: number }
 );
+
+// reload: own turns the ability pauses after each use, missing = none. Spells have their price instead
+export type UnitAbilityDef = AbilityDef & { readonly reload?: number };
 
 // An ability of the catalogue that costs spell power. Its range counts from the hero, like that of an ability.
 export type SpellDef = AbilityDef & { readonly id: string; readonly cost: number };

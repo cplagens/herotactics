@@ -85,6 +85,13 @@ export type GameEvent =
       readonly damage: number;
       readonly turns: number;
     }
+  /** Comes before a `squadHit` for each squad in the area. `hexes` are those on the board, `target` included. */
+  | {
+      readonly type: "areaStruck";
+      readonly squad: SquadId;
+      readonly target: Hex;
+      readonly hexes: readonly Hex[];
+    }
   | {
       readonly type: "poisonHurt";
       readonly squad: SquadId;
@@ -105,7 +112,9 @@ export type RuleError =
   | "unreachable"
   | "noTarget"
   | "outOfRange"
+  | "tooClose"
   | "noAbility"
+  | "reloading"
   | "noSpell"
   | "noPower"
   | "noEffect"

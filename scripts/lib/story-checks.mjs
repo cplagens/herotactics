@@ -122,6 +122,7 @@ const ABILITIES = {
   shield: ["amount"],
   heal: ["amount"],
   poison: ["amount", "turns"],
+  blast: ["radius", "attack"],
 };
 const MAX_ABILITIES = 2;
 
@@ -130,7 +131,11 @@ function checkAbilities(unit, abilities, terrain) {
   if (abilities.length > MAX_ABILITIES)
     problems.push(`${unit}: ${abilities.length} abilities, allowed: ${MAX_ABILITIES}`);
   abilities.forEach((ability, index) => {
-    problems.push(...checkEffect(`${unit}: ability ${index}`, ability, terrain));
+    const at = `${unit}: ability ${index}`;
+    problems.push(...checkEffect(at, ability, terrain));
+    const { reload = 1 } = ability;
+    if (!Number.isSafeInteger(reload) || reload < 1)
+      problems.push(`${at} (${ability.use}): reload ${reload} is not a positive integer`);
   });
   return problems;
 }
@@ -147,6 +152,9 @@ function checkEffect(where, ability, terrain) {
   const { range = 0 } = ability;
   if (!Number.isSafeInteger(range) || range < 0)
     problems.push(`${at}: range ${range} is not an integer of at least 0`);
+  // Otherwise no hex is far enough away to be a target
+  if (ability.use === "blast" && range <= ability.radius)
+    problems.push(`${at}: range ${range} is not larger than radius ${ability.radius}`);
   if (ability.use !== "changeTerrain") return problems;
   if (ability.from.length === 0) problems.push(`${at}: from is empty`);
   for (const id of [...ability.from, ability.to]) {

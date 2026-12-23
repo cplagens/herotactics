@@ -4,6 +4,7 @@ import type { AbilityDef } from "../../story/types.ts";
 import type { GameEvent, RuleError } from "../commands.ts";
 import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
 import { moveCostOf, type Rules, unitDef } from "../rules.ts";
+import { blastDamageOf } from "./attack.ts";
 import { hurt, routed } from "./effects.ts";
 import { CLIFF } from "./move.ts";
 import { type BattleState, changeSquad, heightAt, isStanding, type Squad } from "./state.ts";
@@ -23,7 +24,14 @@ export function applyAbility(
   hex: Hex,
 ): Effect | RuleError {
   const ability = unitDef(rules, squad.unit).abilities?.[index];
-  return ability ? applyEffect(rules, battle, squad, ability, hex) : "noAbility";
+  if (!ability) return "noAbility";
+  if (squad.reload[index]) return "reloading";
+  const effect = applyEffect(rules, battle, squad, ability, hex);
+  if (typeof effect === "string" || !ability.reload) return effect;
+  // One more than the pause: the start of the next turn already counts one down
+  const pause = ability.reload + 1;
+  const reload = squad.reload.map((turns, position) => (position === index ? pause : turns));
+  return { ...effect, battle: changeSquad(effect.battle, squad.id, { reload }) };
 }
 
 /** What an ability or a spell with these values does to the hex. */
@@ -38,6 +46,7 @@ export function applyEffect(
   if (distance(squad.hex, hex) > (ability.range ?? unitDef(rules, squad.unit).range)) return "outOfRange";
 
   if (ability.use === "changeTerrain") return changeTerrain(rules, battle, squad, ability, hex);
+  if (ability.use === "blast") return blast(rules, battle, squad, ability, hex);
   const target = battle.squads.find((other) => isStanding(other) && sameHex(other.hex, hex));
   if (!target) return "noTarget";
   switch (ability.use) {
@@ -183,4 +192,35 @@ function poison(
     battle: changeSquad(battle, target.id, { poison: { damage, turns } }),
     events: [{ type: "squadPoisoned", squad: squad.id, target: target.id, damage, turns }],
   };
+}
+
+/** Friend or foe, but only with an enemy among them. All hits count from the battle before the blast. */
+function blast(
+  rules: Rules,
+  before: BattleState,
+  squad: Squad,
+  { radius, attack }: Use<"blast">,
+  center: Hex,
+): Effect | RuleError {
+  // Keeps the user alive too, so a blast can never rout the last squads of both sides at once
+  if (distance(squad.hex, center) <= radius) return "tooClose";
+  const targets = before.squads.filter((other) => isStanding(other) && distance(other.hex, center) <= radius);
+  if (targets.every((other) => other.side === squad.side)) return "noEffect";
+
+  const hexes = Object.values(before.board)
+    .map(({ hex }) => hex)
+    .filter((hex) => distance(hex, center) <= radius);
+  // Built anew: the hex comes from a command
+  const target = { q: center.q, r: center.r };
+  const events: GameEvent[] = [{ type: "areaStruck", squad: squad.id, target, hexes }];
+  let battle = before;
+  for (const other of targets) {
+    const hit = hurt(battle, other.id, blastDamageOf(rules, before, squad, other, attack));
+    battle = hit.battle;
+    events.push(
+      { type: "squadHit", squad: squad.id, target: other.id, ...hit.loss, counter: false },
+      ...routed(hit.loss.health, other.id),
+    );
+  }
+  return { battle, events };
 }

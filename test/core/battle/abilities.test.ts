@@ -230,7 +230,7 @@ test("an unknown ability is refused, also after a move only the action is left",
 });
 
 test("whole battles with abilities: every offered command is legal, the state stays JSON", () => {
-  const units = ["winch", "medic", "chemist", "slinger"];
+  const units = ["winch", "medic", "chemist", "launcher", "slinger"];
   let state = battleOf(
     units.map((unit, row) => at(unit, 0, row)),
     units.map((unit, row) => at(unit, 4, row)),
@@ -249,7 +249,15 @@ test("whole battles with abilities: every offered command is legal, the state st
     state = next;
     assert.deepEqual(JSON.parse(JSON.stringify(state)), state);
   }
-  for (const type of ["squadShoved", "terrainChanged", "squadShielded", "squadHealed", "squadPoisoned"]) {
+  const effects = [
+    "squadShoved",
+    "terrainChanged",
+    "squadShielded",
+    "squadHealed",
+    "squadPoisoned",
+    "areaStruck",
+  ];
+  for (const type of effects) {
     assert.ok(used.has(type), type);
   }
 });

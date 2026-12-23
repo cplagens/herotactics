@@ -21,6 +21,8 @@ export const de = {
   "unit.league.pikeman": "Pikeniere",
   "unit.league.harpooner": "Harpuniere",
   "unit.league.whaler": "Walfänger",
+  "unit.league.gunner": "Büchsenschützen",
+  "unit.league.cannoneer": "Kanoniere",
   "unit.league.doctor": "Schiffsärzte",
   "unit.league.barber": "Bader",
   "unit.deepfolk.tideguard": "Gezeitenwachen",

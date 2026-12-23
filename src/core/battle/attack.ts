@@ -20,15 +20,38 @@ export function attackTargets(rules: Rules, battle: BattleState, squad: Squad): 
   );
 }
 
-/** Modifiers are percentages and are added together, then rounded down once. */
 export function damageOf(rules: Rules, battle: BattleState, squad: Squad, target: Squad): number {
-  const unit = unitDef(rules, squad.unit);
-  const base = Math.max(1, unit.attack - unitDef(rules, target.unit).armour);
-  let modifiers = 0;
-  if (squad.health * 2 < unit.health) modifiers += WOUNDED;
-  if (isFlanking(battle, squad, target)) modifiers += FLANKING;
+  const { attack } = unitDef(rules, squad.unit);
+  let position = 0;
+  if (isFlanking(battle, squad, target)) position += FLANKING;
+  if (distance(squad.hex, target.hex) > 1) position -= coverOf(rules, battle, target);
+  return damageWith(rules, battle, squad, target, attack, position);
+}
+
+/** Comes from above, also on a neighbour: cover always counts, flanking never. */
+export function blastDamageOf(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+  target: Squad,
+  attack: number,
+): number {
+  return damageWith(rules, battle, squad, target, attack, -coverOf(rules, battle, target));
+}
+
+/** Modifiers are percentages and are added together, then rounded down once. */
+function damageWith(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+  target: Squad,
+  attack: number,
+  position: number,
+): number {
+  const base = Math.max(1, attack - unitDef(rules, target.unit).armour);
+  let modifiers = position;
+  if (squad.health * 2 < unitDef(rules, squad.unit).health) modifiers += WOUNDED;
   if (heightAt(battle, squad.hex) > heightAt(battle, target.hex)) modifiers += HIGH_GROUND;
-  if (distance(squad.hex, target.hex) > 1) modifiers -= coverOf(rules, battle, target);
   return Math.max(1, Math.floor((base * (100 + modifiers)) / 100));
 }
 

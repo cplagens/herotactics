@@ -75,6 +75,8 @@ export function eventText(event) {
       return `${event.squad} heals ${event.target}: +${event.amount}, ${event.health} left`;
     case "squadPoisoned":
       return `${event.squad} poisons ${event.target}: ${event.damage} for ${event.turns} turns`;
+    case "areaStruck":
+      return `${event.squad} strikes the area around ${place(event.target)}`;
     case "poisonHurt":
       return `${event.squad} suffers from poison: ${lossText(event)}`;
     case "squadRouted":
@@ -139,6 +141,7 @@ function squadText(rules, battle, squad) {
         squad.countered && "countered",
         squad.power > 0 && `power ${squad.power}`,
         squad.shield > 0 && `shield ${squad.shield}`,
+        squad.reload.some(Boolean) && `reload ${squad.reload.join("/")}`,
         squad.poison && `poison ${squad.poison.damage} for ${squad.poison.turns}`,
       ]
     : ["routed"];

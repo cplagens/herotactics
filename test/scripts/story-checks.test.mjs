@@ -41,6 +41,11 @@ const broken = {
     (p) => (p.units[4].abilities[1].to = "lava"),
     /\(changeTerrain\) names unknown terrain "lava"/,
   ],
+  "blast onto itself": [
+    (p) => (p.units[5].abilities[0].range = 1),
+    /unit\.launcher: ability 0 \(blast\): range 1 is not larger than radius 1/,
+  ],
+  "broken reload": [(p) => (p.units[5].abilities[0].reload = 0), /\(blast\): reload 0/],
   "too many abilities": [
     (p) => p.units[2].abilities.push({ use: "heal", amount: 1 }),
     /unit\.winch: 3 abilities/,

@@ -3,7 +3,6 @@ import type { FactionDef, HeroDef, SpellDef, UnitDef } from "../../../src/story/
 export const league = { id: "league" } satisfies FactionDef;
 
 // Each line: tier 1, then tier 2. Values are first guesses until `npm run sim` can measure them.
-// The line of the gunners is missing: it needs area damage and reloading, which the catalogue does not have yet.
 export const leagueUnits = [
   // Holds hexes: strike the neighbour, or shove it out of the gap?
   {
@@ -46,6 +45,27 @@ export const leagueUnits = [
     initiative: 12,
     range: 3,
     abilities: [{ use: "pull", distance: 2 }],
+  },
+  // Fire now, or wait until more of them stand together? Helpless against whoever gets close
+  {
+    id: "league.gunner",
+    health: 20,
+    attack: 6,
+    armour: 1,
+    speed: 2,
+    initiative: 6,
+    range: 1,
+    abilities: [{ use: "blast", range: 4, radius: 1, attack: 9, reload: 1 }],
+  },
+  {
+    id: "league.cannoneer",
+    health: 28,
+    attack: 8,
+    armour: 2,
+    speed: 2,
+    initiative: 7,
+    range: 1,
+    abilities: [{ use: "blast", range: 5, radius: 1, attack: 11, reload: 1 }],
   },
   // Who is worth the turn? Has to stand close to the front to help
   {

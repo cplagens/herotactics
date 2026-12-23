@@ -55,7 +55,7 @@ goes on instead of the next one starting.
 - [x] Terrain: height, water, cover, flanking, zones of control
 - [x] Catalogue of abilities: pull, push, change terrain, shield, heal, poison (§7.2)
 - [x] Ebb: units at tiers 1 and 2, four lines for the Deepfolk, three for the League; all battle tests also run with `mini`
-- [ ] Ebb: Gunner → Cannoneer; first area damage and reloading for the catalogue (skill `gameplay`)
+- [x] Ebb: Gunner → Cannoneer; first area damage and reloading for the catalogue (skill `gameplay`)
 - [x] Ebb: one hero each with 2 spells, paid with spell power
 - [ ] `session` interface with the local session (§5.1); view and interface use nothing else
 - [ ] Battle scene: board, tokens, order bar, exact preview

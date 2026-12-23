@@ -23,6 +23,8 @@ export type Squad = {
   readonly shield: number;
   /** Hurts at the start of its next `turns` turns. */
   readonly poison: { readonly damage: number; readonly turns: number } | null;
+  /** One number for each ability of the unit, 0 = ready. Goes down by 1 when a turn of the squad begins. */
+  readonly reload: readonly number[];
   /** Spell power left for this battle, 0 for everyone but heroes. */
   readonly power: number;
 };
@@ -60,6 +62,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     countered: false,
     shield: 0,
     poison: null,
+    reload: (unitDef(rules, squad.unit).abilities ?? []).map(() => 0),
     power: heroDef(rules, squad.unit)?.power ?? 0,
   });
   const squads: Squad[] = [

@@ -1,4 +1,4 @@
-// Small battles on the hangar of `mini` (winch, medic and chemist with the abilities: see its story.ts):
+// Small battles on the hangar of `mini` (winch, medic, chemist and launcher with the abilities: see its story.ts):
 //   row 0   d d r d d     welder:  health 20, attack 9, armour 3, speed 3, initiative 8,  range 1
 //   row 1    d # r # d    slinger: health 12, attack 7, armour 1, speed 2, initiative 10, range 3
 //   row 2   d d d d d     r costs 2 (slinger: 1) and gives 25 % cover, # is impassable

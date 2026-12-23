@@ -61,6 +61,17 @@ export const battles: Readonly<Record<string, NamedBattle>> = {
     steps:
       "end end changeTerrain@7,3 3,3 end 2,4 end 7,4 end 7,3 end 5,4 end 2,3 pull@5,4 end d2 3,4 heal@3,3",
   },
+  /** Area damage: a blast into a group, an own squad among them, and a turn of reloading. */
+  gunners: {
+    rules: ebb,
+    state: battleOf(
+      [at("league.gunner", 2, 3), at("league.dockhand", 5, 3)],
+      [at("deepfolk.tideguard", 6, 3), at("deepfolk.singer", 7, 3)],
+      {},
+      { rules: ebb, board: readMap(shoals), attacker: "league", defender: "deepfolk" },
+    ),
+    steps: "end end end blast@6,3 end end end",
+  },
   /** One hero and one front squad each: all four spells of the first story. */
   heroes: {
     rules: ebb,
