@@ -217,6 +217,10 @@ Every AI command carries a `reason`. It helps with debugging and feeds the scout
 
 Battles between AI factions use the same battle AI without display.
 
+**Patience.** The search expects the enemy to come and to attack, so waiting for the free counterattack often looks best. From round 7 on
+attacking and closing in are therefore worth more from round to round, while a feared defeat and a victory hoped for by waiting count less
+(`choose.ts`). Without this, a last squad stood forever next to an enemy that only defended itself.
+
 ## 7. Story packs
 
 **Decision (D13): the program is an engine without a story. Everything that makes up a story sits in a pack** under

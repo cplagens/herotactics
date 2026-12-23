@@ -1,7 +1,7 @@
 // How far a kind of unit has to walk until it can hit a target. Every rating asks this many times: hence hexes as
 // numbers in flat lists, and a memory for each board. Squads in the way are ignored, they will move on.
 
-import type { BattleState } from "../../core/battle/state.ts";
+import { type BattleState, findSquad, isStanding, type SquadId } from "../../core/battle/state.ts";
 import { CLIFF, CLIMB } from "../../core/ground.ts";
 import { distance, type Hex, type HexKey, hexKey, neighbours } from "../../core/hex.ts";
 import { moveCostOf, type Rules, unitDef } from "../../core/rules.ts";
@@ -25,6 +25,8 @@ export type Distances = {
   readonly profile: (unit: string) => Profile;
   readonly numberOf: (hex: Hex) => number;
   readonly on: (board: Board) => (unit: string) => Way;
+  /** From a squad to the nearest enemy it could hit, 0 also once it is gone or has won. */
+  readonly wayOf: (battle: BattleState, squad: SquadId) => number;
 };
 
 /** For whoever cannot get there at all. Still less when closer, so that it does not wander about. */
@@ -48,9 +50,19 @@ export function createDistances(rules: Rules, start: Board): Distances {
   // The search changes the same few hexes again and again, each time in a new board
   const byChange = new Map<string, (unit: string) => Way>();
   const byBoard = new WeakMap<Board, (unit: string) => Way>();
-  return {
+  const numberOf = (hex: Hex) => numbers.get(hexKey(hex)) ?? 0;
+  const distances: Distances = {
     profile,
-    numberOf: (hex) => numbers.get(hexKey(hex)) ?? 0,
+    numberOf,
+    wayOf(battle, id) {
+      const squad = findSquad(battle, id);
+      if (!squad || !isStanding(squad)) return 0;
+      const way = distances.on(battle.board)(squad.unit);
+      const ways = battle.squads
+        .filter((other) => other.side !== squad.side && isStanding(other))
+        .map(({ hex }) => way(numberOf(squad.hex), numberOf(hex)));
+      return ways.length > 0 ? Math.min(...ways) : 0;
+    },
     on(board) {
       const known = byBoard.get(board);
       if (known) return known;
@@ -66,6 +78,7 @@ export function createDistances(rules: Rules, start: Board): Distances {
       return ways;
     },
   };
+  return distances;
 }
 
 function remember<T>(make: (key: string) => T): (key: string) => T {

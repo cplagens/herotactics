@@ -9,8 +9,11 @@ import { applyBattle } from "../../src/core/battle/apply.ts";
 import { type BattleState, isStanding } from "../../src/core/battle/state.ts";
 import type { BattleCommand } from "../../src/core/commands.ts";
 import { fromOffset, hexKey } from "../../src/core/hex.ts";
+import { readMap } from "../../src/core/map.ts";
 import { seedRng } from "../../src/core/rng.ts";
 import { DIFFICULTIES, type GameState } from "../../src/core/state.ts";
+import { shoals } from "../../stories/great-ebb/maps/shoals.ts";
+import ebb from "../../stories/great-ebb/story.ts";
 import { at, battleOf, rules } from "../fixtures/battle.ts";
 import { battles } from "../fixtures/battles.ts";
 
@@ -172,6 +175,28 @@ test("distance: walks around walls, and as far as the range of the attack", () =
   assert.ok(distances.on(blocked)("welder")(number(0, 2), number(4, 2)) >= 50);
   assert.equal(way("welder")(number(0, 2), number(4, 2)), 4);
 });
+
+// An answered attack costs more than it does, and still somebody has to end this
+for (const level of ["normal", "hardest"] as const) {
+  for (const unit of ["drowned.wader", "drowned.bosun"]) {
+    test(`${unit}, ${level}: attacks an enemy that only defends itself`, () => {
+      const board = readMap(shoals);
+      const ground = { rules: ebb, board, attacker: "league", defender: "drowned" };
+      const start = battleOf([at("league.harbourmaster", 4, 4)], [at(unit, 5, 4)], {}, ground);
+      let battle = battleIn(start);
+      while (!battle.winner && battle.round <= 40) {
+        const command: BattleCommand =
+          battle.active === "a1"
+            ? { type: "endTurn", squad: "a1" }
+            : chooseBattleCommand(ebb, battle, { ...SKILLS[level], mistakes: 0 }, random);
+        const result = applyBattle(ebb, battle, command);
+        assert.ok(result.ok);
+        battle = result.battle;
+      }
+      assert.ok(battle.winner, `round ${battle.round}`);
+    });
+  }
+}
 
 // Every named battle, so both stories, all abilities and all spells
 for (const [name, { rules: story, state }] of Object.entries(battles)) {
