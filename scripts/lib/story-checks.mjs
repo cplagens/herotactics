@@ -66,7 +66,8 @@ function checkValues(pack) {
     if (!Number.isSafeInteger(cover) || cover < 0 || cover > 100)
       problems.push(`terrain.${id}: cover ${cover} is not a percentage from 0 to 100`);
   }
-  for (const { id, moveCosts = {}, ...values } of units) {
+  for (const { id, moveCosts = {}, abilities = [], ...values } of units) {
+    problems.push(...checkAbilities(`unit.${id}`, abilities, terrain));
     for (const [on, cost] of Object.entries(moveCosts)) {
       if (!terrain.some((entry) => entry.id === on))
         problems.push(`unit.${id}: moveCosts names unknown terrain "${on}"`);
@@ -81,6 +82,43 @@ function checkValues(pack) {
   }
   if (factions.length < 2) problems.push("fewer than 2 factions");
   if (maps.length === 0) problems.push("no map");
+  return problems;
+}
+
+// Values of each ability that are positive integers, besides `range`
+const ABILITIES = {
+  pull: ["distance"],
+  push: ["distance"],
+  changeTerrain: [],
+  shield: ["amount"],
+  heal: ["amount"],
+  poison: ["amount", "turns"],
+};
+const MAX_ABILITIES = 2;
+
+function checkAbilities(unit, abilities, terrain) {
+  const problems = [];
+  if (abilities.length > MAX_ABILITIES)
+    problems.push(`${unit}: ${abilities.length} abilities, allowed: ${MAX_ABILITIES}`);
+  abilities.forEach((ability, index) => {
+    const at = `${unit}: ability ${index} (${ability.use})`;
+    if (!Object.hasOwn(ABILITIES, ability.use)) {
+      problems.push(`${at} is not in the catalogue`);
+      return;
+    }
+    for (const name of ABILITIES[ability.use]) {
+      if (!Number.isSafeInteger(ability[name]) || ability[name] < 1)
+        problems.push(`${at}: ${name} ${ability[name]} is not a positive integer`);
+    }
+    const { range = 0 } = ability;
+    if (!Number.isSafeInteger(range) || range < 0)
+      problems.push(`${at}: range ${range} is not an integer of at least 0`);
+    if (ability.use !== "changeTerrain") return;
+    if (ability.from.length === 0) problems.push(`${at}: from is empty`);
+    for (const id of [...ability.from, ability.to]) {
+      if (!terrain.some((entry) => entry.id === id)) problems.push(`${at} names unknown terrain "${id}"`);
+    }
+  });
   return problems;
 }
 

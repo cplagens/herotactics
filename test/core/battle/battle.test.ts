@@ -85,8 +85,8 @@ test("an attack from the next hex is answered and ends the turn", () => {
   const start = battleOf([at("welder", 1, 2)], [at("welder", 2, 2)]);
   const { battle, events } = play(start, attack("a1", "d1"));
   assert.deepEqual(events, [
-    { type: "squadHit", squad: "a1", target: "d1", damage: 6, health: 14, counter: false },
-    { type: "squadHit", squad: "d1", target: "a1", damage: 6, health: 14, counter: true },
+    { type: "squadHit", squad: "a1", target: "d1", damage: 6, absorbed: 0, health: 14, counter: false },
+    { type: "squadHit", squad: "d1", target: "a1", damage: 6, absorbed: 0, health: 14, counter: true },
     { type: "turnStarted", squad: "d1" },
   ]);
   assert.equal(battle.active, "d1");

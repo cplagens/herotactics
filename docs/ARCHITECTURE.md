@@ -245,7 +245,7 @@ Behaviour is in the engine as a catalogue; stories choose from it and set values
 
 | Catalogue | Where | Examples |
 |---|---|---|
-| Abilities | `core/battle/abilities.ts` | pull, push, change terrain, shield, heal, split |
+| Abilities | `core/battle/abilities.ts` | pull, push, change terrain, shield, heal, poison, later split |
 | Faction traits | `core/world/traits.ts` | buy squads at once, better trade rates |
 | Rule modules | `core/modules/` | terrain cycle, neutral spawns, spreading territory, mobile city |
 | Victory conditions | `core/world/victory.ts` | domination, ritual, alliance |

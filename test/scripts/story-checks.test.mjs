@@ -31,6 +31,20 @@ const broken = {
     (p) => (p.units[0].moveCosts = { lava: 1 }),
     /unit\.welder: moveCosts names unknown terrain "lava"/,
   ],
+  "unknown ability": [
+    (p) => (p.units[2].abilities[0].use = "fly"),
+    /unit\.winch: ability 0 \(fly\) is not in the catalogue/,
+  ],
+  "ability without effect": [(p) => (p.units[2].abilities[1].distance = 0), /ability 1 \(push\): distance 0/],
+  "ability with a broken range": [(p) => (p.units[2].abilities[0].range = -1), /\(pull\): range -1/],
+  "ability with unknown terrain": [
+    (p) => (p.units[4].abilities[1].to = "lava"),
+    /\(changeTerrain\) names unknown terrain "lava"/,
+  ],
+  "too many abilities": [
+    (p) => p.units[2].abilities.push({ use: "heal", amount: 1 }),
+    /unit\.winch: 3 abilities/,
+  ],
   "free terrain for a unit": [(p) => (p.units[0].moveCosts = { deck: 0 }), /unit\.welder: moveCosts\.deck 0/],
   "unit without health": [(p) => (p.units[0].health = 0), /unit\.welder: health 0/],
   "unknown terrain": [(p) => (p.maps[0].legend.d = "lava"), /unknown terrain "lava"/],

@@ -45,7 +45,21 @@ export type UnitDef = {
   readonly initiative: number;
   // Distance of the normal attack in hexes, 1 = only neighbours
   readonly range: number;
+  // One or two (GAME_DESIGN §6). Commands name them by position
+  readonly abilities?: readonly AbilityDef[];
 };
+
+// Catalogue in core/battle/abilities.ts. range: 0 = only itself, missing = range of the normal attack
+export type AbilityDef = { readonly range?: number } & (
+  | { readonly use: "pull" | "push"; readonly distance: number }
+  // Only terrain listed in `from` can be changed, for the rest of the battle
+  | { readonly use: "changeTerrain"; readonly from: readonly string[]; readonly to: string }
+  // Absorbs this much damage, stays until used up
+  | { readonly use: "shield"; readonly amount: number }
+  | { readonly use: "heal"; readonly amount: number }
+  // Health lost at the start of each of the next `turns` turns
+  | { readonly use: "poison"; readonly amount: number; readonly turns: number }
+);
 
 // One string per row, one token per hex: legend letter + height 0–3, e.g. "s0 s0 c1".
 // Every second row (index 1, 3, …) is drawn half a hex to the right.

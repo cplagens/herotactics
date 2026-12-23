@@ -5,7 +5,8 @@
 //          no fixture: lists them
 //          --turns  stop after this many turns
 //          --do     these steps instead of those of the fixture, always for the active squad:
-//                   "column,row" = move there, "d1" = attack d1, "end" = end the turn
+//                   "column,row" = move there, "d1" = attack d1, "end" = end the turn,
+//                   "pull@3,2" = use an ability on column 3, row 2
 // Example: npm run battle -- duel --turns 3
 // Output:  board before, one line per event, board after. Illegal step: the reason and exit code 1
 import { parseArgs } from "node:util";

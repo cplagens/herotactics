@@ -2,7 +2,8 @@
 import type { GameEvent } from "../commands.ts";
 import { distance, hexKey } from "../hex.ts";
 import { type Rules, terrainDef, unitDef } from "../rules.ts";
-import { type BattleState, changeSquad, heightAt, isStanding, type Squad } from "./state.ts";
+import { hurt, routed } from "./effects.ts";
+import { type BattleState, changeSquad, findSquad, heightAt, isStanding, type Squad } from "./state.ts";
 
 /** Percent. */
 const WOUNDED = -25;
@@ -56,7 +57,7 @@ export function strike(
   target: Squad,
 ): { battle: BattleState; events: GameEvent[] } {
   const first = hit(rules, battle, squad, target, false);
-  const struck = { ...target, health: first.health };
+  const struck = findSquad(first.battle, target.id) ?? target;
   if (!isStanding(struck) || target.countered || distance(squad.hex, target.hex) > 1) return first;
 
   const answer = hit(rules, first.battle, struck, squad, true);
@@ -67,11 +68,10 @@ export function strike(
 }
 
 function hit(rules: Rules, battle: BattleState, squad: Squad, target: Squad, counter: boolean) {
-  const damage = damageOf(rules, battle, squad, target);
-  const health = Math.max(0, target.health - damage);
+  const { battle: after, loss } = hurt(battle, target.id, damageOf(rules, battle, squad, target));
   const events: GameEvent[] = [
-    { type: "squadHit", squad: squad.id, target: target.id, damage, health, counter },
+    { type: "squadHit", squad: squad.id, target: target.id, ...loss, counter },
+    ...routed(loss.health, target.id),
   ];
-  if (health === 0) events.push({ type: "squadRouted", squad: target.id });
-  return { battle: changeSquad(battle, target.id, { health }), events, health };
+  return { battle: after, events };
 }

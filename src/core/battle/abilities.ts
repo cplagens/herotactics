@@ -1,0 +1,177 @@
+// Catalogue of abilities (ARCHITECTURE §7.2, GAME_DESIGN §6). Stories choose from it and set the values.
+// No chance involved and never answered by a counterattack.
+import type { AbilityDef } from "../../story/types.ts";
+import type { GameEvent, RuleError } from "../commands.ts";
+import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
+import { moveCostOf, type Rules, unitDef } from "../rules.ts";
+import { hurt, routed } from "./effects.ts";
+import { CLIFF } from "./move.ts";
+import { type BattleState, changeSquad, heightAt, isStanding, type Squad } from "./state.ts";
+
+/** Health lost per level of a fall. */
+const FALL_DAMAGE = 3;
+
+type Effect = { readonly battle: BattleState; readonly events: readonly GameEvent[] };
+type Use<Name extends AbilityDef["use"]> = Extract<AbilityDef, { use: Name }>;
+
+/** The battle after the ability, or why it cannot be used like this. `index` counts the abilities of the unit. */
+export function applyAbility(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+  index: number,
+  hex: Hex,
+): Effect | RuleError {
+  const unit = unitDef(rules, squad.unit);
+  const ability = unit.abilities?.[index];
+  if (!ability) return "noAbility";
+  if (!battle.board[hexKey(hex)]) return "noTarget";
+  if (distance(squad.hex, hex) > (ability.range ?? unit.range)) return "outOfRange";
+
+  if (ability.use === "changeTerrain") return changeTerrain(rules, battle, squad, ability, hex);
+  const target = battle.squads.find((other) => isStanding(other) && sameHex(other.hex, hex));
+  if (!target) return "noTarget";
+  switch (ability.use) {
+    // Friend or foe: moving an own squad out of danger is as useful as moving an enemy into it
+    case "pull":
+    case "push":
+      return target.id === squad.id ? "noTarget" : shove(rules, battle, squad, target, ability);
+    case "shield":
+      return target.side === squad.side ? shield(battle, squad, target, ability) : "noTarget";
+    case "heal":
+      return target.side === squad.side ? heal(rules, battle, squad, target, ability) : "noTarget";
+    case "poison":
+      return target.side === squad.side ? "noTarget" : poison(battle, squad, target, ability);
+  }
+}
+
+/** Every way to use an ability that has an effect, in a fixed order. */
+export function abilityTargets(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+): { ability: number; target: Hex }[] {
+  const count = unitDef(rules, squad.unit).abilities?.length ?? 0;
+  const hexes = Object.values(battle.board).map(({ hex }) => hex);
+  return Array.from({ length: count }, (_, ability) =>
+    hexes
+      .filter((hex) => typeof applyAbility(rules, battle, squad, ability, hex) !== "string")
+      .map((target) => ({ ability, target })),
+  ).flat();
+}
+
+/** Moves the target along the line between the two until something is in the way. A fall ends it. */
+function shove(
+  rules: Rules,
+  before: BattleState,
+  squad: Squad,
+  target: Squad,
+  ability: Use<"pull" | "push">,
+): Effect | RuleError {
+  const path: Hex[] = [target.hex];
+  let at = target.hex;
+  let drop = 0;
+  for (const next of shoveLine(squad.hex, target.hex, ability)) {
+    const field = before.board[hexKey(next)];
+    if (!field || moveCostOf(rules, target.unit, field.terrain) === null) break;
+    if (before.squads.some((other) => isStanding(other) && sameHex(other.hex, next))) break;
+    const climb = field.height - heightAt(before, at);
+    if (climb >= CLIFF) break;
+    path.push(next);
+    at = next;
+    if (climb <= -CLIFF) {
+      drop = -climb;
+      break;
+    }
+  }
+  if (path.length === 1) return "noEffect";
+
+  const battle = changeSquad(before, target.id, { hex: at });
+  const events: GameEvent[] = [{ type: "squadShoved", squad: squad.id, target: target.id, path }];
+  if (drop === 0) return { battle, events };
+  const fall = hurt(battle, target.id, drop * FALL_DAMAGE);
+  return {
+    battle: fall.battle,
+    events: [
+      ...events,
+      { type: "squadFell", squad: target.id, ...fall.loss },
+      ...routed(fall.loss.health, target.id),
+    ],
+  };
+}
+
+/** The hexes the target would pass, nearest first. */
+function shoveLine(from: Hex, target: Hex, ability: Use<"pull" | "push">): Hex[] {
+  if (ability.use === "pull") return line(target, from).slice(1, 1 + ability.distance);
+  // Extended by whole multiples, so that the line passes exactly through the target
+  const factor = 1 + ability.distance;
+  const end = { q: from.q + (target.q - from.q) * factor, r: from.r + (target.r - from.r) * factor };
+  const start = distance(from, target) + 1;
+  return line(from, end).slice(start, start + ability.distance);
+}
+
+function changeTerrain(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+  { from, to }: Use<"changeTerrain">,
+  hex: Hex,
+): Effect | RuleError {
+  const key = hexKey(hex);
+  const field = battle.board[key];
+  if (!field || field.terrain === to || !from.includes(field.terrain)) return "noEffect";
+  // Otherwise a single action could trap a squad or take it out of the battle
+  const occupant = battle.squads.find((other) => isStanding(other) && sameHex(other.hex, hex));
+  if (occupant && moveCostOf(rules, occupant.unit, to) === null) return "occupied";
+  return {
+    battle: { ...battle, board: { ...battle.board, [key]: { ...field, terrain: to } } },
+    events: [{ type: "terrainChanged", squad: squad.id, hex: field.hex, from: field.terrain, to }],
+  };
+}
+
+/** Shields do not add up: the stronger one counts. */
+function shield(
+  battle: BattleState,
+  squad: Squad,
+  target: Squad,
+  { amount }: Use<"shield">,
+): Effect | RuleError {
+  if (target.shield >= amount) return "noEffect";
+  return {
+    battle: changeSquad(battle, target.id, { shield: amount }),
+    events: [{ type: "squadShielded", squad: squad.id, target: target.id, shield: amount }],
+  };
+}
+
+function heal(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+  target: Squad,
+  ability: Use<"heal">,
+): Effect | RuleError {
+  const amount = Math.min(ability.amount, unitDef(rules, target.unit).health - target.health);
+  if (amount <= 0) return "noEffect";
+  const health = target.health + amount;
+  return {
+    battle: changeSquad(battle, target.id, { health }),
+    events: [{ type: "squadHealed", squad: squad.id, target: target.id, amount, health }],
+  };
+}
+
+/** Poisons do not add up: the higher damage and the longer duration count. */
+function poison(
+  battle: BattleState,
+  squad: Squad,
+  target: Squad,
+  ability: Use<"poison">,
+): Effect | RuleError {
+  const old = target.poison ?? { damage: 0, turns: 0 };
+  const damage = Math.max(old.damage, ability.amount);
+  const turns = Math.max(old.turns, ability.turns);
+  if (damage === old.damage && turns === old.turns) return "noEffect";
+  return {
+    battle: changeSquad(battle, target.id, { poison: { damage, turns } }),
+    events: [{ type: "squadPoisoned", squad: squad.id, target: target.id, damage, turns }],
+  };
+}

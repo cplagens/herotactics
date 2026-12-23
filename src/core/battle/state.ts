@@ -19,6 +19,10 @@ export type Squad = {
   readonly acted: boolean;
   /** Used up its counterattack this round. */
   readonly countered: boolean;
+  /** Damage it still absorbs, for as long as it takes. */
+  readonly shield: number;
+  /** Hurts at the start of its next `turns` turns. */
+  readonly poison: { readonly damage: number; readonly turns: number } | null;
 };
 
 export type BattleState = {
@@ -52,6 +56,8 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     health: unitDef(rules, squad.unit).health,
     acted: false,
     countered: false,
+    shield: 0,
+    poison: null,
   });
   const squads: Squad[] = [
     ...attacker.squads.map(place("attacker")),

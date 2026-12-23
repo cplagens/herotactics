@@ -1,4 +1,4 @@
-// Small battles on the hangar of `mini`:
+// Small battles on the hangar of `mini` (winch, medic and chemist with the abilities: see its story.ts):
 //   row 0   d d r d d     welder:  health 20, attack 9, armour 3, speed 3, initiative 8,  range 1
 //   row 1    d # r # d    slinger: health 12, attack 7, armour 1, speed 2, initiative 10, range 3
 //   row 2   d d d d d     r costs 2 (slinger: 1) and gives 25 % cover, # is impassable
@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { apply } from "../../src/core/apply.ts";
 import { type BattleState, type Placement, type Squad, startBattle } from "../../src/core/battle/state.ts";
 import type { Command, GameEvent, RuleError } from "../../src/core/commands.ts";
-import { fromOffset } from "../../src/core/hex.ts";
+import { fromOffset, hexKey } from "../../src/core/hex.ts";
 import { readMap } from "../../src/core/map.ts";
 import type { GameState } from "../../src/core/state.ts";
 import mini from "./stories/mini/story.ts";
@@ -45,6 +45,16 @@ export function battleOf(
     controllers: { amber: "human", violet: "ai" },
     battle: { ...battle, squads },
   });
+}
+
+/** The same battle with a hex raised to `height`. */
+export function raised(state: GameState, column: number, row: number, height: number): GameState {
+  assert.ok(state.battle);
+  const hex = fromOffset(column, row);
+  const field = state.battle.board[hexKey(hex)];
+  assert.ok(field);
+  const changed = { ...state.battle.board, [hexKey(hex)]: { ...field, height } };
+  return { ...state, battle: { ...state.battle, board: changed } };
 }
 
 /** Runs the commands, all of which must be legal. Every state is frozen, so `apply` cannot change its input. */

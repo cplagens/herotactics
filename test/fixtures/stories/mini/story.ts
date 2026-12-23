@@ -29,6 +29,46 @@ export default {
       initiative: 10,
       range: 3,
     },
+    // One or two abilities each, together the whole catalogue
+    {
+      id: "winch",
+      health: 16,
+      attack: 5,
+      armour: 2,
+      speed: 2,
+      initiative: 9,
+      range: 1,
+      abilities: [
+        { use: "pull", range: 4, distance: 2 },
+        { use: "push", range: 2, distance: 2 },
+      ],
+    },
+    {
+      id: "medic",
+      health: 12,
+      attack: 4,
+      armour: 1,
+      speed: 3,
+      initiative: 9,
+      range: 1,
+      abilities: [
+        { use: "heal", amount: 5 },
+        { use: "shield", range: 2, amount: 4 },
+      ],
+    },
+    {
+      id: "chemist",
+      health: 12,
+      attack: 4,
+      armour: 1,
+      speed: 2,
+      initiative: 9,
+      range: 2,
+      abilities: [
+        { use: "poison", amount: 3, turns: 2 },
+        { use: "changeTerrain", from: ["deck", "rubble"], to: "bulkhead" },
+      ],
+    },
   ],
   maps: [
     {
@@ -50,6 +90,9 @@ export default {
       "faction.violet": "Violet crew",
       "unit.welder": "Welders",
       "unit.slinger": "Slingers",
+      "unit.winch": "Winch crew",
+      "unit.medic": "Medics",
+      "unit.chemist": "Chemists",
       "map.hangar": "Hangar",
     },
     de: {
@@ -64,6 +107,9 @@ export default {
       "faction.violet": "Violette Mannschaft",
       "unit.welder": "Schweißer",
       "unit.slinger": "Schleuderer",
+      "unit.winch": "Windenmannschaft",
+      "unit.medic": "Sanitäter",
+      "unit.chemist": "Chemiker",
       "map.hangar": "Hangar",
     },
   },

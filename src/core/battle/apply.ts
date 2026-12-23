@@ -1,7 +1,9 @@
 // Battle commands: checks, effects and the change of turns.
 import type { BattleCommand, GameEvent, RuleError } from "../commands.ts";
 import type { Rules } from "../rules.ts";
+import { abilityTargets, applyAbility } from "./abilities.ts";
 import { attackTargets, canReach, strike } from "./attack.ts";
+import { startTurn } from "./effects.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { turnQueue } from "./order.ts";
 import { type BattleState, changeSquad, findSquad, isStanding, type Side } from "./state.ts";
@@ -37,6 +39,10 @@ export function applyBattle(rules: Rules, battle: BattleState, command: BattleCo
       const result = strike(rules, battle, squad, target);
       return nextTurn(rules, result.battle, result.events);
     }
+    case "useAbility": {
+      const result = applyAbility(rules, battle, squad, command.ability, command.target);
+      return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
+    }
     case "endTurn":
       return nextTurn(rules, battle, []);
   }
@@ -52,6 +58,9 @@ export function legalBattleCommands(rules: Rules, battle: BattleState): BattleCo
     ...attackTargets(rules, battle, squad).map(
       (target): BattleCommand => ({ type: "attack", squad: squad.id, target: target.id }),
     ),
+    ...abilityTargets(rules, battle, squad).map(
+      (use): BattleCommand => ({ type: "useAbility", squad: squad.id, ...use }),
+    ),
     { type: "endTurn", squad: squad.id },
   ];
 }
@@ -60,22 +69,27 @@ function nextTurn(rules: Rules, before: BattleState, soFar: readonly GameEvent[]
   const events = [...soFar];
   let battle: BattleState = { ...changeSquad(before, before.active, { acted: true }), moved: false };
 
-  const winner = winnerOf(battle);
-  if (winner) {
-    events.push({ type: "battleEnded", winner });
-    return { ok: true, battle: { ...battle, winner }, events };
-  }
+  // More than once only if poison routs the squad whose turn begins
+  for (;;) {
+    const winner = winnerOf(battle);
+    if (winner) {
+      events.push({ type: "battleEnded", winner });
+      return { ok: true, battle: { ...battle, winner }, events };
+    }
 
-  let [next] = turnQueue(rules, battle).current;
-  if (!next) {
-    const squads = battle.squads.map((squad) => ({ ...squad, acted: false, countered: false }));
-    battle = { ...battle, squads, round: battle.round + 1 };
-    events.push({ type: "roundStarted", round: battle.round });
-    [next] = turnQueue(rules, battle).current;
+    let [next] = turnQueue(rules, battle).current;
+    if (!next) {
+      const squads = battle.squads.map((squad) => ({ ...squad, acted: false, countered: false }));
+      battle = { ...battle, squads, round: battle.round + 1 };
+      events.push({ type: "roundStarted", round: battle.round });
+      [next] = turnQueue(rules, battle).current;
+    }
+    if (!next) throw new Error("Nobody is left to act");
+    const started = startTurn(battle, next.id);
+    battle = started.battle;
+    events.push(...started.events);
+    if (findSquad(battle, next.id)?.health) return { ok: true, battle, events };
   }
-  if (!next) throw new Error("Nobody is left to act");
-  events.push({ type: "turnStarted", squad: next.id });
-  return { ok: true, battle: { ...battle, active: next.id }, events };
 }
 
 function winnerOf(battle: BattleState): Side | null {

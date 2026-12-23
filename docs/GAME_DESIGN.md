@@ -160,6 +160,16 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Water** is terrain with a high movement cost. A unit can have its own cost for a terrain, so swimmers are fast there.
 - **Moving others** is the common language of all factions: pull, push, swap, block. Dangerous terrain gives it
   its weight.
+- **Abilities** end the turn, have no cost and are never answered. Range and values come from the story:
+  - **Pull, push:** moves a squad, friend or foe, hex by hex along the line between the two. The board edge, other squads,
+    terrain it cannot enter and walls of two levels or more stop it. Zones of control do not.
+  - **Fall:** shoved down a cliff, a squad loses 3 health per level, whatever its armour, and the shove ends there.
+  - **Change terrain:** one hex, for the rest of the battle, only from the terrains the ability lists. Not possible under a
+    squad that could not stand on the new terrain, so no single action takes a squad out.
+  - **Shield:** absorbs damage from attacks and falls until used up. Shields do not add up, the stronger one counts.
+  - **Heal:** up to full health. Routed squads stay routed.
+  - **Poison:** costs health at the start of the squad's next turns, past armour and shield, and can rout it. Poisons do not
+    add up: the higher damage and the longer duration count.
 - **Magic:** heroes have spell power (named by the story), 1–2 spells per battle that matter instead of ten small ones.
 - **Goals other than wiping out:** hold a point, break through, save someone, hold out until a given round. From round 8 the
   board gets smaller or more dangerous (how is up to the story), so no battle drags on.

@@ -11,13 +11,21 @@ const CELL = 8;
 const place = ({ q, r }) => `${q + Math.floor(r / 2)},${r}`;
 
 // Step of the active squad: "1,2" = move to column 1, row 2 · "d1" = attack d1 · "end" = end the turn
-export function readStep(battle, step) {
+// "pull@3,2" = use this ability on column 3, row 2
+export function readStep(rules, battle, step) {
   const squad = battle.active;
   if (step === "end") return { type: "endTurn", squad };
   const to = /^(\d+),(\d+)$/.exec(step);
   if (to) return { type: "moveSquad", squad, to: fromOffset(Number(to[1]), Number(to[2])) };
+  const use = /^(\w+)@(\d+),(\d+)$/.exec(step);
+  if (use) {
+    // -1 = the unit does not have it: the rules refuse that themselves
+    const { abilities = [] } = unitDef(rules, findSquad(battle, squad).unit);
+    const ability = abilities.findIndex((entry) => entry.use === use[1]);
+    return { type: "useAbility", squad, ability, target: fromOffset(Number(use[2]), Number(use[3])) };
+  }
   if (findSquad(battle, step)) return { type: "attack", squad, target: step };
-  throw new Error(`cannot read step "${step}": use "column,row", a squad id or "end"`);
+  throw new Error(`cannot read step "${step}": use "column,row", "ability@column,row", a squad id or "end"`);
 }
 
 // Runs the steps, at most `turns` turns, and returns the last state and one line per event.
@@ -28,7 +36,7 @@ export function runSteps(rules, start, steps, turns = Infinity) {
   for (const step of steps.split(/\s+/).filter(Boolean)) {
     if (ended >= turns) break;
     const { active } = state.battle;
-    const command = readStep(state.battle, step);
+    const command = readStep(rules, state.battle, step);
     const result = apply(rules, state, command);
     if (!result.ok) throw new Error(`${active} "${step}": ${result.reason}`);
     if (command.type === "endTurn") lines.push(`${active} ends its turn`);
@@ -45,8 +53,22 @@ export function eventText(event) {
       return `${event.squad} moves ${event.path.map(place).join(" > ")}`;
     case "squadHit": {
       const verb = event.counter ? "strikes back at" : "hits";
-      return `${event.squad} ${verb} ${event.target}: -${event.damage}, ${event.health} left`;
+      return `${event.squad} ${verb} ${event.target}: ${lossText(event)}`;
     }
+    case "squadShoved":
+      return `${event.squad} shoves ${event.target} ${event.path.map(place).join(" > ")}`;
+    case "squadFell":
+      return `${event.squad} falls: ${lossText(event)}`;
+    case "terrainChanged":
+      return `${event.squad} changes ${place(event.hex)}: ${event.from} > ${event.to}`;
+    case "squadShielded":
+      return `${event.squad} shields ${event.target}: ${event.shield}`;
+    case "squadHealed":
+      return `${event.squad} heals ${event.target}: +${event.amount}, ${event.health} left`;
+    case "squadPoisoned":
+      return `${event.squad} poisons ${event.target}: ${event.damage} for ${event.turns} turns`;
+    case "poisonHurt":
+      return `${event.squad} suffers from poison: ${lossText(event)}`;
     case "squadRouted":
       return `${event.squad} is routed`;
     case "roundStarted":
@@ -59,6 +81,10 @@ export function eventText(event) {
       // A new event without a text here must still show up
       return JSON.stringify(event);
   }
+}
+
+function lossText({ damage, absorbed, health }) {
+  return `-${damage}${absorbed ? ` (shield ${absorbed})` : ""}, ${health} left`;
 }
 
 // Order, board, legend and squads. Every second row is shifted by half a cell, as on the screen.
@@ -103,6 +129,8 @@ function squadText(rules, battle, squad) {
         squad.id === battle.active && battle.moved && "moved",
         squad.acted && "acted",
         squad.countered && "countered",
+        squad.shield > 0 && `shield ${squad.shield}`,
+        squad.poison && `poison ${squad.poison.damage} for ${squad.poison.turns}`,
       ]
     : ["routed"];
   const parts = [squad.id, squad.unit, battle.sides[squad.side], `${squad.health}/${health}`];

@@ -37,7 +37,7 @@ function occupants(battle: BattleState): Map<HexKey, Squad> {
 /** Extra points for one level up. */
 const CLIMB = 1;
 /** From this difference in height on, up or down, a step is impossible. */
-const CLIFF = 2;
+export const CLIFF = 2;
 
 /** Own squads let each other through, enemies block and stop whoever comes next to them. */
 function stepCost(rules: Rules, battle: BattleState, squad: Squad, occupied: Map<HexKey, Squad>): StepCost {

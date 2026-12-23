@@ -4,9 +4,9 @@ import { test } from "node:test";
 import { legalCommands } from "../../../src/core/apply.ts";
 import { startBattle } from "../../../src/core/battle/state.ts";
 import type { Command } from "../../../src/core/commands.ts";
-import { fromOffset, hexKey } from "../../../src/core/hex.ts";
+import { fromOffset } from "../../../src/core/hex.ts";
 import type { GameState } from "../../../src/core/state.ts";
-import { at, battleOf, board, play, refusal, rules } from "../../fixtures/battle.ts";
+import { at, battleOf, board, play, raised, refusal, rules } from "../../fixtures/battle.ts";
 
 const move = (column: number, row: number, squad = "a1"): Command => ({
   type: "moveSquad",
@@ -19,16 +19,6 @@ const end = (squad: string): Command => ({ type: "endTurn", squad });
 function damages(start: GameState, squad: string, target: string): number[] {
   const { events } = play(start, { type: "attack", squad, target });
   return events.flatMap((event) => (event.type === "squadHit" ? [event.damage] : []));
-}
-
-/** The same battle with a hex raised to `height`. */
-function raised(state: GameState, column: number, row: number, height: number): GameState {
-  assert.ok(state.battle);
-  const hex = fromOffset(column, row);
-  const field = state.battle.board[hexKey(hex)];
-  assert.ok(field);
-  const changed = { ...state.battle.board, [hexKey(hex)]: { ...field, height } };
-  return { ...state, battle: { ...state.battle, board: changed } };
 }
 
 test("high ground adds 15 %, low ground takes nothing away", () => {

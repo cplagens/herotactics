@@ -53,7 +53,7 @@ goes on instead of the next one starting.
 - [x] `apply`, commands, events, battle state; initiative, move, attack, counterattack (§5, GD §6)
 - [x] `npm run battle`: battle as ASCII text
 - [x] Terrain: height, water, cover, flanking, zones of control
-- [ ] Catalogue of abilities: pull, push, change terrain, shield, heal, poison (§7.2)
+- [x] Catalogue of abilities: pull, push, change terrain, shield, heal, poison (§7.2)
 - [ ] Ebb: 4 units per faction at tiers 1 and 2, one hero each with 2 spells; all battle tests also run with `mini`
 - [ ] `session` interface with the local session (§5.1); view and interface use nothing else
 - [ ] Battle scene: board, tokens, order bar, exact preview
