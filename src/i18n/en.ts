@@ -272,6 +272,7 @@ export const en = {
   "rivals.lastDay": "The treaty ends tonight.",
   "rivals.kind.truce": "a truce of {days} days",
   "rivals.kind.peace": "peace",
+  "rivals.kind.surrender": "surrender. Their cities and places become yours, and they are out.",
   "rivals.offer.truce": "Offer a truce",
   "rivals.offer.peace": "Offer peace",
   "rivals.asked": "They offer you: {kind}",
@@ -281,6 +282,8 @@ export const en = {
   "rivals.break": "End the treaty",
   "rivals.attitude": "What they think of you: {value}",
   "rivals.thresholds": "They agree to a truce from {truce}, to peace from {peace}.",
+  "rivals.givesUp":
+    "From day {day} on they give up once you hold twice as much land and lead an army twice as strong before their eyes.",
   "rivals.person": "A person plays this faction.",
   "rivals.hint":
     "A truce lasts {days} days, a peace stays. As long as it holds, nobody attacks, enters foreign cities or takes foreign places. Whoever ends it says so a turn ahead, and that is not soon forgotten.",
@@ -297,6 +300,10 @@ export const en = {
   "attitude.broken": "You have broken a treaty",
   "worldEvent.offered": "Offer made to: {faction}",
   "worldEvent.asks": "{faction} makes you an offer.",
+  "worldEvent.wantsToSurrender": "White flag: {faction} wants to surrender to you.",
+  "worldEvent.surrendered": "{faction} has surrendered. Their cities and places are yours now.",
+  "worldEvent.gaveUp": "You have surrendered. All of it goes to: {faction}",
+  "worldEvent.othersSurrender": "{faction} has surrendered. All of it goes to: {to}",
   "worldEvent.refused": "Offer refused by: {faction}",
   "worldEvent.peace": "Peace with: {faction}",
   "worldEvent.truce": "Truce until day {day} with: {faction}",

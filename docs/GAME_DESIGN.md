@@ -143,6 +143,10 @@ ends a peace at −20. Base −10 (only one can win); land near their cities, a 
 treaty count against, a strong army in sight, a common enemy and each day of a kept treaty count for it. It judges only by what it knows. Without a
 city, or against somebody without one, it does not make peace.
 
+**Surrender** is a third kind of offer. Whoever accepts it gets all cities and outposts of the other one, who is out. The AI offers it from day 20 on, every
+fourth day, to somebody who holds twice as much land (a city counts as 4 outposts) and has an army twice as strong in its sight; it always accepts one. A refusal has no
+consequences. People see on the rivals page what it takes; they have no button of their own for it.
+
 ### 4.7 Ways to win and lose
 
 Catalogue; a story picks from it, names the conditions and can set mission goals of its own in a campaign:

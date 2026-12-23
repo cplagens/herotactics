@@ -68,6 +68,8 @@ export function worldEventText(
       return null;
     case "treatyMade":
       return treatyMade(texts, event, event.with);
+    case "surrendered":
+      return t("worldEvent.gaveUp", { faction: storyText(texts, `faction.${event.to}`) });
     case "treatyBroken":
       return t("worldEvent.treatyBroken", { faction: storyText(texts, `faction.${event.with}`) });
     case "treatyOver":
@@ -117,7 +119,10 @@ function othersText(
     case "outpostTaken":
       return t("worldEvent.outpostLost", { faction, outpost: storyText(texts, `outpost.${event.outpost}`) });
     case "treatyOffered":
-      return t("worldEvent.asks", { faction });
+      return t(event.kind === "surrender" ? "worldEvent.wantsToSurrender" : "worldEvent.asks", { faction });
+    case "surrendered":
+      if (event.to === viewer) return t("worldEvent.surrendered", { faction });
+      return t("worldEvent.othersSurrender", { faction, to: storyText(texts, `faction.${event.to}`) });
     case "offerRefused":
       return t("worldEvent.refused", { faction });
     case "treatyMade":

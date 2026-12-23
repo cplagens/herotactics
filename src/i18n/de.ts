@@ -275,6 +275,7 @@ export const de = {
   "rivals.lastDay": "Der Vertrag endet heute Abend.",
   "rivals.kind.truce": "Waffenruhe für {days} Tage",
   "rivals.kind.peace": "Frieden",
+  "rivals.kind.surrender": "Kapitulation. Städte und Orte gehen an dich, die Fraktion scheidet aus.",
   "rivals.offer.truce": "Waffenruhe anbieten",
   "rivals.offer.peace": "Frieden anbieten",
   "rivals.asked": "Angebot an dich: {kind}",
@@ -284,6 +285,8 @@ export const de = {
   "rivals.break": "Vertrag aufkündigen",
   "rivals.attitude": "Haltung zu dir: {value}",
   "rivals.thresholds": "Waffenruhe nehmen sie ab {truce} an, Frieden ab {peace}.",
+  "rivals.givesUp":
+    "Ab Tag {day} geben sie auf, wenn du doppelt so viel Land hältst und vor ihren Augen ein doppelt so starkes Heer führst.",
   "rivals.person": "Diese Fraktion spielt ein Mensch.",
   "rivals.hint":
     "Eine Waffenruhe dauert {days} Tage, Frieden bleibt. Solange greift niemand an, betritt fremde Städte oder nimmt fremde Orte. Wer aufkündigt, sagt es einen Zug vorher an, und das wird nicht so schnell vergessen.",
@@ -300,6 +303,10 @@ export const de = {
   "attitude.broken": "Du hast einen Vertrag gebrochen",
   "worldEvent.offered": "Angebot gemacht an: {faction}",
   "worldEvent.asks": "{faction} macht dir ein Angebot.",
+  "worldEvent.wantsToSurrender": "Weiße Fahne: {faction} will sich dir ergeben.",
+  "worldEvent.surrendered": "{faction} hat sich ergeben. Städte und Orte gehören jetzt dir.",
+  "worldEvent.gaveUp": "Du hast dich ergeben. Alles geht an: {faction}",
+  "worldEvent.othersSurrender": "{faction} hat sich ergeben. Alles geht an: {to}",
   "worldEvent.refused": "Angebot abgelehnt von: {faction}",
   "worldEvent.peace": "Frieden mit: {faction}",
   "worldEvent.truce": "Waffenruhe bis Tag {day} mit: {faction}",

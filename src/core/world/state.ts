@@ -102,7 +102,9 @@ export type Treaty = {
   readonly until: number | null;
 };
 /** Waits for the turn of the other one. */
-export type Offer = { readonly from: FactionId; readonly to: FactionId; readonly kind: TreatyKind };
+export type Offer = { readonly from: FactionId; readonly to: FactionId; readonly kind: OfferKind };
+/** Surrender is no treaty: whoever offers it is out once the other one agrees. */
+export type OfferKind = TreatyKind | "surrender";
 
 export type WorldState = {
   /** Id of the world in the story. */

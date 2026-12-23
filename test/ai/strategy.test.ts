@@ -11,6 +11,8 @@ import type { Rules } from "../../src/core/rules.ts";
 import type { GameState } from "../../src/core/state.ts";
 import { viewFor } from "../../src/core/visibility.ts";
 import { armyOf, mightOf, oddsOf } from "../../src/core/world/might.ts";
+import { discover } from "../../src/core/world/sight.ts";
+import { worldFields } from "../../src/core/world/state.ts";
 import type { ModuleDef } from "../../src/story/types.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 import { act, heroOf, withHero, worldOf, yard } from "../fixtures/world.ts";
@@ -147,6 +149,30 @@ test("answers an offer by the attitude that people can read, and asks for a truc
   const quiet = act(start, { type: "endDay" }).state;
   const seen = withHero({ ...quiet, world: { ...worldOf(quiet), day: 4 } }, host);
   assert.equal(ask(seen), "offerTreaty");
+});
+
+test("gives up only when both land and the army in sight say so, and accepts whoever gives up", () => {
+  const start = act(yard({ amber: "human", violet: "ai" }), { type: "endDay" }).state;
+  const beaten = (day: number, cities: number, squads: number) => {
+    const world = worldOf(start);
+    const [home, ...others] = world.cities;
+    assert.ok(home);
+    const more = Array.from({ length: cities }, (_, index) => ({ ...home, hex: fromOffset(5 + index, 0) }));
+    const grown = { ...world, day, cities: [home, ...others, ...more] };
+    const late = { ...start, world: discover(grown, "violet", new Set(worldFields(mini, world).keys())) };
+    const state = withHero(late, { squads: squadsOf(squads), hex: fromOffset(9, 4) });
+    const { command } = planWorld(mini, viewFor(mini, state, "violet"));
+    return command.type === "offerTreaty" && command.kind === "surrender";
+  };
+  assert.equal(beaten(20, 1, 6), true);
+  assert.equal(beaten(16, 1, 6), false);
+  assert.equal(beaten(20, 0, 6), false);
+  assert.equal(beaten(20, 1, 0), false);
+  const turn = act(yard({ amber: "human", violet: "ai" }), {
+    ...{ type: "offerTreaty", to: "violet", kind: "surrender" },
+  } as const).state;
+  const { command } = planWorld(mini, viewFor(mini, act(turn, { type: "endDay" }).state, "violet"));
+  assert.deepEqual(command, { type: "answerOffer", from: "amber", accept: true });
 });
 
 test("beats a weak rival before the gates instead of going home to defend", () => {

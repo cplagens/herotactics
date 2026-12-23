@@ -58,6 +58,7 @@ export function eventsFor(
         return event.from === faction ? [event] : [];
       case "treatyMade":
       case "treatyBroken":
+      case "surrendered":
       case "factionFell":
       case "gameWon":
         return [event];

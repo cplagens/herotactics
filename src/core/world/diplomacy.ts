@@ -1,6 +1,7 @@
 // War, truce and peace between those who play (GAME_DESIGN §4.6). War is where every pair begins and has no entry.
 import type { RuleError } from "../commands.ts";
 import type { Hex } from "../hex.ts";
+import type { Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
 import {
@@ -8,10 +9,11 @@ import {
   guardOn,
   heroOn,
   type Offer,
+  type OfferKind,
   type Treaty,
-  type TreatyKind,
   type WorldState,
 } from "./state.ts";
+import { surrender } from "./victory.ts";
 
 /** Days for which a truce holds, the one on which it is made not counted. */
 export const TRUCE = 10;
@@ -42,17 +44,17 @@ export function isBarred(world: WorldState, hex: Hex, faction: FactionId): boole
 const without = (offers: readonly Offer[], from: FactionId, to: FactionId) =>
   offers.filter((offer) => offer.from !== from || offer.to !== to);
 
-export function offerRefusal(world: WorldState, to: FactionId, kind: TreatyKind): RuleError | null {
+export function offerRefusal(world: WorldState, to: FactionId, kind: OfferKind): RuleError | null {
   const from = world.turn;
   if (to === from || !world.factions.includes(to)) return "nobodyThere";
   // A peace can follow a truce, nothing else can follow a treaty
   const treaty = treatyOf(world, from, to);
-  if (treaty && (treaty.kind === "peace" || kind === "truce")) return "haveTreaty";
+  if (treaty && kind !== "surrender" && (treaty.kind === "peace" || kind === "truce")) return "haveTreaty";
   return world.offers.some((offer) => offer.from === from && offer.to === to) ? "alreadyOffered" : null;
 }
 
 /** The other one answers when it is their turn. */
-export function offerTreaty(world: WorldState, to: FactionId, kind: TreatyKind): Step | RuleError {
+export function offerTreaty(world: WorldState, to: FactionId, kind: OfferKind): Step | RuleError {
   const from = world.turn;
   const refusal = offerRefusal(world, to, kind);
   if (refusal) return refusal;
@@ -62,7 +64,12 @@ export function offerTreaty(world: WorldState, to: FactionId, kind: TreatyKind):
   };
 }
 
-export function answerOffer(world: WorldState, from: FactionId, accept: boolean): Step | RuleError {
+export function answerOffer(
+  rules: Rules,
+  world: WorldState,
+  from: FactionId,
+  accept: boolean,
+): Step | RuleError {
   const faction = world.turn;
   const offer = world.offers.find((one) => one.from === from && one.to === faction);
   if (!offer) return "noOffer";
@@ -75,6 +82,7 @@ export function answerOffer(world: WorldState, from: FactionId, accept: boolean)
       events: [{ type: "offerRefused", faction, from, kind }],
     };
   }
+  if (kind === "surrender") return surrender(rules, world, from);
   const until = kind === "truce" ? world.day + TRUCE : null;
   const before = treatyOf(world, faction, from);
   const treaty: Treaty = { between: [from, faction], kind, since: before?.since ?? world.day, until };
@@ -131,11 +139,3 @@ export function treatiesEnd(before: WorldState): Step {
   const treaties = before.treaties.filter(({ until }) => until === null || until >= day - 1);
   return { world: treaties.length < before.treaties.length ? { ...before, treaties } : before, events };
 }
-
-/** Whoever is out of the game has no treaties any more. */
-export const forgotten = (world: WorldState, faction: FactionId): WorldState => ({
-  ...world,
-  treaties: world.treaties.filter(({ between }) => !between.includes(faction)),
-  offers: world.offers.filter(({ from, to }) => from !== faction && to !== faction),
-  broken: world.broken.filter(({ by, to }) => by !== faction && to !== faction),
-});

@@ -31,6 +31,9 @@ export const TRUCE_FROM = 0;
 export const PEACE_FROM = 20;
 export const WAR_BELOW = -20;
 
+/** Nobody gives up before this day, nor with more than this against them. */
+export const BEATEN = { day: 20, percent: 200 };
+
 /** Only one of them can win in the end. */
 const RIVALS = -10;
 const OUTPOST = -6;
@@ -75,15 +78,9 @@ export function attitudeOf(rules: Rules, known: WorldState, faction: FactionId, 
     [...buildings, ...builtOn(rules, known, hex)].some((id) => findBuilding(rules, id).faction === faction),
   );
   if (lost) add("ourCity", CITY);
-  const holds = (one: FactionId) => outpostsOf(one).length + CITY_COUNTS * citiesOf(one).length;
-  if (oddsOf(holds(toward), holds(faction)) >= LEADS) add("leader", LEADER);
+  if (oddsOf(landOf(known, toward), landOf(known, faction)) >= LEADS) add("leader", LEADER);
 
-  const mightiest = (one: FactionId) =>
-    Math.max(
-      0,
-      ...known.heroes.filter((hero) => hero.faction === one).map((hero) => mightOf(rules, armyOf(hero))),
-    );
-  const [ours, other] = [mightiest(faction), mightiest(toward)];
+  const [ours, other] = [faction, toward].map((one) => mightiestOf(rules, known, one)) as [number, number];
   if (other > 0) {
     const odds = oddsOf(other, ours);
     if (odds >= STRONG) add("stronger", STRONGER);
@@ -101,6 +98,26 @@ export function attitudeOf(rules: Rules, known: WorldState, faction: FactionId, 
   const breach = known.broken.find(({ by, to }) => by === toward && to === faction);
   if (breach) add("broken", Math.min(0, BROKEN + FORGET * (known.day - breach.day)));
   return { value: reasons.reduce((sum, { amount }) => sum + amount, 0), reasons };
+}
+
+/** What somebody holds, counted in outposts. */
+const landOf = ({ outposts, cities }: WorldState, one: FactionId): number =>
+  outposts.filter(({ owner }) => owner === one).length +
+  CITY_COUNTS * cities.filter(({ faction }) => faction === one).length;
+
+const mightiestOf = (rules: Rules, { heroes }: WorldState, one: FactionId): number =>
+  Math.max(0, ...heroes.filter(({ faction }) => faction === one).map((hero) => mightOf(rules, armyOf(hero))));
+
+/**
+ * Whether an AI gives up: `toward` has clearly more land, and an army in sight that ours could not stop. Either alone
+ * says little, a beaten hero is back within days. Without a city it is over soon anyway, so they try to get one.
+ */
+export function isBeaten(rules: Rules, known: WorldState, faction: FactionId, toward: FactionId): boolean {
+  if (known.day < BEATEN.day || !known.cities.some((city) => city.faction === faction)) return false;
+  return (
+    oddsOf(landOf(known, toward), landOf(known, faction)) >= BEATEN.percent &&
+    oddsOf(mightiestOf(rules, known, toward), mightiestOf(rules, known, faction)) >= BEATEN.percent
+  );
 }
 
 /** The buildings with which the city on this hex has begun the game. */

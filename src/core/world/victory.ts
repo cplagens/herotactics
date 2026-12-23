@@ -1,7 +1,9 @@
 // How a game ends (GAME_DESIGN §4.7): whoever has no city for too long is out, and the last one left has won.
+import type { Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
+import { takeCity } from "./city.ts";
 import type { WorldEvent } from "./commands.ts";
-import { forgotten } from "./diplomacy.ts";
+import { explore } from "./sight.ts";
 import type { WorldState } from "./state.ts";
 
 /** So many days a faction can go on without a city. */
@@ -37,6 +39,22 @@ export function countExile(before: WorldState, faction: FactionId): Step {
   return days > EXILE ? fall(world, faction) : { world, events: [] };
 }
 
+/** `from` gives up, and whoever's turn it is gets the cities and outposts. The heroes go home. */
+export function surrender(rules: Rules, before: WorldState, from: FactionId): Step {
+  const { turn: to } = before;
+  let world = before;
+  for (const city of before.cities) if (city.faction === from) world = takeCity(world, city, to);
+  world = {
+    ...world,
+    outposts: world.outposts.map((one) => (one.owner === from ? { ...one, owner: to } : one)),
+  };
+  const fallen = fall(world, from);
+  return {
+    world: explore(rules, fallen.world, to),
+    events: [{ type: "surrendered", faction: from, to }, ...fallen.events],
+  };
+}
+
 function fall(before: WorldState, faction: FactionId): Step {
   // Somebody who plays alone has nobody to lose against
   if (before.factions.length < 2) return { world: before, events: [] };
@@ -55,6 +73,14 @@ function fall(before: WorldState, faction: FactionId): Step {
   };
   return { world, events };
 }
+
+/** Whoever is out of the game has no treaties any more. */
+const forgotten = (world: WorldState, faction: FactionId): WorldState => ({
+  ...world,
+  treaties: world.treaties.filter(({ between }) => !between.includes(faction)),
+  offers: world.offers.filter(({ from, to }) => from !== faction && to !== faction),
+  broken: world.broken.filter(({ by, to }) => by !== faction && to !== faction),
+});
 
 export const also = (first: Step, second: Step): Step => ({
   world: second.world,

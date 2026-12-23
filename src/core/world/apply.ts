@@ -58,7 +58,7 @@ export function applyWorld(
     case "offerTreaty":
       return answer(offerTreaty(world, command.to, command.kind));
     case "answerOffer":
-      return answer(answerOffer(world, command.from, command.accept));
+      return answer(answerOffer(rules, world, command.from, command.accept));
     case "breakTreaty":
       return answer(breakTreaty(world, command.with));
     case "endDay":
@@ -102,7 +102,7 @@ function diplomacyOf(world: WorldState): WorldCommand[] {
         { type: "answerOffer", from, accept: false },
       ]),
     ...world.factions.flatMap((other): WorldCommand[] => [
-      ...(["truce", "peace"] as const)
+      ...(["truce", "peace", "surrender"] as const)
         .filter((kind) => !offerRefusal(world, other, kind))
         .map((kind): WorldCommand => ({ type: "offerTreaty", to: other, kind })),
       ...(isBreakable(world, other) ? [{ type: "breakTreaty", with: other } as const] : []),

@@ -1,6 +1,13 @@
 // What the AI answers, offers and ends (GAME_DESIGN §4.6). Decided by the attitude alone, which people can read.
 import type { Rules } from "../../core/rules.ts";
-import { type Attitude, attitudeOf, PEACE_FROM, TRUCE_FROM, WAR_BELOW } from "../../core/world/attitude.ts";
+import {
+  type Attitude,
+  attitudeOf,
+  isBeaten,
+  PEACE_FROM,
+  TRUCE_FROM,
+  WAR_BELOW,
+} from "../../core/world/attitude.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
 import { offerRefusal, treatyOf } from "../../core/world/diplomacy.ts";
 import type { WorldState } from "../../core/world/state.ts";
@@ -17,12 +24,18 @@ export function negotiate(
   const { turn } = world;
   const [offer] = world.offers.filter(({ to }) => to === turn);
   if (offer) {
+    if (offer.kind === "surrender")
+      return { command: { type: "answerOffer", from: offer.from, accept: true }, reason: "they give up" };
     const { value } = attitudeOf(rules, world, turn, offer.from);
     const accept = value >= (offer.kind === "peace" ? PEACE_FROM : TRUCE_FROM);
     return { command: { type: "answerOffer", from: offer.from, accept }, reason: `attitude ${value}` };
   }
   for (const other of world.factions) {
     if (other === turn) continue;
+    const givesUp = world.day % PATIENCE === 0 && isBeaten(rules, world, turn, other);
+    if (givesUp && !offerRefusal(world, other, "surrender")) {
+      return { command: { type: "offerTreaty", to: other, kind: "surrender" }, reason: "beaten" };
+    }
     const attitude = attitudeOf(rules, world, turn, other);
     const treaty = treatyOf(world, turn, other);
     if (treaty?.kind === "peace" && treaty.until === null && attitude.value <= WAR_BELOW) {

@@ -1,8 +1,8 @@
 // The others: war or treaty with each of them, what an AI thinks of the player and why, and what can be offered.
 import type { FactionId } from "../../core/state.ts";
-import { type Attitude, PEACE_FROM, TRUCE_FROM } from "../../core/world/attitude.ts";
+import { type Attitude, BEATEN, PEACE_FROM, TRUCE_FROM } from "../../core/world/attitude.ts";
 import { isBreakable, offerRefusal, TRUCE, treatyOf } from "../../core/world/diplomacy.ts";
-import type { Offer, TreatyKind, WorldState } from "../../core/world/state.ts";
+import type { Offer, OfferKind, WorldState } from "../../core/world/state.ts";
 import { t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { button } from "../button.ts";
@@ -39,7 +39,7 @@ export const reasonTexts = ({ reasons }: Attitude): string[] =>
 
 export function rivalsScreen(story: StoryPack, onCommand: OnCommand, onClose: () => void): RivalsScreen {
   const element = el("dialog", { class: "city-screen", on: { close: onClose } });
-  const kindName = (kind: TreatyKind) => t(`rivals.kind.${kind}`, { days: TRUCE });
+  const kindName = (kind: OfferKind) => t(`rivals.kind.${kind}`, { days: TRUCE });
 
   const actions = (world: WorldState, viewer: FactionId, rival: FactionId): Node[] => {
     if (world.turn !== viewer) return [note(t("world.waiting"))];
@@ -78,6 +78,7 @@ export function rivalsScreen(story: StoryPack, onCommand: OnCommand, onClose: ()
     el("p", {}, el("strong", {}, t("rivals.attitude", { value: signedText(attitude.value) }))),
     el("ul", { class: "facts" }, ...reasonTexts(attitude).map((text) => el("li", {}, text))),
     el("p", { class: "muted" }, t("rivals.thresholds", { truce: TRUCE_FROM, peace: PEACE_FROM })),
+    el("p", { class: "muted" }, t("rivals.givesUp", { day: BEATEN.day })),
   ];
 
   return {

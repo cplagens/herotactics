@@ -7,7 +7,7 @@ import { eventsFor, viewFor } from "../../../src/core/visibility.ts";
 import { attitudeOf } from "../../../src/core/world/attitude.ts";
 import { TRUCE, treatyOf } from "../../../src/core/world/diplomacy.ts";
 import { heroPath } from "../../../src/core/world/move.ts";
-import type { TreatyKind } from "../../../src/core/world/state.ts";
+import type { OfferKind } from "../../../src/core/world/state.ts";
 import mini from "../../fixtures/stories/mini/story.ts";
 import { act, go, heroOf, refused, withHero, worldOf, yard } from "../../fixtures/world.ts";
 
@@ -15,7 +15,7 @@ const PILOT = "s4";
 const endDay = { type: "endDay" } as const;
 const open = () => yard({ amber: "human", violet: "human" });
 const treaty = (state: GameState) => treatyOf(worldOf(state), "amber", "violet");
-const offer = (kind: TreatyKind) => ({ type: "offerTreaty", to: "violet", kind }) as const;
+const offer = (kind: OfferKind) => ({ type: "offerTreaty", to: "violet", kind }) as const;
 const answer = (accept: boolean) => ({ type: "answerOffer", from: "amber", accept }) as const;
 const days = (start: GameState, count: number) => {
   let state = start;
@@ -23,7 +23,7 @@ const days = (start: GameState, count: number) => {
   return state;
 };
 /** Amber has offered, violet has agreed, and it is the turn of amber again. */
-const agreed = (kind: TreatyKind, start = open()) =>
+const agreed = (kind: OfferKind, start = open()) =>
   act(act(act(act(start, offer(kind)).state, endDay).state, answer(true)).state, endDay).state;
 
 test("an offer waits for the turn of the other one, and only they know of it", () => {
@@ -132,4 +132,28 @@ test("whoever is out has no treaties any more", () => {
   const { state } = act(lost, endDay);
   assert.deepEqual(worldOf(state).factions, ["amber"]);
   assert.deepEqual(worldOf(state).treaties, []);
+});
+
+test("whoever accepts a surrender gets cities and places, and the other one is out", () => {
+  const start = open();
+  const outposts = worldOf(start).outposts.map((one) => ({ ...one, owner: "amber" }));
+  const held = { ...start, world: { ...worldOf(start), outposts } };
+  const theirs = act(act(held, offer("surrender")).state, endDay).state;
+  assert.equal(worldOf(act(theirs, answer(false)).state).factions.length, 2);
+  const { state, events } = act(theirs, answer(true));
+  assert.deepEqual(
+    events.map(({ type }) => type),
+    ["surrendered", "factionFell", "gameWon"],
+  );
+  assert.deepEqual(eventsFor(mini, theirs, events, "amber"), events);
+  const { cities, factions, winner, heroes, outposts: places } = worldOf(state);
+  assert.ok(cities.every(({ faction }) => faction !== "amber"));
+  assert.ok(places.every(({ owner }) => owner === "violet"));
+  assert.deepEqual([factions, winner], [["violet"], "violet"]);
+  assert.ok(heroes.every(({ faction }) => faction === "violet"));
+});
+
+test("one can surrender in the middle of a treaty", () => {
+  assert.equal(refused(agreed("peace"), offer("surrender")), null);
+  assert.equal(refused(agreed("peace"), offer("truce")), "haveTreaty");
 });
