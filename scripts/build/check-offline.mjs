@@ -77,6 +77,8 @@ try {
     const [{ id, path }] = stories;
     const [battle] = JSON.parse(readFileSync(join(site, "stories", path, "story.json"), "utf8")).battles;
     await evaluate(`location.hash = "#story=${id}&battle=${battle.id}"`);
+    await until(`Boolean(document.querySelector(".setup-screen"))`);
+    await evaluate(`document.querySelector(".setup-screen [type=submit]").click()`);
     await until(`document.querySelectorAll(".battle-log li").length > 0`);
     done("battle opens offline, the AI answers");
 

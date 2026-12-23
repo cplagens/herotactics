@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { opponentFrom, opponentName } from "../../src/ui/battle/setupScreen.ts";
 import { describeField } from "../../src/ui/fieldPanel.ts";
 import { storyFrom, storyHash } from "../../src/ui/route.ts";
 import { themeVars } from "../../src/ui/theme.ts";
@@ -25,4 +26,15 @@ test("a theme becomes CSS variables", () => {
   const vars = themeVars(mini.look.theme);
   assert.equal(vars["--accent"], mini.look.theme.colours.accent);
   assert.equal(vars["--font"], mini.look.theme.font);
+});
+
+test("the level before a battle: remembered, and named by the story if it wants to", () => {
+  assert.deepEqual(["hard", "human", "nonsense", null].map(opponentFrom), [
+    "hard",
+    "human",
+    "normal",
+    "normal",
+  ]);
+  assert.equal(opponentName(mini, "easy"), "Easy");
+  assert.equal(opponentName({ texts: { en: { "difficulty.easy": "Drizzle" } } }, "easy"), "Drizzle");
 });

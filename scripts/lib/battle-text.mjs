@@ -1,5 +1,5 @@
 // Battles as text: board, order, events, and commands in a short form. For `npm run battle` and its tests.
-import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
+import { playBattle } from "../../src/ai/battle/skill.ts";
 import { apply } from "../../src/core/apply.ts";
 import { turnQueue } from "../../src/core/battle/order.ts";
 import { findSquad, isStanding } from "../../src/core/battle/state.ts";
@@ -37,12 +37,12 @@ export function readStep(rules, battle, step) {
 
 // Lets the AI play both sides for `turns` turns: the steps it takes, in the short form
 export function aiSteps(rules, start, turns) {
-  let { battle } = start;
+  let state = start;
   const steps = [];
-  for (let ended = 0; ended < turns && !battle.winner; ) {
-    const command = chooseBattleCommand(rules, battle);
-    steps.push(writeStep(rules, battle, command));
-    battle = apply(rules, { ...start, battle }, command).state.battle;
+  for (let ended = 0; ended < turns && !state.battle.winner; ) {
+    const command = playBattle(rules, state);
+    steps.push(writeStep(rules, state.battle, command));
+    state = apply(rules, state, command).state;
     if (command.type !== "moveSquad") ended++;
   }
   return steps.join(" ");

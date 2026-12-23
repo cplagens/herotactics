@@ -6,6 +6,7 @@ import { type Offline, startOffline } from "./platform/offline.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
 import type { BattleDef, StoryIndexEntry, StoryPack } from "./story/types.ts";
+import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScreen.ts";
 import { setVars } from "./ui/el.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
@@ -76,15 +77,28 @@ function showStory(story: StoryPack): void {
   leaveScreen = view.close;
 }
 
-function showBattle(story: StoryPack, def: BattleDef): void {
-  const battle = openBattle(story, def, {
-    onAgain: () => showBattle(story, def),
+const battleTitle = (story: StoryPack, def: BattleDef) =>
+  `${storyText(story.texts, `battle.${def.id}`)} – Herotactics`;
+
+function showSetup(story: StoryPack, def: BattleDef): void {
+  const chosen = opponentFrom(readSetting("opponent"));
+  const screen = setupScreen(story, def, chosen, (opponent) => {
+    writeSetting("opponent", opponent);
+    showBattle(story, def, opponent);
+  });
+  show(screen, battleTitle(story, def));
+  setVars(app, themeVars(story.look.theme));
+}
+
+function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent): void {
+  const battle = openBattle(story, def, opponent, {
+    onAgain: () => showBattle(story, def, opponent),
     onError: (error) => {
       console.error(error);
       show(errorScreen(() => void openAddress()));
     },
   });
-  show(battle.element, `${storyText(story.texts, `battle.${def.id}`)} – Herotactics`);
+  show(battle.element, battleTitle(story, def));
   setVars(app, themeVars(story.look.theme));
   leaveScreen = battle.start();
 }
@@ -104,7 +118,7 @@ async function openAddress(): Promise<void> {
       const story = await loadStory(readStoryFile, entry);
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
-      if (battle) showBattle(story, battle);
+      if (battle) showSetup(story, battle);
       else showStory(story);
     } else {
       showTitle(stories);

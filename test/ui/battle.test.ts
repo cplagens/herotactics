@@ -32,7 +32,11 @@ test("the address names story and battle", () => {
 test("the battle of the story starts as described", () => {
   const [drill] = mini.battles;
   assert.ok(drill);
-  const { battle } = battleGame(mini, drill, { amber: "human", violet: "human" });
+  const { battle } = battleGame(mini, drill, {
+    controllers: { amber: "human", violet: "human" },
+    difficulty: "normal",
+    seed: 1,
+  });
   assert.deepEqual(
     battle?.squads.map(({ id, unit, hex }) => [id, unit, hex]),
     [

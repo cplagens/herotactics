@@ -41,4 +41,8 @@ export const de = {
   "spell.deepfolk.wellspring": "Quell",
   "map.shoals": "Die Untiefen",
   "battle.ford": "Kampf um die Furt",
+  "difficulty.easy": "Flaute",
+  "difficulty.normal": "Brise",
+  "difficulty.hard": "Sturm",
+  "difficulty.hardest": "Orkan",
 } satisfies Record<keyof typeof en, string>;

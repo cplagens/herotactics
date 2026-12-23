@@ -10,6 +10,7 @@ import { type BattleState, type Placement, type Squad, startBattle } from "../..
 import type { Command, GameEvent, RuleError } from "../../src/core/commands.ts";
 import { fromOffset, hexKey } from "../../src/core/hex.ts";
 import { type FieldMap, readMap } from "../../src/core/map.ts";
+import { seedRng } from "../../src/core/rng.ts";
 import type { Rules } from "../../src/core/rules.ts";
 import type { GameState } from "../../src/core/state.ts";
 import mini from "./stories/mini/story.ts";
@@ -54,6 +55,8 @@ export function battleOf(
   return freeze({
     story: ground.rules.id,
     controllers: { [ground.attacker]: "human", [ground.defender]: "ai" },
+    difficulty: { battle: "hardest" },
+    random: seedRng(1, "game"),
     battle: { ...battle, squads },
   });
 }

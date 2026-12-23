@@ -19,6 +19,7 @@ import {
 } from "./ui/battle/choice.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { ownEvents, previewMarks } from "./ui/battle/preview.ts";
+import type { Opponent } from "./ui/battle/setupScreen.ts";
 import type { Frame } from "./view/beats.ts";
 import { createDirector } from "./view/director.ts";
 import { type BattlePicture, showBattle } from "./view/game.ts";
@@ -51,12 +52,18 @@ function startSpeed(): Speed {
 export function openBattle(
   story: StoryPack,
   def: BattleDef,
+  opponent: Opponent,
   { onAgain, onError }: { readonly onAgain: () => void; readonly onError: (error: unknown) => void },
 ): OpenBattle {
+  const together = opponent === "human";
   const ai = workerAi(story);
   const session = localSession({
     rules: story,
-    state: battleGame(story, def, { [def.attacker.faction]: "human", [def.defender.faction]: "ai" }),
+    state: battleGame(story, def, {
+      controllers: { [def.attacker.faction]: "human", [def.defender.faction]: together ? "human" : "ai" },
+      difficulty: together ? "normal" : opponent,
+      seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
+    }),
     ai: ai.choose,
     onError,
   });

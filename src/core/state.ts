@@ -1,12 +1,21 @@
 // The whole state of a game: plain JSON, never changed in place (ARCHITECTURE §5).
 import type { BattleState } from "./battle/state.ts";
+import type { RngState } from "./rng.ts";
 
 export type FactionId = string;
 export type Controller = "human" | "ai";
 
+/** From weak to strong (GAME_DESIGN §7). The ids are part of the save format; a story may give them other names. */
+export const DIFFICULTIES = ["easy", "normal", "hard", "hardest"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
 export type GameState = {
   readonly story: string;
   readonly controllers: Readonly<Record<FactionId, Controller>>;
+  /** `battle` counts only where a person fights against the AI. */
+  readonly difficulty: { readonly battle: Difficulty };
+  /** Changes with every command. Decides the mistakes of the AI, never the outcome of a command. */
+  readonly random: RngState;
   /** Null while no battle is running. */
   readonly battle: BattleState | null;
 };

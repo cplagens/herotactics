@@ -41,4 +41,8 @@ export const en = {
   "spell.deepfolk.wellspring": "Wellspring",
   "map.shoals": "The Shoals",
   "battle.ford": "Battle for the Ford",
+  "difficulty.easy": "Calm water",
+  "difficulty.normal": "Breeze",
+  "difficulty.hard": "Storm",
+  "difficulty.hardest": "Hurricane",
 } satisfies TextTable;

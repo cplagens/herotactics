@@ -1,20 +1,24 @@
 // The battle AI (ARCHITECTURE §6): rates every combination of move and action, then looks at the strongest reply to
-// the best of them. The same battle always gives the same command.
+// the best of them. The same battle with the same random numbers always gives the same command.
 import { applyBattle, legalBattleCommands } from "../../core/battle/apply.ts";
 import { type BattleState, findSquad, type Side } from "../../core/battle/state.ts";
 import type { BattleCommand } from "../../core/commands.ts";
+import { createRng, type Rng, type RngState } from "../../core/rng.ts";
 import type { Rules } from "../../core/rules.ts";
 import { createDistances } from "./distances.ts";
 import { rate } from "./rate.ts";
-
-/** Rated states for one command. A number and not a time, so that every computer plays the same. */
-export const BUDGET = 3000;
+import type { Skill } from "./skill.ts";
 
 /** A whole turn: `first` is the move, or the action if the squad stays. */
 type Plan = { readonly first: BattleCommand; readonly battle: BattleState; readonly rating: number };
 
 /** What the active squad should do next. After a move, ask again for its action. */
-export function chooseBattleCommand(rules: Rules, battle: BattleState, budget = BUDGET): BattleCommand {
+export function chooseBattleCommand(
+  rules: Rules,
+  battle: BattleState,
+  { budget, mistakes }: Skill,
+  random: RngState,
+): BattleCommand {
   const distances = createDistances(rules, battle.board);
   let rated = 0;
 
@@ -50,6 +54,8 @@ export function chooseBattleCommand(rules: Rules, battle: BattleState, budget = 
 
   const side = activeSide(battle);
   const plans = plansOf(battle).sort((a, b) => b.rating - a.rating);
+  const rng = createRng(random);
+  if (rng.int(100) < mistakes) return mistake(plans, rng).first;
   let choice = best(plans);
   let highest = Number.NEGATIVE_INFINITY;
   // Only plans with a reply are compared with each other: without one, every plan looks better than it is
@@ -62,6 +68,11 @@ export function chooseBattleCommand(rules: Rules, battle: BattleState, budget = 
     if (rated >= budget) break;
   }
   return choice.first;
+}
+
+/** One of the better half: a missed chance, as people miss them, and not nonsense. */
+function mistake(plans: readonly Plan[], rng: Rng): Plan {
+  return rng.pick(plans.slice(0, Math.ceil(plans.length / 2)));
 }
 
 /** The first of the best, so the order of the legal commands decides between equals. */

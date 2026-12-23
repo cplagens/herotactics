@@ -52,7 +52,11 @@ export const battles: Readonly<Record<string, NamedBattle>> = {
   /** The first story: dry against wet, one of each tier-1 line, around the ford: a flooded hex, a pull next to the dockhands, heal. */
   ford: {
     rules: ebb,
-    state: battleGame(ebb, ford, { league: "human", deepfolk: "ai" }),
+    state: battleGame(ebb, ford, {
+      controllers: { league: "human", deepfolk: "ai" },
+      difficulty: "hardest",
+      seed: 1,
+    }),
     steps:
       "end end changeTerrain@7,3 3,3 end 2,4 end 7,4 end 7,3 end 5,4 end 2,3 pull@5,4 end d2 3,4 heal@3,3",
   },

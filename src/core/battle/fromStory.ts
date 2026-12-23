@@ -2,15 +2,23 @@
 import type { BattleDef, BattleSideDef } from "../../story/types.ts";
 import { fromOffset } from "../hex.ts";
 import { readMap } from "../map.ts";
+import { seedRng } from "../rng.ts";
 import type { Rules } from "../rules.ts";
-import type { Controller, FactionId, GameState } from "../state.ts";
+import type { Controller, Difficulty, FactionId, GameState } from "../state.ts";
 import { startBattle } from "./state.ts";
+
+export type BattleOptions = {
+  readonly controllers: Readonly<Record<FactionId, Controller>>;
+  readonly difficulty: Difficulty;
+  /** Unsigned 32-bit integer. */
+  readonly seed: number;
+};
 
 /** Attackers get the ids a1, a2, …, defenders d1, d2, … Throws if the story does not fit together. */
 export function battleGame(
   rules: Rules,
   def: BattleDef,
-  controllers: Readonly<Record<FactionId, Controller>>,
+  { controllers, difficulty, seed }: BattleOptions,
 ): GameState {
   const map = rules.maps.find(({ id }) => id === def.map);
   if (!map) throw new Error(`Unknown map "${def.map}"`);
@@ -29,5 +37,11 @@ export function battleGame(
     board: readMap(map),
     sides: { attacker: side(def.attacker, "a"), defender: side(def.defender, "d") },
   });
-  return { story: rules.id, controllers, battle };
+  return {
+    story: rules.id,
+    controllers,
+    difficulty: { battle: difficulty },
+    random: seedRng(seed, "game"),
+    battle,
+  };
 }

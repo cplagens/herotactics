@@ -1,10 +1,11 @@
 // AI against AI in bulk, for `npm run sim` and its tests. Battles do not depend on each other or on their order, so
 // they can be shared out among threads.
 import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
+import { SKILLS } from "../../src/ai/battle/skill.ts";
 import { applyBattle } from "../../src/core/battle/apply.ts";
 import { findSquad, startBattle } from "../../src/core/battle/state.ts";
 import { readMap } from "../../src/core/map.ts";
-import { createRng, seedRng } from "../../src/core/rng.ts";
+import { createRng, nextRandom, seedRng } from "../../src/core/rng.ts";
 import { moveCostOf } from "../../src/core/rules.ts";
 
 // Columns at the edge of the map where a side can stand at the start
@@ -55,17 +56,22 @@ export function simBattle(rules, { seed, index, squads, versus }) {
 
 const columnOf = ({ q, r }) => q + Math.floor(r / 2);
 
+// A level ("hard") or a search budget without mistakes (3000)
+export const skillOf = (level) => SKILLS[level] ?? { budget: Number(level), mistakes: 0 };
+
 // Plays to the end and returns what counts for the statistics
 export function playSim(rules, { budget, versus, ...options }) {
   let battle = simBattle(rules, { ...options, versus });
   // The faction whose AI thinks with the budget `versus`, if there is one
   const other = versus ? rules.factions[Math.floor(options.index / 2) % 2].id : null;
-  const budgetOf = ({ sides, squads, active }) =>
-    sides[squads.find(({ id }) => id === active).side] === other ? versus : budget;
+  let random = seedRng(options.seed + options.index, "play");
+  const skillNow = ({ sides, squads, active }) =>
+    sides[squads.find(({ id }) => id === active).side] === other ? skillOf(versus) : skillOf(budget);
   const damage = {};
   const poisoners = {};
   while (!battle.winner && battle.round <= MAX_ROUNDS) {
-    const result = applyBattle(rules, battle, chooseBattleCommand(rules, battle, budgetOf(battle)));
+    const result = applyBattle(rules, battle, chooseBattleCommand(rules, battle, skillNow(battle), random));
+    random = nextRandom(random);
     if (!result.ok) throw new Error(`the AI broke a rule: ${result.reason}`);
     for (const event of result.events) {
       if (event.type === "squadPoisoned") poisoners[event.target] = findSquad(battle, event.squad).unit;

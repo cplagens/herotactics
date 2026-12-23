@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
+import { DIFFICULTIES } from "../../src/core/state.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
 
 const ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
@@ -193,7 +194,7 @@ function checkMap(map, terrainIds) {
 // The rules refuse an impossible battle themselves
 function checkBattle(battle, pack) {
   try {
-    battleGame(pack, battle, {});
+    battleGame(pack, battle, { controllers: {}, difficulty: "normal", seed: 0 });
     return [];
   } catch (error) {
     return [`battle.${battle.id}: ${error.message}`];
@@ -203,6 +204,9 @@ function checkBattle(battle, pack) {
 function checkTexts(pack) {
   const problems = [];
   const required = ["story.name", "story.intro", ...contentKeys(pack)];
+  // Own names for the levels: all four or none, a mixture has no order anyone could see
+  const levels = DIFFICULTIES.map((id) => `difficulty.${id}`);
+  if (Object.values(pack.texts).some((table) => levels.some((key) => key in table))) required.push(...levels);
   for (const [language, table] of Object.entries(pack.texts)) {
     for (const key of required) {
       if (!table[key]?.trim()) problems.push(`texts/${language}: "${key}" is missing`);

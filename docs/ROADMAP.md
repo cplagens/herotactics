@@ -64,7 +64,7 @@ goes on instead of the next one starting.
 - [x] `director`: events as animation, speed, skip
 - [x] Battle AI in a worker (§6); `npm run sim`
 - [x] Tilted view of map and board, height as raised columns, turns in steps of 60° (D21)
-- [ ] Battle difficulty: four levels through search budget and error rate, chosen before a battle (GD §7), as is a second player on the same device
+- [x] Battle difficulty: four levels through search budget and error rate, chosen before a battle (GD §7), as is a second player on the same device
 - [ ] Undo a move, wait, defend, retreat; battle report
 - [ ] 6 puzzle-like practice battles that double as a tutorial
 - [ ] Balance: win rates 45–55 % between the factions

@@ -3,13 +3,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
 import { createDistances } from "../../src/ai/battle/distances.ts";
+import { playBattle, SKILLS, skillIn } from "../../src/ai/battle/skill.ts";
+import { apply } from "../../src/core/apply.ts";
 import { applyBattle } from "../../src/core/battle/apply.ts";
 import { type BattleState, isStanding } from "../../src/core/battle/state.ts";
 import type { BattleCommand } from "../../src/core/commands.ts";
 import { fromOffset, hexKey } from "../../src/core/hex.ts";
-import type { GameState } from "../../src/core/state.ts";
+import { seedRng } from "../../src/core/rng.ts";
+import { DIFFICULTIES, type GameState } from "../../src/core/state.ts";
 import { at, battleOf, rules } from "../fixtures/battle.ts";
 import { battles } from "../fixtures/battles.ts";
+
+const sure = { budget: 3000, mistakes: 0 };
+const quick = { budget: 300, mistakes: 0 };
+const random = seedRng(1, "test");
 
 function battleIn({ battle }: GameState): BattleState {
   assert.ok(battle);
@@ -21,7 +28,7 @@ function turnOf(state: GameState): { commands: BattleCommand[]; after: BattleSta
   let battle = battleIn(state);
   const commands: BattleCommand[] = [];
   for (;;) {
-    const command = chooseBattleCommand(rules, battle);
+    const command = chooseBattleCommand(rules, battle, sure, random);
     const result = applyBattle(rules, battle, command);
     assert.ok(result.ok);
     commands.push(command);
@@ -59,6 +66,46 @@ test("heals instead of idling", () => {
   assert.ok(welder && (welder.health > 8 || welder.shield > 0));
 });
 
+test("mistakes come from the random numbers: some at a low rate, none at zero, the same again next time", () => {
+  const battle = battleIn(battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]));
+  const chosen = (mistakes: number) =>
+    Array.from({ length: 40 }, (_, seed) =>
+      JSON.stringify(chooseBattleCommand(rules, battle, { budget: 1, mistakes }, seedRng(seed, "test"))),
+    );
+  assert.equal(new Set(chosen(0)).size, 1);
+  const best = chosen(0)[0];
+  const others = chosen(30).filter((command) => command !== best).length;
+  assert.ok(others > 0 && others < 20, `${others} of 40`);
+  assert.deepEqual(chosen(30), chosen(30));
+});
+
+test("the level counts only against a person", () => {
+  const state = battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]);
+  for (const battle of DIFFICULTIES) {
+    const game = { ...state, difficulty: { battle } };
+    assert.equal(skillIn(game), SKILLS[battle]);
+    assert.equal(skillIn({ ...game, controllers: { amber: "ai", violet: "ai" } }), SKILLS.normal);
+  }
+});
+
+test("every command moves the random numbers on, and the same game goes the same way", () => {
+  const start = {
+    ...battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]),
+    difficulty: { battle: "easy" },
+  } as const;
+  const run = () => {
+    let state: GameState = start;
+    for (let count = 0; count < 6 && !state.battle?.winner; count++) {
+      const result = apply(rules, state, playBattle(rules, state));
+      assert.ok(result.ok);
+      assert.notDeepEqual(result.state.random, state.random);
+      state = result.state;
+    }
+    return state;
+  };
+  assert.deepEqual(run(), run());
+});
+
 test("distance: walks around walls, and as far as the range of the attack", () => {
   const { board } = battleIn(battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]));
   const distances = createDistances(rules, board);
@@ -84,8 +131,9 @@ for (const [name, { rules: story, state }] of Object.entries(battles)) {
   test(`${name}: plays legally, repeatably and without breaking the board`, () => {
     let battle = battleIn(state);
     for (let count = 0; count < 24 && !battle.winner; count++) {
-      const command = chooseBattleCommand(story, battle, 300);
-      if (count < 4) assert.deepEqual(chooseBattleCommand(story, structuredClone(battle), 300), command);
+      const command = chooseBattleCommand(story, battle, quick, random);
+      if (count < 4)
+        assert.deepEqual(chooseBattleCommand(story, structuredClone(battle), quick, random), command);
       const result = applyBattle(story, battle, command);
       assert.ok(result.ok);
       battle = result.battle;

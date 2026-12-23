@@ -3,7 +3,7 @@
 import type { Command } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
 import type { PlayerView } from "../core/visibility.ts";
-import { chooseBattleCommand } from "./battle/choose.ts";
+import { playBattle } from "./battle/skill.ts";
 
 export type AiRequest =
   { readonly type: "rules"; readonly rules: Rules } | { readonly type: "choose"; readonly view: PlayerView };
@@ -22,6 +22,6 @@ self.onmessage = ({ data }) => {
     rules = data.rules;
     return;
   }
-  if (!rules || !data.view.battle) throw new Error("The AI was asked without rules or without a battle");
-  self.postMessage(chooseBattleCommand(rules, data.view.battle));
+  if (!rules) throw new Error("The AI was asked without rules");
+  self.postMessage(playBattle(rules, data.view));
 };

@@ -61,6 +61,11 @@ export function createRng(start: RngState): Rng {
   };
 }
 
+/** The state for the next decision. Unlike drawing on, it shares no numbers with what was drawn from `start`. */
+export function nextRandom(start: RngState): RngState {
+  return seedRng(createRng(start).int(UINT32), "next");
+}
+
 type Mutable = [number, number, number, number];
 
 /** One step of sfc32 (Chris Doty-Humphrey, public domain). Changes `state`. */

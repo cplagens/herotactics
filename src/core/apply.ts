@@ -2,6 +2,7 @@
 import { applyBattle, legalBattleCommands } from "./battle/apply.ts";
 import { findSquad } from "./battle/state.ts";
 import type { Command, Result } from "./commands.ts";
+import { nextRandom } from "./rng.ts";
 import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
 
@@ -10,7 +11,8 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
   if (!state.battle) return { ok: false, reason: "noBattle" };
   const result = applyBattle(rules, state.battle, command);
   if (!result.ok) return result;
-  return { ok: true, state: { ...state, battle: result.battle }, events: result.events };
+  const random = nextRandom(state.random);
+  return { ok: true, state: { ...state, random, battle: result.battle }, events: result.events };
 }
 
 /** Whose command the game waits for, null when there is nothing to do. */

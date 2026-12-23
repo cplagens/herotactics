@@ -75,6 +75,10 @@ const broken = {
   "unknown letter": [(p) => (p.maps[0].rows[0] = "x0 d0 d0 d0 d0"), /row 0: "x0"/],
   "missing text": [(p) => delete p.texts.de["terrain.deck"], /texts\/de: "terrain\.deck" is missing/],
   "left-over text": [(p) => (p.texts.en["terrain.lava"] = "Lava"), /"terrain\.lava" belongs to nothing/],
+  "only one level named": [
+    (p) => (p.texts.en["difficulty.easy"] = "Drizzle"),
+    /texts\/en: "difficulty\.hard" is missing/,
+  ],
   "missing language": [(p) => delete p.texts.de, /texts\/de is missing/],
   "missing colour": [(p) => delete p.look.theme.terrain.deck, /theme\.terrain: "deck" is missing/],
   "bad colour": [(p) => (p.look.theme.colours.text = "red"), /colours\.text: "red"/],

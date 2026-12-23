@@ -206,7 +206,7 @@ the battles that have one. The way to the enemy weighs more each round, so two c
 Character comes from weights per faction, which are part of the story. The AI knows roles and forecasts, no faction names.
 
 **Difficulty** consists of two independent values in the game state, `world` and `battle` (D18, GAME_DESIGN §7). Each sets the search
-budget and error rate of its own AI; `world` also sets the income of AI factions. Mistakes are drawn from `core/rng.ts`, so replays stay valid.
+budget and error rate of its own AI; `world` also sets the income of AI factions. Mistakes are drawn from `random` in the game state, which `apply` moves on with every command, so replays stay valid. Levels are `easy`, `normal`, `hard`, `hardest`; values for battles in `src/ai/battle/skill.ts`.
 
 Every AI command carries a `reason`. It helps with debugging and feeds the scout reports for the player.
 
@@ -221,7 +221,7 @@ Battles between AI factions use the same battle AI without display.
 
 ```text
 stories/great-ebb/
-  story.ts        id, version, engine version, name, modules with values, victory conditions, difficulty names (one list for world and battle)
+  story.ts        id, version, engine version, name, modules with values, victory conditions, optionally own difficulty names (texts `difficulty.<level>`, one list for world and battle)
   resources.ts    2–5 resources with roles
   terrain.ts      terrain types as properties
   factions/       one file per faction: traits, heroes, units, buildings, AI weights
