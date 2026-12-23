@@ -17,7 +17,6 @@ Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (
 2. **Balance** (ROADMAP Phase 2): `npm run sim` (80 Kämpfe, Seed 1): Liga 80 %, Tiefenvolk 18 %, Mitte 9 Runden. Ziel 45–55 % und 5–8 Runden. Erst klären, was an Werten und Karte liegt und was an der KI (Aale 5 %, Sängerinnen 6 %). `shellguard`: Schild 8 jede Runde hebt einen einzelnen `whaler` (Schaden 7) ganz auf.
 
 ## Wartet auf den Maintainer
-- Kampf gegen die KI ausprobieren (Karte → „Kampf um die Furt“, du bist die Liga): Spielt sie vernünftig, ist sie zu stark oder zu schwach? Sind Brett, Marken und Vorschau in der neuen schrägen Ansicht auf dem Handy lesbar und gut zu treffen, auch gedreht (Knöpfe unten rechts, Q und E)? Passt das Tempo der Animationen (Knopf „» 1×“ oben rechts)?
 - Thema der zweiten Story (ARCHITECTURE §16), nötig in Phase 5.
 
 ## Hinweise

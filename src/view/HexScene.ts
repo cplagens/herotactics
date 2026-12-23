@@ -48,8 +48,6 @@ export abstract class HexScene extends Phaser.Scene {
   /** How the map is turned now, and where it is turning to. */
   private angle = 0;
   private goal = 0;
-  /** Nobody has moved or zoomed yet: the whole map stays in sight while it turns. */
-  private untouched = true;
   private viewport: Viewport = { x: 0, y: 0, zoom: 1 };
   private ground: Phaser.GameObjects.Graphics | null = null;
   private marks: Phaser.GameObjects.Graphics | null = null;
@@ -112,11 +110,11 @@ export abstract class HexScene extends Phaser.Scene {
     if (left === 0) return;
     const arrives = this.still() || Math.abs(left) < 0.005;
     const next = arrives ? this.goal : this.angle + left * (1 - Math.exp(-delta / TURN_PACE));
-    // The place in the middle of the screen stays there
+    // The place in the middle of the screen stays there, and the zoom as it is: hexes keep their size for the finger
     const middle = project(groundAt(this.viewport, this.angle), next);
     this.angle = next;
     this.bounds = boundsOf(this.fields.values(), next);
-    this.show(this.untouched ? fit(this.bounds, this.screen()) : { ...this.viewport, ...middle });
+    this.show({ ...this.viewport, ...middle });
     this.redraw();
   }
 
@@ -256,12 +254,10 @@ export abstract class HexScene extends Phaser.Scene {
   }
 
   private pan(dx: number, dy: number): void {
-    this.untouched = false;
     this.show(pan(this.viewport, dx, dy));
   }
 
   private zoom(point: Point, factor: number): void {
-    this.untouched = false;
     this.show(zoomAt(this.viewport, this.screen(), this.bounds, point, factor));
   }
 
