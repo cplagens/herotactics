@@ -40,6 +40,10 @@ export function worldEventText(story: Pick<StoryPack, "texts" | "heroes">, event
       return t("worldEvent.squadDismissed", { unit: unitName(story, event.unit) });
     case "dayStarted":
       return t("world.day", { day: event.day });
+    case "groundChanged":
+      return storyText(texts, `module.terrainCycle.${event.begins ? "begins" : "ends"}`);
+    case "groundHurt":
+      return t("worldEvent.groundHurt", { hero: unitName(story, event.unit) });
     case "supplied":
       return amountsText({ texts }, event.balance, true);
     case "supplyMissing":

@@ -14,13 +14,14 @@ import { workerAi } from "./session/workerAi.ts";
 import type { StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
+import { isSoon } from "./ui/world/calendar.ts";
 import { cityScreen } from "./ui/world/cityScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import type { WorldInfo } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
 import { showWorld, type WorldPicture, type WorldView } from "./view/game.ts";
 import { type WorldBattle, worldBattle } from "./worldBattle.ts";
-import { groundOf, reachToday, wayOf } from "./worldPicture.ts";
+import { coastOf, groundOf, reachToday, wayOf } from "./worldPicture.ts";
 
 export type OpenWorld = {
   readonly element: HTMLElement;
@@ -77,7 +78,8 @@ export function openWorld(
     const world = worldNow();
     const hero = heroNow();
     const mine = shown.active === shown.viewer;
-    const calm = { ...ground, active: hero?.id ?? null, reach: [], chosen: null, way: null };
+    const coast = coastShown() ? coastOf(story, world, faction) : null;
+    const calm = { ...ground, coast, active: hero?.id ?? null, reach: [], chosen: null, way: null };
     if (playing)
       return { info: hero ? { kind: "hero", hero } : { kind: "waiting" }, picture: calm, go: null };
     const away = world.away.find((one) => one.hero.faction === faction);
@@ -99,12 +101,17 @@ export function openWorld(
     };
   };
 
+  /** What the player wants to see of the calendar. By itself it shows when a change is near. */
+  let coastWanted: boolean | null = null;
+  const coastShown = () => coastWanted ?? isSoon(story, worldNow());
+
   const draw = () => {
     const { info, picture, go } = read();
     const act = !playing && shown.active === shown.viewer;
     screen.show({
       world: worldNow(),
       viewer: faction,
+      calendar: coastShown(),
       info,
       can: { go: go && goKind(go), undo: act && shown.canUndo, act, city: cityState() },
     });
@@ -246,6 +253,10 @@ export function openWorld(
     onCity() {
       if (hurried() || !homeNow()) return;
       inside = true;
+      draw();
+    },
+    onCalendar() {
+      coastWanted = !coastShown();
       draw();
     },
     onSave() {

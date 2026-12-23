@@ -1,8 +1,9 @@
-// State of the world map (GAME_DESIGN §4). Terrain stays in the rules, because it does not change by itself.
+// State of the world map (GAME_DESIGN §4). Terrain stays in the rules: what changes it follows from the day.
 import type { Amounts } from "../../story/types.ts";
 import type { SquadId } from "../battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import { type Field, type FieldMap, readMap } from "../map.ts";
+import { fieldsOn } from "../modules/terrainCycle.ts";
 import { findWorld, type Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 
@@ -83,12 +84,21 @@ export type WorldState = {
 // Read once for each pack: everything on the world map asks for it
 const read = new WeakMap<object, FieldMap>();
 
-/** All fields, whoever knows them. What a faction may see: `knownFields`. */
-export function worldFields(rules: Rules, world: Pick<WorldState, "id">): FieldMap {
+/** The map as the story has drawn it. */
+export function originalFields(rules: Rules, world: Pick<WorldState, "id">): FieldMap {
   const def = findWorld(rules, world.id);
   const fields = read.get(def) ?? readMap(def);
   read.set(def, fields);
   return fields;
+}
+
+/** All fields as they are on a day, today if it is not given. What a faction may see: `knownFields`. */
+export function worldFields(
+  rules: Rules,
+  world: Pick<WorldState, "id" | "day">,
+  day: number = world.day,
+): FieldMap {
+  return fieldsOn(rules, world.id, originalFields(rules, world), day);
 }
 
 export function fieldAt(rules: Rules, world: WorldState, hex: Hex): Field | undefined {

@@ -220,6 +220,7 @@ export default {
       grounds: { deck: "hangar", rubble: "hangar" },
     },
   ],
+  modules: [],
   texts: {
     en: {
       "story.name": "Mini",

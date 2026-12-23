@@ -91,7 +91,7 @@ goes on instead of the next one starting.
 - [x] City: slots, buildings, recruiting; city screen in HTML
 - [ ] Heroes: experience, skill choice; squads: experience, evolution
 - [x] World map → battle → back, with losses, routed squads and returning heroes
-- [ ] Rule modules with hooks (§7.2); first module: terrain cycle. Ebb: tide calendar, flooding, wrecks afterwards
+- [x] Rule modules (§7.2); first module: terrain cycle. Ebb: tide calendar, flooding (wrecks afterwards: see places to find)
 - [x] Neutral guards who hold places, with a reward
 - [ ] Places to find with choices; module: neutral spawns (Ebb: the Drowned)
 - [x] Saves: IndexedDB, 10 turns back, export and import, first migration test; `npm run replay`

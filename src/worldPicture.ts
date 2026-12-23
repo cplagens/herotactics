@@ -1,11 +1,12 @@
 // What the world map shows of a game. Belongs to the entry point, like battleLooks.ts: it brings together the rules,
 // the look of the story and the choice of the player.
 import { type Hex, hexKey } from "./core/hex.ts";
+import { changedField, cycleOf, phaseOn } from "./core/modules/terrainCycle.ts";
 import type { FactionId } from "./core/state.ts";
 import { daysOnWay, heroPathsToday } from "./core/world/move.ts";
 import { territoryOf } from "./core/world/regions.ts";
 import { inSight, knownFields } from "./core/world/sight.ts";
-import { type Hero, type WorldState, worldFields } from "./core/world/state.ts";
+import { type Hero, originalFields, type WorldState, worldFields } from "./core/world/state.ts";
 import { storyText } from "./i18n/i18n.ts";
 import type { StoryPack } from "./story/types.ts";
 import type { Piece, WorldPicture } from "./view/game.ts";
@@ -24,8 +25,11 @@ export function groundOf(
   before: WorldGround | null,
 ): WorldGround {
   const known = knownFields(story, world, viewer);
-  // The same object as long as nothing was discovered: the map then stays as it is drawn
-  const fields = before?.fields.size === known.size ? before.fields : known;
+  // The same object as long as nothing was discovered or changed: the map then stays as it is drawn
+  const same =
+    before?.fields.size === known.size &&
+    [...known].every(([key, field]) => before.fields.get(key) === field);
+  const fields = same ? before.fields : known;
   const seen = inSight(story, world, viewer);
   const faded = new Set([...fields.keys()].filter((key) => !seen.has(key)));
   return { fields, faded, borders: bordersOf(story, world, fields), pieces: piecesOf(story, looks, world) };
@@ -100,4 +104,21 @@ export function wayOf(
 ): { readonly way: WorldPicture["way"]; readonly days: number } {
   const days = daysOnWay(story, world, hero, hexes);
   return { way: { hexes, today: days.filter((day) => day === 0).length }, days: days.at(-1) ?? 0 };
+}
+
+/** Known ground that the calendar of the story changes, now or the next time. Null if it has none. */
+export function coastOf(story: StoryPack, world: WorldState, viewer: FactionId): WorldPicture["coast"] {
+  const def = cycleOf(story);
+  if (!def) return null;
+  const { level } = phaseOn(def, world.day);
+  const known = new Set(world.explored[viewer] ?? []);
+  let colour = story.look.theme.colours.muted;
+  const hexes: Hex[] = [];
+  for (const [key, field] of originalFields(story, world)) {
+    const changed = changedField(def, field, level);
+    if (changed === field || !known.has(key)) continue;
+    colour = story.look.theme.terrain[changed.terrain]?.line ?? colour;
+    hexes.push(field.hex);
+  }
+  return { colour, hexes };
 }

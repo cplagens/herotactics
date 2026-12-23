@@ -1,4 +1,7 @@
 // Turns and days (GAME_DESIGN §4.1).
+
+import { hexKey } from "../hex.ts";
+import { cycleOf, harmed, isChanged, levelOn } from "../modules/terrainCycle.ts";
 import type { Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import { cityMorning, rested } from "./city.ts";
@@ -7,7 +10,7 @@ import type { WorldEvent } from "./commands.ts";
 import { supply } from "./economy.ts";
 import { marchOf } from "./move.ts";
 import { explore } from "./sight.ts";
-import type { WorldState } from "./state.ts";
+import { cityOn, fieldAt, type Hero, originalFields, type WorldState } from "./state.ts";
 
 type Step = { readonly world: WorldState; readonly events: readonly WorldEvent[] };
 
@@ -28,11 +31,35 @@ function startTurn(rules: Rules, before: WorldState): Step {
   const built = cityMorning(before);
   const supplied = supply(rules, built.world, faction);
   const back = heroesReturn(rules, supplied.world);
-  const heroes = back.world.heroes.map((hero) =>
-    hero.faction === faction
-      ? { ...rested(rules, back.world, hero), moves: marchOf(rules, back.world, hero) }
-      : hero,
-  );
+  const hurt: WorldEvent[] = [];
+  const heroes = back.world.heroes.map((hero) => {
+    if (hero.faction !== faction) return hero;
+    const { id, unit } = hero;
+    const woken = onChangedGround(rules, back.world, hero);
+    if (woken !== hero) hurt.push({ type: "groundHurt", faction, hero: id, unit });
+    return { ...rested(rules, back.world, woken), moves: marchOf(rules, back.world, hero) };
+  });
   const world = explore(rules, { ...back.world, heroes }, faction);
-  return { world, events: [began, ...built.events, ...supplied.events, ...back.events] };
+  const ground = groundNews(rules, day, faction);
+  return { world, events: [began, ...ground, ...built.events, ...supplied.events, ...back.events, ...hurt] };
+}
+
+function groundNews(rules: Rules, day: number, faction: FactionId): WorldEvent[] {
+  const def = cycleOf(rules);
+  const [before, now] = def ? [levelOn(def, day - 1), levelOn(def, day)] : [null, null];
+  if ((before === null) === (now === null)) return [];
+  return [{ type: "groundChanged", faction, begins: now !== null }];
+}
+
+/** The same hero if it does them no harm. Cities protect whoever they belong to. */
+function onChangedGround(rules: Rules, world: WorldState, hero: Hero): Hero {
+  const def = cycleOf(rules);
+  const original = originalFields(rules, world).get(hexKey(hero.hex));
+  const terrain = fieldAt(rules, world, hero.hex)?.terrain;
+  if (!def || !original || !terrain || !isChanged(def, original, world.day)) return hero;
+  if (cityOn(world, hero.hex)?.faction === hero.faction) return hero;
+  const after = harmed(rules, def, hero, terrain);
+  const squads = hero.squads.map((squad) => harmed(rules, def, squad, terrain));
+  const same = after === hero && squads.every((squad, index) => squad === hero.squads[index]);
+  return same ? hero : { ...after, squads };
 }

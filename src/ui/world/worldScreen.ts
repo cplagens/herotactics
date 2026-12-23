@@ -8,6 +8,7 @@ import { button, enable } from "../button.ts";
 import { el } from "../el.ts";
 import { storyHash } from "../route.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
+import { calendarText } from "./calendar.ts";
 import { purseItems } from "./purse.ts";
 import { type UnitPicture, type WorldInfo, worldInfo } from "./worldInfo.ts";
 
@@ -18,6 +19,8 @@ export type WorldHandlers = {
   readonly onUndo: () => void;
   readonly onCity: () => void;
   readonly onSave: () => void;
+  /** Shows or hides how far the ground will change. */
+  readonly onCalendar: () => void;
   readonly onEndDay: () => void;
   readonly onTurn: (by: Turn) => void;
 };
@@ -26,6 +29,8 @@ export type WorldShown = {
   readonly world: WorldState;
   readonly viewer: FactionId;
   readonly info: WorldInfo;
+  /** Whether the map shows how far the ground will change. */
+  readonly calendar: boolean;
   readonly can: {
     /** `attack`: guards wait at the end of the way, and the hero gets there today. */
     readonly go: "walk" | "attack" | null;
@@ -56,6 +61,8 @@ export function worldScreen(
 ): WorldScreen {
   const mapArea = el("div", { class: "board-area", attrs: { role: "img", "aria-label": t("world.map") } });
   const day = el("strong", { class: "world-day" });
+  const calendar = button("", handlers.onCalendar, "calendar");
+  calendar.title = t("world.cycleHint");
   const purse = el("ul", { class: "purse", attrs: { "aria-label": t("world.purse") } });
   const info = el("div", { class: "battle-info", attrs: { "aria-live": "polite" } });
   const log = el("ol", { class: "battle-log muted", attrs: { role: "log", "aria-label": t("battle.log") } });
@@ -73,6 +80,7 @@ export function worldScreen(
       leaveLink(story),
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `world.${id}`)),
       day,
+      calendar,
       purse,
       button(t("world.save"), handlers.onSave, "quiet"),
     ),
@@ -87,9 +95,14 @@ export function worldScreen(
   return {
     element,
     mapArea,
-    show({ world, viewer, info: shown, can }) {
+    show({ world, viewer, info: shown, calendar: marked, can }) {
       purse.replaceChildren(...purseItems(story, world, viewer));
       day.textContent = t("world.day", { day: world.day });
+      const dates = calendarText(story, world);
+      calendar.hidden = !dates;
+      calendar.textContent = dates?.text ?? "";
+      calendar.classList.toggle("urgent", dates?.urgent ?? false);
+      calendar.setAttribute("aria-pressed", String(marked));
       info.replaceChildren(...worldInfo(story, world, shown, picture));
       go.textContent = t(can.go === "attack" ? "world.attack" : "world.go");
       enable(go, can.go !== null);

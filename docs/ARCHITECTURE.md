@@ -266,9 +266,10 @@ Behaviour is in the engine as a catalogue; stories choose from it and set values
 | Victory conditions | `core/world/victory.ts` | domination, ritual, alliance |
 | Event effects | `core/world/effects.ts` | give resource, change attitude, start battle |
 
-A **rule module** has a fixed set of hooks (start of round, movement cost, start of battle, forecast), its own state under
-`state.modules.<name>`, and values from the story. The order is the one in `story.ts`, so the result stays reproducible.
-Through the forecast hook the AI learns "this hex will be dangerous in 3 days" without knowing whether that means a flood or
+A **rule module** is an entry in `modules` of the pack: its name and values from the story. The order there is the one in which they act, so
+the result stays reproducible. A module that needs memory keeps it in the world state; the terrain cycle needs none, because everything about it
+follows from the day (`worldFields` asks it for the ground of a day, `core/world/day.ts` for the morning). There are no general hooks yet: with two or three modules
+their calls are easier to read in place. Through the forecast (`phaseOn`) the AI learns "this hex will be dangerous in 3 days" without knowing whether that means a flood or
 something else.
 
 **Names in the engine are neutral:** `terrainCycle`, not `tide`; `role: "upkeep"`, not `water`.

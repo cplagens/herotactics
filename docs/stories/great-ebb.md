@@ -96,8 +96,9 @@ silt and shallows; flooding a hex turns salt, sand or silt into shallows. To fin
 Always visible at the edge of the screen, 12 days ahead.
 
 - Every **12 days** a spring tide floods the lowlands for **2 days**. At first only height 0; the line rises in later cycles.
-- Flooded: paths close, Deepfolk get faster, others must reach high ground or lose movement and some health.
-  Cities on low ground need a dam. When the water falls, new wrecks lie on the Bed.
+- In the game: first on day 12, the line rises to height 1 on day 60 and to height 2 on day 108 (`stories/great-ebb/modules.ts`).
+- Flooded: all low ground becomes shallows. Deepfolk and the Drowned get faster, others crawl and lose 15 % health each morning
+  outside of a city. Dams for cities on low ground: not yet, every city protects. When the water falls, new wrecks lie on the Bed.
 - From about day 100 the tide reaches height 2: the endgame. That gives a game a foreseeable length.
 
 Planning around it (raid while the ford is dry, trap an army on an island) is the most distinctive thing about the game.

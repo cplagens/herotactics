@@ -21,7 +21,22 @@ test("the fixture story has no problems", () => {
   );
 });
 
+const cycle = (changes) => (p) => {
+  const to = { deck: "rubble" };
+  p.modules = [{ module: "terrainCycle", first: 3, every: 5, days: 2, height: 0, to, harm: 20, ...changes }];
+};
 const broken = {
+  "unknown module": [(p) => (p.modules = [{ module: "weather" }]), /module\.weather is not in the catalogue/],
+  "module without its texts": [cycle({}), /texts\/en: "module\.terrainCycle\.begins" is missing/],
+  "cycle that never ends": [
+    cycle({ days: 5 }),
+    /module\.terrainCycle: every 5 is not an integer of at least 6/,
+  ],
+  "cycle to unknown terrain": [cycle({ to: { deck: "lava" } }), /terrainCycle names unknown terrain "lava"/],
+  "changed ground nobody can fight on": [
+    cycle({ to: { deck: "bulkhead" } }),
+    /world\.yard has no battle map for "bulkhead"/,
+  ],
   "battle on unknown map": [(p) => (p.battles[0].map = "moon"), /battle\.drill: Unknown map "moon"/],
   "practice battle without its lesson": [
     (p) => (p.battles[0].practice = true),

@@ -53,6 +53,10 @@ export type WorldEvent = { readonly faction: FactionId } & (
   | { readonly type: "squadRecruited"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "squadDismissed"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "dayStarted"; readonly day: number }
+  /** By a rule module: from this morning on, or no longer. */
+  | { readonly type: "groundChanged"; readonly begins: boolean }
+  /** The changed ground has cost the hero or their squads health. */
+  | { readonly type: "groundHurt"; readonly hero: HeroId; readonly unit: string }
   /** What the day has brought, minus upkeep. */
   | { readonly type: "supplied"; readonly balance: Amounts }
   /** The purse was empty: the squads that need this have lost health. */

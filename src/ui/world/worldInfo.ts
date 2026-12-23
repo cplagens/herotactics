@@ -19,6 +19,7 @@ import type { StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { el } from "../el.ts";
 import { describeField } from "../fieldPanel.ts";
+import { heroWarning, hexCalendar } from "./calendar.ts";
 import { amountsText } from "./worldEventText.ts";
 
 /** A picture of a unit in the colours of a faction, null if there is none. */
@@ -64,8 +65,10 @@ export function worldInfo(
 }
 
 export function heroInfo(story: StoryPack, world: WorldState, hero: Hero, picture: UnitPicture): Node[] {
+  const warning = heroWarning(story, world, hero);
   return [
     el("h2", {}, unitName(story, hero.unit)),
+    ...(warning ? [el("p", {}, el("strong", {}, warning))] : []),
     el("p", {}, t("world.moves", { moves: hero.moves, most: marchOf(story, world, hero) })),
     armyList(story, hero.faction, [hero, ...hero.squads], picture),
   ];
@@ -109,6 +112,7 @@ function hexInfo(
     ...(place?.income ? [el("p", {}, place.income)] : []),
     ...(place ? [el("p", {}, name)] : [el("h2", {}, name)]),
     el("ul", { class: "facts" }, ...facts.map((fact) => el("li", {}, fact))),
+    ...hexCalendar(story, world, hex).map((text) => el("p", {}, text)),
     ...(days === null ? [] : [el("p", {}, days === 0 ? t("world.today") : t("world.days", { days }))]),
     ...(refusal ? [el("p", { class: "muted" }, t(`reason.${refusal}`))] : []),
   ];

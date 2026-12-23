@@ -102,8 +102,57 @@ function checkValues(pack) {
   for (const hero of pack.heroes) problems.push(...checkHero(hero, pack));
   if (factions.filter(({ neutral }) => !neutral).length < 2) problems.push("fewer than 2 factions to play");
   if (maps.length === 0) problems.push("no map");
+  problems.push(...checkModules(pack));
   return problems;
 }
+
+// The catalogue: checks of the values, and the texts besides "module.<name>"
+const MODULES = {
+  terrainCycle: { check: checkCycle, texts: ["begins", "ends"] },
+};
+
+function checkModules({ modules, ...pack }) {
+  const names = modules.map(({ module }) => module);
+  return modules.flatMap((def, index) => {
+    const at = `module.${def.module}`;
+    if (!Object.hasOwn(MODULES, def.module)) return [`${at} is not in the catalogue`];
+    if (names.indexOf(def.module) !== index) return [`${at} is there twice`];
+    return MODULES[def.module].check(at, def, pack);
+  });
+}
+
+function checkCycle(at, { first, every, days, height, rise = 1, most = MAX_HEIGHT, to, harm }, pack) {
+  const problems = [];
+  for (const [name, value, least] of [
+    ["first", first, 2],
+    ["days", days, 1],
+    ["every", every, days + 1],
+    ["height", height, 0],
+    ["rise", rise, 1],
+    ["most", most, height],
+    ["harm", harm, 0],
+  ]) {
+    if (!Number.isSafeInteger(value) || value < least)
+      problems.push(`${at}: ${name} ${value} is not an integer of at least ${least}`);
+  }
+  for (const id of Object.entries(to).flat()) {
+    if (!pack.terrain.some((entry) => entry.id === id)) problems.push(`${at} names unknown terrain "${id}"`);
+  }
+  for (const { id, grounds, legend } of pack.worlds) {
+    // Someone can be fought on the changed ground too
+    for (const terrain of Object.values(legend)) {
+      if (to[terrain] && !grounds[to[terrain]])
+        problems.push(`${at}: world.${id} has no battle map for "${to[terrain]}"`);
+    }
+  }
+  return problems;
+}
+
+const moduleKeys = ({ modules }) =>
+  modules.flatMap(({ module }) => [
+    `module.${module}`,
+    ...(MODULES[module]?.texts ?? []).map((part) => `module.${module}.${part}`),
+  ]);
 
 const BRANCHES = ["economy", "military", "lore"];
 
@@ -313,7 +362,14 @@ function checkTexts(pack) {
   // For the choice before a game
   const sides = new Set(pack.worlds.flatMap(({ starts }) => starts.map(({ faction }) => faction)));
   const intros = [...sides].map((id) => `faction.${id}.intro`);
-  const required = ["story.name", "story.intro", ...contentKeys(pack), ...lessons, ...intros];
+  const required = [
+    "story.name",
+    "story.intro",
+    ...contentKeys(pack),
+    ...moduleKeys(pack),
+    ...lessons,
+    ...intros,
+  ];
   // Own names for the levels: all four or none, a mixture has no order anyone could see
   const levels = DIFFICULTIES.map((id) => `difficulty.${id}`);
   if (Object.values(pack.texts).some((table) => levels.some((key) => key in table))) required.push(...levels);

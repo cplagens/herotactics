@@ -34,6 +34,8 @@ export type WorldPicture = {
   /** Known, but not in sight. */
   readonly faded: ReadonlySet<HexKey>;
   readonly borders: readonly { readonly colour: Colour; readonly hexes: readonly Hex[] }[];
+  /** How far the ground is going to change, null = not shown. */
+  readonly coast: { readonly colour: Colour; readonly hexes: readonly Hex[] } | null;
   readonly pieces: readonly Piece[];
   /** Whose turn it is to walk. */
   readonly active: string | null;
@@ -153,9 +155,13 @@ export class WorldScene extends HexScene {
   }
 
   protected override paintMarks(marks: Graphics): void {
-    const { borders, reach, chosen, active, pieces } = this.picture;
+    const { borders, coast, reach, chosen, active, pieces } = this.picture;
     const { surface, accent } = this.theme.colours;
     for (const { colour, hexes } of borders) this.rim(marks, hexes, 4, colour, 0.9);
+    if (coast) {
+      this.rim(marks, coast.hexes, 7, surface, 0.8);
+      this.rim(marks, coast.hexes, 4, coast.colour, 1);
+    }
     if (reach.length > 0) {
       this.rim(marks, reach, 5, surface, 0.9);
       this.rim(marks, reach, 2, accent, 0.9);

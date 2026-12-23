@@ -87,7 +87,11 @@ Optional world rules that a story switches on and sets up:
 | **Mobile city** | A base can move | Wreckwalkers |
 | **Relic ritual** | Hold several places, then protect a ritual | Tidal Heart |
 
-The terrain cycle is always announced well in advance, so players can plan with it.
+The terrain cycle is always announced well in advance, so players can plan with it. It changes all ground up to a height; with time it
+can reach higher. While it lasts, movement, battle maps and the days of a way follow the changed ground. Every such morning costs heroes and squads outside
+of an own city health (a percentage from the story, never the last point), unless the unit has movement costs of its own for the new ground:
+whoever knows how to move there knows how to live there. The calendar stands in the header; tapping it shows on the map how far the change
+will reach, and in the last three days the map shows it by itself.
 
 ### 4.4 Resources
 

@@ -6,7 +6,7 @@ import { findWorld, heroDefOf, moveCostOf, type Rules, unitDef } from "../rules.
 import type { Controller, Difficulty, FactionId, GameState } from "../state.ts";
 import { explore } from "./sight.ts";
 import type { Hero, WorldState } from "./state.ts";
-import { worldFields } from "./state.ts";
+import { originalFields } from "./state.ts";
 
 export type WorldOptions = {
   /** Who plays, and who decides for them. Other starts of the world stay empty. */
@@ -74,7 +74,7 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
 function startHero(rules: Rules, id: string, start: WorldStartDef, newId: () => string): Hero {
   const { health, march } = heroDefOf(rules, start.hero);
   const hex = fromOffset(start.column, start.row);
-  const field = worldFields(rules, { id }).get(hexKey(hex));
+  const field = originalFields(rules, { id }).get(hexKey(hex));
   if (!field || moveCostOf(rules, start.hero, field.terrain) === null) {
     throw new Error(`${start.hero} cannot stand on ${start.column}, ${start.row}`);
   }

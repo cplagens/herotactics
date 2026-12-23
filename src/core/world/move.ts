@@ -64,22 +64,24 @@ export function marchOf(rules: Rules, world: WorldState, { unit, faction }: Hero
   return heroDefOf(rules, unit).march + extra;
 }
 
-/** For each hex of a way the day on which the hero gets there: 0 = today. */
+/** For each hex of a way the day on which the hero gets there: 0 = today. Counts with the ground of that day. */
 export function daysOnWay(rules: Rules, world: WorldState, hero: Hero, path: readonly Hex[]): number[] {
-  const fields = worldFields(rules, world);
   const march = marchOf(rules, world, hero);
   let { moves: left } = hero;
   let day = 0;
   return path.map((hex, index) => {
     const from = path[index - 1];
-    const to = fields.get(hexKey(hex));
-    if (!from || !to) return day;
-    const cost = groundCost(rules, hero.unit, fields.get(hexKey(from)), to) ?? 0;
-    if (cost > left) {
+    if (!from) return day;
+    const costNow = () => {
+      const fields = worldFields(rules, world, world.day + day);
+      const to = fields.get(hexKey(hex));
+      return (to && groundCost(rules, hero.unit, fields.get(hexKey(from)), to)) ?? 0;
+    };
+    if (costNow() > left) {
       day++;
       left = march;
     }
-    left -= cost;
+    left -= costNow();
     return day;
   });
 }

@@ -1,5 +1,5 @@
 // What a story pack contains (ARCHITECTURE §7.1). Data only: a pack becomes JSON, so no functions, no undefined.
-// Grows with the rules: modules and victory conditions get their types together with the code using them.
+// Grows with the rules: victory conditions get their types together with the code using them.
 import type { FigureDef } from "./figure.ts";
 
 // Raise it when old packs no longer load. The loader accepts exactly this number.
@@ -20,6 +20,8 @@ export type StoryPack = {
   readonly outposts: readonly OutpostDef[];
   readonly buildings: readonly BuildingDef[];
   readonly worlds: readonly WorldDef[];
+  // World rules that this story switches on (ARCHITECTURE §7.2), applied in this order. Each at most once
+  readonly modules: readonly ModuleDef[];
   readonly texts: StoryTexts;
   readonly look: StoryLook;
 };
@@ -173,6 +175,28 @@ export type WorldStartDef = {
   readonly hero: string;
   // Units by id
   readonly squads: readonly string[];
+};
+
+// Needs the text "module.<name>": what this story calls it
+export type ModuleDef = TerrainCycleDef;
+
+// On a calendar everyone knows, low ground changes its terrain for some days and then changes back. Texts for the
+// moments in which it does: "module.terrainCycle.begins" and "module.terrainCycle.ends"
+export type TerrainCycleDef = {
+  readonly module: "terrainCycle";
+  // The day on which it happens for the first time, and how many days lie between two beginnings
+  readonly first: number;
+  readonly every: number;
+  readonly days: number;
+  // It reaches all ground up to this height. One level more after every `rise` times, up to `most`; missing = never
+  readonly height: number;
+  readonly rise?: number;
+  readonly most?: number;
+  // What becomes of each terrain, by id. Others stay as they are
+  readonly to: Readonly<Record<string, string>>;
+  // Percent of full health lost each morning by whoever stands there outside of an own city, never the last point.
+  // Units with own moveCosts for the new terrain are at home there and lose nothing
+  readonly harm: number;
 };
 
 // A battle that can be chosen on its own: who stands where on which map. Positions as in the rows of the map, from 0.
