@@ -246,6 +246,7 @@
 
 /* World map */
 .world-day,
+.world-clock,
 .purse {
   padding: 4px 10px;
   border-radius: var(--radius);
@@ -257,6 +258,15 @@
   flex-shrink: 0;
   padding: 0 10px;
   white-space: nowrap;
+}
+
+.world-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.world-clock.urgent {
+  outline: 2px solid var(--accent);
+  font-weight: 600;
 }
 
 .calendar.urgent {

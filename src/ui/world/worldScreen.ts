@@ -23,6 +23,8 @@ export type WorldHandlers = {
   readonly onHero: () => void;
   readonly onRivals: () => void;
   readonly onSave: () => void;
+  /** Another time limit. */
+  readonly onClock: () => void;
   /** Shows or hides how far the ground will change. */
   readonly onCalendar: () => void;
   readonly onEndDay: () => void;
@@ -51,6 +53,8 @@ export type WorldScreen = {
   readonly mapArea: HTMLElement;
   readonly show: (shown: WorldShown) => void;
   readonly tell: (text: string) => void;
+  /** The time left for the turn, null without a limit, and the limit itself for the menu. */
+  readonly clock: (left: string | null, urgent: boolean, limit: string) => void;
   /** Empties the log. */
   readonly forget: () => void;
 };
@@ -67,6 +71,12 @@ export function worldScreen(
 ): WorldScreen {
   const mapArea = el("div", { class: "board-area", attrs: { role: "img", "aria-label": t("world.map") } });
   const day = el("strong", { class: "world-day" });
+  const clock = el("span", {
+    class: "world-clock",
+    attrs: { role: "timer", "aria-label": t("clock.title") },
+  });
+  clock.hidden = true;
+  const limits = button("", handlers.onClock);
   const calendar = button("", handlers.onCalendar, "calendar");
   calendar.title = t("world.cycleHint");
   const purse = el("ul", { class: "purse", attrs: { "aria-label": t("world.purse") } });
@@ -82,6 +92,7 @@ export function worldScreen(
     element,
     button(t("rivals.title"), handlers.onRivals),
     button(t("world.save"), handlers.onSave),
+    el("div", { attrs: { "data-stay": true } }, limits),
     el("div", { attrs: { "data-stay": true } }, turnButtons(handlers.onTurn)),
     leaveLink(story),
   );
@@ -92,6 +103,7 @@ export function worldScreen(
       extras.element,
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `world.${id}`)),
       day,
+      clock,
       calendar,
       purse,
     ),
@@ -129,6 +141,12 @@ export function worldScreen(
       hero.classList.toggle("primary", can.act && can.hero === "choice");
       // Something can be begun there: easily forgotten while the hero is far away
       city.classList.toggle("primary", can.act && can.city === "useful");
+    },
+    clock(left, urgent, limit) {
+      clock.hidden = left === null;
+      if (clock.textContent !== left) clock.textContent = left;
+      clock.classList.toggle("urgent", urgent);
+      if (limits.textContent !== limit) limits.textContent = limit;
     },
     tell: card.tell,
     forget: card.forget,

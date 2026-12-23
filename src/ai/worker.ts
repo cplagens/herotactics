@@ -11,7 +11,8 @@ import { playWorld } from "./strategy/play.ts";
 
 export type AiRequest =
   | { readonly type: "rules"; readonly rules: Rules }
-  | { readonly type: "choose" | "advise"; readonly view: PlayerView }
+  | { readonly type: "choose"; readonly view: PlayerView; readonly standIn: boolean }
+  | { readonly type: "advise"; readonly view: PlayerView }
   | { readonly type: "tryOut"; readonly view: PlayerView; readonly side: Side; readonly nth: number }
   | { readonly type: "report"; readonly turns: readonly PastTurn[]; readonly side: Side };
 
@@ -43,5 +44,5 @@ self.onmessage = ({ data }) => {
   const alone = { ...view, world: null };
   if (data.type === "advise") self.postMessage(adviseBattle(rules, alone));
   else if (view.battle && !view.battle.winner) self.postMessage(playBattle(rules, alone));
-  else self.postMessage(playWorld(rules, view));
+  else self.postMessage(playWorld(rules, view, data.standIn));
 };

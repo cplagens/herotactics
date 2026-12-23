@@ -17,6 +17,8 @@ export type SessionView = {
   readonly legal: readonly Command[];
   /** What the AI factions think of the viewer, by their id. Empty in a battle without a world. */
   readonly attitudes: Readonly<Record<FactionId, Attitude>>;
+  /** The AI ends the turn for the viewer, who can only watch. */
+  readonly standIn: boolean;
   /** Whether the viewer can take back their last command. */
   readonly canUndo: boolean;
 };
@@ -55,6 +57,11 @@ export type Session = {
    * single update without events, once it is decided. False: there is none to play.
    */
   quick(): Promise<boolean>;
+  /**
+   * The AI plays the rest of the viewer's turn on the world map: nothing that cannot be undone tomorrow, so no battles
+   * and no treaties. Its steps come as updates like any others. False: it is not their turn, or a battle comes first.
+   */
+  finishTurn(): Promise<boolean>;
   /** Returns the function that ends the subscription. */
   subscribe(listener: (update: SessionUpdate) => void): () => void;
   /** Call once everyone has subscribed: only then do others begin to play. */

@@ -9,7 +9,7 @@ import { worldEventText } from "./ui/world/worldEventText.ts";
 
 export type WorldHandover = Pick<Handover, "element" | "close"> & {
   /** Hides the map at once. Answers when the viewer of this view is ready. */
-  readonly to: (view: SessionView) => Promise<void>;
+  readonly to: (view: SessionView, note?: string | null) => Promise<void>;
   /** Call for every update: what somebody has missed can come in the middle of a battle. */
   readonly keep: (update: SessionUpdate) => void;
   /** Tells the reader what they have missed, once. */
@@ -25,7 +25,7 @@ export function worldHandover(story: StoryPack, tell: (text: string) => void): W
   return {
     element: page.element,
     close: page.close,
-    to: ({ viewer, state }) => page.to(viewer, state.world?.day ?? 1),
+    to: ({ viewer, state }, note = null) => page.to(viewer, state.world?.day ?? 1, note),
     keep({ missed, view: { viewer } }) {
       if (missed) unread.set(viewer, [...(unread.get(viewer) ?? []), ...missed]);
     },

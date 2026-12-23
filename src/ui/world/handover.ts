@@ -9,8 +9,8 @@ import { factionName } from "./worldInfo.ts";
 
 export type Handover = {
   readonly element: HTMLDialogElement;
-  /** Hides the map at once. Answers when the next one is ready. */
-  readonly to: (faction: FactionId, day: number) => Promise<void>;
+  /** Hides the map at once. Answers when the next one is ready. `note` is for whoever gives the device away. */
+  readonly to: (faction: FactionId, day: number, note: string | null) => Promise<void>;
   readonly close: () => void;
 };
 
@@ -26,13 +26,14 @@ export function handover(story: StoryPack): Handover {
   });
   return {
     element,
-    to: (faction, day) =>
+    to: (faction, day, note) =>
       new Promise((resolve) => {
         ready = resolve;
         const name = factionName(story, faction);
         fillDialog(
           element,
           el("h1", {}, t("handover.title", { faction: name })),
+          ...(note ? [el("p", {}, el("strong", {}, note))] : []),
           el("p", {}, t("handover.text", { day })),
           el(
             "div",

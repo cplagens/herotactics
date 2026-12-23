@@ -17,6 +17,7 @@ const viewOf = (state: GameState): SessionUpdate["view"] => ({
   active: activeFaction(state),
   legal: [],
   attitudes: {},
+  standIn: false,
   canUndo: false,
 });
 

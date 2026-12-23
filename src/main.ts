@@ -8,6 +8,7 @@ import { startMeter } from "./platform/meter.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
 import { saves } from "./platform/saves.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
+import { TIME_LIMITS, timeLimitFrom } from "./session/turnClock.ts";
 import { openSingle } from "./singleBattle.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
 import type { BattleDef, StoryIndexEntry, StoryPack, WorldDef } from "./story/types.ts";
@@ -130,10 +131,15 @@ function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent): void 
 }
 
 function showWorldSetup(story: StoryPack, def: WorldDef): void {
-  const levels = { level: levelFrom(readSetting("opponent")), rivals: levelFrom(readSetting("rivals")) };
-  const screen = worldSetup(story, def, levels, (choice) => {
+  const levels = {
+    level: levelFrom(readSetting("opponent")),
+    rivals: levelFrom(readSetting("rivals")),
+    clock: timeLimitFrom(readSetting("clock")),
+  };
+  const screen = worldSetup(story, def, levels, TIME_LIMITS, (choice) => {
     writeSetting("opponent", choice.level);
     writeSetting("rivals", choice.rivals);
+    writeSetting("clock", choice.clock);
     showWorld(story, createGame(story, def.id, choice));
   });
   show(screen, worldTitle(story, def));

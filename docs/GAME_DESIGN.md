@@ -162,6 +162,9 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Turns stay one after another**, in the LAN too. While waiting, you can look at your own cities, heroes and map.
 - **Hot seat:** before each turn a screen says whose turn it is and hides the map. Then you see what happened since your last turn, as
   far as your scouts could see it.
+- **Time limit:** none, or 2, 5 or 10 minutes for each turn of a person on the map. It stands still in battles, while others play and
+  while figures walk. When it is up, the AI ends the turn: it builds, hires and moves on, but begins no battle, sends no squad away and
+  leaves treaties alone.
 - **Battle between two people:** both play it themselves, in hot seat on the same screen. Quick battle only if both agree. Anyone not
   involved does not see the battle unless they have scouts nearby.
 - **Diplomacy:** offers wait until the other person's turn. Attitude exists only for AI factions; the rule that breaking a treaty is announced

@@ -26,6 +26,7 @@ import { worldScreen } from "./ui/world/worldScreen.ts";
 import { showWorld, type WorldView } from "./view/game.ts";
 import { type WorldBattle, worldBattle } from "./worldBattle.ts";
 import { type Reading, readChoice } from "./worldChoice.ts";
+import { worldClock } from "./worldClock.ts";
 import { isShared, worldHandover } from "./worldHandover.ts";
 import { worldPages } from "./worldPages.ts";
 import { coastOf, goalsOf, groundOf, withWalker } from "./worldPicture.ts";
@@ -96,9 +97,12 @@ export function openWorld(
   let coastWanted: boolean | null = null;
   const coastShown = () => coastWanted ?? isSoon(story, worldNow());
 
+  /** Whether the player can do something now. */
+  const mayAct = () => !playing && shown.active === shown.viewer && !shown.standIn;
+
   const draw = () => {
     const { info, picture, go } = read();
-    const act = !playing && shown.active === shown.viewer;
+    const act = mayAct();
     screen.show({
       world: worldNow(),
       viewer: viewer(),
@@ -180,7 +184,8 @@ export function openWorld(
       if (!update.view.state.battle) passing.read(viewer());
       const hero = heroNow();
       if (hero && chosen && sameHex(hero.hex, chosen)) chosen = null;
-      if (update.events.some(({ type }) => type === "heroMoved") && findNow()) pages.open("find");
+      if (update.events.some(({ type }) => type === "heroMoved") && findNow() && !shown.standIn)
+        pages.open("find");
       if (update.events.some(({ type }) => type === "factionFell") && endingFor(worldNow(), viewer())) {
         pages.open("end");
       }
@@ -195,9 +200,12 @@ export function openWorld(
     if (!battle) draw();
   };
 
+  /** The time of whoever has the device was up. */
+  let late = false;
   /** The map changes behind the screen that hides it. */
   const handOver = async (view: SessionView) => {
-    const ready = passing.to(view);
+    const ready = passing.to(view, late ? t("clock.up") : null);
+    late = false;
     chosen = null;
     coastWanted = null;
     greeted = false;
@@ -265,7 +273,7 @@ export function openWorld(
       start: heroNow()?.hex ?? pages.home()?.hex ?? lastFight ?? { q: 0, r: 0 },
       onTap: pick,
       calm: () => readSetting("speed") === "0" || matchMedia("(prefers-reduced-motion: reduce)").matches,
-      onGrab: () => (!playing && shown.active === shown.viewer ? (heroNow()?.hex ?? null) : null),
+      onGrab: () => (mayAct() ? (heroNow()?.hex ?? null) : null),
       onCarry(hex) {
         carried = true;
         chosen = hex;
@@ -364,14 +372,35 @@ export function openWorld(
       coastWanted = !coastShown();
       draw();
     },
+    onClock: () => clock.change(),
     onSave() {
       keeper.keep().then(() => screen.tell(t("world.saved")), saveFailed);
     },
     onEndDay() {
-      if (!hurried() && shown.active === shown.viewer) send({ type: "endDay" });
+      if (!hurried() && mayAct()) send({ type: "endDay" });
     },
     onTurn: (by) => map?.turn(by),
   });
+
+  // Stands still in battles, while others play, while figures walk and until the next person is ready
+  const clock = worldClock(
+    () => (mayAct() && !battle && !passing.element.open ? `${worldNow().day} ${viewer()}` : null),
+    ({ limit, left, urgent }) => {
+      const short = limit === "0" ? t("clock.off") : t("clock.short", { minutes: limit });
+      screen.clock(left, urgent, t("clock.limit", { limit: short }));
+    },
+    () => screen.tell(t("clock.soon")),
+    async () => {
+      if (!(await session.finishTurn())) return false;
+      pages.forget();
+      chosen = null;
+      carried = false;
+      late = isShared(game.state);
+      screen.tell(t("clock.up"));
+      return true;
+    },
+    onError,
+  );
 
   screen.element.append(...pages.elements, quick.element, passing.element);
   const element = el("div", { class: "world-game" }, screen.element);
@@ -393,7 +422,9 @@ export function openWorld(
         draw();
       }
       session.start();
+      clock.start();
       return () => {
+        clock.close();
         session.close();
         ai.close();
         battle?.close();

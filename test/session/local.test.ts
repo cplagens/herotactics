@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate as settle } from "node:timers/promises";
+import { playWorld } from "../../src/ai/strategy/play.ts";
 import { legalCommands } from "../../src/core/apply.ts";
 import type { BattleCommand } from "../../src/core/commands.ts";
 import type { Controller, GameState } from "../../src/core/state.ts";
@@ -321,4 +322,28 @@ test("two people on a world map: each hears of what they could have seen once th
   // Told once
   await session.send({ type: "endDay" });
   assert.ok(!updates.at(-1)?.missed?.some(({ type }) => type === "treatyOffered"));
+});
+
+test("time is up: the AI ends the turn of a person, who only watches, and the next one gets the device", async () => {
+  const updates: SessionUpdate[] = [];
+  const asked: (boolean | undefined)[] = [];
+  const session = localSession({
+    rules,
+    state: yard({ amber: "human", violet: "human" }),
+    ai: async (view, _faction, standIn) => {
+      asked.push(standIn);
+      return playWorld(rules, view, standIn);
+    },
+    onError: (error) => assert.fail(String(error)),
+  });
+  session.subscribe((update) => updates.push(update));
+  session.start();
+  const answers = [session.finishTurn(), session.send({ type: "endDay" }), session.finishTurn()];
+  assert.deepEqual(await Promise.all(answers), [true, { ok: false, reason: "notYourTurn" }, false]);
+  for (let step = 0; step < 80 && session.view().viewer === "amber"; step++) await settle();
+  const { viewer, standIn, legal, canUndo, state } = session.view();
+  assert.deepEqual([viewer, standIn, canUndo, state.battle], ["violet", false, false, null]);
+  assert.ok(legal.some(({ type }) => type === "endDay"));
+  assert.ok(asked.length > 0 && asked.every((one) => one === true));
+  assert.ok(updates.slice(0, -2).every(({ view }) => view.standIn && !view.canUndo));
 });

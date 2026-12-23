@@ -5,6 +5,7 @@ import { hurtsTomorrow } from "../../src/ai/strategy/danger.ts";
 import { goalsFor } from "../../src/ai/strategy/goals.ts";
 import { planWorld } from "../../src/ai/strategy/play.ts";
 import { daring, STRATEGIES } from "../../src/ai/strategy/skill.ts";
+import { activeFaction, apply } from "../../src/core/apply.ts";
 import { fromOffset, sameHex } from "../../src/core/hex.ts";
 import type { Rules } from "../../src/core/rules.ts";
 import type { GameState } from "../../src/core/state.ts";
@@ -154,4 +155,29 @@ test("beats a weak rival before the gates instead of going home to defend", () =
   const weak = withHero(strong, { squads: [], health: 5, hex: fromOffset(2, 4) }, PILOT);
   const bare = { ...weak, world: { ...worldOf(weak), outposts: [], finds: [], guards: [], purses: {} } };
   assert.equal(reasonsFor(bare)[0], "beat a rival");
+});
+
+test("whoever ends the turn of a person begins no battle and leaves treaties alone", () => {
+  const start = withHero(rivals(), { squads: squadsOf(6), hex: fromOffset(1, 4), moves: 6 });
+  const weak = withHero(start, { squads: [], health: 5, hex: fromOffset(2, 4) }, PILOT);
+  const turn = activeFaction(weak) ?? "";
+  const turnOf = (standIn: boolean): { state: GameState; types: string[] } => {
+    let state = weak;
+    const types: string[] = [];
+    while (!state.battle && activeFaction(state) === turn && types.length < 60) {
+      const { command } = planWorld(mini, viewFor(mini, state, turn), standIn);
+      const result = apply(mini, state, command);
+      assert.ok(result.ok);
+      state = result.state;
+      types.push(command.type);
+    }
+    return { state, types };
+  };
+  // For itself it attacks
+  assert.notEqual(turnOf(false).state.battle, null);
+  const { state, types } = turnOf(true);
+  assert.equal(state.battle, null);
+  assert.equal(types.at(-1), "endDay");
+  for (const type of ["offerTreaty", "answerOffer", "breakTreaty", "dismiss"])
+    assert.ok(!types.includes(type));
 });

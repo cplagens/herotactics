@@ -8,7 +8,7 @@ import { legalWorldCommands } from "../../core/world/apply.ts";
 import { guestOf } from "../../core/world/city.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
 import { findOf } from "../../core/world/finds.ts";
-import { heroPath, heroPathsToday } from "../../core/world/move.ts";
+import { heroPath, heroPathsToday, isHostile } from "../../core/world/move.ts";
 import { cityOn, findHero, type Hero, type WorldState } from "../../core/world/state.ts";
 import { bestBuilding, bestRecruit, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
@@ -24,20 +24,23 @@ export type WorldPlan = { readonly command: WorldCommand; readonly reason: strin
 const ARMY = 4;
 const NEXT_BEST = 4;
 
-export const playWorld = (rules: Rules, view: PlayerView): WorldCommand => planWorld(rules, view).command;
+/** `standIn`: it only ends the turn of a person, so it begins no battle, sends nobody away and leaves treaties alone. */
+export const playWorld = (rules: Rules, view: PlayerView, standIn = false): WorldCommand =>
+  planWorld(rules, view, standIn).command;
 
-export function planWorld(rules: Rules, { world, battle, difficulty, random }: PlayerView): WorldPlan {
+export function planWorld(rules: Rules, view: PlayerView, standIn = false): WorldPlan {
+  const { world, battle, difficulty, random } = view;
   if (battle) return { command: { type: "closeBattle" }, reason: "the battle is over" };
   if (!world) throw new Error("The AI was asked without a world");
   const strategy = STRATEGIES[difficulty.world];
   const legal = legalWorldCommands(rules, world);
   const own = world.heroes.filter(({ faction }) => faction === world.turn);
   return (
-    negotiate(rules, world) ??
+    (standIn ? null : negotiate(rules, world)) ??
     grow(rules, world, legal) ??
-    spend(rules, world, legal) ??
+    spend(rules, world, legal, standIn) ??
     own
-      .map((hero) => travel(rules, world, hero, strategy, createRng(random)))
+      .map((hero) => travel(rules, world, hero, strategy, createRng(random), standIn))
       .find((plan) => plan !== null) ?? {
       command: { type: "endDay" },
       reason: "nothing left to do",
@@ -63,7 +66,12 @@ function grow(rules: Rules, world: WorldState, legal: readonly WorldCommand[]): 
   return best;
 }
 
-function spend(rules: Rules, world: WorldState, legal: readonly WorldCommand[]): WorldPlan | null {
+function spend(
+  rules: Rules,
+  world: WorldState,
+  legal: readonly WorldCommand[],
+  standIn: boolean,
+): WorldPlan | null {
   const building = bestBuilding(
     rules,
     world,
@@ -83,6 +91,7 @@ function spend(rules: Rules, world: WorldState, legal: readonly WorldCommand[]):
     );
   if (recruit && (hero.squads.length < ARMY || !building)) return { command: recruit, reason: "hire" };
   if (building) return { command: building, reason: "build" };
+  if (standIn) return null;
   for (const home of world.cities.filter(({ faction }) => faction === world.turn)) {
     const guest = guestOf(world, home);
     const squad = guest && squadToReplace(rules, world, home, guest);
@@ -93,7 +102,14 @@ function spend(rules: Rules, world: WorldState, legal: readonly WorldCommand[]):
 }
 
 /** Towards the best goal, as far as today allows. Null: the hero stays where they are. */
-function travel(rules: Rules, world: WorldState, hero: Hero, strategy: Strategy, rng: Rng): WorldPlan | null {
+function travel(
+  rules: Rules,
+  world: WorldState,
+  hero: Hero,
+  strategy: Strategy,
+  rng: Rng,
+  standIn: boolean,
+): WorldPlan | null {
   const today = new Set(
     heroPathsToday(rules, world, hero).map(({ hexes }) => hexKey(hexes.at(-1) ?? hero.hex)),
   );
@@ -102,6 +118,7 @@ function travel(rules: Rules, world: WorldState, hero: Hero, strategy: Strategy,
   if (rng.int(100) < strategy.mistakes) goals.unshift(...goals.splice(rng.int(NEXT_BEST), 1));
   for (const { hex, reason } of goals) {
     if (sameHex(hex, hero.hex)) return null;
+    if (standIn && isHostile(world, hex, hero.faction)) continue;
     const path = heroPath(rules, world, hero, hex)?.hexes ?? [];
     const steps = path.filter((step, index) => index === 0 || today.has(hexKey(step)));
     // Not to where the ground will hurt them, unless something waits there that is worth it today

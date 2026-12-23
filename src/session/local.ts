@@ -9,8 +9,11 @@ import { attitudeOf } from "../core/world/attitude.ts";
 import { knownWorld } from "../core/world/known.ts";
 import type { Session, SessionUpdate, SessionView } from "./session.ts";
 
-/** Picks the next command for a faction no human plays. Asynchronous, because it may think in a worker. */
-export type ChooseCommand = (view: PlayerView, faction: FactionId) => Promise<Command>;
+/**
+ * Picks the next command for a faction no human plays. Asynchronous, because it may think in a worker. `standIn`: it
+ * only ends the turn of a person.
+ */
+export type ChooseCommand = (view: PlayerView, faction: FactionId, standIn?: boolean) => Promise<Command>;
 
 export type LocalGame = {
   readonly rules: Rules;
@@ -32,6 +35,8 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   let closed = false;
   /** The AI plays the running battle for everyone, and nobody is told before it is decided. */
   let quick = false;
+  /** The AI plays the rest of the viewer's turn. */
+  let standIn = false;
   let playing = false;
   /** What people have not seen because somebody else had the device. */
   const missed = new Map<FactionId, readonly GameEvent[]>();
@@ -52,13 +57,14 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
 
   const view = (): SessionView => {
     const seen = viewFor(rules, state, viewer);
-    const legal = isHuman(viewer) ? legalCommands(rules, seen, viewer) : [];
+    const legal = isHuman(viewer) && !standIn ? legalCommands(rules, seen, viewer) : [];
     return {
       viewer,
       state: seen,
       active: activeFaction(state),
       legal,
       attitudes: attitudes(),
+      standIn,
       canUndo: before !== null,
     };
   };
@@ -69,6 +75,8 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   };
 
   const accept = (after: GameState, all: readonly GameEvent[], command: Command) => {
+    // A battle is for people to decide
+    if (command.type === "endDay" || after.battle) standIn = false;
     for (const person of others()) {
       const heard = eventsFor(rules, state, all, person).filter(isWorldEvent);
       if (heard.length > 0) missed.set(person, [...(missed.get(person) ?? []), ...heard]);
@@ -83,7 +91,7 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
       return publish([]);
     }
     const events = eventsFor(rules, state, all, viewer);
-    const same = activeFaction(after) === viewer && isHuman(viewer);
+    const same = activeFaction(after) === viewer && isHuman(viewer) && !standIn;
     before = same && revealsNothing(events) ? state : null;
     state = after;
     onStep?.(state, command);
@@ -108,7 +116,7 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
 
   // Once nobody is active any more, `apply` gives the better reason
   const othersTurn = () => {
-    if (quick) return true;
+    if (quick || standIn) return true;
     const active = activeFaction(state);
     return active !== null && (active !== viewer || !isHuman(active));
   };
@@ -127,8 +135,8 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
     try {
       for (;;) {
         const faction = activeFaction(state);
-        if (closed || faction === null || (isHuman(faction) && !quick)) return;
-        const command = await ai(viewForAi(faction), faction);
+        if (closed || faction === null || (isHuman(faction) && !quick && !standIn)) return;
+        const command = await ai(viewForAi(faction), faction, standIn);
         if (closed) return;
         const result = apply(rules, state, command);
         if (!result.ok) throw new Error(`AI of ${faction}: ${result.reason} ${JSON.stringify(command)}`);
@@ -175,6 +183,16 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
       if (closed) throw new Error("The session is closed");
       if (!state.battle || state.battle.winner) return false;
       quick = true;
+      before = null;
+      void playOthers();
+      return true;
+    },
+    async finishTurn() {
+      // As with `send`
+      await null;
+      if (closed) throw new Error("The session is closed");
+      if (othersTurn() || !state.world || state.battle || activeFaction(state) === null) return false;
+      standIn = true;
       before = null;
       void playOthers();
       return true;

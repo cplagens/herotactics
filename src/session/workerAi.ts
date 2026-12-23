@@ -52,7 +52,7 @@ export function workerAi(rules: Rules): WorkerAi {
     return answer;
   };
   return {
-    choose: (view) => ask<Command>({ type: "choose", view }),
+    choose: (view, _faction, standIn = false) => ask<Command>({ type: "choose", view, standIn }),
     advise: (view) => ask<readonly BattleCommand[]>({ type: "advise", view }),
     tryOut: (view, side, nth) => ask<Trial>({ type: "tryOut", view, side, nth }),
     // Only what it reads: the events would have to be copied for nothing

@@ -113,7 +113,7 @@ goes on instead of the next one starting.
 - [ ] Scout reports, rumours
 - [x] War, truce and peace with visible reasons
 - [x] Quick battle with forecast
-- [ ] Time limit per turn for people, can be set or switched off; when it is up, the AI finishes the turn (GD §10, question 5)
+- [x] Time limit per turn for people, can be set or switched off; when it is up, the AI finishes the turn (GD §10, question 5)
 - [x] Hot seat: choose person or AI per faction, handover screen, battle between two people (§5.1, GD §4.8)
 - [x] Victory by domination, defeat, end screen
 - [x] Free cities and garrisons that keep up with whoever attacks them (GD §4.2)

@@ -1,6 +1,7 @@
 // Before a game on the world map: whom to lead, and how strong the AI is, on the map and in battles.
 import { DIFFICULTIES, type Difficulty, type FactionId } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
+import type { TimeLimit } from "../../session/turnClock.ts";
 import type { StoryPack, WorldDef } from "../../story/types.ts";
 import { opponentName } from "../battle/setupScreen.ts";
 import { choiceCards, tickCards } from "../choiceCards.ts";
@@ -15,6 +16,8 @@ export type WorldChoice = {
   readonly level: Difficulty;
   /** On the world map. */
   readonly rivals: Difficulty;
+  /** For each turn of a person. */
+  readonly clock: TimeLimit;
 };
 
 export const levelFrom = (stored: string | null): Difficulty =>
@@ -23,7 +26,9 @@ export const levelFrom = (stored: string | null): Difficulty =>
 export function worldSetup(
   story: StoryPack,
   world: WorldDef,
-  chosen: Pick<WorldChoice, "level" | "rivals">,
+  chosen: Pick<WorldChoice, "level" | "rivals" | "clock">,
+  /** To choose from for the clock. */
+  limits: readonly TimeLimit[],
   onStart: (choice: WorldChoice) => void,
 ): HTMLElement {
   let choice: WorldChoice = { faction: world.starts[0]?.faction ?? "", others: [], ...chosen };
@@ -82,6 +87,19 @@ export function worldSetup(
       showOthers();
     }),
     together,
+    choiceCards(
+      "clock",
+      t("clock.question"),
+      limits.map((value) => ({
+        value,
+        title: value === "0" ? t("clock.none") : t("clock.minutes", { minutes: value }),
+        text: t(value === "0" ? "clock.noneInfo" : "clock.minutesInfo"),
+      })),
+      chosen.clock,
+      (clock) => {
+        choice = { ...choice, clock };
+      },
+    ),
     choiceCards("rivals", t("world.rivals"), levelsWith("rivalInfo"), chosen.rivals, (rivals) => {
       choice = { ...choice, rivals };
     }),

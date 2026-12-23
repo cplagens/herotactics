@@ -170,7 +170,7 @@ the interface does not care where the rules run:
 
 The interface is `src/session/session.ts`. The game never waits for animations: each step arrives as one update with its events and
 the view after it, and the `director` queues them. When the device passes to another person, the new view comes as an update of
-its own without events; that is where the handover screen goes. The AI is a function the session is given, called with a view.
+its own without events; that is where the handover screen goes. It also brings what the new viewer has missed (`missed`). The AI is a function the session is given, called with a view.
 
 **LAN host.** A web page cannot accept connections, so the host starts a small Go program (`host/`, D17). It is a **relay and knows
 no rules**: it delivers the game, manages the seats and passes messages on. Rules and AI run in the browser of the hosting
@@ -460,6 +460,10 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D28 | A running game stands in the address (`&save=<game>.running`); a loaded save replaces nothing until the first command | A reload goes on where the player was, and looking at an old day costs nothing |
 | D29 | A fallen faction leaves `world.factions`; `world.winner` ends the game. After that `activeFaction` is null and every world command is refused (`core/world/victory.ts`) | One place decides who plays on; a finished game can still be loaded and looked at |
 | D30 | Figures are carried or sent with two taps, without a button to confirm; map and board fill the screen, buttons lie over them | Asked for by the maintainer on 2026-12-23: on a phone the buttons took almost half of the screen |
+| D31 | Guards with `match` are reinforced to a share of the attacker's strength when the battle begins (`core/world/garrison.ts`); free cities belong to nobody and use the same rule | Asked for by the maintainer on 2026-12-23: neutral places should be an even fight at any time of the game |
+| D32 | A quick battle is played by the normal battle AI inside the session, for all sides and at the same level; the forecast is five such battles with other luck | One set of rules, and the forecast cannot promise what the battle does not keep |
+| D33 | Treaties are state and commands; the attitude of an AI is computed from what it knows and never stored (`core/world/attitude.ts`) | People read exactly the reasons the AI decides by, and saves stay small |
+| D34 | The time limit is a setting of the device, not part of the state: `src/session/turnClock.ts` counts, the session has `finishTurn()` | The core knows no time, and replays stay independent of it |
 
 ## 16. Open questions for the maintainer
 
