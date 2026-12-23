@@ -2,6 +2,15 @@
 
 What changes for players, newest version first.
 
+## 0.11.0 – 2026-12-23
+
+The ground looks like what it is, water moves, and healing explains itself.
+
+- Every kind of ground has its own look: cracked salt, rippled sand, corals, rocks and weed. Gentle waves move across the water; with animation off they stand still.
+- Healing in battle is easier: drag a healer onto a wounded squad, or tap that squad twice. A + marks who can be healed right now. Healers can still treat themselves with the button.
+- After you choose an ability or a spell, the card says what to do next, or why there is no target.
+- On the world map, your hero's card tells how the wounded recover: end the day in a city of your own.
+
 ## 0.10.0 – 2026-12-23
 
 Two people on one device, treaties, quick battles, and a map that fills the screen.
