@@ -270,7 +270,7 @@ export const leagueHeroes = [
     initiative: 13,
     range: 3,
     power: 4,
-    march: 13,
+    march: 12,
     sight: 6,
     spells: ["league.flare", "league.tonic"],
   },

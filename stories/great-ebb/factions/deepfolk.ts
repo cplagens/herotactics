@@ -289,7 +289,7 @@ export const deepfolkHeroes = [
     sight: 4,
     spells: ["deepfolk.surge", "deepfolk.wellspring"],
   },
-  // The opposite of the oracle: stands in front and holds what has been taken, but is slow to get there
+  // The opposite of the oracle: stands in front, and holds what has been taken
   {
     id: "deepfolk.kelpwarden",
     faction: "deepfolk",
@@ -302,7 +302,7 @@ export const deepfolkHeroes = [
     initiative: 8,
     range: 1,
     power: 4,
-    march: 10,
+    march: 11,
     sight: 4,
     spells: ["deepfolk.undertow", "deepfolk.inkcloud"],
   },

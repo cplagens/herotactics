@@ -135,8 +135,8 @@ Then the first story in full:
 - [ ] Salt Order: units, buildings, salt lines, AI weights
 - [ ] Reefgrowth: units, buildings, growth, split and merge, AI weights
 - [x] Tier 3 with forks for the League and the Deepfolk (the other factions bring theirs along)
-- [ ] Balance of the factions on the world map: 18 to 2 for the Deepfolk in 24 games before the city watch (D35), 3 to 2 with 3 open (seeds 21–28, 50 days)
-  with watch, surrender and ritual. Too few games for a verdict: measure more seeds
+- [x] Balance of the factions on the world map: 11 to 8 for the League with 13 open (32 games, seeds 1–32, 50 days); before the heroes for hire marched
+  closer to each other it was 15 to 6. Measure again after every change of values
 - [x] Something to spend on later: tier 3 and a second hero for hire. AI games now end by day 33 (median) with 1000–5000 gold left
 - [x] Tribute, trade
 - [ ] Alliances: need a map with at least three factions
