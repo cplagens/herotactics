@@ -71,6 +71,16 @@ export type BattleEvent =
       readonly from: string;
       readonly to: string;
     }
+  /** Nobody of the other side can enter `hexes` until the round `until` is over. */
+  | {
+      readonly type: "barrierRaised";
+      readonly squad: SquadId;
+      readonly side: Side;
+      readonly hexes: readonly Hex[];
+      readonly until: number;
+    }
+  /** Their time is up. Comes after `roundStarted`. */
+  | { readonly type: "barriersFell"; readonly hexes: readonly Hex[] }
   | {
       readonly type: "squadShielded";
       readonly squad: SquadId;

@@ -6,9 +6,10 @@ import { CLIFF } from "../ground.ts";
 import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
 import { moveCostOf, type Rules, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
+import { barrier } from "./barrier.ts";
 import { hurt, routed } from "./effects.ts";
 import { evenLuck, type Luck, withLuck } from "./luck.ts";
-import { type BattleState, changeSquad, heightAt, isStanding, type Squad } from "./state.ts";
+import { type BattleState, changeSquad, heightAt, isBarred, isStanding, type Squad } from "./state.ts";
 
 /** Health lost per level of a fall. */
 const FALL_DAMAGE = 3;
@@ -49,6 +50,7 @@ export function applyEffect(
   if (distance(squad.hex, hex) > (ability.range ?? unitDef(rules, squad.unit).range)) return "outOfRange";
 
   if (ability.use === "changeTerrain") return changeTerrain(rules, battle, squad, ability, hex);
+  if (ability.use === "barrier") return barrier(battle, squad, ability, hex);
   if (ability.use === "blast") return blast(rules, battle, squad, ability, hex, luck);
   const target = battle.squads.find((other) => isStanding(other) && sameHex(other.hex, hex));
   if (!target) return "noTarget";
@@ -102,6 +104,7 @@ function shove(
   for (const next of shoveLine(squad.hex, target.hex, ability)) {
     const field = before.board[hexKey(next)];
     if (!field || moveCostOf(rules, target.unit, field.terrain) === null) break;
+    if (isBarred(before, target.side, hexKey(next))) break;
     if (before.squads.some((other) => isStanding(other) && sameHex(other.hex, next))) break;
     const climb = field.height - heightAt(before, at);
     if (climb >= CLIFF) break;

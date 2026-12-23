@@ -17,6 +17,7 @@ export const en = {
   "terrain.trench": "Trench",
   "faction.league": "Harbour League",
   "faction.deepfolk": "Deepfolk",
+  "faction.saltorder": "Salt Order",
   "faction.drowned": "The Drowned",
   "faction.league.intro":
     "People of the stranded ports: steady squads that hold any ground. Begins on high, dry ground.",
@@ -54,6 +55,10 @@ export const en = {
   "unit.deepfolk.lullaby": "Lullaby Singers",
   "unit.deepfolk.veil": "Veils",
   "unit.deepfolk.bloom": "Blooms",
+  "unit.saltorder.pillar": "Pillars of Salt",
+  "unit.saltorder.liner": "Line Drawers",
+  "unit.saltorder.slinger": "Salt Slingers",
+  "unit.saltorder.ringer": "Bell Ringers",
   "unit.drowned.wader": "Waders",
   "unit.drowned.netter": "Netters",
   "unit.drowned.bosun": "Bosuns",
@@ -173,6 +178,8 @@ export const en = {
   "building.deepfolk.vortex": "Vortex",
   "building.deepfolk.stillwater": "Still Water",
   "battle.ford": "Battle for the Ford",
+  "battle.saltline": "The Salt Line",
+  "battle.dryford": "The Dry Ford",
   "battle.pincers": "Pincers",
   "battle.pincers.lesson":
     "An attack hits 25 % harder if another of your squads stands next to the target on a different side. Alone, a squad will not get far here.",

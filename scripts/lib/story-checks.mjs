@@ -358,6 +358,7 @@ const ABILITIES = {
   heal: ["amount"],
   poison: ["amount", "turns"],
   blast: ["radius", "attack"],
+  barrier: ["rounds"],
 };
 const MAX_ABILITIES = 2;
 
@@ -387,6 +388,8 @@ function checkEffect(where, ability, terrain) {
   const { range = 0 } = ability;
   if (!Number.isSafeInteger(range) || range < 0)
     problems.push(`${at}: range ${range} is not an integer of at least 0`);
+  if (ability.use === "barrier" && (!Number.isSafeInteger(ability.spread) || ability.spread < 0))
+    problems.push(`${at}: spread ${ability.spread} is not an integer of at least 0`);
   // Otherwise no hex is far enough away to be a target
   if (ability.use === "blast" && range <= ability.radius)
     problems.push(`${at}: range ${range} is not larger than radius ${ability.radius}`);

@@ -1,12 +1,21 @@
 // How far a kind of unit has to walk until it can hit a target. Every rating asks this many times: hence hexes as
 // numbers in flat lists, and a memory for each board. Squads in the way are ignored, they will move on.
 
-import { type BattleState, findSquad, isStanding, type SquadId } from "../../core/battle/state.ts";
+import {
+  type BattleState,
+  findSquad,
+  isBarred,
+  isStanding,
+  type Side,
+  type SquadId,
+} from "../../core/battle/state.ts";
 import { CLIFF, CLIMB } from "../../core/ground.ts";
 import { distance, type Hex, type HexKey, hexKey, neighbours } from "../../core/hex.ts";
 import { moveCostOf, type Rules, unitDef } from "../../core/rules.ts";
 
 type Board = BattleState["board"];
+type Barriers = BattleState["barriers"];
+type Ground = Pick<BattleState, "board" | "barriers">;
 
 /** What a unit is worth in a fight, its strongest way to deal damage at a distance included. */
 export type Profile = {
@@ -24,7 +33,8 @@ export type Way = (from: number, target: number) => number;
 export type Distances = {
   readonly profile: (unit: string) => Profile;
   readonly numberOf: (hex: Hex) => number;
-  readonly on: (board: Board) => (unit: string) => Way;
+  /** For units of `side`: the barriers of the other one stand in their way. */
+  readonly on: (ground: Ground, side: Side) => (unit: string) => Way;
   /** From a squad to the nearest enemy it could hit, 0 also once it is gone or has won. */
   readonly wayOf: (battle: BattleState, squad: SquadId) => number;
 };
@@ -49,7 +59,7 @@ export function createDistances(rules: Rules, start: Board): Distances {
 
   // The search changes the same few hexes again and again, each time in a new board
   const byChange = new Map<string, (unit: string) => Way>();
-  const byBoard = new WeakMap<Board, (unit: string) => Way>();
+  const byBoard = new WeakMap<Board, WeakMap<Barriers, Map<Side, (unit: string) => Way>>>();
   const numberOf = (hex: Hex) => numbers.get(hexKey(hex)) ?? 0;
   const distances: Distances = {
     profile,
@@ -57,24 +67,30 @@ export function createDistances(rules: Rules, start: Board): Distances {
     wayOf(battle, id) {
       const squad = findSquad(battle, id);
       if (!squad || !isStanding(squad)) return 0;
-      const way = distances.on(battle.board)(squad.unit);
+      const way = distances.on(battle, squad.side)(squad.unit);
       const ways = battle.squads
         .filter((other) => other.side !== squad.side && isStanding(other))
         .map(({ hex }) => way(numberOf(squad.hex), numberOf(hex)));
       return ways.length > 0 ? Math.min(...ways) : 0;
     },
-    on(board) {
-      const known = byBoard.get(board);
+    on(ground, side) {
+      const { board, barriers } = ground;
+      const byBarriers = byBoard.get(board) ?? new WeakMap<Barriers, Map<Side, (unit: string) => Way>>();
+      byBoard.set(board, byBarriers);
+      const bySide = byBarriers.get(barriers) ?? new Map<Side, (unit: string) => Way>();
+      byBarriers.set(barriers, bySide);
+      const known = bySide.get(side);
       if (known) return known;
-      let change = "";
+      const barred = layout.keys.filter((key) => isBarred(ground, side, key));
+      let change = barred.join(" ");
       for (const key of layout.keys) {
-        if (board[key] !== start[key]) change += `${key}:${board[key]?.terrain} `;
+        if (board[key] !== start[key]) change += ` ${key}:${board[key]?.terrain}`;
       }
       const ways =
         byChange.get(change) ??
-        remember((unit) => wayOf(layout, costsOf(rules, layout, board, unit), profile(unit)));
+        remember((unit) => wayOf(layout, costsOf(rules, layout, board, barred, unit), profile(unit)));
       byChange.set(change, ways);
-      byBoard.set(board, ways);
+      bySide.set(side, ways);
       return ways;
     },
   };
@@ -123,9 +139,15 @@ function profileOf(rules: Rules, unit: string): Profile {
 }
 
 /** To enter each hex, 0 = impossible. */
-function costsOf(rules: Rules, { keys }: Layout, board: Board, unit: string): number[] {
+function costsOf(
+  rules: Rules,
+  { keys }: Layout,
+  board: Board,
+  barred: readonly HexKey[],
+  unit: string,
+): number[] {
   const terrain = remember((id: string) => moveCostOf(rules, unit, id) ?? 0);
-  return keys.map((key) => terrain(board[key]?.terrain ?? ""));
+  return keys.map((key) => (barred.includes(key) ? 0 : terrain(board[key]?.terrain ?? "")));
 }
 
 function wayOf(layout: Layout, costs: readonly number[], profile: Profile): Way {

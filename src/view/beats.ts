@@ -95,6 +95,7 @@ function durationOf(event: BattleEvent): number {
     case "sideRetreated":
       return SURRENDER;
     case "roundStarted":
+    case "barriersFell":
     case "turnStarted":
     case "battleEnded":
     case "squadRouted":
@@ -137,6 +138,16 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       const field = battle.board[key];
       if (!field) return battle;
       return { ...battle, board: { ...battle.board, [key]: { ...field, terrain: event.to } } };
+    }
+    case "barrierRaised": {
+      const { side, until } = event;
+      const raised = event.hexes.map((hex) => [hexKey(hex), { side, until }]);
+      return { ...battle, barriers: { ...battle.barriers, ...Object.fromEntries(raised) } };
+    }
+    case "barriersFell": {
+      const gone = new Set<string>(event.hexes.map(hexKey));
+      const left = Object.entries(battle.barriers).filter(([key]) => !gone.has(key));
+      return { ...battle, barriers: Object.fromEntries(left) };
     }
     case "roundStarted":
       return { ...battle, round: event.round };
@@ -258,6 +269,11 @@ export function frameOf(beat: Beat, time: number): Frame {
       case "terrainChanged":
         area.push(event.hex);
         cast(event.squad, event.hex);
+        break;
+      case "barrierRaised":
+        area.push(...event.hexes);
+        // The first one is the target
+        cast(event.squad, event.hexes[0] ?? hexOf(before, event.squad));
         break;
       case "squadHealed":
       case "squadShielded":

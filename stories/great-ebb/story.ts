@@ -5,6 +5,7 @@ import { buildings } from "./buildings.ts";
 import { deepfolk, deepfolkHeroes, deepfolkSpells, deepfolkUnits } from "./factions/deepfolk.ts";
 import { drowned, drownedUnits } from "./factions/drowned.ts";
 import { league, leagueHeroes, leagueSpells, leagueUnits } from "./factions/league.ts";
+import { saltorder, saltorderUnits } from "./factions/saltorder.ts";
 import { finds } from "./finds.ts";
 import { assets } from "./look/assets.ts";
 import { figures } from "./look/figures/index.ts";
@@ -27,8 +28,8 @@ export default {
   engine: 1,
   resources,
   terrain,
-  factions: [league, deepfolk, drowned],
-  units: [...leagueUnits, ...deepfolkUnits, ...drownedUnits],
+  factions: [league, deepfolk, saltorder, drowned],
+  units: [...leagueUnits, ...deepfolkUnits, ...saltorderUnits, ...drownedUnits],
   spells: [...leagueSpells, ...deepfolkSpells],
   heroes: [...leagueHeroes, ...deepfolkHeroes],
   skills,

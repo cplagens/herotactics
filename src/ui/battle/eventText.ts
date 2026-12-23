@@ -55,6 +55,14 @@ export function eventText(
     }
     case "terrainChanged":
       return t("event.terrainChanged", { from: terrain(event.from), to: terrain(event.to) });
+    case "barrierRaised":
+      return t("event.barrierRaised", {
+        squad: name(event.squad),
+        hexes: event.hexes.length,
+        round: event.until,
+      });
+    case "barriersFell":
+      return t("event.barriersFell", { hexes: event.hexes.length });
     case "squadShielded":
       return t("event.squadShielded", { target: name(event.target), shield: event.shield });
     case "squadHealed":

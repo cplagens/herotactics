@@ -91,6 +91,9 @@ export type AbilityDef = { readonly range?: number } & (
   // Hits friend and foe up to `radius` hexes around the target. `attack` replaces that of the unit.
   // The range has to be given and larger than the radius, because the user must stay outside
   | { readonly use: "blast"; readonly range: number; readonly radius: number; readonly attack: number }
+  // Enemies cannot enter the target and `spread` hexes to each side of it, in an arc around the user, until `rounds`
+  // more rounds are over. Not where one of them stands
+  | { readonly use: "barrier"; readonly spread: number; readonly rounds: number }
 );
 
 // reload: own turns the ability pauses after each use, missing = none. Spells have their price instead

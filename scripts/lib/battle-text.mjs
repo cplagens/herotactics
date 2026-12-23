@@ -3,7 +3,7 @@ import { playBattle } from "../../src/ai/battle/skill.ts";
 import { activeFaction, apply } from "../../src/core/apply.ts";
 import { turnQueue } from "../../src/core/battle/order.ts";
 import { findSquad, isStanding } from "../../src/core/battle/state.ts";
-import { fromOffset } from "../../src/core/hex.ts";
+import { fromOffset, hexKey } from "../../src/core/hex.ts";
 import { heroDef, unitDef } from "../../src/core/rules.ts";
 import { viewFor } from "../../src/core/visibility.ts";
 
@@ -106,6 +106,10 @@ export function eventText(event) {
       return `${event.squad} falls: ${lossText(event)}`;
     case "terrainChanged":
       return `${event.squad} changes ${place(event.hex)}: ${event.from} > ${event.to}`;
+    case "barrierRaised":
+      return `${event.squad} bars ${event.hexes.map(place).join(" ")} until round ${event.until}`;
+    case "barriersFell":
+      return `barriers end: ${event.hexes.map(place).join(" ")}`;
     case "squadShielded":
       return `${event.squad} shields ${event.target}: ${event.shield}`;
     case "squadHealed":
@@ -149,9 +153,11 @@ export function battleText(rules, battle) {
   for (const { hex, terrain, height } of Object.values(battle.board)) {
     const [column, row] = place(hex).split(",").map(Number);
     const squad = standing.get(place(hex));
+    // Which side keeps the other out: [ the attacker, ] the defender
+    const barrier = { attacker: "[", defender: "]" }[battle.barriers[hexKey(hex)]?.side] ?? "";
     const mark = squad && squad.id === battle.active && !battle.winner ? "*" : ":";
     rows[row] ??= [];
-    rows[row][column] = `${letters.get(terrain)}${height}${squad ? mark + squad.id : ""}`;
+    rows[row][column] = `${letters.get(terrain)}${height}${barrier}${squad ? mark + squad.id : ""}`;
     columns = Math.max(columns, column + 1);
   }
   const cells = (list) => Array.from(list, (cell) => (cell ?? "").padEnd(CELL)).join("");
@@ -167,7 +173,7 @@ export function battleText(rules, battle) {
     `round ${battle.round}, ${order}`,
     `    ${cells(Array.from({ length: columns }, (_, column) => String(column)))}`,
     ...board,
-    `    ${[...letters].map(([id, letter]) => `${letter} ${id}`).join(", ")}; digit = height, * = active`,
+    `    ${[...letters].map(([id, letter]) => `${letter} ${id}`).join(", ")}; digit = height, * = active, [ ] = barrier of attacker, defender`,
     ...battle.squads.map((squad) => squadText(rules, battle, squad)),
   ]
     .map((line) => line.trimEnd())

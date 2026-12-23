@@ -10,8 +10,11 @@ import { shoals } from "../../stories/great-ebb/maps/shoals.ts";
 import ebb from "../../stories/great-ebb/story.ts";
 import { at, battleOf, raised, rules } from "./battle.ts";
 
-const ford = ebbBattles.find(({ id }) => id === "ford");
-if (!ford) throw new Error("The first story has lost its battle at the ford");
+function storyBattle(name: string) {
+  const def = ebbBattles.find(({ id }) => id === name);
+  if (!def) throw new Error(`The first story has lost its battle "${name}"`);
+  return def;
+}
 
 export type NamedBattle = { readonly rules: Rules; readonly state: GameState; readonly steps: string };
 
@@ -52,13 +55,23 @@ export const battles: Readonly<Record<string, NamedBattle>> = {
   /** The first story: dry against wet, one of each tier-1 line, around the ford: a flooded hex, a pull next to the dockhands, heal. */
   ford: {
     rules: ebb,
-    state: battleGame(ebb, ford, {
+    state: battleGame(ebb, storyBattle("ford"), {
       controllers: { league: "human", deepfolk: "ai" },
       difficulty: "hardest",
       seed: 1,
     }),
     steps:
       "end end changeTerrain@7,3 3,3 end end 2,4 end 7,4 end 7,3 end 5,4 end 2,3 pull@5,4 end d2 end 3,4 heal@3,3",
+  },
+  /** Barriers: the line drawers keep dockhands away from the slingers. */
+  saltline: {
+    rules: ebb,
+    state: battleGame(ebb, storyBattle("saltline"), {
+      controllers: { saltorder: "human", league: "ai" },
+      difficulty: "hardest",
+      seed: 1,
+    }),
+    steps: "",
   },
   /** Area damage: a blast into a group, an own squad among them, and a turn of reloading. */
   gunners: {

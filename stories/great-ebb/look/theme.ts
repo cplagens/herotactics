@@ -24,6 +24,7 @@ export const theme = {
   factions: {
     league: { colour: "#a8321f" },
     deepfolk: { colour: "#12677a" },
+    saltorder: { colour: "#5a4687" },
     drowned: { colour: "#5f6a2c" },
   },
 } satisfies Theme;

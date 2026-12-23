@@ -23,7 +23,7 @@ export const finds = [
       {
         id: "take",
         cost: { water: 6 },
-        joins: { league: "league.dockhand", deepfolk: "deepfolk.tideguard" },
+        joins: { league: "league.dockhand", deepfolk: "deepfolk.tideguard", saltorder: "saltorder.ringer" },
       },
       { id: "ask", reveal: 6 },
     ],

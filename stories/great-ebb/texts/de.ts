@@ -17,6 +17,7 @@ export const de = {
   "terrain.trench": "Graben",
   "faction.league": "Hafenbund",
   "faction.deepfolk": "Tiefenvolk",
+  "faction.saltorder": "Salzorden",
   "faction.drowned": "Die Ertrunkenen",
   "faction.league.intro":
     "Leute aus den gestrandeten Häfen: zähe Trupps, die jeden Boden halten. Beginnt auf hohem, trockenem Boden.",
@@ -54,6 +55,10 @@ export const de = {
   "unit.deepfolk.lullaby": "Schlafliedsänger",
   "unit.deepfolk.veil": "Schleierquallen",
   "unit.deepfolk.bloom": "Blütenquallen",
+  "unit.saltorder.pillar": "Salzsäulen",
+  "unit.saltorder.liner": "Linienzieher",
+  "unit.saltorder.slinger": "Salzschleuderer",
+  "unit.saltorder.ringer": "Glöckner",
   "unit.drowned.wader": "Watende",
   "unit.drowned.netter": "Netzwerfer",
   "unit.drowned.bosun": "Bootsleute",
@@ -173,6 +178,8 @@ export const de = {
   "building.deepfolk.vortex": "Strudelgrund",
   "building.deepfolk.stillwater": "Stilles Wasser",
   "battle.ford": "Kampf um die Furt",
+  "battle.saltline": "Die Salzlinie",
+  "battle.dryford": "Die trockene Furt",
   "battle.pincers": "In die Zange",
   "battle.pincers.lesson":
     "Steht noch einer deiner Trupps auf einer anderen Seite neben dem Ziel, trifft dein Angriff 25 % härter. Ein Trupp allein kommt hier nicht weit.",

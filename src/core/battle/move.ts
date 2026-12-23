@@ -13,7 +13,7 @@ import {
   sameHex,
 } from "../hex.ts";
 import { type Rules, unitDef } from "../rules.ts";
-import { type BattleState, isStanding, type Squad } from "./state.ts";
+import { type BattleState, isBarred, isStanding, type Squad } from "./state.ts";
 
 /** Hexes where the squad can end its move, without the one it stands on. */
 export function moveTargets(rules: Rules, battle: BattleState, squad: Squad): Hex[] {
@@ -57,7 +57,7 @@ function stepCost(rules: Rules, battle: BattleState, squad: Squad, occupied: Map
     if (!sameHex(from, squad.hex) && controlled.has(hexKey(from))) return null;
     const key = hexKey(to);
     const field = battle.board[key];
-    if (!field) return null;
+    if (!field || isBarred(battle, squad.side, key)) return null;
     const other = occupied.get(key);
     if (other && other.side !== squad.side) return null;
     return groundCost(rules, squad.unit, battle.board[hexKey(from)], field);

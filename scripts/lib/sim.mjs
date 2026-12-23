@@ -17,6 +17,13 @@ const ZONE = 3;
 // Longer battles count as undecided
 export const MAX_ROUNDS = 30;
 
+// The two factions that fight each other. Neutral ones have no armies of their own, only guards
+export const sidesOf = (rules, sides) => {
+  const factions = rules.factions.filter(({ id, neutral }) => (sides ? sides.includes(id) : !neutral));
+  if (factions.length < 2) throw new Error(`these are not two factions of the story: ${sides}`);
+  return factions.slice(0, 2).map(({ id }) => id);
+};
+
 // Units of a faction carry its id in front ("harbour.guard"); those without a dot belong to everyone
 const unitsOf = (rules, faction) =>
   rules.units.filter(({ id }) => !id.includes(".") || id.startsWith(`${faction}.`)).map(({ id }) => id);
@@ -56,9 +63,9 @@ export function withValues(rules, changes) {
 
 // Battle number `index`. Two in a row are the same armies on the same places, only attacker and defender swap:
 // neither the map nor the first turn then favours a faction. With `versus` it is four in a row: the AIs swap as well.
-export function simBattle(rules, { seed, index, squads, versus, map: only }) {
+export function simBattle(rules, { seed, index, squads, versus, map: only, sides }) {
   const rng = createRng(seedRng(seed + Math.floor(index / (versus ? 4 : 2)), "sim"));
-  const [one, two] = rules.factions.map(({ id }) => id);
+  const [one, two] = sidesOf(rules, sides);
   const map = readMap(mapOf(rules, { index, versus, map: only }));
   const heroes = [one, two].map((faction) => rules.heroes.filter((hero) => hero.faction === faction));
   const armies = new Map(
@@ -102,7 +109,7 @@ export function playSim(rules, { budget, versus, luck = LUCK, ...options }) {
   // Numbers of its own, so that the AI makes the same mistakes with and without luck
   const dice = drawnFrom(createRng(seedRng(options.seed + options.index, "luck")));
   // The faction whose AI thinks with the budget `versus`, if there is one
-  const other = versus ? rules.factions[Math.floor(options.index / 2) % 2].id : null;
+  const other = versus ? sidesOf(rules, options.sides)[Math.floor(options.index / 2) % 2] : null;
   let random = seedRng(options.seed + options.index, "play");
   const skillNow = ({ sides, squads, active }) =>
     sides[squads.find(({ id }) => id === active).side] === other ? skillOf(versus) : skillOf(budget);
@@ -213,14 +220,13 @@ export function practiceText(jobs, results) {
 }
 
 // The results as text: few lines, the rest is one line per unit
-export function simText(rules, results, { budget, versus } = {}) {
+export function simText(rules, results, { budget, versus, sides } = {}) {
   const percent = (part, whole) => (whole === 0 ? "–" : `${Math.round((100 * part) / whole)} %`);
   const count = (test) => results.filter(test).length;
   const total = results.length;
   const winsOn = (list) =>
-    rules.factions
-      .slice(0, 2)
-      .map(({ id }) => `${id} ${percent(list.filter(({ winner }) => winner === id).length, list.length)}`)
+    sidesOf(rules, sides)
+      .map((id) => `${id} ${percent(list.filter(({ winner }) => winner === id).length, list.length)}`)
       .join(", ");
   const byMap = Map.groupBy(results, ({ map }) => map);
   const rounds = results.map((result) => result.rounds).sort((a, b) => a - b);

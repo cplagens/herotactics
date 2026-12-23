@@ -34,11 +34,17 @@ export type Squad = {
   readonly power: number;
 };
 
+/** `until`: the last round in which it stands. */
+export type Barrier = { readonly side: Side; readonly until: number };
+export type Barriers = Readonly<Record<HexKey, Barrier>>;
+
 export type BattleState = {
   /** Which faction fights on which side. The rules use sides only, so a faction can also fight itself. */
   readonly sides: Readonly<Record<Side, FactionId>>;
   /** In the state and not in the rules, because battles change their terrain. */
   readonly board: Readonly<Record<HexKey, Field>>;
+  /** Hexes that one side keeps the other out of. */
+  readonly barriers: Barriers;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -105,6 +111,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
   return {
     sides: { attacker: attacker.faction, defender: defender.faction },
     board: Object.fromEntries(setup.board),
+    barriers: {},
     squads,
     round: 1,
     active: first.id,
@@ -124,6 +131,12 @@ export function isStanding(squad: Squad): boolean {
 
 export function heightAt(battle: BattleState, hex: Hex): number {
   return battle.board[hexKey(hex)]?.height ?? 0;
+}
+
+/** Whether the other side keeps `side` out of the hex. */
+export function isBarred(battle: Pick<BattleState, "barriers">, side: Side, key: HexKey): boolean {
+  const barrier = battle.barriers[key];
+  return barrier !== undefined && barrier.side !== side;
 }
 
 export function findSquad(battle: BattleState, id: SquadId): Squad | undefined {

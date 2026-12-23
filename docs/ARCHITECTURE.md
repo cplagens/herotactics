@@ -270,7 +270,7 @@ Behaviour is in the engine as a catalogue; stories choose from it and set values
 
 | Catalogue | Where | Examples |
 |---|---|---|
-| Abilities | `core/battle/abilities.ts` | pull, push, change terrain, shield, heal, poison, blast (any of them with reloading), later split |
+| Abilities | `core/battle/abilities.ts` | pull, push, change terrain, barrier, shield, heal, poison, blast (any of them with reloading), later split |
 | Spells of heroes | `core/battle/spells.ts` | no catalogue of their own: abilities with an id and a price in spell power |
 | Faction traits | `core/world/traits.ts` | buy squads at once, better trade rates |
 | Rule modules | `core/modules/` | terrain cycle, neutral spawns, ritual, spreading territory, mobile city |

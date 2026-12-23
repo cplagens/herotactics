@@ -25,6 +25,53 @@ export const battles = [
       ],
     },
   },
+  // The Salt Order against both others, one of each of its lines. First guesses, measured with `npm run sim -- --sides`
+  // Harpoons and guns reach across a salt line, dockhands do not
+  {
+    id: "saltline",
+    map: "shoals",
+    attacker: {
+      faction: "saltorder",
+      squads: [
+        { unit: "saltorder.pillar", column: 2, row: 3 },
+        { unit: "saltorder.liner", column: 2, row: 4 },
+        { unit: "saltorder.slinger", column: 1, row: 3 },
+        { unit: "saltorder.ringer", column: 1, row: 4 },
+      ],
+    },
+    defender: {
+      faction: "league",
+      squads: [
+        { unit: "league.dockhand", column: 8, row: 3 },
+        { unit: "league.dockhand", column: 8, row: 4 },
+        { unit: "league.harpooner", column: 9, row: 4 },
+        { unit: "league.gunner", column: 9, row: 3 },
+      ],
+    },
+  },
+  // One side floods the ford, the other dries it
+  {
+    id: "dryford",
+    map: "shoals",
+    attacker: {
+      faction: "saltorder",
+      squads: [
+        { unit: "saltorder.pillar", column: 2, row: 3 },
+        { unit: "saltorder.liner", column: 2, row: 4 },
+        { unit: "saltorder.slinger", column: 1, row: 3 },
+        { unit: "saltorder.ringer", column: 1, row: 4 },
+      ],
+    },
+    defender: {
+      faction: "deepfolk",
+      squads: [
+        { unit: "deepfolk.tideguard", column: 8, row: 4 },
+        { unit: "deepfolk.eel", column: 8, row: 5 },
+        { unit: "deepfolk.singer", column: 9, row: 4 },
+        { unit: "deepfolk.jellyfish", column: 8, row: 3 },
+      ],
+    },
+  },
   // Practice battles, in the order in which they are meant to be played: one new idea each. Check that the lesson
   // decides them with `npm run sim -- --practice`
   // Flanking: two dockhands on one enemy

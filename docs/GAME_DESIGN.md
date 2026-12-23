@@ -253,6 +253,9 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   - **Blast:** hits every squad in an area, friend and foe, with its own attack value. Armour, wounds, high ground and
     cover count, flanking does not. The user must stand outside the area, so whoever gets close to it is safe from it.
     It can aim at an empty hex, but must hit at least one enemy.
+  - **Barrier:** keeps the other side out of a few hexes until the end of a given round. They lie in an arc around the user: the
+    target and its neighbours to both sides. Own squads pass and may stand there, attacks reach across, shoves of the enemy stop there.
+    Never on a hex where an enemy stands, so nobody is walled in on the spot. A new barrier replaces an old one on the same hex.
   - **Reloading:** a unit's ability can pause for a number of its own turns after each use. It reloads by itself; moving,
     attacking and the other ability stay possible.
 - **Magic:** heroes have spell power (named by the story), 1–2 spells per battle that matter instead of ten small ones.

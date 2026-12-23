@@ -160,7 +160,7 @@ test("distance: walks around walls, and as far as the range of the attack", () =
   const { board } = battleIn(battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]));
   const distances = createDistances(rules, board);
   const number = (column: number, row: number) => distances.numberOf(fromOffset(column, row));
-  const way = distances.on(board);
+  const way = distances.on({ board, barriers: {} }, "attacker");
   assert.equal(way("welder")(number(3, 2), number(4, 2)), 0);
   // One level up to column 2, then down again
   assert.equal(way("welder")(number(0, 2), number(4, 2)), 4);
@@ -172,7 +172,9 @@ test("distance: walks around walls, and as far as the range of the attack", () =
     assert.ok(field);
     blocked[hexKey(field.hex)] = { ...field, terrain: "bulkhead" };
   }
-  assert.ok(distances.on(blocked)("welder")(number(0, 2), number(4, 2)) >= 50);
+  assert.ok(
+    distances.on({ board: blocked, barriers: {} }, "attacker")("welder")(number(0, 2), number(4, 2)) >= 50,
+  );
   assert.equal(way("welder")(number(0, 2), number(4, 2)), 4);
 });
 
@@ -215,3 +217,17 @@ for (const [name, { rules: story, state }] of Object.entries(battles)) {
     }
   });
 }
+
+test("draws no barrier where it keeps nobody away", () => {
+  // The enemy stands on the other side of a wide board
+  const ground = { rules: ebb, board: readMap(shoals), attacker: "saltorder", defender: "league" };
+  const start = battleIn(battleOf([at("saltorder.liner", 1, 3)], [at("league.dockhand", 11, 3)], {}, ground));
+  let battle = start;
+  while (battle.active === "a1") {
+    const command = chooseBattleCommand(ebb, battle, quick, random);
+    assert.notEqual(command.type, "useAbility");
+    const result = applyBattle(ebb, battle, command);
+    assert.ok(result.ok);
+    battle = result.battle;
+  }
+});

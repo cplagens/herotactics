@@ -45,8 +45,9 @@ const duel = () => battleOf([at("welder", 1, 2)], [at("welder", 2, 2)]);
 const attack = { type: "attack", squad: "a1", target: "d1" } as const;
 
 // What the board shows of a battle; the rest does not need to be right before the next view arrives
-const visible = ({ board, squads, round, active, winner }: BattleState) => ({
+const visible = ({ board, barriers, squads, round, active, winner }: BattleState) => ({
   board,
+  barriers,
   round,
   active,
   winner,
@@ -63,7 +64,7 @@ const visible = ({ board, squads, round, active, winner }: BattleState) => ({
 test("played events end where the rules end, in whole battles with every unit", () => {
   const units = [...rules.units, ...rules.heroes].map(({ id }) => id);
   const seen = new Set<string>();
-  for (let seed = 0; seed < 40; seed++) {
+  for (let seed = 0; seed < 120; seed++) {
     const rng = createRng(seedRng(seed, "game"));
     const unit = (offset: number) => units[(seed + offset) % units.length] as string;
     let state = battleOf([at(unit(0), 0, 2), at(unit(1), 1, 2)], [at(unit(2), 3, 2), at(unit(3), 4, 2)]);
@@ -82,7 +83,16 @@ test("played events end where the rules end, in whole battles with every unit", 
       state = result.state;
     }
   }
-  for (const type of ["squadHit", "squadShoved", "areaStruck", "poisonHurt", "squadHealed", "spellCast"]) {
+  for (const type of [
+    "squadHit",
+    "squadShoved",
+    "areaStruck",
+    "poisonHurt",
+    "squadHealed",
+    "spellCast",
+    "barrierRaised",
+    "barriersFell",
+  ]) {
     assert.ok(seen.has(type), `${type} never happened`);
   }
 });

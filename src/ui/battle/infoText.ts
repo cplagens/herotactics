@@ -140,7 +140,10 @@ function hexInfo(story: StoryPack, battle: BattleState, hex: Hex): Node[] {
   if (!field) return [];
   const ground = describeField(story, field);
   const squad = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
+  const barrier = battle.barriers[hexKey(hex)];
+  const side = barrier && storyText(story.texts, `faction.${battle.sides[barrier.side]}`);
   return [
+    ...(barrier && side ? [el("p", {}, t("field.barrier", { side, round: barrier.until }))] : []),
     ...(squad ? squadInfo(story, squad) : []),
     el(
       "div",

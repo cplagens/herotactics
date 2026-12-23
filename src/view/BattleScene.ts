@@ -158,6 +158,7 @@ export class BattleScene extends HexScene {
     const { battle, targets, chosen, reach, preview, motion } = this.picture;
     const { surface, accent, text } = this.theme.colours;
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
+    for (const key of Object.keys(battle.barriers) as HexKey[]) this.barrier(marks, battle, key);
     marks.fillStyle(toNumber(accent), 0.35);
     for (const hex of preview?.area ?? motion?.area ?? [])
       marks.fillPoints(vectors(this.cornersOf(hex)), true);
@@ -196,6 +197,28 @@ export class BattleScene extends HexScene {
     marks.fillStyle(toNumber(colour), 0.4).fillPoints(corners, true);
     marks.lineStyle(4.5, toNumber(this.theme.colours.surface), 1).strokePoints(corners, true, true);
     marks.lineStyle(2, toNumber(colour), 1).strokePoints(corners, true, true);
+  }
+
+  /** A line across the hex with short bars: whoever it belongs to shows by colour, that it blocks by its shape. */
+  private barrier(marks: Graphics, battle: BattleState, key: HexKey): void {
+    const [hex, side] = [battle.board[key]?.hex, battle.barriers[key]?.side];
+    if (!hex || !side) return;
+    const { surface, text } = this.theme.colours;
+    const colour = this.theme.factions[battle.sides[side]]?.colour ?? text;
+    const rim = vectors(this.cornersOf(hex, 0.86));
+    marks.fillStyle(toNumber(surface), 0.5).fillPoints(rim, true);
+    const corners = this.cornersOf(hex, 0.86);
+    const bars = [0, 1, 2].flatMap((index) => {
+      const [from, to] = [corners[index], corners[index + 3]];
+      return from && to ? [vectors([from, to])] : [];
+    });
+    for (const [width, paint] of [
+      [8, surface],
+      [4, colour],
+    ] as const) {
+      marks.lineStyle(width, toNumber(paint), 1).strokePoints(rim, true, true);
+      for (const bar of bars) marks.strokePoints(bar);
+    }
   }
 
   private drawTokens(): void {

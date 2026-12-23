@@ -3,6 +3,7 @@ import type { BattleCommand, BattleEvent, RuleError } from "../commands.ts";
 import type { Rules } from "../rules.ts";
 import { abilityTargets, applyAbility } from "./abilities.ts";
 import { attackTargets, canReach, strike } from "./attack.ts";
+import { endBarriers } from "./barrier.ts";
 import { startTurn } from "./effects.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
@@ -137,6 +138,9 @@ function nextTurn(
       const squads = battle.squads.map((squad) => ({ ...squad, ...fresh }));
       battle = { ...battle, squads, round: battle.round + 1 };
       events.push({ type: "roundStarted", round: battle.round });
+      const ended = endBarriers(battle);
+      battle = ended.battle;
+      events.push(...ended.events);
       [next] = turnQueue(rules, battle).current;
     }
     if (!next) throw new Error("Nobody is left to act");

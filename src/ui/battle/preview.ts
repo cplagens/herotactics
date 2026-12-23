@@ -39,6 +39,7 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
         after.set(event.squad, [event.health, event.health]);
         break;
       case "areaStruck":
+      case "barrierRaised":
         area.push(...event.hexes);
         break;
       case "terrainChanged":

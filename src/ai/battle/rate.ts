@@ -21,6 +21,8 @@ const POWER = 12;
 const THREAT = 4;
 /** Could rout its target. */
 const THREAT_ROUT = 30;
+/** One turn of reloading. Only decides between equals: nobody uses up an ability for nothing. */
+const RELOAD = 1;
 const HEIGHT = 3;
 /** Percent of cover for one point. */
 const COVER = 6;
@@ -55,7 +57,8 @@ function worth(rules: Rules, distances: Distances, battle: BattleState, squad: S
     Math.max(1, SHIELD - Math.floor(battle.round / SHIELD_ROUNDS)) * squad.shield +
     PRESENCE +
     PRESENCE_ATTACK * attack +
-    POWER * squad.power +
+    POWER * squad.power -
+    RELOAD * squad.reload.reduce((sum, turns) => sum + turns, 0) +
     HEIGHT * heightAt(battle, squad.hex) +
     Math.floor(cover / COVER)
   );
@@ -69,7 +72,7 @@ function outlook(
   squad: Squad,
 ): { threat: number; way: number } {
   const { attack, speed } = distances.profile(squad.unit);
-  const wayTo = distances.on(battle.board)(squad.unit);
+  const wayTo = distances.on(battle, squad.side)(squad.unit);
   const from = distances.numberOf(squad.hex);
   let threat = 0;
   let way = Number.MAX_SAFE_INTEGER;

@@ -59,6 +59,8 @@ function effectText(story: Pick<StoryPack, "texts">, ability: AbilityDef): strin
       return t("abilityInfo.heal", { amount: ability.amount });
     case "poison":
       return t("abilityInfo.poison", { amount: ability.amount, turns: ability.turns });
+    case "barrier":
+      return t("abilityInfo.barrier", { hexes: 1 + 2 * ability.spread, rounds: ability.rounds });
     case "blast":
       return t("abilityInfo.blast", { attack: ability.attack, radius: ability.radius });
   }
