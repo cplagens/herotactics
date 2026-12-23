@@ -20,12 +20,16 @@ export type Game = {
   readonly isNew: boolean;
 };
 
-export function createGame(story: StoryPack, world: string, { faction, level, rivals }: WorldChoice): Game {
+export function createGame(
+  story: StoryPack,
+  world: string,
+  { faction, others, level, rivals }: WorldChoice,
+): Game {
   const starts = story.worlds.find(({ id }) => id === world)?.starts ?? [];
   const state = worldGame(story, world, {
     // Whoever nobody has chosen is a rival
     controllers: Object.fromEntries(
-      starts.map((one) => [one.faction, one.faction === faction ? "human" : "ai"]),
+      starts.map((one) => [one.faction, [faction, ...others].includes(one.faction) ? "human" : "ai"]),
     ),
     difficulty: { battle: level, world: rivals },
     seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,

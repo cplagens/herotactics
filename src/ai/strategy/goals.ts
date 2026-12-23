@@ -20,7 +20,7 @@ import {
 } from "../../core/world/state.ts";
 import { canFeed, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
-import { guessedDefence, isHunted, needsHelp, preyOn, rivalsOf } from "./rivals.ts";
+import { guessedDefence, isHunted, isNear, needsHelp, preyOn, rivalsOf } from "./rivals.ts";
 import { daring, type Strategy } from "./skill.ts";
 import { choiceWorth, HORIZON, worthOf } from "./worth.ts";
 
@@ -106,7 +106,10 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero, strategy: 
     if (oddsOf(might, mightOf(rules, preyOn(rules, world, rival))) < bold) continue;
     // In their city it is about the city, see below
     if (cityOn(world, rival.hex)) continue;
-    add(rival.hex, isHomeless(world, rival.faction) ? FINISH : RIVAL, "beat a rival");
+    // To beat whoever threatens a city is the best way to save it
+    const threat = own.some((city) => isNear(rival, city) && needsHelp(rules, world, city, hero));
+    const worth = isHomeless(world, rival.faction) ? FINISH : RIVAL;
+    add(rival.hex, worth + (threat ? SAVE : 0), "beat a rival");
   }
   const home = own.some(({ hex }) => sameHex(hex, hero.hex));
   if (home && world.factions.some((one) => one !== hero.faction && isHomeless(world, one))) {

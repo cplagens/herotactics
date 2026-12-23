@@ -31,3 +31,35 @@ export function choiceCards<Value extends string>(
     ),
   );
 }
+
+/** The same with any number of answers, also none. */
+export function tickCards<Value extends string>(
+  name: string,
+  question: string,
+  cards: readonly Card<Value>[],
+  chosen: readonly Value[],
+  onChange: (values: readonly Value[]) => void,
+): HTMLElement {
+  const ticked = new Set(chosen);
+  return el(
+    "fieldset",
+    { class: "opponents" },
+    el("legend", {}, question),
+    ...cards.map(({ value, title, text }) =>
+      el(
+        "label",
+        { class: "opponent" },
+        el("input", {
+          attrs: { type: "checkbox", name, value, checked: ticked.has(value) },
+          on: {
+            change: () => {
+              if (!ticked.delete(value)) ticked.add(value);
+              onChange([...ticked]);
+            },
+          },
+        }),
+        el("span", {}, el("strong", {}, title), el("span", { class: "muted" }, text)),
+      ),
+    ),
+  );
+}

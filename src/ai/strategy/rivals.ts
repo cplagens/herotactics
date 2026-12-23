@@ -63,9 +63,11 @@ export function isHunted(rules: Rules, world: WorldState, hero: Hero, hex: Hex):
   );
 }
 
+export const isNear = (rival: Hero, city: City): boolean => distance(rival.hex, city.hex) <= NEAR;
+
 /** Whether `hero` is needed in this city: rivals are near, the militia alone would lose, and together they can hold. */
 export function needsHelp(rules: Rules, world: WorldState, city: City, hero: Hero): boolean {
-  const near = rivalsOf(world, hero).filter((rival) => distance(rival.hex, city.hex) <= NEAR);
+  const near = rivalsOf(world, hero).filter((rival) => isNear(rival, city));
   if (near.length === 0) return false;
   const threat = Math.max(...near.map((rival) => mightOf(rules, armyOf(rival))));
   const militia = fresh(rules, militiaOf(rules, city, 0));

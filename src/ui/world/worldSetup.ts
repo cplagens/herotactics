@@ -3,12 +3,14 @@ import { DIFFICULTIES, type Difficulty, type FactionId } from "../../core/state.
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack, WorldDef } from "../../story/types.ts";
 import { opponentName } from "../battle/setupScreen.ts";
-import { choiceCards } from "../choiceCards.ts";
+import { choiceCards, tickCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { storyHash } from "../route.ts";
 
 export type WorldChoice = {
   readonly faction: FactionId;
+  /** Played by other people on this device. */
+  readonly others: readonly FactionId[];
   /** In battles. */
   readonly level: Difficulty;
   /** On the world map. */
@@ -24,12 +26,33 @@ export function worldSetup(
   chosen: Pick<WorldChoice, "level" | "rivals">,
   onStart: (choice: WorldChoice) => void,
 ): HTMLElement {
-  let choice: WorldChoice = { faction: world.starts[0]?.faction ?? "", ...chosen };
+  let choice: WorldChoice = { faction: world.starts[0]?.faction ?? "", others: [], ...chosen };
   const factions = world.starts.map(({ faction }) => ({
     value: faction,
     title: storyText(story.texts, `faction.${faction}`),
     text: storyText(story.texts, `faction.${faction}.intro`),
   }));
+  const together = el("div");
+  /** Everyone else, each a box to tick. */
+  const showOthers = () => {
+    const cards = factions.filter(({ value }) => value !== choice.faction);
+    together.replaceChildren(
+      ...(cards.length > 0
+        ? [
+            tickCards(
+              "others",
+              t("world.others"),
+              cards.map(({ value, title }) => ({ value, title, text: t("world.othersInfo") })),
+              choice.others,
+              (others) => {
+                choice = { ...choice, others };
+              },
+            ),
+          ]
+        : []),
+    );
+  };
+  showOthers();
   const levelsWith = (info: "opponentInfo" | "rivalInfo") =>
     DIFFICULTIES.map((value) => ({
       value,
@@ -55,8 +78,10 @@ export function worldSetup(
       el("button", { class: "button primary", attrs: { type: "submit" } }, t("world.start")),
     ),
     choiceCards("faction", t("world.faction"), factions, choice.faction, (faction) => {
-      choice = { ...choice, faction };
+      choice = { ...choice, faction, others: choice.others.filter((one) => one !== faction) };
+      showOthers();
     }),
+    together,
     choiceCards("rivals", t("world.rivals"), levelsWith("rivalInfo"), chosen.rivals, (rivals) => {
       choice = { ...choice, rivals };
     }),

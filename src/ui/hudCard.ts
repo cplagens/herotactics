@@ -9,6 +9,8 @@ export type HudCard = {
   readonly show: (...content: readonly Node[]) => void;
   /** Newest first. The latest lines are seen for a moment even while the card is folded. */
   readonly tell: (text: string) => void;
+  /** Empties the log: somebody else is going to read it. */
+  readonly forget: () => void;
   readonly unfold: () => void;
 };
 
@@ -48,6 +50,7 @@ export function hudCard(...head: readonly HTMLElement[]): HudCard {
       log.prepend(el("li", {}, line));
       while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
     },
+    forget: () => log.replaceChildren(),
     unfold: () => set(true),
   };
 }

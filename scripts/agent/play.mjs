@@ -4,12 +4,13 @@
 // Usage:   npm run play -- "#story=great-ebb&world=three-fords" <step> …
 //          a step is the text of a button, link or card to press (waits until it is there and can be pressed), or
 //          "?text"  waits until the page shows this text      "=name"  takes a screenshot: tmp/name.png
+//          "@path"  gives this file to the page, as somebody would who imports a save
 //          "!"      prints the text of what is open on top     "~500"  waits so many milliseconds
 //          [--width 844] [--height 390] [--lang de] [--wait 8: seconds for each step]
 // Example: npm run play -- "#story=mini&world=yard" "Spiel starten" "Nächstes Ziel" "!" =yard
 // Output:  one line per step; the step that failed and exit code 1, or errors of the page
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { createServer } from "vite";
@@ -83,6 +84,13 @@ async function walk({ send, evaluate }, url) {
       const { data } = await send("Page.captureScreenshot", { format: "png" });
       mkdirSync(join(repoRoot, "tmp"), { recursive: true });
       writeFileSync(join(repoRoot, "tmp", `${step.slice(1)}.png`), Buffer.from(data, "base64"));
+    } else if (step.startsWith("@")) {
+      const { root } = await send("DOM.getDocument");
+      const { nodeId } = await send("DOM.querySelector", {
+        nodeId: root.nodeId,
+        selector: "input[type=file]",
+      });
+      await send("DOM.setFileInputFiles", { nodeId, files: [resolve(step.slice(1))] });
     } else if (step.startsWith("?")) {
       await within(`${TOP}.innerText.includes(${JSON.stringify(step.slice(1))})`, step);
     } else {

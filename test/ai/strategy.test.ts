@@ -147,3 +147,11 @@ test("answers an offer by the attitude that people can read, and asks for a truc
   const seen = withHero({ ...quiet, world: { ...worldOf(quiet), day: 4 } }, host);
   assert.equal(ask(seen), "offerTreaty");
 });
+
+test("beats a weak rival before the gates instead of going home to defend", () => {
+  const start = rivals();
+  const strong = withHero(start, { squads: squadsOf(6), hex: fromOffset(1, 4), moves: 6 });
+  const weak = withHero(strong, { squads: [], health: 5, hex: fromOffset(2, 4) }, PILOT);
+  const bare = { ...weak, world: { ...worldOf(weak), outposts: [], finds: [], guards: [], purses: {} } };
+  assert.equal(reasonsFor(bare)[0], "beat a rival");
+});

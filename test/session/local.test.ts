@@ -291,3 +291,34 @@ test("a quick battle: the AI plays for everyone, and nobody is told before it is
   assert.deepEqual(await session.send({ type: "closeBattle" }), { ok: true });
   assert.ok(session.view().legal.some(({ type }) => type === "endDay"));
 });
+
+test("two people on a world map: each hears of what they could have seen once they have the device", async () => {
+  const updates: SessionUpdate[] = [];
+  const start = yard({ amber: "human", violet: "human" });
+  const session = localSession({
+    rules,
+    state: start,
+    ai: () => assert.fail("nobody needs the AI"),
+    onError: (error) => assert.fail(String(error)),
+  });
+  session.subscribe((update) => updates.push(update));
+  session.start();
+  await session.send({ type: "offerTreaty", to: "violet", kind: "truce" });
+  assert.deepEqual(updates.at(-1)?.view.attitudes, {});
+  await session.send({ type: "endDay" });
+  const [handed] = updates.slice(-1);
+  assert.equal(handed?.view.viewer, "violet");
+  assert.deepEqual(handed?.events, []);
+  assert.deepEqual(
+    handed?.missed?.map(({ type }) => type),
+    ["treatyOffered", "dayStarted"],
+  );
+  assert.equal(session.view().canUndo, false);
+  await session.send({ type: "endDay" });
+  const back = updates.at(-1);
+  assert.equal(back?.view.viewer, "amber");
+  assert.ok(back?.missed?.some(({ type }) => type === "offerRefused"));
+  // Told once
+  await session.send({ type: "endDay" });
+  assert.ok(!updates.at(-1)?.missed?.some(({ type }) => type === "treatyOffered"));
+});

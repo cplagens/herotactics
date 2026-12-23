@@ -26,6 +26,7 @@ import { worldScreen } from "./ui/world/worldScreen.ts";
 import { showWorld, type WorldView } from "./view/game.ts";
 import { type WorldBattle, worldBattle } from "./worldBattle.ts";
 import { type Reading, readChoice } from "./worldChoice.ts";
+import { isShared, worldHandover } from "./worldHandover.ts";
 import { worldPages } from "./worldPages.ts";
 import { coastOf, goalsOf, groundOf, withWalker } from "./worldPicture.ts";
 import { worldQuick } from "./worldQuick.ts";
@@ -53,7 +54,6 @@ export function openWorld(
     onError,
     onStep: (state, command) => keeper.step(state, command),
   });
-  const faction = session.view().viewer;
   const id = game.state.world?.id ?? "";
   let complained = false;
   const saveFailed = (error: unknown) => {
@@ -61,13 +61,15 @@ export function openWorld(
     if (!complained) screen.tell(t("saves.failed"));
     complained = true;
   };
-  const keeper = createKeeper(story, game, faction, onRunning, saveFailed);
+  const keeper = createKeeper(story, game, session.view().viewer, onRunning, saveFailed);
   const looks = unitLooks(story, unitLetters(story));
   let map: WorldView | null = null;
 
   // What the player sees. The session can be ahead of it while a hero walks.
   let shown = session.view();
-  let ground = groundOf(story, looks, worldNow(), faction, null);
+  /** Whose map this is. Changes when several people share the device. */
+  const viewer = () => shown.viewer;
+  let ground = groundOf(story, looks, worldNow(), viewer(), null);
   /** The hex asked about. Stays when the day ends on the way there. */
   let chosen: Hex | null = null;
   let carried = false;
@@ -83,10 +85,10 @@ export function openWorld(
     if (!world) throw new Error("The session has no world");
     return world;
   }
-  const heroNow = (): Hero | null => worldNow().heroes.find((hero) => hero.faction === faction) ?? null;
+  const heroNow = (): Hero | null => worldNow().heroes.find((hero) => hero.faction === viewer()) ?? null;
 
   const read = (): Reading => {
-    const coast = coastShown() ? coastOf(story, worldNow(), faction) : null;
+    const coast = coastShown() ? coastOf(story, worldNow(), viewer()) : null;
     return readChoice(story, shown, { ...ground, coast }, playing, chosen, carried);
   };
 
@@ -99,7 +101,7 @@ export function openWorld(
     const act = !playing && shown.active === shown.viewer;
     screen.show({
       world: worldNow(),
-      viewer: faction,
+      viewer: viewer(),
       calendar: coastShown(),
       info,
       can: {
@@ -126,7 +128,7 @@ export function openWorld(
     const today = shown.legal.some(
       (legal) => legal.type === "moveHero" && goal && sameHex(legal.path.at(-1) ?? goal, goal),
     );
-    return goal && today && isHostile(worldNow(), goal, faction) ? "attack" : "walk";
+    return goal && today && isHostile(worldNow(), goal, viewer()) ? "attack" : "walk";
   };
 
   const cityState = () => {
@@ -151,6 +153,7 @@ export function openWorld(
     if (playing) return;
     playing = true;
     for (let update = waiting.shift(); update; update = waiting.shift()) {
+      passing.keep(update);
       if (battle && update.view.state.battle) {
         battle.tell(update);
         continue;
@@ -163,44 +166,65 @@ export function openWorld(
         await quick.ended(update.view);
         continue;
       }
+      if (update.view.viewer !== viewer()) await handOver(update.view);
       const speed = Number(readSetting("speed") ?? "1");
       draw();
       for (const event of update.events) {
         if (!isWorldEvent(event)) continue;
         if (event.type === "heroMoved") await walk(event, update.view, speed);
-        const text = worldEventText(story, event, faction);
+        const text = worldEventText(story, event, viewer());
         if (text) screen.tell(text);
       }
       shown = update.view;
-      ground = groundOf(story, looks, worldNow(), faction, ground);
+      ground = groundOf(story, looks, worldNow(), viewer(), ground);
+      if (!update.view.state.battle) passing.read(viewer());
       const hero = heroNow();
       if (hero && chosen && sameHex(hero.hex, chosen)) chosen = null;
       if (update.events.some(({ type }) => type === "heroMoved") && findNow()) pages.open("find");
-      if (update.events.some(({ type }) => type === "factionFell") && endingFor(worldNow(), faction)) {
+      if (update.events.some(({ type }) => type === "factionFell") && endingFor(worldNow(), viewer())) {
         pages.open("end");
       }
-      if (morning(update) && isAsked(worldNow(), faction)) pages.open("rivals");
+      if (morning(update) && isAsked(worldNow(), viewer())) pages.open("rivals");
       if (update.view.state.battle) {
         if (await quick.ask(update.view)) startBattle(update.view);
       } else map ??= openMap();
-      const mine = update.events.some((event) => isWorldEvent(event) && event.faction === faction);
+      const mine = update.events.some((event) => isWorldEvent(event) && event.faction === viewer());
       if (hero && mine) map?.focus(hero.hex);
     }
     playing = false;
     if (!battle) draw();
   };
 
+  /** The map changes behind the screen that hides it. */
+  const handOver = async (view: SessionView) => {
+    const ready = passing.to(view);
+    chosen = null;
+    coastWanted = null;
+    greeted = false;
+    sighted.clear();
+    pages.forget();
+    screen.forget();
+    shown = view;
+    ground = groundOf(story, looks, worldNow(), viewer(), null);
+    draw();
+    const home = heroNow()?.hex ?? pages.home()?.hex;
+    if (home) map?.focus(home);
+    await ready;
+    passing.read(viewer());
+    if (isAsked(worldNow(), viewer())) pages.open("rivals");
+  };
+
   const morning = ({ events }: SessionUpdate) =>
-    events.some((event) => event.type === "dayStarted" && event.faction === faction);
+    events.some((event) => event.type === "dayStarted" && event.faction === viewer());
 
   /** Rivals who were announced since the morning. */
   const sighted = new Set<HeroId>();
   const walk = async (event: Walked, after: SessionView, speed: number) => {
     const { hero, path } = event;
     const [start] = path;
-    if (event.faction !== faction && start && after.state.world) {
+    if (event.faction !== viewer() && start && after.state.world) {
       const staged = withWalker(worldNow(), after.state.world, hero, start);
-      const { pieces } = groundOf(story, looks, staged, faction, ground);
+      const { pieces } = groundOf(story, looks, staged, viewer(), ground);
       map?.show({ ...read().picture, pieces });
       map?.focus(start);
       const unit = staged.heroes.find(({ id }) => id === hero)?.unit;
@@ -280,19 +304,19 @@ export function openWorld(
   /** What there is to do where the hero stands: a find, their own city, or else the hero. */
   const visit = (hex: Hex) => {
     if (findNow()) return pages.open("find");
-    if (worldNow().cities.some((city) => city.faction === faction && sameHex(city.hex, hex))) {
+    if (worldNow().cities.some((city) => city.faction === viewer() && sameHex(city.hex, hex))) {
       return pages.openCity(hex);
     }
     pages.open("hero");
   };
 
   const picture = unitPictures(story, looks);
+  const passing = worldHandover(story, (text) => screen.tell(text));
   const quick = worldQuick(story, session, ai, picture, onError);
   const pages = worldPages(
     story,
     picture,
-    faction,
-    { world: worldNow, hero: heroNow, attitudes: () => shown.attitudes },
+    { viewer, world: worldNow, hero: heroNow, attitudes: () => shown.attitudes },
     (chosen) => {
       if (!playing) send(chosen);
     },
@@ -349,7 +373,7 @@ export function openWorld(
     onTurn: (by) => map?.turn(by),
   });
 
-  screen.element.append(...pages.elements, quick.element);
+  screen.element.append(...pages.elements, quick.element, passing.element);
   const element = el("div", { class: "world-game" }, screen.element);
   return {
     element,
@@ -363,7 +387,9 @@ export function openWorld(
       if (shown.state.battle) startBattle(shown);
       else {
         map = openMap();
-        if (endingFor(worldNow(), faction)) pages.open("end");
+        if (endingFor(worldNow(), viewer())) pages.open("end");
+        // The first one should also be the only one to see their map
+        else if (isShared(game.state)) void passing.to(shown);
         draw();
       }
       session.start();
@@ -372,6 +398,7 @@ export function openWorld(
         ai.close();
         battle?.close();
         quick.close();
+        passing.close();
         map?.close();
       };
     },

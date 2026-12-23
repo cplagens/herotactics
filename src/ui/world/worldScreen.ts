@@ -51,6 +51,8 @@ export type WorldScreen = {
   readonly mapArea: HTMLElement;
   readonly show: (shown: WorldShown) => void;
   readonly tell: (text: string) => void;
+  /** Empties the log. */
+  readonly forget: () => void;
 };
 
 /** Out of the game. It is saved and can be gone on with. */
@@ -129,5 +131,6 @@ export function worldScreen(
       city.classList.toggle("primary", can.act && can.city === "useful");
     },
     tell: card.tell,
+    forget: card.forget,
   };
 }

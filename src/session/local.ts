@@ -1,7 +1,7 @@
 // A game whose rules run in this browser: one person, or several in turn on the same device (ARCHITECTURE §5.1).
 import { activeFaction, apply, legalCommands, revealsNothing } from "../core/apply.ts";
 import { foresee } from "../core/battle/foresee.ts";
-import { type Command, type GameEvent, isWorldCommand } from "../core/commands.ts";
+import { type Command, type GameEvent, isWorldCommand, isWorldEvent } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
 import type { FactionId, GameState } from "../core/state.ts";
 import { eventsFor, type PlayerView, viewFor } from "../core/visibility.ts";
@@ -33,6 +33,8 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   /** The AI plays the running battle for everyone, and nobody is told before it is decided. */
   let quick = false;
   let playing = false;
+  /** What people have not seen because somebody else had the device. */
+  const missed = new Map<FactionId, readonly GameEvent[]>();
 
   // Factions without an entry, such as neutral guards, are played by the AI
   const isHuman = (faction: FactionId) => state.controllers[faction] === "human";
@@ -66,26 +68,42 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
     for (const listener of [...listeners]) listener(update);
   };
 
-  const accept = (next: GameState, all: readonly GameEvent[], command: Command) => {
+  const accept = (after: GameState, all: readonly GameEvent[], command: Command) => {
+    for (const person of others()) {
+      const heard = eventsFor(rules, state, all, person).filter(isWorldEvent);
+      if (heard.length > 0) missed.set(person, [...(missed.get(person) ?? []), ...heard]);
+    }
     if (quick) {
-      state = next;
+      state = after;
       onStep?.(state, command);
       if (state.battle && !state.battle.winner) return;
       quick = false;
+      const next = activeFaction(state);
+      if (next !== null && next !== viewer && isHuman(next)) return changeViewer(next);
       return publish([]);
     }
     const events = eventsFor(rules, state, all, viewer);
-    const same = activeFaction(next) === viewer && isHuman(viewer);
+    const same = activeFaction(after) === viewer && isHuman(viewer);
     before = same && revealsNothing(events) ? state : null;
-    state = next;
+    state = after;
     onStep?.(state, command);
     // A battle among others: nothing of it is told, and there are hundreds of commands
     if (events.length > 0 || isWorldCommand(command) || view().state.battle) publish(events);
     const active = activeFaction(state);
     if (active !== null && active !== viewer && isHuman(active)) {
-      viewer = active;
-      publish([]);
+      changeViewer(active);
     }
+  };
+
+  /** Other people at this device. */
+  const others = () => Object.keys(state.controllers).filter((one) => one !== viewer && isHuman(one));
+
+  const changeViewer = (next: FactionId) => {
+    viewer = next;
+    before = null;
+    const events = missed.get(next) ?? [];
+    missed.delete(next);
+    tell({ events: [], view: view(), ...(events.length > 0 ? { missed: events } : {}) });
   };
 
   // Once nobody is active any more, `apply` gives the better reason

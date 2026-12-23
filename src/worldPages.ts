@@ -17,6 +17,8 @@ type Page = "city" | "hero" | "find" | "rivals" | "end";
 export type WorldPages = {
   readonly elements: readonly HTMLElement[];
   readonly open: (page: Page) => void;
+  /** Somebody else looks at the map from now on. */
+  readonly forget: () => void;
   /** Opens the city on one of these hexes, the first that is one, otherwise the one seen last. */
   readonly openCity: (...wishes: readonly (Hex | null | undefined)[]) => void;
   /** Shows the open page as things are now. */
@@ -28,8 +30,8 @@ export type WorldPages = {
 export function worldPages(
   story: StoryPack,
   picture: UnitPicture,
-  faction: FactionId,
   now: {
+    readonly viewer: () => FactionId;
     readonly world: () => WorldState;
     readonly hero: () => Hero | null;
     readonly attitudes: () => Attitudes;
@@ -41,7 +43,7 @@ export function worldPages(
   const close = () => {
     page = null;
   };
-  const homes = (): City[] => now.world().cities.filter((city) => city.faction === faction);
+  const homes = (): City[] => now.world().cities.filter((city) => city.faction === now.viewer());
   const homeOn = (hex: Hex | null | undefined) => homes().find((one) => hex && sameHex(one.hex, hex));
   const home = (): City | null => homeOn(place) ?? homes()[0] ?? null;
   const nextCity = () => {
@@ -58,6 +60,7 @@ export function worldPages(
 
   const draw = () => {
     const world = now.world();
+    const faction = now.viewer();
     city.show(world, faction, page === "city" ? home() : null, homes().length > 1);
     hero.show(world, page === "hero" ? now.hero() : null);
     find.show(world, page === "find" ? now.hero() : null);
@@ -68,6 +71,10 @@ export function worldPages(
     elements: [city.element, hero.element, find.element, rivals.element, end.element],
     open(next) {
       page = next;
+    },
+    forget() {
+      close();
+      place = null;
     },
     openCity(...wishes) {
       place = wishes.find((hex) => homeOn(hex)) ?? place;

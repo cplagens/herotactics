@@ -29,6 +29,8 @@ export type SessionView = {
 export type SessionUpdate = {
   readonly events: readonly GameEvent[];
   readonly view: SessionView;
+  /** Only with a new `viewer`: what they would have seen since they last had the device, in order. */
+  readonly missed?: readonly GameEvent[];
   /** The last command was taken back: the view is the one before it, and there are no events. */
   readonly undone?: true;
 };
