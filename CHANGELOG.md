@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.8.0 – 2026-12-23
+
+The tide comes back, heroes learn, and your game is still there tomorrow.
+
+- Games on the world map save themselves, even in the middle of a battle. "Saves" on the map of a story lists them: go back up to ten days, keep one for good, or export it as a file and import it on another device.
+- The spring tide: on day 12 and every 12 days after that, all low ground is under water for two days, and from day 60 it reaches higher. The calendar at the top counts the days. Tap it to see how far the water will come. Whoever is not at home there loses health every morning, except in their own city.
+- When the water falls, new wrecks lie on the sea bed. The Drowned hold some of them, in greater strength each time. The next tide takes away what nobody has fetched.
+- Places to find: rain pools, beacons, castaways and more. Each offers two or three choices, and you see what they cost and bring before you decide.
+- Heroes and squads gain experience in battle. At each level your hero learns a skill of war, magic or the world. Experienced squads can become stronger ones in the city.
+- The computer no longer waits forever beside a squad that only defends itself.
+- Not there yet: rivals on the world map.
+
 ## 0.7.0 – 2026-12-23
 
 The world map: explore the dry sea bed, build up your city and fight for what lies there.
