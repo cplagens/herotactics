@@ -5,6 +5,7 @@
 //          a step is the text of a button, link or card to press (waits until it is there and can be pressed), or
 //          "?text"  waits until the page shows this text      "=name"  takes a screenshot: tmp/name.png
 //          "@path"  gives this file to the page, as somebody would who imports a save
+//          "^Tab"   presses a key by its name, with the focus where it is: ^ArrowUp, ^Enter, ^Escape, ^q
 //          "!"      prints the text of what is open on top     "~500"  waits so many milliseconds
 //          [--width 844] [--height 390] [--lang de] [--wait 8: seconds for each step]
 // Example: npm run play -- "#story=mini&world=yard" "Spiel starten" "Nächstes Ziel" "!" =yard
@@ -91,6 +92,9 @@ async function walk({ send, evaluate }, url) {
         selector: "input[type=file]",
       });
       await send("DOM.setFileInputFiles", { nodeId, files: [resolve(step.slice(1))] });
+    } else if (step.startsWith("^")) {
+      await pressKey(send, step.slice(1));
+      await sleep(150);
     } else if (step.startsWith("?")) {
       await within(`${TOP}.innerText.includes(${JSON.stringify(step.slice(1))})`, step);
     } else {
@@ -99,6 +103,24 @@ async function walk({ send, evaluate }, url) {
     }
     if (step !== "!") console.log(`✓ ${step}`);
   }
+}
+
+// Enter and Space only press a button if they come with their character
+async function pressKey(send, key) {
+  const codes = {
+    Tab: 9,
+    Enter: 13,
+    Escape: 27,
+    " ": 32,
+    ArrowLeft: 37,
+    ArrowUp: 38,
+    ArrowRight: 39,
+    ArrowDown: 40,
+  };
+  const text = key === "Enter" ? "\r" : key.length === 1 ? key : undefined;
+  const event = { key, text, windowsVirtualKeyCode: codes[key] ?? key.toUpperCase().charCodeAt(0) };
+  await send("Input.dispatchKeyEvent", { ...event, type: text ? "keyDown" : "rawKeyDown" });
+  await send("Input.dispatchKeyEvent", { ...event, type: "keyUp" });
 }
 
 async function topText(evaluate) {

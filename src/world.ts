@@ -10,7 +10,7 @@ import type { Hero, HeroId, WorldState } from "./core/world/state.ts";
 import { movedByHand } from "./handHint.ts";
 import { t } from "./i18n/i18n.ts";
 import { createKeeper, type Game } from "./keeper.ts";
-import { readSetting } from "./platform/settings.ts";
+import { chosenSpeed } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
 import type { SessionUpdate, SessionView } from "./session/session.ts";
 import { workerAi } from "./session/workerAi.ts";
@@ -183,7 +183,7 @@ export function openWorld(
         continue;
       }
       if (update.view.viewer !== viewer()) await handOver(update.view);
-      const speed = Number(readSetting("speed") ?? "1");
+      const speed = chosenSpeed();
       draw();
       for (const event of update.events) {
         if (!isWorldEvent(event)) continue;
@@ -288,7 +288,8 @@ export function openWorld(
       picture: read().picture,
       start: heroNow()?.hex ?? pages.home()?.hex ?? lastFight ?? { q: 0, r: 0 },
       onTap: pick,
-      calm: () => readSetting("speed") === "0" || matchMedia("(prefers-reduced-motion: reduce)").matches,
+      onAim: aim,
+      calm: () => chosenSpeed() === 0,
       onGrab(touches) {
         if (!mayAct()) return null;
         const hero = ownHeroes().find(({ hex }) => touches(hex));
@@ -333,6 +334,15 @@ export function openWorld(
     greeted = onHero && !again;
     chosen = onHero ? null : hex;
     if (again) visit(hero.hex);
+    draw();
+  };
+
+  /** By key the hexes are passed one by one: that asks about each, but neither goes there nor takes another hero. */
+  const aim = (hex: Hex | null) => {
+    if (hurried()) return;
+    const hero = heroNow();
+    greeted = hex !== null && hero !== null && sameHex(hex, hero.hex);
+    chosen = greeted ? null : hex;
     draw();
   };
 

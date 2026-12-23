@@ -3,6 +3,7 @@ import type { Field } from "../core/map.ts";
 import { worldsOf } from "../core/rules.ts";
 import { storyText, t } from "../i18n/i18n.ts";
 import type { MapDef, StoryPack } from "../story/types.ts";
+import { boardArea } from "./boardArea.ts";
 import { el } from "./el.ts";
 import { fieldPanel } from "./fieldPanel.ts";
 import { practiceBattles } from "./practiceScreen.ts";
@@ -24,12 +25,12 @@ export function mapScreen(
 ): MapScreen {
   const link = (href: string, text: string, extra = "") =>
     el("a", { class: `button ${extra}`.trim(), attrs: { href } }, text);
-  const mapArea = el("div", { class: "map-area", attrs: { role: "img", "aria-label": t("map.view") } });
+  const view = boardArea(t("map.view"), "map-area");
   const panel = fieldPanel(story);
   const element = el(
     "div",
     { class: "map-screen" },
-    mapArea,
+    ...view.parts,
     el(
       "header",
       { class: "map-header" },
@@ -53,5 +54,5 @@ export function mapScreen(
     panel.element,
     turnButtons(onTurn),
   );
-  return { element, mapArea, showField: panel.show };
+  return { element, mapArea: view.area, showField: panel.show };
 }

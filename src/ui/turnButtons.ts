@@ -1,5 +1,5 @@
-// Turns map or battlefield, to look behind high ground. A sibling of the picture, not a child: what lies inside
-// role="img" does not exist for a screen reader.
+// Turns map or battlefield, to look behind high ground. A sibling of the board area, not a child: keys pressed there
+// belong to the board.
 import { t } from "../i18n/i18n.ts";
 import { el } from "./el.ts";
 

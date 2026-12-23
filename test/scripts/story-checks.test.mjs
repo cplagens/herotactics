@@ -184,6 +184,10 @@ const broken = {
   "missing colour": [(p) => delete p.look.theme.terrain.deck, /theme\.terrain: "deck" is missing/],
   "bad colour": [(p) => (p.look.theme.colours.text = "red"), /colours\.text: "red"/],
   "low contrast": [(p) => (p.look.theme.colours.text = "#171b2e"), /text on surface has contrast 1\.0/],
+  "faction hard to see": [
+    (p) => (p.look.theme.factions.violet.colour = p.look.theme.colours.surface),
+    /factions\.violet on surface has contrast 1\.0, needed: 3/,
+  ],
   "missing image": [(p) => (p.look.assets["faction.violet"] = "no.svg"), /look\/no\.svg is missing/],
   "left-over image": [(p) => (p.look.assets = {}), /look\/amber\.svg is not in assets/],
   "image outside": [(p) => (p.look.assets["faction.violet"] = "../story.ts"), /outside look/],

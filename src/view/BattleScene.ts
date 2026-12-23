@@ -45,6 +45,8 @@ export type BattleSceneOptions = Omit<HexSceneOptions, "fields"> &
     readonly picture: BattlePicture;
     readonly units: UnitLooks;
     readonly onTap: (hex: Hex | null) => void;
+    /** By key: like a tap, but never the second one that does it. */
+    readonly onAim: (hex: Hex | null) => void;
     /** Mouse only. */
     readonly onPoint: (hex: Hex | null) => void;
     /** Before each picture, with the milliseconds since the last one. */
@@ -148,6 +150,14 @@ export class BattleScene extends HexScene {
 
   protected override tapped(field: Field | null): void {
     this.options.onTap(field?.hex ?? null);
+  }
+
+  protected override cursor(): Hex | null {
+    return this.picture.chosen ?? this.activeSquad()?.hex ?? null;
+  }
+
+  protected override aimed(field: Field | null): void {
+    this.options.onAim(field?.hex ?? null);
   }
 
   protected override pointed(field: Field | null): void {

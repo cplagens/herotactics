@@ -80,7 +80,7 @@ export function showWorld({ parent, ...options }: WorldViewOptions): WorldView {
 function startGame(
   parent: HTMLElement,
   theme: Theme,
-  sceneFor: (pixelRatio: number) => Phaser.Scene,
+  sceneFor: (pixelRatio: number) => HexScene,
 ): () => void {
   // Phaser's own RESIZE mode draws in CSS pixels, which is blurred on a sharp display. So: a canvas in device
   // pixels, scaled down by CSS.
@@ -89,6 +89,7 @@ function startGame(
     width: Math.max(1, parent.clientWidth) * pixelRatio,
     height: Math.max(1, parent.clientHeight) * pixelRatio,
   });
+  const scene = sceneFor(pixelRatio);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
@@ -97,14 +98,23 @@ function startGame(
     scale: { mode: Phaser.Scale.NONE, zoom: 1 / pixelRatio, ...size() },
     // Two fingers for pinching
     input: { activePointers: 2 },
-    scene: sceneFor(pixelRatio),
+    scene,
   });
   const observer = new ResizeObserver(() => {
     const { width, height } = size();
     if (game.isBooted) game.scale.resize(width, height);
   });
   observer.observe(parent);
+  // Phaser listens to the whole window: what the map has used must not move it as well
+  const onKey = (event: KeyboardEvent) => {
+    if (event.target !== parent || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!scene.press(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  parent.addEventListener("keydown", onKey);
   return () => {
+    parent.removeEventListener("keydown", onKey);
     observer.disconnect();
     game.destroy(true);
   };

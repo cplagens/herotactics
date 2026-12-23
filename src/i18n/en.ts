@@ -14,7 +14,9 @@ export const en = {
   "meter.kept": "Storage {size} MB, protected",
   "meter.memory": "Memory {size} MB",
   "map.back": "← Stories",
-  "map.view": "Map. Arrow keys move it, plus and minus zoom, Q and E turn it.",
+  "keys.hint":
+    "Arrow keys: choose a hex · Enter: do it · Esc: drop it · Q and E: turn · plus and minus: zoom",
+  "map.view": "Map. The arrow keys choose a hex.",
   "map.turnLeft": "Turn left (Q)",
   "map.turnRight": "Turn right (E)",
   "field.hint": "Tap a hex to see what is there.",
@@ -40,7 +42,7 @@ export const en = {
   "opponentInfo.human": "You take turns on this device.",
   "battle.back": "← Map",
   "battle.board":
-    "Battlefield. “Next target” steps through everything you can do, the preview is next to it.",
+    "Battlefield. The arrow keys choose a hex, the preview is next to it. “Next target” steps through everything you can do.",
   "battle.order": "Turn order",
   "battle.round": "Round {round}",
   "battle.active": "acts now",
@@ -187,7 +189,8 @@ export const en = {
   "rivalInfo.hardest":
     "They make no deliberate mistakes and attack you earliest of all. Their income: +20 %.",
   "world.level": "How strong is the enemy in battles?",
-  "world.map": "World map. “Next target” steps through the places you can go to.",
+  "world.map":
+    "World map. The arrow keys choose a hex. “Next target” steps through the places you can go to.",
   "world.leave": "← Leave",
   "world.day": "Day {day}",
   "world.go": "Go there",

@@ -19,3 +19,10 @@ export function writeSetting(name: Setting, value: string): void {
     // Applies until the page is closed
   }
 }
+
+/** How fast figures move, 0 = not at all: as chosen, or else what the device asks for. */
+export function chosenSpeed(): 0 | 1 | 2 {
+  const stored = readSetting("speed");
+  if (stored === "0" || stored === "1" || stored === "2") return Number(stored) as 0 | 1 | 2;
+  return matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
+}

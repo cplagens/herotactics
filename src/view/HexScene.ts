@@ -5,12 +5,15 @@ import type { Field, FieldMap } from "../core/map.ts";
 import type { Theme } from "../story/types.ts";
 import { Gestures } from "./gestures.ts";
 import { drawGround, graphicsInk } from "./ground.ts";
+import { hexTowards, isArrow } from "./hexKeys.ts";
 import {
   type Box,
   boundsOf,
   fieldAt,
   groundAt,
+  hexCentre,
   hexCorners,
+  hexOn,
   type Point,
   project,
   type Spot,
@@ -78,6 +81,8 @@ export abstract class HexScene extends Phaser.Scene {
   private marks: Phaser.GameObjects.Graphics | null = null;
   private keys: Keys | null = null;
   private hovered: Hex | null = null;
+  /** Where on the screen a way up or down by key has begun. */
+  private column: number | null = null;
 
   constructor(key: string, { fields, theme, pixelRatio, still, insets }: HexSceneOptions) {
     super(key);
@@ -97,6 +102,10 @@ export abstract class HexScene extends Phaser.Scene {
   }
   /** Mouse only, a finger does not hover. Null: the pointer has left the map. */
   protected pointed(_field: Field | null): void {}
+  /** Where the arrow keys start from: the chosen hex, or the figure whose turn it is. Null: from the middle. */
+  protected abstract cursor(): Hex | null;
+  /** A key has led to this hex, which is not yet a tap on it. Null: away from all of them. */
+  protected abstract aimed(field: Field | null): void;
   /** Marks that lie on the ground, under everything that stands on it. */
   protected abstract paintMarks(marks: Phaser.GameObjects.Graphics): void;
 
@@ -149,6 +158,29 @@ export abstract class HexScene extends Phaser.Scene {
       const { width, height } = this.screen();
       this.zoom({ x: width / 2, y: height / 2 }, KEY_ZOOM_PER_SECOND ** ((closer - further) * seconds));
     }
+  }
+
+  /** A key while map or battlefield have the focus. Returns whether it meant something here. */
+  press(key: string): boolean {
+    // Not drawn yet
+    if (!this.marks) return false;
+    const from = this.cursor() ?? hexOn(groundAt(this.viewport, this.goal));
+    if (isArrow(key)) {
+      const x = hexCentre(from, 0, this.goal).x;
+      const upright = key === "ArrowUp" || key === "ArrowDown";
+      this.column = upright ? (this.column ?? x) : null;
+      const next = hexTowards(this.fields, from, key, this.goal, this.column ?? x);
+      if (next) {
+        this.aimed(this.fields.get(hexKey(next)) ?? null);
+        this.lookAt(next, false);
+      }
+      return true;
+    }
+    this.column = null;
+    if (key === "Enter" || key === " ") this.tapped(this.fields.get(hexKey(from)) ?? null);
+    else if (key === "Escape") this.aimed(null);
+    else return false;
+    return true;
   }
 
   /** Turns the map by steps of 60°, clockwise if positive. */

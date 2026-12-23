@@ -20,6 +20,7 @@ const MAX_PARTS = 48;
 const MAX_SVG_BYTES = 8 * 1024;
 const MAX_STORY_BYTES = 15 * 1024 * 1024; // ARCHITECTURE §12
 const MIN_CONTRAST = 4.5; // WCAG AA for text (§11)
+const MIN_CONTRAST_SHAPE = 3; // The same for lines and shapes
 
 // Everything with an id, by the prefix of its text and look keys. A new kind of content needs a line here.
 export function contentIds(pack) {
@@ -628,12 +629,18 @@ function checkTheme(pack) {
     }
   }
   if (!readable) return problems;
-  for (const front of ["text", "muted", "accent"]) {
-    for (const back of ["background", "surface"]) {
-      const ratio = contrast(colours[front], colours[back]);
-      if (ratio < MIN_CONTRAST) {
-        problems.push(`theme: ${front} on ${back} has contrast ${ratio.toFixed(1)}, needed: ${MIN_CONTRAST}`);
-      }
+  const compare = (front, back, one, other, needed) => {
+    const ratio = contrast(one, other);
+    if (ratio < needed) {
+      problems.push(`theme: ${front} on ${back} has contrast ${ratio.toFixed(1)}, needed: ${needed}`);
+    }
+  };
+  for (const back of ["background", "surface"]) {
+    for (const front of ["text", "muted", "accent"]) {
+      compare(front, back, colours[front], colours[back], MIN_CONTRAST);
+    }
+    for (const [id, { colour }] of Object.entries(factions)) {
+      compare(`factions.${id}`, back, colour, colours[back], MIN_CONTRAST_SHAPE);
     }
   }
   return problems;

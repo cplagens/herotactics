@@ -352,6 +352,12 @@
   animation: news 6s forwards;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .hud-card:not(.open) .battle-log li {
+    animation-timing-function: step-end;
+  }
+}
+
 /* Folded: who is there and how they are, without the names */
 .hud-card:not(.open) .army {
   display: flex;

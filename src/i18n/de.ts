@@ -15,7 +15,9 @@ export const de = {
   "meter.kept": "Speicher {size} MB, geschützt",
   "meter.memory": "Arbeitsspeicher {size} MB",
   "map.back": "← Storys",
-  "map.view": "Karte. Pfeiltasten verschieben sie, Plus und Minus zoomen, Q und E drehen sie.",
+  "keys.hint":
+    "Pfeiltasten: Feld wählen · Enter: ausführen · Esc: verwerfen · Q und E: drehen · Plus und Minus: zoomen",
+  "map.view": "Karte. Die Pfeiltasten wählen ein Feld.",
   "map.turnLeft": "Nach links drehen (Q)",
   "map.turnRight": "Nach rechts drehen (E)",
   "field.hint": "Tippe auf ein Feld, um zu sehen, was dort ist.",
@@ -41,7 +43,7 @@ export const de = {
   "opponentInfo.human": "Ihr spielt abwechselnd an diesem Gerät.",
   "battle.back": "← Karte",
   "battle.board":
-    "Kampffeld. Mit „Nächstes Ziel“ gehst du alle Möglichkeiten durch, die Vorschau steht daneben.",
+    "Kampffeld. Die Pfeiltasten wählen ein Feld, die Vorschau steht daneben. „Nächstes Ziel“ geht alle Möglichkeiten durch.",
   "battle.order": "Reihenfolge",
   "battle.round": "Runde {round}",
   "battle.active": "am Zug",
@@ -189,7 +191,8 @@ export const de = {
   "rivalInfo.hardest":
     "Sie machen keine absichtlichen Fehler und greifen am frühesten an. Ihr Einkommen: +20 %.",
   "world.level": "Wie stark ist der Gegner im Kampf?",
-  "world.map": "Weltkarte. „Nächstes Ziel“ geht die Orte durch, die du erreichen kannst.",
+  "world.map":
+    "Weltkarte. Die Pfeiltasten wählen ein Feld. „Nächstes Ziel“ geht die Orte durch, die du erreichen kannst.",
   "world.leave": "← Verlassen",
   "world.day": "Tag {day}",
   "world.go": "Losgehen",

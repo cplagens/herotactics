@@ -10,12 +10,12 @@ import { isStanding } from "./core/battle/state.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { knowsHow, movedByHand } from "./handHint.ts";
-import { readSetting, writeSetting } from "./platform/settings.ts";
+import { chosenSpeed, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
 import type { Session } from "./session/session.ts";
 import type { WorkerAi } from "./session/workerAi.ts";
 import type { StoryPack } from "./story/types.ts";
-import { battleScreen, type Speed } from "./ui/battle/battleScreen.ts";
+import { battleScreen } from "./ui/battle/battleScreen.ts";
 import {
   type Action,
   actionOf,
@@ -69,12 +69,6 @@ const NOTHING: Choice = {
 /** Always the same ones, so that the board sees at once that nothing has changed. */
 const UNMARKED = { targets: [], healed: [], chosen: null, reach: null, preview: null };
 
-function startSpeed(): Speed {
-  const stored = readSetting("speed");
-  if (stored === "0" || stored === "1" || stored === "2") return Number(stored) as Speed;
-  return matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
-}
-
 export type BattleFrame = {
   readonly title: string;
   /** Leaves the battle. */
@@ -103,7 +97,7 @@ export function openBattle(
   // What the player sees. The session can be ahead of it while events are played.
   let shown = session.view();
   let frame: Frame | null = null;
-  let speed = startSpeed();
+  let speed = chosenSpeed();
   const director = createDirector(shown, {
     speed,
     onEvents: (events) => screen.tell(battleNow(), events),
@@ -351,6 +345,11 @@ export function openBattle(
           const stray = passing && command?.type === "endTurn";
           if (hex && command && choice.hex && sameHex(hex, choice.hex) && !stray) sendByHand(command);
           else pick(hex, false);
+        },
+        onAim(hex) {
+          if (skipped()) return;
+          if (hex) pick(hex, false);
+          else choose(NOTHING);
         },
         onPoint(hex) {
           if (director.playing() || automatic.has(shown.viewer)) return;

@@ -54,6 +54,8 @@ export type WorldSceneOptions = Omit<HexSceneOptions, "fields" | "still"> &
     readonly picture: WorldPicture;
     readonly start: Hex;
     readonly onTap: (hex: Hex | null) => void;
+    /** By key: only asks about the hex. */
+    readonly onAim: (hex: Hex | null) => void;
   };
 
 type Graphics = Phaser.GameObjects.Graphics;
@@ -179,6 +181,15 @@ export class WorldScene extends HexScene {
 
   protected override tapped(field: Field | null): void {
     this.options.onTap(field?.hex ?? null);
+  }
+
+  protected override cursor(): Hex | null {
+    const { chosen, pieces, active } = this.picture;
+    return chosen ?? pieces.find(({ id }) => id === active)?.hex ?? null;
+  }
+
+  protected override aimed(field: Field | null): void {
+    this.options.onAim(field?.hex ?? null);
   }
 
   protected override paintMarks(marks: Graphics): void {

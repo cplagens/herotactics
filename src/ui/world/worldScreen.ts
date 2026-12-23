@@ -4,6 +4,7 @@ import type { FactionId } from "../../core/state.ts";
 import type { WorldState } from "../../core/world/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
+import { boardArea } from "../boardArea.ts";
 import { button, enable } from "../button.ts";
 import { el } from "../el.ts";
 import { hudCard } from "../hudCard.ts";
@@ -72,7 +73,7 @@ export function worldScreen(
   picture: UnitPicture,
   handlers: WorldHandlers,
 ): WorldScreen {
-  const mapArea = el("div", { class: "board-area", attrs: { role: "img", "aria-label": t("world.map") } });
+  const map = boardArea(t("world.map"));
   const day = el("strong", { class: "world-day" });
   const clock = el("span", {
     class: "world-clock",
@@ -91,7 +92,7 @@ export function worldScreen(
   const hero = button(t("world.openHero"), handlers.onHero);
   const nextHero = button(t("world.nextHero"), handlers.onNextHero);
   const endDay = button(t("world.endDay"), handlers.onEndDay);
-  const element = el("div", { class: "battle-screen" }, mapArea);
+  const element = el("div", { class: "battle-screen" }, ...map.parts);
   const extras = menu(
     element,
     button(t("rivals.title"), handlers.onRivals),
@@ -120,7 +121,7 @@ export function worldScreen(
   );
   return {
     element,
-    mapArea,
+    mapArea: map.area,
     show({ world, viewer, info: shown, calendar: marked, can }) {
       purse.replaceChildren(...purseItems(story, world, viewer));
       day.textContent = t("world.day", { day: world.day });

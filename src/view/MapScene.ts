@@ -24,6 +24,14 @@ export class MapScene extends HexScene {
     this.onPick(field);
   }
 
+  protected override cursor(): Hex | null {
+    return this.picked;
+  }
+
+  protected override aimed(field: Field | null): void {
+    this.tapped(field);
+  }
+
   protected override paintMarks(marks: Phaser.GameObjects.Graphics): void {
     if (this.picked) this.outline(marks, this.picked);
   }

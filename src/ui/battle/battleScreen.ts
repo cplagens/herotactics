@@ -8,6 +8,7 @@ import { heroDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { SessionView } from "../../session/session.ts";
 import type { StoryPack } from "../../story/types.ts";
+import { boardArea } from "../boardArea.ts";
 import { button, enable } from "../button.ts";
 import { el } from "../el.ts";
 import { hudCard } from "../hudCard.ts";
@@ -61,10 +62,7 @@ export function battleScreen(
   startSpeed: Speed,
   handlers: BattleHandlers,
 ): BattleScreen {
-  const boardArea = el("div", {
-    class: "board-area",
-    attrs: { role: "img", "aria-label": t("battle.board") },
-  });
+  const board = boardArea(t("battle.board"));
   const order = orderBar(story, letters, portraits, handlers.onInspect);
   const heading = el("h2");
   const card = hudCard(heading);
@@ -105,7 +103,7 @@ export function battleScreen(
     turnButtons(handlers.onTurn),
   );
   const buttons = el("div", { class: "battle-buttons" }, next, confirm, takeOver, undo, wait, end);
-  const element = el("div", { class: "battle-screen" }, boardArea);
+  const element = el("div", { class: "battle-screen" }, ...board.parts);
   const extras = menu(element, advise, automatic, staying, retreat.element, frame.back);
   element.append(
     el(
@@ -150,7 +148,7 @@ export function battleScreen(
 
   return {
     element,
-    boardArea,
+    boardArea: board.area,
     update(latest) {
       view = latest;
       const { battle } = latest.state;
