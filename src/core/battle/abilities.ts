@@ -1,11 +1,12 @@
 // Catalogue of abilities (ARCHITECTURE §7.2, GAME_DESIGN §6). Stories choose from it and set the values.
-// No chance involved and never answered by a counterattack.
+// Never answered by a counterattack. Only a blast depends on luck, all other effects are exact.
 import type { AbilityDef } from "../../story/types.ts";
 import type { GameEvent, RuleError } from "../commands.ts";
 import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
 import { moveCostOf, type Rules, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
 import { hurt, routed } from "./effects.ts";
+import { evenLuck, type Luck, withLuck } from "./luck.ts";
 import { CLIFF } from "./move.ts";
 import { type BattleState, changeSquad, heightAt, isStanding, type Squad } from "./state.ts";
 
@@ -22,11 +23,12 @@ export function applyAbility(
   squad: Squad,
   index: number,
   hex: Hex,
+  luck: Luck,
 ): Effect | RuleError {
   const ability = unitDef(rules, squad.unit).abilities?.[index];
   if (!ability) return "noAbility";
   if (squad.reload[index]) return "reloading";
-  const effect = applyEffect(rules, battle, squad, ability, hex);
+  const effect = applyEffect(rules, battle, squad, ability, hex, luck);
   if (typeof effect === "string" || !ability.reload) return effect;
   // One more than the pause: the start of the next turn already counts one down
   const pause = ability.reload + 1;
@@ -41,12 +43,13 @@ export function applyEffect(
   squad: Squad,
   ability: AbilityDef,
   hex: Hex,
+  luck: Luck,
 ): Effect | RuleError {
   if (!battle.board[hexKey(hex)]) return "noTarget";
   if (distance(squad.hex, hex) > (ability.range ?? unitDef(rules, squad.unit).range)) return "outOfRange";
 
   if (ability.use === "changeTerrain") return changeTerrain(rules, battle, squad, ability, hex);
-  if (ability.use === "blast") return blast(rules, battle, squad, ability, hex);
+  if (ability.use === "blast") return blast(rules, battle, squad, ability, hex, luck);
   const target = battle.squads.find((other) => isStanding(other) && sameHex(other.hex, hex));
   if (!target) return "noTarget";
   switch (ability.use) {
@@ -72,7 +75,7 @@ export function abilityTargets(
   const { abilities = [] } = unitDef(rules, squad.unit);
   return abilities.flatMap((def, ability) =>
     hexesInRange(rules, battle, squad, def)
-      .filter((hex) => typeof applyAbility(rules, battle, squad, ability, hex) !== "string")
+      .filter((hex) => typeof applyAbility(rules, battle, squad, ability, hex, evenLuck) !== "string")
       .map((target) => ({ ability, target })),
   );
 }
@@ -208,6 +211,7 @@ function blast(
   squad: Squad,
   { radius, attack }: Use<"blast">,
   center: Hex,
+  luck: Luck,
 ): Effect | RuleError {
   // Keeps the user alive too, so a blast can never rout the last squads of both sides at once
   if (distance(squad.hex, center) <= radius) return "tooClose";
@@ -222,7 +226,8 @@ function blast(
   const events: GameEvent[] = [{ type: "areaStruck", squad: squad.id, target, hexes }];
   let battle = before;
   for (const other of targets) {
-    const hit = hurt(battle, other.id, blastDamageOf(rules, before, squad, other, attack));
+    const damage = withLuck(before, blastDamageOf(rules, before, squad, other, attack), luck, false);
+    const hit = hurt(battle, other.id, damage);
     battle = hit.battle;
     events.push(
       { type: "squadHit", squad: squad.id, target: other.id, ...hit.loss, counter: false },

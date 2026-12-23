@@ -13,7 +13,7 @@ Magic and Disciples.
 Four pillars. A feature that serves none of them stays out.
 
 1. **The world acts.** Rivals explore, expand, bargain and attack. You see it coming if you look.
-2. **Every fight is a puzzle you can read.** No hit chances, exact previews. You lose to a better plan, never to a dice roll.
+2. **Every fight is a puzzle you can read.** Every attack hits, and the preview names the least and the most it can do. You lose to a better plan, not to a dice roll.
 3. **The world has a pulse.** Each story can change the map on a known calendar; in the first one it is the tide.
 4. **Setbacks, not dead ends.** Losing a battle costs something, but rarely the game.
 
@@ -41,7 +41,7 @@ Each story has its own design document in `docs/stories/<id>.md`.
 | Cities | Slots, one building at a time | Buildings, branches, number of slots |
 | Heroes | Up to 6 squads, choice of 2 skills | Classes, skills, spells, name of the spell power |
 | Units | Values, tiers with forks, catalogue of abilities | Units, values, evolution, combinations of abilities |
-| Battle | Board, order, no randomness, formula | Terrain, obstacles, battle goals |
+| Battle | Board, order, formula, luck | Terrain, obstacles, battle goals |
 | Victory | Catalogue of victory conditions (§4.7) | Which apply, what they are called |
 | Look and sound | Layout and controls | Colours, font, map style, figures, effects, music, title screen |
 | Texts | Menus, settings | All names, descriptions, dialogues, events |
@@ -146,7 +146,10 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   With equal initiative the sides alternate, the attacker first.
 - **A turn:** move and one action (attack, ability, spell, defend). Each squad has 1 normal attack and 1–2 abilities, no more.
   The move comes first: the action ends the turn. Own squads let each other through, enemies block.
-- **No randomness in combat.** The preview shows exactly what happens, including the counterattack.
+- **A little luck** (on trial, §10): a hit does up to 15 % more or less than the formula, every amount equally likely. The
+  spread is rounded: none up to 3 damage, 1 up to 9, 2 up to 16. It applies to attacks, counterattacks and blasts. Everything
+  else is exact. The preview shows both ends, and says "possibly" where luck decides whether something happens at all.
+  Nobody can know the luck beforehand, the AI and "Suggest" plan with the average.
   Only an attack from a neighbouring hex is answered, so distance is what makes ranged squads worth their price.
   Tension comes from order, position and the opponent's plan.
 - **Position counts,** for counterattacks too:
@@ -182,6 +185,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Goals other than wiping out:** hold a point, break through, save someone, hold out until a given round. From round 8 the
   board gets smaller or more dangerous (how is up to the story), so no battle drags on.
 - **Target:** 5–8 rounds, 3–8 minutes.
+- **Automatic:** during a battle anyone can hand their side to the AI and take it back at any time. It plays at the battle
+  level of the game, as well as the opponent does: convenient, but not better than thinking for yourself.
 - **Quick battle:** the same AI plays both sides. You see the forecast beforehand, and may play it yourself if you dislike
   the result.
 - **Retreat** is possible from round 2 and costs the slowest squad's health, not the army.
@@ -193,11 +198,11 @@ A squad below half health deals 25 % less. Rounded down once at the end, at leas
 
 | Source of frustration | Our answer |
 |---|---|
-| "Unlucky!" | No dice in combat; exact preview |
+| "Unlucky!" | Every attack hits; luck is small and the preview shows both ends |
 | Attack out of nowhere | Scout reports with direction and rough strength; every rival army must cross visible regions |
 | One mistake ruins 3 hours | Autosave each turn, **go back up to 10 turns**; routed instead of dead; heroes return |
 | What can that squad do to me? | Health, damage, armour and range stand on the token; bigger figures take more, bigger weapons deal more; a tap shows where it can go and strike in its next turn, enemies too |
-| No idea what a good move is | "Suggest" shows the turn the strongest AI would play, with the exact preview |
+| No idea what a good move is | "Suggest" shows the turn the strongest AI would play, with the same preview |
 | Slip of the finger | Undo moves until something new has been revealed; confirmation for attacks |
 | The AI cheats | It sees and pays the same as you. If a difficulty level gives bonuses, the menu lists them |
 | Long won, still 2 hours to go | Rivals offer surrender once you clearly dominate; the story can set an end, as the tide does in The Great Ebb |
@@ -214,7 +219,7 @@ fighting takes Storm for the world and Calm water for battles. Both use the same
 | Storm (*Sturm*) | looks further ahead, exploits terrain cycles | equal | looks further ahead, uses terrain and combinations | Experienced players |
 | Hurricane (*Orkan*) | like Storm, coordinates allies | AI +20 % | like Storm, searches deepest, no mistakes | Who has beaten Storm |
 
-- **Battles never get bonuses on health or damage.** Units have the same values at every level, so the preview stays exact and what you
+- **Battles never get bonuses on health or damage.** Units have the same values at every level, so the preview stays true and what you
   have learned stays true.
 - **The battle level applies only when a person fights against the AI.** Quick battles and battles between AI factions always run on Breeze for
   both sides. Otherwise the battle level would shift the balance on the world map.
@@ -244,8 +249,11 @@ help of going back.
 
 Decide by playing, not by debating. Phase in brackets.
 
-1. Is combat without any randomness still exciting after 20 battles? (2) Fallback: small, visible events on the board.
-2. Is 11 × 8 usable on a phone in landscape? (2) Fallback: 9 × 7.
+1. Is combat still exciting after 20 battles? (2) On trial since 2026-12-23: 15 % luck on damage (§6). Too much or too little:
+   change `LUCK` in `core/battle/luck.ts`. Fallback: small, visible events on the board.
+2. Is 11 × 8 usable on a phone in landscape? **Yes** (maintainer, 2026-12-23).
 3. Does the terrain cycle (Ebb: the flood) feel like an opportunity or a nuisance? (3) Knobs: interval, warning time, wrecks afterwards.
-4. Is a rival's turn interesting to watch, or do people always skip it? (4)
-5. With several people, is waiting for the others bearable? (5) Knobs: optional time limit, smaller maps.
+4. Is a rival's turn interesting to watch? The maintainer finds it interesting and important (2026-12-23), so showing it well is
+   part of Phase 4, and skipping stays possible. To check then: do people always skip it?
+5. With several people, is waiting for the others bearable? (5) Decided: a time limit that can be
+   set, or none, and battles can be fought automatically (§6). Further knob: smaller maps.

@@ -88,6 +88,7 @@ export const de = {
   "event.squadMoved": "{squad}: Bewegung um {steps} Hex",
   "event.squadHit": "{squad} → {target}: {damage} Schaden, noch {health}",
   "event.squadCountered": "Gegenschlag {squad} → {target}: {damage} Schaden, noch {health}",
+  "event.possible": "Vielleicht: {text}",
   "event.absorbed": "(Schild: {absorbed})",
   "event.spellCast": "{squad}: {spell}, noch {power} Kraft",
   "event.squadShoved": "{target}: um {steps} Hex verschoben",

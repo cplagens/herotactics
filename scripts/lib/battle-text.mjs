@@ -1,10 +1,11 @@
 // Battles as text: board, order, events, and commands in a short form. For `npm run battle` and its tests.
 import { playBattle } from "../../src/ai/battle/skill.ts";
-import { apply } from "../../src/core/apply.ts";
+import { activeFaction, apply } from "../../src/core/apply.ts";
 import { turnQueue } from "../../src/core/battle/order.ts";
 import { findSquad, isStanding } from "../../src/core/battle/state.ts";
 import { fromOffset } from "../../src/core/hex.ts";
 import { heroDef, unitDef } from "../../src/core/rules.ts";
+import { viewFor } from "../../src/core/visibility.ts";
 
 const CELL = 8;
 
@@ -40,7 +41,7 @@ export function aiSteps(rules, start, turns) {
   let state = start;
   const steps = [];
   for (let ended = 0; ended < turns && !state.battle.winner; ) {
-    const command = playBattle(rules, state);
+    const command = playBattle(rules, viewFor(state, activeFaction(state)));
     steps.push(writeStep(rules, state.battle, command));
     state = apply(rules, state, command).state;
     if (command.type !== "moveSquad") ended++;

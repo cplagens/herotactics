@@ -14,7 +14,7 @@ export type GameState = {
   readonly controllers: Readonly<Record<FactionId, Controller>>;
   /** `battle` counts only where a person fights against the AI. */
   readonly difficulty: { readonly battle: Difficulty };
-  /** Changes with every command. Decides the mistakes of the AI, never the outcome of a command. */
+  /** Changes with every command. Decides the luck of its hits. Whoever plays gets other numbers (`viewFor`). */
   readonly random: RngState;
   /** Null while no battle is running. */
   readonly battle: BattleState | null;

@@ -1,5 +1,6 @@
 // A game whose rules run in this browser: one person, or several in turn on the same device (ARCHITECTURE §5.1).
 import { activeFaction, apply, legalCommands, revealsNothing } from "../core/apply.ts";
+import { foresee } from "../core/battle/foresee.ts";
 import type { Command, GameEvent } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
 import type { FactionId, GameState } from "../core/state.ts";
@@ -78,7 +79,7 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
     view,
     preview(command) {
       if (othersTurn()) return { ok: false, reason: "notYourTurn" };
-      return apply(rules, viewFor(state, viewer), command);
+      return foresee(rules, viewFor(state, viewer), command);
     },
     async send(command) {
       // Never inside the call: a listener that sends would otherwise mix up the order for the others

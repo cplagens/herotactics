@@ -69,11 +69,13 @@ goes on instead of the next one starting.
 - [x] Hint button: shows what the strongest AI would do with this turn, as a preview
 - [x] Values on the tokens (health, armour, range); tapping a squad shows where it can go and strike in its next turn
 - [x] Undo a move, until the squad does something else
+- [x] 15 % luck on damage, on trial; the preview names both ends (D23, GD §10)
+- [ ] Automatic: hand the own side to the AI during a battle and take it back (GD §6)
 - [ ] Wait, defend, retreat; battle report
 - [ ] 6 puzzle-like practice battles that double as a tutorial. Done: flanking, distance, holding a gap. Open: height and cover · push and pull off a cliff · order and area damage
 - [ ] Balance: win rates 45–55 % between the factions. Reached on average; open: 5–8 rounds (now 10–11), and the gap between dry and flooded ground
 
-**Exit:** does the maintainer still want to play another one after 10 battles? Answer GD §10, questions 1 and 2.
+**Exit:** does the maintainer still want to play another one after 10 battles? Answer GD §10, question 1.
 
 ## Phase 3 – The world map → v0.3
 
@@ -103,6 +105,7 @@ goes on instead of the next one starting.
 - [ ] Show rivals' turns, scout reports, rumours
 - [ ] War, truce and peace with visible reasons
 - [ ] Quick battle with forecast
+- [ ] Time limit per turn for people, can be set or switched off; when it is up, the AI finishes the turn (GD §10, question 5)
 - [ ] Hot seat: choose person or AI per faction, handover screen, battle between two people (§5.1, GD §4.8)
 - [ ] Victory by domination, defeat, offer of surrender, end screen
 - [ ] AI vs. AI over whole games: every game ends, none crashes

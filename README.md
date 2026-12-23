@@ -1,7 +1,7 @@
 # Herotactics
 
 A free, turn-based strategy game for the browser, playable offline. Explore a world where rival factions move, build
-and attack by the same rules as you, develop your cities, and win tactical hex battles without dice rolls.
+and attack by the same rules as you, develop your cities, and win tactical hex battles where the better plan decides.
 
 **One game, many stories:** each story brings its own world, factions, units and look. The first is *The Great Ebb*: the sea has
 vanished, five peoples race for the bare seabed, and the water is coming back.

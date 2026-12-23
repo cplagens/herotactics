@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { apply, legalCommands } from "../../src/core/apply.ts";
+import { foresee } from "../../src/core/battle/foresee.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
 import type { Command } from "../../src/core/commands.ts";
 import { fromOffset } from "../../src/core/hex.ts";
 import type { GameState } from "../../src/core/state.ts";
 import { BASIC, commandAt, commandsOf, targetHex, wishAt } from "../../src/ui/battle/choice.ts";
-import { eventText } from "../../src/ui/battle/eventText.ts";
+import { eventText, foreseenText } from "../../src/ui/battle/eventText.ts";
 import { unitLetters } from "../../src/ui/battle/names.ts";
-import { ownEvents, previewMarks } from "../../src/ui/battle/preview.ts";
+import { previewMarks } from "../../src/ui/battle/preview.ts";
 import { battleFrom, battleHash, isPractice, practiceHash, storyFrom } from "../../src/ui/route.ts";
 import { at, battleOf, rules } from "../fixtures/battle.ts";
 import mini from "../fixtures/stories/mini/story.ts";
@@ -18,7 +19,7 @@ function look(state: GameState, actor: string) {
   return { battle: state.battle, legal: legalCommands(rules, state, actor) };
 }
 function run(state: GameState, command: Command) {
-  const result = apply(rules, state, command);
+  const result = foresee(rules, state, command);
   assert.ok(result.ok);
   return result.events;
 }
@@ -91,18 +92,38 @@ test("the preview shows both blows, but not the poison of whoever acts next", ()
     d1: { poison: { damage: 3, turns: 2 } },
   });
   assert.ok(state.battle);
-  const all = run(state, { type: "attack", squad: "a1", target: "d1" });
-  assert.ok(all.some(({ type }) => type === "poisonHurt"));
-  const events = ownEvents(all);
+  const attack: Command = { type: "attack", squad: "a1", target: "d1" };
+  const done = apply(rules, state, attack);
+  assert.ok(done.ok && done.events.some(({ type }) => type === "poisonHurt"));
+  const events = run(state, attack);
   assert.deepEqual(
-    events.map(({ type }) => type),
+    events.map(({ event }) => event.type),
     ["squadHit", "squadHit"],
   );
-  const hits = events.flatMap((event) => (event.type === "squadHit" ? event.health : []));
   assert.deepEqual(previewMarks(state.battle, events).health, [
-    { squad: "a1", before: 20, after: hits[1] },
-    { squad: "d1", before: 20, after: hits[0] },
+    { squad: "a1", before: 20, after: [14, 14] },
+    { squad: "d1", before: 20, after: [14, 14] },
   ]);
+});
+
+test("with luck the preview names both ends, and what is only possible", () => {
+  const start = battleOf([at("welder", 1, 2)], [at("welder", 2, 2)], { d1: { health: 6 } });
+  assert.ok(start.battle);
+  const battle = { ...start.battle, luck: 15 };
+  const events = run({ ...start, battle }, { type: "attack", squad: "a1", target: "d1" });
+  assert.deepEqual(previewMarks(battle, events).health, [
+    { squad: "a1", before: 20, after: [14, 20] },
+    { squad: "d1", before: 6, after: [0, 1] },
+  ]);
+  assert.deepEqual(
+    events.map((event) => foreseenText(mini, battle, event)),
+    [
+      "Welders → Welders: 5–7 damage, 0–1 left",
+      "Possibly: Welders: routed",
+      "Possibly: Counterattack Welders → Welders: 4–6 damage, 14–16 left",
+      "Possibly: Victory: Amber crew",
+    ],
+  );
 });
 
 test("the preview of a shove shows the way of the target", () => {

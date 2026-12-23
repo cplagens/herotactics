@@ -138,8 +138,10 @@ What this gives us:
 | Balancing without playing | AI vs. AI in Node, hundreds of battles in one run |
 | Cheap for agents | Board as ASCII text instead of a screenshot |
 
-**Randomness:** one seeded generator per area (map, world, AI), its state is part of the game state. Combat uses none
-(GAME_DESIGN §6). **Integers only** in the rules, so every device computes the same.
+**Randomness:** one seeded generator per area (map, world, AI), its state is part of the game state. In combat it
+decides only how much a hit differs from the formula (GAME_DESIGN §6); the size of that is `luck` in the battle state.
+`viewFor` hands out other random numbers than the game uses, so neither preview nor AI can know the luck; the preview
+(`foresee`) names both ends instead. **Integers only** in the rules, so every device computes the same.
 
 **Flow of a round:** `phase` is `world` or `battle`. If a rival attacks you, `apply` sets `battle`, and its turn waits
 until the battle is over. This interruption is the trickiest part of the flow and gets its own tests.
@@ -193,7 +195,7 @@ Ordinary program code that searches and rates moves. **No language model, no API
 Runs in a web worker so the interface never freezes. Limits are counted in **evaluated states, not milliseconds**;
 otherwise a fast computer would play differently from a slow one, and replays would break.
 
-**Battle:** because nothing is random, the AI can look ahead. For each squad it rates every combination of move and action, takes
+**Battle:** luck is small, so the AI looks ahead with average hits. For each squad it rates every combination of move and action, takes
 the best few and checks the strongest reply to each. The rating covers health, threat and position; objectives follow with
 the battles that have one. The way to the enemy weighs more each round, so two careful sides do not wait for each other forever.
 
@@ -355,7 +357,10 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
 
 ## 12. Budgets
 
-| What | Limit |
+Starting values, not limits (D24): if a better game needs more, raise the value here and in the check, and say so in the
+commit. They exist so that growth is noticed and has a reason.
+
+| What | Starting value |
 |---|---|
 | Code incl. Phaser (gzip) | 700 KB |
 | Start until title screen, 4G | 3 s |
@@ -401,7 +406,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D4 | Rules separated from display, checked by lint | Testable, engine replaceable (§4) |
 | D5 | Content as typed TypeScript data | Compiler replaces schema and loader (§7) |
 | D6 | All actions as commands through `apply` | Replays, preview, fair AI (§5) |
-| D7 | No randomness in combat | Readable, less frustrating, AI can plan ahead (GAME_DESIGN §6) |
+| D7 | No randomness in combat. Replaced by D23 | Readable, less frustrating, AI can plan ahead (GAME_DESIGN §6) |
 | D8 | Deploy only on tags `v*` | Live game changes only deliberately (§9) |
 | D9 | Agent log is `docs/STATUS.md` + git, no session folders | Less to read and write per session |
 | D10 | Public repository | Open source, and free GitHub Pages needs it (§9) |
@@ -417,6 +422,8 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D20 | The repository is named `herotactics.github.io` | Only then is the game at the root of the address, without a subfolder (§9) |
 | D21 | Map and board are seen at an angle and can be turned, with height as raised columns; hexes, rules and the text board stay as they are. Squads and marks are never hidden by high ground | Height can be seen at a glance; what matters for a decision stays visible |
 | D22 | Figures are solids on joints, computed and drawn on a canvas in the browser; no sprite sheets, no 3D library | Correct from every side, also while the map turns; a few KB per unit; without a graphic artist (§7.3) |
+| D23 | 15 % luck on damage in combat, on trial; the preview names both ends | Battles should stay exciting after many games; small enough that a plan still decides (GAME_DESIGN §6, §10) |
+| D24 | The budgets in §12 are starting values, not limits | A good game that needs more is better than a poor one that needs little |
 
 ## 16. Open questions for the maintainer
 

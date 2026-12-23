@@ -3,6 +3,7 @@ import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
 import { heroDef, moveCostOf, type Rules, unitDef } from "../rules.ts";
 import type { FactionId } from "../state.ts";
+import { LUCK } from "./luck.ts";
 import { turnOrder } from "./order.ts";
 
 export type Side = "attacker" | "defender";
@@ -41,6 +42,8 @@ export type BattleState = {
   /** Whether the active squad has already moved this turn. */
   readonly moved: boolean;
   readonly winner: Side | null;
+  /** Percent by which a hit can differ from the formula. 0 = no chance at all. */
+  readonly luck: number;
 };
 
 export type Placement = { readonly id: SquadId; readonly unit: string; readonly hex: Hex };
@@ -91,6 +94,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     active: first.id,
     moved: false,
     winner: null,
+    luck: LUCK,
   };
 }
 

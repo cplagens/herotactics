@@ -1,4 +1,5 @@
 // The only way for `view` and `ui` to reach a game, wherever its rules run (ARCHITECTURE §5.1).
+import type { Foreseen } from "../core/battle/foresee.ts";
 import type { Command, GameEvent, RuleError } from "../core/commands.ts";
 import type { FactionId } from "../core/state.ts";
 import type { PlayerView } from "../core/visibility.ts";
@@ -32,13 +33,13 @@ export type SessionUpdate = {
 export type SendResult = { readonly ok: true } | { readonly ok: false; readonly reason: Refusal };
 
 export type Preview =
-  | { readonly ok: true; readonly state: PlayerView; readonly events: readonly GameEvent[] }
+  | { readonly ok: true; readonly state: PlayerView; readonly events: readonly Foreseen[] }
   | { readonly ok: false; readonly reason: Refusal };
 
 export type Session = {
   /** The latest state, possibly ahead of what is still being animated. */
   view(): SessionView;
-  /** What the command would do, as far as the viewer can know. Changes nothing. */
+  /** What the command would do, as far as the viewer can know: luck gives spans. Changes nothing. */
   preview(command: Command): Preview;
   /** Answers whether the command was accepted. What it did comes as an update, before the answer. */
   send(command: Command): Promise<SendResult>;

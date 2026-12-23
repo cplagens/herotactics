@@ -25,7 +25,12 @@ export type BattlePicture = {
   readonly reach: (Reach & { readonly faction: FactionId }) | null;
   readonly preview: {
     readonly paths: readonly { readonly squad: SquadId; readonly hexes: readonly Hex[] }[];
-    readonly health: readonly { readonly squad: SquadId; readonly before: number; readonly after: number }[];
+    /** `after`: least and most health it can have left. */
+    readonly health: readonly {
+      readonly squad: SquadId;
+      readonly before: number;
+      readonly after: readonly [number, number];
+    }[];
     readonly area: readonly Hex[];
   } | null;
   /** While something is played. `battle` is then the one of this moment. */
@@ -292,15 +297,26 @@ export class BattleScene extends HexScene {
       const squad = squadOf(id);
       if (!squad) continue;
       const { left, top } = barAt(this.centreOf(squad.hex));
-      const [from, to] = [this.painter.barWidth(squad, before), this.painter.barWidth(squad, after)];
+      const [least, most] = after;
+      const widthOf = (health: number) => this.painter.barWidth(squad, health);
+      const [low, high, now] = [widthOf(least), widthOf(most), widthOf(before)];
+      // Full colour for what is certain, half for what luck decides
       loss.fillStyle(toNumber(accent), 1);
-      loss.fillRect(left + Math.min(from, to), top, Math.abs(to - from), BAR.height);
+      loss.fillRect(left + Math.min(now, high), top, Math.abs(high - now), BAR.height);
+      loss.fillStyle(toNumber(accent), 0.5);
+      loss.fillRect(left + low, top, high - low, BAR.height);
       const { x, y } = lifted(this.centreOf(squad.hex));
-      const change = after < before ? `−${before - after}` : `+${after - before}`;
-      const label = this.painter.label({ x, y: y - LABEL }, after === 0 ? `${change} ✕` : change, 19, text);
+      const label = this.painter.label({ x, y: y - LABEL }, changeText(before, after), 19, text);
       layer.add(label.setStroke(surface, 5));
     }
   }
+}
+
+/** "−7–9 ✕?": loses 7 to 9 health and may be routed. */
+function changeText(before: number, [least, most]: readonly [number, number]): string {
+  if (least > before) return `+${least - before}`;
+  const loss = least === most ? `${before - least}` : `${before - most}–${before - least}`;
+  return `−${loss}${least > 0 ? "" : most > 0 ? " ✕?" : " ✕"}`;
 }
 
 function fieldsOf(battle: BattleState): FieldMap {

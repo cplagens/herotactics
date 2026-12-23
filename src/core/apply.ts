@@ -1,15 +1,16 @@
 // The only way to change a game (ARCHITECTURE §5). The input stays as it is, so earlier states can be kept.
 import { applyBattle, legalBattleCommands } from "./battle/apply.ts";
+import { drawnFrom } from "./battle/luck.ts";
 import { findSquad } from "./battle/state.ts";
 import type { Command, GameEvent, Result } from "./commands.ts";
-import { nextRandom } from "./rng.ts";
+import { createRng, nextRandom } from "./rng.ts";
 import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
 
 /** Checks the rules, not who sent the command: that is up to the session, which knows the players. */
 export function apply(rules: Rules, state: GameState, command: Command): Result {
   if (!state.battle) return { ok: false, reason: "noBattle" };
-  const result = applyBattle(rules, state.battle, command);
+  const result = applyBattle(rules, state.battle, command, drawnFrom(createRng(state.random)));
   if (!result.ok) return result;
   const random = nextRandom(state.random);
   return { ok: true, state: { ...state, random, battle: result.battle }, events: result.events };

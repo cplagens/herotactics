@@ -1,11 +1,11 @@
 // A battle on the screen: connects session, battlefield and panel, and keeps what the player has chosen but not
 // done yet. Belongs to the entry point, because view and ui do not know each other (ARCHITECTURE §4).
 import { portraits, unitLooks } from "./battleLooks.ts";
-import { apply } from "./core/apply.ts";
+import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { battleGame } from "./core/battle/fromStory.ts";
 import { reachOf } from "./core/battle/reach.ts";
 import { isStanding } from "./core/battle/state.ts";
-import type { Command, GameEvent } from "./core/commands.ts";
+import type { Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
@@ -23,7 +23,7 @@ import {
   wishAt,
 } from "./ui/battle/choice.ts";
 import { unitLetters } from "./ui/battle/names.ts";
-import { ownEvents, previewMarks } from "./ui/battle/preview.ts";
+import { previewMarks } from "./ui/battle/preview.ts";
 import type { Opponent } from "./ui/battle/setupScreen.ts";
 import type { Frame } from "./view/beats.ts";
 import { createDirector } from "./view/director.ts";
@@ -44,7 +44,7 @@ type Choice = {
   /** The mouse only passes over it: goes away with the mouse. */
   readonly passing: boolean;
   /** Set if the AI has suggested the command: what it would do right after. */
-  readonly followUp: readonly GameEvent[] | null;
+  readonly followUp: readonly Foreseen[] | null;
   /** Without a command: the AI is still thinking, or finds nothing better than to end the turn. */
   readonly advice: "advising" | "adviseEnd" | null;
 };
@@ -148,7 +148,7 @@ export function openBattle(
     }
     const result = session.preview(command);
     if (!result.ok) return { info: { kind: "hex", hex, refusal: result.reason }, picture };
-    const events = ownEvents(result.events);
+    const { events } = result;
     return {
       info: { kind: "preview", events, followUp, target: asked ? squad : null },
       picture: { ...picture, preview: previewMarks(battle, events) },
@@ -179,8 +179,8 @@ export function openBattle(
     const hex = command && targetHex(battleNow(), command);
     if (!command || !hex) return choose({ ...NOTHING, advice: "adviseEnd" });
     const first = session.preview(command);
-    const after = first.ok && second ? apply(story, first.state, second) : null;
-    const followUp = after?.ok ? ownEvents(after.events) : [];
+    const after = first.ok && second ? foresee(story, first.state, second) : null;
+    const followUp = after?.ok ? after.events : [];
     choose({ ...NOTHING, action: actionOf(command), hex, command, followUp });
   };
 

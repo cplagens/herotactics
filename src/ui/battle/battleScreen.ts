@@ -1,5 +1,7 @@
 // Frame around the battlefield: order bar above, actions, preview and log beside it. Everything can be done with
 // these buttons alone, so keyboard and screen reader do not need the board.
+
+import type { Foreseen } from "../../core/battle/foresee.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import type { GameEvent } from "../../core/commands.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
@@ -12,7 +14,7 @@ import { describeField } from "../fieldPanel.ts";
 import { backLink } from "../practiceScreen.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, BASIC, commandsOf, sameAction } from "./choice.ts";
-import { eventText } from "./eventText.ts";
+import { eventText, foreseenText } from "./eventText.ts";
 import { unitName } from "./names.ts";
 import { orderBar, type Portraits } from "./orderBar.ts";
 import { abilityText, skillTexts, squadFacts } from "./squadText.ts";
@@ -43,9 +45,9 @@ export type Info =
   | { readonly kind: "waiting" }
   | {
       readonly kind: "preview";
-      readonly events: readonly GameEvent[];
+      readonly events: readonly Foreseen[];
       /** Set if the AI has suggested it: what it would do right after. */
-      readonly followUp: readonly GameEvent[] | null;
+      readonly followUp: readonly Foreseen[] | null;
       /** The squad it is aimed at. */
       readonly target: Squad | null;
     }
@@ -164,8 +166,8 @@ export function battleScreen(
       return [el("p", {}, el("strong", {}, t("event.battleEnded", { side })))];
     }
     if (shown.kind === "preview") {
-      const told = (events: readonly GameEvent[]) =>
-        lines(events.map((event) => eventText(story, battle, event)));
+      const told = (events: readonly Foreseen[]) =>
+        lines(events.map((event) => foreseenText(story, battle, event)));
       const { events, followUp, target } = shown;
       return [
         ...(followUp ? [el("p", {}, el("strong", {}, t("battle.advised")))] : []),

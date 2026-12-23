@@ -4,6 +4,7 @@ import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
 import { SKILLS } from "../../src/ai/battle/skill.ts";
 import { applyBattle, legalBattleCommands } from "../../src/core/battle/apply.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
+import { drawnFrom, LUCK } from "../../src/core/battle/luck.ts";
 import { findSquad, isStanding, startBattle } from "../../src/core/battle/state.ts";
 import { distance } from "../../src/core/hex.ts";
 import { readMap } from "../../src/core/map.ts";
@@ -95,8 +96,10 @@ const columnOf = ({ q, r }) => q + Math.floor(r / 2);
 export const skillOf = (level) => SKILLS[level] ?? { budget: Number(level), mistakes: 0 };
 
 // Plays to the end and returns what counts for the statistics
-export function playSim(rules, { budget, versus, ...options }) {
-  let battle = simBattle(rules, { ...options, versus });
+export function playSim(rules, { budget, versus, luck = LUCK, ...options }) {
+  let battle = { ...simBattle(rules, { ...options, versus }), luck };
+  // Numbers of its own, so that the AI makes the same mistakes with and without luck
+  const dice = drawnFrom(createRng(seedRng(options.seed + options.index, "luck")));
   // The faction whose AI thinks with the budget `versus`, if there is one
   const other = versus ? rules.factions[Math.floor(options.index / 2) % 2].id : null;
   let random = seedRng(options.seed + options.index, "play");
@@ -105,7 +108,8 @@ export function playSim(rules, { budget, versus, ...options }) {
   const damage = {};
   const poisoners = {};
   while (!battle.winner && battle.round <= MAX_ROUNDS) {
-    const result = applyBattle(rules, battle, chooseBattleCommand(rules, battle, skillNow(battle), random));
+    const command = chooseBattleCommand(rules, battle, skillNow(battle), random);
+    const result = applyBattle(rules, battle, command, dice);
     random = nextRandom(random);
     if (!result.ok) throw new Error(`the AI broke a rule: ${result.reason}`);
     for (const event of result.events) {
@@ -153,8 +157,10 @@ export function rashCommand(rules, battle) {
 
 // How the attacker, the side of the player, does in a practice battle against the AI at `level`. `player`: "rash",
 // or a level for someone who plays well.
-export function playPractice(rules, def, { player, level, seed }) {
-  let { battle } = battleGame(rules, def, { controllers: {}, difficulty: level, seed });
+export function playPractice(rules, def, { player, level, seed, luck = LUCK }) {
+  const game = battleGame(rules, def, { controllers: {}, difficulty: level, seed });
+  let battle = { ...game.battle, luck };
+  const dice = drawnFrom(createRng(seedRng(seed, "luck")));
   let random = seedRng(seed, "practice");
   while (!battle.winner && battle.round <= MAX_ROUNDS) {
     const own = findSquad(battle, battle.active).side === "attacker";
@@ -163,7 +169,7 @@ export function playPractice(rules, def, { player, level, seed }) {
         ? rashCommand(rules, battle)
         : chooseBattleCommand(rules, battle, skillOf(own ? player : level), random);
     random = nextRandom(random);
-    const result = applyBattle(rules, battle, command);
+    const result = applyBattle(rules, battle, command, dice);
     if (!result.ok) throw new Error(`a rule was broken: ${result.reason}`);
     battle = result.battle;
   }
@@ -171,13 +177,13 @@ export function playPractice(rules, def, { player, level, seed }) {
 }
 
 // Every practice battle at two levels, played rashly and well, `battles` times each: independent jobs for the threads
-export function practiceJobs(rules, { battles, seed }) {
+export function practiceJobs(rules, { battles, seed, luck }) {
   return rules.battles
     .filter(({ practice }) => practice)
     .flatMap(({ id }) =>
       ["easy", "normal"].flatMap((level) =>
         ["rash", "hard"].flatMap((player) =>
-          Array.from({ length: battles }, (_, index) => ({ id, level, player, seed: seed + index })),
+          Array.from({ length: battles }, (_, index) => ({ id, level, player, luck, seed: seed + index })),
         ),
       ),
     );

@@ -57,7 +57,8 @@ export function battleOf(
     controllers: { [ground.attacker]: "human", [ground.defender]: "ai" },
     difficulty: { battle: "hardest" },
     random: seedRng(1, "game"),
-    battle: { ...battle, squads },
+    // Without luck, so that tests can name exact values
+    battle: { ...battle, squads, luck: 0 },
   });
 }
 

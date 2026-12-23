@@ -1,8 +1,9 @@
-// Attack, damage and counterattack (GAME_DESIGN §6). No chance involved: the preview is the result.
+// Attack, damage and counterattack (GAME_DESIGN §6). `damageOf` is the formula, luck comes on top (luck.ts).
 import type { GameEvent } from "../commands.ts";
 import { distance, hexKey } from "../hex.ts";
 import { type Rules, terrainDef, unitDef } from "../rules.ts";
 import { hurt, routed } from "./effects.ts";
+import { type Luck, withLuck } from "./luck.ts";
 import { type BattleState, changeSquad, findSquad, heightAt, isStanding, type Squad } from "./state.ts";
 
 /** Percent. */
@@ -78,20 +79,22 @@ export function strike(
   battle: BattleState,
   squad: Squad,
   target: Squad,
+  luck: Luck,
 ): { battle: BattleState; events: GameEvent[] } {
-  const first = hit(rules, battle, squad, target, false);
+  const first = hit(rules, battle, squad, target, luck, false);
   const struck = findSquad(first.battle, target.id) ?? target;
   if (!isStanding(struck) || target.countered || distance(squad.hex, target.hex) > 1) return first;
 
-  const answer = hit(rules, first.battle, struck, squad, true);
+  const answer = hit(rules, first.battle, struck, squad, luck, true);
   return {
     battle: changeSquad(answer.battle, target.id, { countered: true }),
     events: [...first.events, ...answer.events],
   };
 }
 
-function hit(rules: Rules, battle: BattleState, squad: Squad, target: Squad, counter: boolean) {
-  const { battle: after, loss } = hurt(battle, target.id, damageOf(rules, battle, squad, target));
+function hit(rules: Rules, battle: BattleState, squad: Squad, target: Squad, luck: Luck, counter: boolean) {
+  const damage = withLuck(battle, damageOf(rules, battle, squad, target), luck, counter);
+  const { battle: after, loss } = hurt(battle, target.id, damage);
   const events: GameEvent[] = [
     { type: "squadHit", squad: squad.id, target: target.id, ...loss, counter },
     ...routed(loss.health, target.id),

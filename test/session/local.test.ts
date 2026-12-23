@@ -89,8 +89,14 @@ test("the preview is what then happens, and changes nothing", async () => {
   assert.ok(preview.ok);
   assert.deepEqual(session.view(), before);
   await session.send(attack);
-  assert.deepEqual(updates[0]?.events, preview.events);
-  assert.deepEqual(updates[0]?.view.state, preview.state);
+  // Without luck. What follows on its own, such as the next turn, is not foreseen
+  const events = updates[0]?.events.filter(({ type }) => type !== "turnStarted");
+  assert.deepEqual(
+    preview.events.map(({ event }) => event),
+    events,
+  );
+  assert.ok(preview.events.every(({ certain }) => certain));
+  assert.deepEqual(updates[0]?.view.state.battle, preview.state.battle);
 });
 
 test("a move can be taken back until the squad does something else", async () => {

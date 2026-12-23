@@ -87,6 +87,7 @@ export const en = {
   "event.squadMoved": "{squad}: move by {steps} hex",
   "event.squadHit": "{squad} → {target}: {damage} damage, {health} left",
   "event.squadCountered": "Counterattack {squad} → {target}: {damage} damage, {health} left",
+  "event.possible": "Possibly: {text}",
   "event.absorbed": "(shield: {absorbed})",
   "event.spellCast": "{squad}: {spell}, {power} power left",
   "event.squadShoved": "{target}: shoved by {steps} hex",

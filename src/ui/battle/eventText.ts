@@ -1,4 +1,5 @@
 // Events of a battle as lines of text, for the preview and the log.
+import type { Foreseen, Span } from "../../core/battle/foresee.ts";
 import type { BattleState } from "../../core/battle/state.ts";
 import type { GameEvent } from "../../core/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -7,18 +8,38 @@ import { squadName } from "./names.ts";
 
 type Names = Pick<StoryPack, "heroes" | "texts">;
 
-export function eventText(story: Names, battle: BattleState, event: GameEvent): string {
+/** What may happen, with both ends where luck decides. */
+export function foreseenText(story: Names, battle: BattleState, { event, certain, span }: Foreseen): string {
+  const text = eventText(story, battle, event, span);
+  return certain ? text : t("event.possible", { text });
+}
+
+const spanText = ([least, most]: Span) => (least === most ? `${least}` : `${least}–${most}`);
+
+export function eventText(
+  story: Names,
+  battle: BattleState,
+  event: GameEvent,
+  span: Foreseen["span"] = null,
+): string {
   const name = (id: string) => squadName(story, battle, id);
   const terrain = (id: string) => storyText(story.texts, `terrain.${id}`);
   // A shield that took nothing is not worth a word
-  const shield = (absorbed: number) => (absorbed > 0 ? ` ${t("event.absorbed", { absorbed })}` : "");
+  const shield = (absorbed: number, range: Span = [absorbed, absorbed]) =>
+    range[1] > 0 ? ` ${t("event.absorbed", { absorbed: spanText(range) })}` : "";
   switch (event.type) {
     case "squadMoved":
       return t("event.squadMoved", { squad: name(event.squad), steps: event.path.length - 1 });
     case "squadHit": {
-      const { damage, absorbed, health, counter } = event;
-      const values = { squad: name(event.squad), target: name(event.target), damage, health };
-      return t(counter ? "event.squadCountered" : "event.squadHit", values) + shield(absorbed);
+      const { absorbed, counter } = event;
+      const values = {
+        squad: name(event.squad),
+        target: name(event.target),
+        damage: span ? spanText(span.damage) : event.damage,
+        health: span ? spanText(span.health) : event.health,
+      };
+      const text = t(counter ? "event.squadCountered" : "event.squadHit", values);
+      return text + shield(absorbed, span?.absorbed);
     }
     case "spellCast":
       return t("event.spellCast", {

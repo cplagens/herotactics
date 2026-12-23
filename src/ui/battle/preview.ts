@@ -1,27 +1,23 @@
-// What a command does, taken from its events: as marks for the board. Computes nothing itself.
+// What a command does, taken from what can be foreseen: as marks for the board. Computes nothing itself.
+import type { Foreseen, Span } from "../../core/battle/foresee.ts";
 import type { BattleState, SquadId } from "../../core/battle/state.ts";
-import type { GameEvent } from "../../core/commands.ts";
 import type { Hex } from "../../core/hex.ts";
 
 export type PreviewMarks = {
   /** Ways that squads take, start and goal included. */
   readonly paths: readonly { readonly squad: SquadId; readonly hexes: readonly Hex[] }[];
-  readonly health: readonly { readonly squad: SquadId; readonly before: number; readonly after: number }[];
+  /** `after` from the least to the most health the squad can have left. */
+  readonly health: readonly { readonly squad: SquadId; readonly before: number; readonly after: Span }[];
   /** Hexes that are struck or changed. */
   readonly area: readonly Hex[];
 };
 
-/** Without what follows on its own, such as the poison of whoever acts next: that is not the doing of the command. */
-export function ownEvents(events: readonly GameEvent[]): readonly GameEvent[] {
-  const end = events.findIndex(({ type }) => type === "roundStarted" || type === "turnStarted");
-  return end < 0 ? events : events.slice(0, end);
-}
-
-export function previewMarks(battle: BattleState, events: readonly GameEvent[]): PreviewMarks {
+export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[]): PreviewMarks {
   const paths: { squad: SquadId; hexes: readonly Hex[] }[] = [];
-  const after = new Map<SquadId, number>();
+  const after = new Map<SquadId, Span>();
   const area: Hex[] = [];
-  for (const event of events) {
+  const healthOf = (id: SquadId) => battle.squads.find((squad) => squad.id === id)?.health ?? 0;
+  for (const { event, certain, span } of foreseen) {
     switch (event.type) {
       case "squadMoved":
         paths.push({ squad: event.squad, hexes: event.path });
@@ -29,13 +25,17 @@ export function previewMarks(battle: BattleState, events: readonly GameEvent[]):
       case "squadShoved":
         paths.push({ squad: event.target, hexes: event.path });
         break;
-      case "squadHit":
+      case "squadHit": {
+        const [least, most] = span?.health ?? [event.health, event.health];
+        after.set(event.target, [least, certain ? most : healthOf(event.target)]);
+        break;
+      }
       case "squadHealed":
-        after.set(event.target, event.health);
+        after.set(event.target, [event.health, event.health]);
         break;
       case "squadFell":
       case "poisonHurt":
-        after.set(event.squad, event.health);
+        after.set(event.squad, [event.health, event.health]);
         break;
       case "areaStruck":
         area.push(...event.hexes);

@@ -4,6 +4,7 @@ import type { Rules } from "../rules.ts";
 import { abilityTargets, applyAbility } from "./abilities.ts";
 import { attackTargets, canReach, strike } from "./attack.ts";
 import { startTurn } from "./effects.ts";
+import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { turnQueue } from "./order.ts";
 import { castSpell, spellTargets } from "./spells.ts";
@@ -15,7 +16,13 @@ type BattleResult =
 
 const illegal = (reason: RuleError): BattleResult => ({ ok: false, reason });
 
-export function applyBattle(rules: Rules, battle: BattleState, command: BattleCommand): BattleResult {
+/** Without `luck`, hits do what they do on average: only a real move in a game has any. */
+export function applyBattle(
+  rules: Rules,
+  battle: BattleState,
+  command: BattleCommand,
+  luck: Luck = evenLuck,
+): BattleResult {
   if (battle.winner) return illegal("battleOver");
   const squad = findSquad(battle, command.squad);
   if (!squad || squad.id !== battle.active) return illegal("notActive");
@@ -37,15 +44,15 @@ export function applyBattle(rules: Rules, battle: BattleState, command: BattleCo
       const target = findSquad(battle, command.target);
       if (!target || !isStanding(target) || target.side === squad.side) return illegal("noTarget");
       if (!canReach(rules, squad, target)) return illegal("outOfRange");
-      const result = strike(rules, battle, squad, target);
+      const result = strike(rules, battle, squad, target, luck);
       return nextTurn(rules, result.battle, result.events);
     }
     case "useAbility": {
-      const result = applyAbility(rules, battle, squad, command.ability, command.target);
+      const result = applyAbility(rules, battle, squad, command.ability, command.target, luck);
       return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
     }
     case "castSpell": {
-      const result = castSpell(rules, battle, squad, command.spell, command.target);
+      const result = castSpell(rules, battle, squad, command.spell, command.target, luck);
       return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
     }
     case "endTurn":
