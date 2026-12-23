@@ -2,6 +2,14 @@
 
 What changes for players, newest version first.
 
+## 0.5.0 – 2026-12-23
+
+A little luck, and battles that play themselves.
+
+- Hits now do up to 15 % more or less damage. Every attack still hits, and the preview shows the least and the most it can do. "Possibly" marks what depends on luck, such as routing a squad. This is a trial: tell us whether it makes battles more exciting.
+- "Auto" hands your side to the computer, at the level you chose for the battle. Tap it again to take over.
+- The two sides are closer to each other: gunners and cannoneers of the League reach one hex less, the oracle of the Deepfolk one more. On dry ground the League is still ahead.
+
 ## 0.4.0 – 2026-12-23
 
 The squads come to life: small figures on stands instead of discs with letters.
