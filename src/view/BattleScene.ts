@@ -6,7 +6,6 @@ import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { Frame, Label } from "./beats.ts";
 import { HexScene, type HexSceneOptions, toNumber, vectors } from "./HexScene.ts";
-import { hexCentre, hexCorners } from "./hexLayout.ts";
 import { BAR, barAt, lifted, RADIUS, TokenPainter, type UnitLooks } from "./tokens.ts";
 
 export type BattlePicture = {
@@ -98,19 +97,20 @@ export class BattleScene extends HexScene {
     const { surface, accent } = this.theme.colours;
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
     marks.fillStyle(toNumber(accent), 0.35);
-    for (const hex of preview?.area ?? motion?.area ?? []) marks.fillPoints(vectors(hexCorners(hex)), true);
+    for (const hex of preview?.area ?? motion?.area ?? [])
+      marks.fillPoints(vectors(this.cornersOf(hex)), true);
     // A dot on free ground, a ring around a squad: different shapes, not only different colours
     for (const hex of targets) {
       if (taken.has(hexKey(hex))) {
         this.outline(marks, hex);
         continue;
       }
-      const { x, y } = hexCentre(hex);
+      const { x, y } = this.centreOf(hex);
       marks.fillStyle(toNumber(surface), 1).fillCircle(x, y, 7);
       marks.fillStyle(toNumber(accent), 1).fillCircle(x, y, 5);
     }
     if (chosen) {
-      marks.fillStyle(toNumber(accent), 0.35).fillPoints(vectors(hexCorners(chosen, 0.94)), true);
+      marks.fillStyle(toNumber(accent), 0.35).fillPoints(vectors(this.cornersOf(chosen, 0.94)), true);
       this.outline(marks, chosen);
     }
   }
@@ -130,7 +130,7 @@ export class BattleScene extends HexScene {
         layer.add(token.container);
         this.tokens.set(squad.id, token);
       }
-      const { x, y } = moving?.at ?? hexCentre(squad.hex);
+      const { x, y } = moving?.at ?? this.centreOf(squad.hex);
       // A squad that was just routed stays until it has faded
       const visible = squad.health > 0 || moving !== undefined;
       token.container
@@ -138,6 +138,8 @@ export class BattleScene extends HexScene {
         .setAlpha(moving?.alpha ?? 1)
         .setVisible(visible);
     }
+    // Whoever stands further to the front covers those behind
+    layer.sort("y");
   }
 
   private drawMotion(): void {
@@ -155,12 +157,12 @@ export class BattleScene extends HexScene {
       this.labels = labels;
       for (const old of this.labelTexts) old.destroy();
       this.labelTexts = labels.map((label) =>
-        painter.label(hexCentre(label.hex), label.text, 19, text).setStroke(surface, 5),
+        painter.label(this.centreOf(label.hex), label.text, 19, text).setStroke(surface, 5),
       );
     }
     this.labelTexts.forEach((label, index) => {
       const hex = labels[index]?.hex;
-      if (hex) label.setY(lifted(hex).y - RADIUS - 9 - 12 * rise);
+      if (hex) label.setY(lifted(this.centreOf(hex)).y - RADIUS - 9 - 12 * rise);
     });
   }
 
@@ -175,13 +177,13 @@ export class BattleScene extends HexScene {
     const graphics = this.add.graphics();
     layer.add(graphics);
     for (const { squad: id, hexes } of preview.paths) {
-      const line = vectors(hexes.map(hexCentre));
+      const line = vectors(hexes.map((hex) => this.centreOf(hex)));
       graphics.lineStyle(6, toNumber(surface), 1).strokePoints(line);
       graphics.lineStyle(3, toNumber(accent), 1).strokePoints(line);
       const squad = squadOf(id);
       const goal = hexes.at(-1);
       if (squad && goal && !sameHex(goal, squad.hex)) {
-        const { x, y } = hexCentre(goal);
+        const { x, y } = this.centreOf(goal);
         layer.add(this.painter.token(battle, squad).setPosition(x, y).setAlpha(0.75));
       }
     }
@@ -191,11 +193,11 @@ export class BattleScene extends HexScene {
     for (const { squad: id, before, after } of preview.health) {
       const squad = squadOf(id);
       if (!squad) continue;
-      const { left, top } = barAt(hexCentre(squad.hex));
+      const { left, top } = barAt(this.centreOf(squad.hex));
       const [from, to] = [this.painter.barWidth(squad, before), this.painter.barWidth(squad, after)];
       loss.fillStyle(toNumber(accent), 1);
       loss.fillRect(left + Math.min(from, to), top, Math.abs(to - from), BAR.height);
-      const { x, y } = lifted(squad.hex);
+      const { x, y } = lifted(this.centreOf(squad.hex));
       const change = after < before ? `−${before - after}` : `+${after - before}`;
       const label = this.painter.label(
         { x, y: y - RADIUS - 9 },

@@ -4,7 +4,7 @@ import { type Hex, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { Colour, Theme } from "../story/types.ts";
 import { Gestures } from "./gestures.ts";
-import { type Box, boundsOf, hexAt, hexCorners, type Point } from "./hexLayout.ts";
+import { type Box, boundsOf, fieldAt, hexCentre, hexCorners, LEVEL, type Point, SLAB } from "./hexLayout.ts";
 import { clamp, fit, pan, type Size, toWorld, type Viewport, zoomAt } from "./viewport.ts";
 
 export type HexSceneOptions = {
@@ -38,7 +38,7 @@ export abstract class HexScene extends Phaser.Scene {
     this.fields = fields;
     this.theme = theme;
     this.pixelRatio = pixelRatio;
-    this.bounds = boundsOf([...fields.values()].map((field) => field.hex));
+    this.bounds = boundsOf(fields.values());
   }
 
   /** Null: beside the map. */
@@ -86,18 +86,21 @@ export abstract class HexScene extends Phaser.Scene {
     const graphics = this.ground;
     if (!graphics) return;
     graphics.clear();
-    for (const { hex, terrain, height } of this.fields.values()) {
+    // From back to front, so that the sides of a high hex hide what lies behind it
+    const fields = [...this.fields.values()].sort((a, b) => a.hex.r - b.hex.r);
+    for (const { hex, terrain, height } of fields) {
       const look = this.theme.terrain[terrain];
       if (!look) throw new Error(`The theme has no colours for the terrain ${terrain}`);
       const line = toNumber(look.line);
-      graphics.fillStyle(toNumber(look.fill), 1);
-      graphics.fillPoints(vectors(hexCorners(hex)), true);
-      graphics.lineStyle(1, line, 0.6);
-      graphics.strokePoints(vectors(hexCorners(hex)), true, true);
-      // Height as contour lines, one per step: readable without colour and in every look
+      const fill = toNumber(look.fill);
+      const surface = vectors(hexCorners(hex, height));
+      drawSides(graphics, hexCorners(hex, height), height, fill, line);
+      graphics.fillStyle(fill, 1).fillPoints(surface, true);
+      graphics.lineStyle(1, line, 0.6).strokePoints(surface, true, true);
+      // Contour lines, one per step: on a plateau no side shows how high it is
       graphics.lineStyle(1.5, line, 0.8);
       for (let step = 1; step <= height; step++) {
-        graphics.strokePoints(vectors(hexCorners(hex, 1 - step * 0.2)), true, true);
+        graphics.strokePoints(vectors(hexCorners(hex, height, 1 - step * 0.2)), true, true);
       }
     }
   }
@@ -108,18 +111,31 @@ export abstract class HexScene extends Phaser.Scene {
     marks.clear();
     if (this.hovered) {
       marks.lineStyle(2, toNumber(this.theme.colours.text), 0.7);
-      marks.strokePoints(vectors(hexCorners(this.hovered, 0.94)), true, true);
+      marks.strokePoints(vectors(this.cornersOf(this.hovered, 0.94)), true, true);
     }
     this.paintMarks(marks);
+  }
+
+  /** The middle of a hex, at the height it has on this map. */
+  protected centreOf(hex: Hex): Point {
+    return hexCentre(hex, this.heightOf(hex));
+  }
+
+  protected cornersOf(hex: Hex, scale = 1): Point[] {
+    return hexCorners(hex, this.heightOf(hex), scale);
+  }
+
+  private heightOf(hex: Hex): number {
+    return this.fields.get(hexKey(hex))?.height ?? 0;
   }
 
   /** A light and a dark line together stand out from any terrain. */
   protected outline(marks: Phaser.GameObjects.Graphics, hex: Hex): void {
     const { surface, accent } = this.theme.colours;
     marks.lineStyle(7, toNumber(surface), 1);
-    marks.strokePoints(vectors(hexCorners(hex, 0.94)), true, true);
+    marks.strokePoints(vectors(this.cornersOf(hex, 0.94)), true, true);
     marks.lineStyle(4, toNumber(accent), 1);
-    marks.strokePoints(vectors(hexCorners(hex, 0.94)), true, true);
+    marks.strokePoints(vectors(this.cornersOf(hex, 0.94)), true, true);
   }
 
   private listen(): void {
@@ -186,8 +202,7 @@ export abstract class HexScene extends Phaser.Scene {
   }
 
   private fieldAt(point: Point): Field | null {
-    const hex = hexAt(toWorld(this.viewport, this.screen(), point));
-    return this.fields.get(hexKey(hex)) ?? null;
+    return fieldAt(this.fields, toWorld(this.viewport, this.screen(), point));
   }
 
   private hover(field: Field | null): void {
@@ -207,6 +222,36 @@ export abstract class HexScene extends Phaser.Scene {
     const { x, y, zoom } = this.viewport;
     this.cameras.main.setZoom(zoom * this.pixelRatio).centerOn(x, y);
   }
+}
+
+/** The two sides that face the player, with a line per level like layers of rock. */
+function drawSides(
+  graphics: Phaser.GameObjects.Graphics,
+  corners: readonly Point[],
+  height: number,
+  fill: number,
+  line: number,
+): void {
+  const [, , right, front, left] = corners;
+  if (!right || !front || !left) return;
+  const down = ({ x, y }: Point, by: number): Point => ({ x, y: y + by });
+  const depth = height * LEVEL + SLAB;
+  // Light from the left
+  graphics.fillStyle(darker(fill, 0.78), 1);
+  graphics.fillPoints(vectors([left, front, down(front, depth), down(left, depth)]), true);
+  graphics.fillStyle(darker(fill, 0.62), 1);
+  graphics.fillPoints(vectors([front, right, down(right, depth), down(front, depth)]), true);
+  graphics.lineStyle(1, line, 0.6);
+  for (let level = 1; level <= height; level++) {
+    const by = level * LEVEL;
+    graphics.strokePoints(vectors([down(left, by), down(front, by), down(right, by)]));
+  }
+  graphics.lineBetween(front.x, front.y, front.x, front.y + depth);
+}
+
+function darker(colour: number, part: number): number {
+  const channel = (shift: number) => Math.round(((colour >> shift) & 0xff) * part) << shift;
+  return channel(16) | channel(8) | channel(0);
 }
 
 export function toNumber(colour: Colour): number {

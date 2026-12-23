@@ -146,7 +146,8 @@ export function frameOf(beat: Beat, time: number): Frame {
   const { before, after, events, labels } = beat;
   const landed = time >= IMPACT;
   const squads = new Map<SquadId, { at: Point; alpha: number }>();
-  const centreOf = (id: SquadId) => hexCentre(hexOf(before, id));
+  const placeOf = (hex: Hex) => hexCentre(hex, before.board[hexKey(hex)]?.height ?? 0);
+  const centreOf = (id: SquadId) => placeOf(hexOf(before, id));
   let shot: Point | null = null;
   const area: Hex[] = [];
 
@@ -154,7 +155,7 @@ export function frameOf(beat: Beat, time: number): Frame {
   const reach = (id: SquadId, goal: Hex) => {
     const from = findSquad(before, id);
     if (!from) return;
-    const [start, end] = [hexCentre(from.hex), hexCentre(goal)];
+    const [start, end] = [placeOf(from.hex), placeOf(goal)];
     if (distance(from.hex, goal) > 1) {
       if (!landed) shot = between(start, end, time / IMPACT);
       return;
@@ -166,10 +167,10 @@ export function frameOf(beat: Beat, time: number): Frame {
   for (const event of events) {
     switch (event.type) {
       case "squadMoved":
-        squads.set(event.squad, { at: along(event.path, time), alpha: 1 });
+        squads.set(event.squad, { at: along(event.path.map(placeOf), time), alpha: 1 });
         break;
       case "squadShoved":
-        squads.set(event.target, { at: along(event.path, 1 - (1 - time) ** 2), alpha: 1 });
+        squads.set(event.target, { at: along(event.path.map(placeOf), 1 - (1 - time) ** 2), alpha: 1 });
         break;
       case "areaStruck":
         reach(event.squad, event.target);
@@ -219,12 +220,12 @@ function between(from: Point, to: Point, part: number): Point {
   return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
 }
 
-function along(path: readonly Hex[], time: number): Point {
+function along(path: readonly Point[], time: number): Point {
   const way = time * (path.length - 1);
   const step = Math.min(Math.floor(way), path.length - 2);
   const [from, to] = [path[Math.max(0, step)], path[step + 1]];
-  if (!from || !to) return hexCentre(path[0] ?? { q: 0, r: 0 });
-  return between(hexCentre(from), hexCentre(to), way - step);
+  if (!from || !to) return path[0] ?? { x: 0, y: 0 };
+  return between(from, to, way - step);
 }
 
 function shaken({ x, y }: Point, time: number): Point {

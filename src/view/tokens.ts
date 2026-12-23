@@ -1,10 +1,9 @@
 // Squads as tokens: shape, letters, health bar and what is on them.
 import type Phaser from "phaser";
 import type { BattleState, Squad } from "../core/battle/state.ts";
-import type { Hex } from "../core/hex.ts";
 import type { Theme } from "../story/types.ts";
 import { toNumber } from "./HexScene.ts";
-import { hexCentre, type Point } from "./hexLayout.ts";
+import type { Point } from "./hexLayout.ts";
 
 /** By unit id: what its token says, and its full health. */
 export type UnitLooks = ReadonlyMap<string, { readonly letters: string; readonly health: number }>;
@@ -12,9 +11,9 @@ export type UnitLooks = ReadonlyMap<string, { readonly letters: string; readonly
 type Graphics = Phaser.GameObjects.Graphics;
 
 export const RADIUS = 17;
-/** Tokens sit a little higher, to leave room for the bar below. */
-const LIFT = 5;
-export const BAR = { width: 30, height: 5, top: 16 };
+/** Tokens stand upright on the ground, with the bar at their feet. */
+const LIFT = 12;
+export const BAR = { width: 30, height: 5, top: 9 };
 
 export class TokenPainter {
   private readonly scene: Phaser.Scene;
@@ -35,6 +34,8 @@ export class TokenPainter {
     const faction = this.colourOf(battle, squad);
     const at = { x: 0, y: -LIFT };
     const graphics = this.scene.add.graphics();
+    // The shadow ties the token to its hex
+    graphics.fillStyle(toNumber(colours.text), 0.3).fillEllipse(0, 6, 46, 20);
     if (squad.id === battle.active && !battle.winner) {
       outlineShape(graphics, squad, at, RADIUS + 4, 4, toNumber(colours.accent));
     }
@@ -74,8 +75,8 @@ export class TokenPainter {
   }
 }
 
-export function lifted(hex: Hex): Point {
-  const { x, y } = hexCentre(hex);
+/** The middle of a token whose hex has its centre here. */
+export function lifted({ x, y }: Point): Point {
   return { x, y: y - LIFT };
 }
 

@@ -343,6 +343,7 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
 - **Input:** mouse, touch and keyboard are equal. Nothing works only by hovering; on touch, the first tap shows the preview and
   the second confirms.
 - Landscape first; on the phone, menus work in portrait too. Touch targets at least 44 px, board can be zoomed.
+- Tilted view: `hexLayout.ts` alone knows angle and height on screen; a tap hits what is seen at the front (`fieldAt`).
 - Colours only as CSS variables, passed to Phaser from the same source. Contrast to WCAG AA, faction never by colour alone.
 - Animation speed 1×/2×/off; `prefers-reduced-motion` is respected.
 - Battle also playable by keyboard; events go to an `aria-live` log. The map itself will not be fully usable with a screen reader.
@@ -409,6 +410,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D18 | Difficulty is set separately for world map and battles; battles get no bonuses on values | Players differ in what they find hard; the exact preview stays true (§6, GAME_DESIGN §7) |
 | D19 | Repository and game live in the GitHub organization `herotactics` | Own web address, so storage is no longer shared with the maintainer's other projects (§9) |
 | D20 | The repository is named `herotactics.github.io` | Only then is the game at the root of the address, without a subfolder (§9) |
+| D21 | Map and board are seen at an angle, with height as raised columns; hexes, rules and the text board stay as they are. Squads and marks are never hidden by high ground | Height can be seen at a glance; what matters for a decision stays visible |
 
 ## 16. Open questions for the maintainer
 

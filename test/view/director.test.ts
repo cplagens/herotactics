@@ -89,7 +89,7 @@ test("a move runs through every hex of its way", () => {
   assert.ok(beat);
   assert.deepEqual(frameOf(beat, 0).squads.get("a1")?.at, hexCentre(fromOffset(0, 2)));
   assert.deepEqual(frameOf(beat, 0.5).squads.get("a1")?.at, hexCentre(fromOffset(1, 2)));
-  assert.deepEqual(frameOf(beat, 1).squads.get("a1")?.at, hexCentre(fromOffset(2, 2)));
+  assert.deepEqual(frameOf(beat, 1).squads.get("a1")?.at, hexCentre(fromOffset(2, 2), 1));
 });
 
 test("health changes when the blow lands, and whoever is routed fades", () => {
