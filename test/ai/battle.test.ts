@@ -79,6 +79,25 @@ test("mistakes come from the random numbers: some at a low rate, none at zero, t
   assert.deepEqual(chosen(30), chosen(30));
 });
 
+test("gives up when it is hopeless, but not in round 1 and never for a person", () => {
+  const lost = battleOf([at("welder", 0, 2)], [at("welder", 4, 2)], { a1: { health: 6, acted: true } });
+  const second: GameState = {
+    ...lost,
+    controllers: { amber: "ai", violet: "human" },
+    battle: { ...battleIn(lost), round: 2, active: "a1" },
+  };
+  assert.deepEqual(playBattle(rules, second), { type: "retreat", squad: "a1" });
+  const first = { ...second, battle: { ...battleIn(second), round: 1 } };
+  assert.notEqual(playBattle(rules, first).type, "retreat");
+  assert.notEqual(
+    playBattle(rules, { ...second, controllers: { amber: "human", violet: "ai" } }).type,
+    "retreat",
+  );
+  const squads = battleIn(second).squads.map((squad) => ({ ...squad, health: 8 }));
+  const even = { ...second, battle: { ...battleIn(second), squads } };
+  assert.notEqual(playBattle(rules, even).type, "retreat");
+});
+
 test("the level counts only against a person", () => {
   const state = battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]);
   for (const battle of DIFFICULTIES) {

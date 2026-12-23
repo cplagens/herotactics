@@ -161,3 +161,14 @@ function walkBack(
   }
   return best;
 }
+
+/** The board stays the same object until its terrain changes: what was worked out for one command serves the next. */
+const known = new WeakMap<Rules, WeakMap<Board, Distances>>();
+
+export function distancesOf(rules: Rules, board: Board): Distances {
+  const boards = known.get(rules) ?? new WeakMap<Board, Distances>();
+  known.set(rules, boards);
+  const distances = boards.get(board) ?? createDistances(rules, board);
+  boards.set(board, distances);
+  return distances;
+}

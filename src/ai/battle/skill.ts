@@ -5,6 +5,7 @@ import type { Rules } from "../../core/rules.ts";
 import type { Difficulty } from "../../core/state.ts";
 import type { PlayerView } from "../../core/visibility.ts";
 import { chooseBattleCommand } from "./choose.ts";
+import { givesUp } from "./giveUp.ts";
 
 export type Skill = {
   /** Rated states for one command. A number and not a time, so that every computer plays the same. */
@@ -20,9 +21,17 @@ export const SKILLS: Readonly<Record<Difficulty, Skill>> = {
   hardest: { budget: 12000, mistakes: 0 },
 };
 
-/** The next command for the active squad, as well as the difficulty of the game allows. */
+/**
+ * The next command for the active squad, as well as the difficulty of the game allows. Gives up a hopeless battle, but
+ * never for a person who has only handed over their side.
+ */
 export function playBattle(rules: Rules, view: PlayerView): BattleCommand {
   if (!view.battle) throw new Error("The AI was asked without a battle");
+  const { active, sides, squads } = view.battle;
+  const squad = squads.find(({ id }) => id === active);
+  if (squad && view.controllers[sides[squad.side]] !== "human" && givesUp(rules, view.battle)) {
+    return { type: "retreat", squad: active };
+  }
   return chooseBattleCommand(rules, view.battle, skillIn(view), view.random);
 }
 

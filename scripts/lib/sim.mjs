@@ -1,6 +1,7 @@
 // AI against AI in bulk, for `npm run sim` and its tests. Battles do not depend on each other or on their order, so
 // they can be shared out among threads.
 import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
+import { givesUp } from "../../src/ai/battle/giveUp.ts";
 import { SKILLS } from "../../src/ai/battle/skill.ts";
 import { applyBattle, legalBattleCommands } from "../../src/core/battle/apply.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
@@ -108,7 +109,9 @@ export function playSim(rules, { budget, versus, luck = LUCK, ...options }) {
   const damage = {};
   const poisoners = {};
   while (!battle.winner && battle.round <= MAX_ROUNDS) {
-    const command = chooseBattleCommand(rules, battle, skillNow(battle), random);
+    const command = givesUp(rules, battle)
+      ? { type: "retreat", squad: battle.active }
+      : chooseBattleCommand(rules, battle, skillNow(battle), random);
     const result = applyBattle(rules, battle, command, dice);
     random = nextRandom(random);
     if (!result.ok) throw new Error(`the AI broke a rule: ${result.reason}`);
@@ -164,10 +167,13 @@ export function playPractice(rules, def, { player, level, seed, luck = LUCK }) {
   let random = seedRng(seed, "practice");
   while (!battle.winner && battle.round <= MAX_ROUNDS) {
     const own = findSquad(battle, battle.active).side === "attacker";
+    // As in the game: the AI gives up, the player does not
     const command =
-      own && player === "rash"
-        ? rashCommand(rules, battle)
-        : chooseBattleCommand(rules, battle, skillOf(own ? player : level), random);
+      !own && givesUp(rules, battle)
+        ? { type: "retreat", squad: battle.active }
+        : own && player === "rash"
+          ? rashCommand(rules, battle)
+          : chooseBattleCommand(rules, battle, skillOf(own ? player : level), random);
     random = nextRandom(random);
     const result = applyBattle(rules, battle, command, dice);
     if (!result.ok) throw new Error(`a rule was broken: ${result.reason}`);
