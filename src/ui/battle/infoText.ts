@@ -32,8 +32,8 @@ export type Info =
       /** The turn is over with it (`now`), or right after it, because nothing would be left to do (`then`). */
       readonly ends: "now" | "then" | null;
     }
-  /** The AI looks for a suggestion, or suggests to end the turn. */
-  | { readonly kind: "advising" | "adviseEnd" }
+  /** The AI looks for a suggestion, or suggests something without a target. */
+  | { readonly kind: "advising" | "adviseEnd" | "adviseDefend" | "adviseWait" }
   | { readonly kind: "hex"; readonly hex: Hex; readonly refusal: Refusal | null };
 
 export function infoOf(story: StoryPack, battle: BattleState, action: Action, shown: Info): Node[] {
@@ -60,7 +60,9 @@ export function infoOf(story: StoryPack, battle: BattleState, action: Action, sh
   if (shown.kind === "automatic") return [el("p", { class: "muted" }, t("battle.automaticOn"))];
   if (shown.kind === "playing") return [el("p", { class: "muted" }, t("battle.playing"))];
   if (shown.kind === "advising") return [el("p", { class: "muted" }, t("battle.advising"))];
-  if (shown.kind === "adviseEnd") return [el("p", {}, el("strong", {}, t("battle.adviseEnd")))];
+  if (shown.kind === "adviseEnd" || shown.kind === "adviseDefend" || shown.kind === "adviseWait") {
+    return [el("p", {}, el("strong", {}, t(`battle.${shown.kind}`)))];
+  }
   if (shown.kind === "waiting") return [el("p", { class: "muted" }, t("battle.waiting"))];
   return [
     el(

@@ -21,12 +21,16 @@ export function routed(health: number, squad: SquadId): GameEvent[] {
   return health === 0 ? [{ type: "squadRouted", squad }] : [];
 }
 
-/** A turn of the squad begins: abilities reload, then poison works, past armour and shield. It can rout the squad. */
+/**
+ * A turn of the squad begins: abilities reload, then poison works, past armour and shield. It can rout the squad.
+ * After waiting it is still the same turn, so nothing of that happens again.
+ */
 export function startTurn(battle: BattleState, id: SquadId): { battle: BattleState; events: GameEvent[] } {
   const events: GameEvent[] = [{ type: "turnStarted", squad: id }];
   const squad = findSquad(battle, id);
+  if (squad?.waited) return { battle: { ...battle, active: id }, events };
   const reload = squad?.reload.map((turns) => Math.max(0, turns - 1)) ?? [];
-  const after: BattleState = { ...changeSquad(battle, id, { reload }), active: id };
+  const after: BattleState = { ...changeSquad(battle, id, { reload, defending: false }), active: id };
   if (!squad?.poison) return { battle: after, events };
 
   const { damage, turns } = squad.poison;

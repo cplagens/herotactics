@@ -24,7 +24,8 @@ export type BattleHandlers = {
   readonly onAdvise: () => void;
   readonly onConfirm: () => void;
   readonly onUndo: () => void;
-  readonly onEndTurn: () => void;
+  /** Sends one of the commands that need no target. */
+  readonly onPlain: (type: "wait" | "endTurn" | "retreat") => void;
   readonly onAgain: () => void;
   readonly onSpeed: (speed: Speed) => void;
   /** The AI shall take over the own side, or give it back. */
@@ -73,7 +74,9 @@ export function battleScreen(
   const advise = button(t("battle.advise"), handlers.onAdvise);
   const confirm = button(t("battle.confirm"), handlers.onConfirm, "primary");
   const undo = button(t("battle.undo"), handlers.onUndo);
-  const end = button(t("battle.endTurn"), handlers.onEndTurn);
+  const wait = button(t("battle.wait"), () => handlers.onPlain("wait"));
+  const end = button(t("battle.endTurn"), () => handlers.onPlain("endTurn"));
+  const retreat = retreatQuestion(() => handlers.onPlain("retreat"));
   const again = button(t("battle.again"), handlers.onAgain, "primary");
   let speed = startSpeed;
   const pace = button("", () => {
@@ -91,7 +94,7 @@ export function battleScreen(
     pace.title = name;
   };
   drawPace();
-  const buttons = el("div", { class: "battle-buttons" }, next, confirm, advise, undo, end);
+  const buttons = el("div", { class: "battle-buttons" }, next, confirm, advise, undo, wait, end);
 
   const element = el(
     "div",
@@ -111,7 +114,7 @@ export function battleScreen(
       { class: "battle-side" },
       heading,
       actions,
-      el("div", { class: "battle-text", attrs: { tabindex: 0 } }, info, log),
+      el("div", { class: "battle-text", attrs: { tabindex: 0 } }, info, retreat.element, log),
       buttons,
     ),
   );
@@ -190,10 +193,34 @@ export function battleScreen(
       const idle = busy || shown.kind === "advising" || view.legal.length === 0;
       advise.setAttribute("aria-disabled", String(idle));
       undo.setAttribute("aria-disabled", String(busy || !view.canUndo));
-      end.setAttribute("aria-disabled", String(busy || view.legal.length === 0));
+      const can = (type: string) => !busy && view?.legal.some((command) => command.type === type) === true;
+      wait.setAttribute("aria-disabled", String(!can("wait")));
+      end.setAttribute("aria-disabled", String(!can("endTurn")));
+      end.textContent = t(battle.moved ? "battle.endTurn" : "battle.defend");
+      retreat.offer(can("retreat") && shown.kind === "hint");
       info.replaceChildren(...infoOf(story, battle, action, shown));
     },
   };
+}
+
+/** Asks once more, because nothing brings the battle back. */
+function retreatQuestion(onRetreat: () => void) {
+  const ask = button(t("battle.retreat"), () => element.replaceChildren(question), "quiet");
+  const back = button(t("battle.retreatNo"), () => element.replaceChildren(ask));
+  const question = el(
+    "div",
+    { class: "battle-buttons" },
+    el("p", {}, t("battle.retreatAsk")),
+    button(t("battle.retreatYes"), onRetreat),
+    back,
+  );
+  const element = el("div", { class: "battle-retreat" }, ask);
+  const offer = (possible: boolean) => {
+    element.hidden = !possible;
+    if (!possible) element.replaceChildren(ask);
+  };
+  offer(false);
+  return { element, offer };
 }
 
 function button(text: string, onPress: () => void, extra = ""): HTMLButtonElement {

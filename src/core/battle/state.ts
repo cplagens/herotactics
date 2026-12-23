@@ -18,6 +18,10 @@ export type Squad = {
   readonly health: number;
   /** Had its turn this round. */
   readonly acted: boolean;
+  /** Has put off its turn this round. */
+  readonly waited: boolean;
+  /** Takes less damage from hits until its next turn begins. */
+  readonly defending: boolean;
   /** Used up its counterattack this round. */
   readonly countered: boolean;
   /** Damage it still absorbs, for as long as it takes. */
@@ -62,6 +66,8 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     side,
     health: unitDef(rules, squad.unit).health,
     acted: false,
+    waited: false,
+    defending: false,
     countered: false,
     shield: 0,
     poison: null,
@@ -96,6 +102,10 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     winner: null,
     luck: LUCK,
   };
+}
+
+export function otherSide(side: Side): Side {
+  return side === "attacker" ? "defender" : "attacker";
 }
 
 export function isStanding(squad: Squad): boolean {

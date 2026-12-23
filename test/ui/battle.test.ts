@@ -100,7 +100,8 @@ test("stepping through targets reaches every legal move and attack, attacks firs
   const { battle, legal } = look(battleOf([at("slinger", 1, 2)], [at("welder", 3, 2)]), "amber");
   const commands = commandsOf(BASIC, legal);
   assert.equal(commands[0]?.type, "attack");
-  assert.equal(commands.length, legal.length - 1); // all but the end of the turn
+  const others = legal.filter(({ type }) => ["endTurn", "wait", "retreat"].includes(type));
+  assert.equal(commands.length, legal.length - others.length);
   assert.ok(commands.every((command) => targetHex(battle, command)));
 });
 

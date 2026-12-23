@@ -20,6 +20,7 @@ export function squadFacts(rules: Rules, squad: Squad): string[] {
   if (squad.power > 0) facts.push(t("squad.power", { power: squad.power }));
   if (squad.shield > 0) facts.push(t("squad.shield", { shield: squad.shield }));
   if (squad.poison) facts.push(t("squad.poison", squad.poison));
+  if (squad.defending) facts.push(t("squad.defending"));
   return facts;
 }
 

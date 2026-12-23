@@ -35,6 +35,7 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
         break;
       case "squadFell":
       case "poisonHurt":
+      case "sideRetreated":
         after.set(event.squad, [event.health, event.health]);
         break;
       case "areaStruck":

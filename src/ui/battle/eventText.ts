@@ -79,6 +79,16 @@ export function eventText(
       });
     case "squadRouted":
       return t("event.squadRouted", { squad: name(event.squad) });
+    case "squadWaited":
+      return t("event.squadWaited", { squad: name(event.squad) });
+    case "squadDefended":
+      return t("event.squadDefended", { squad: name(event.squad) });
+    case "sideRetreated":
+      return t("event.sideRetreated", {
+        side: storyText(story.texts, `faction.${battle.sides[event.side]}`),
+        squad: name(event.squad),
+        damage: event.damage,
+      });
     case "roundStarted":
       return t("event.roundStarted", { round: event.round });
     case "turnStarted":

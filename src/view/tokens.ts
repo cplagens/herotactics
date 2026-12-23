@@ -158,7 +158,10 @@ export class TokenPainter {
     // Beside the stand: further down they would cover, or be covered by, whoever stands in front
     // What it deals on the left, what it takes on the right
     if (look) badge({ x: -side, y: 0 }, look.attack, colours.accent, BURST);
-    if (look && look.armour > 0) badge({ x: side, y: 0 }, look.armour, colours.text, SHIELD);
+    // Whoever defends holds up a much larger shield
+    const shield = squad.defending ? SHIELD.map(({ x, y }) => ({ x: x * 1.7, y: y * 1.7 })) : SHIELD;
+    const armour = look?.armour ?? 0;
+    if (armour > 0 || squad.defending) badge({ x: side, y: 0 }, armour, colours.text, shield);
     if (look && look.range > 1) texts.push(this.bow(graphics, { x: 0, y: -49 }, look.range));
     return [graphics, ...texts];
   }

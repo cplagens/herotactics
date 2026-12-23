@@ -22,9 +22,13 @@ export function turnOrder(rules: Rules, squads: readonly Squad[]): Squad[] {
     .filter((squad) => squad.health > 0);
 }
 
-/** What the order bar shows: the rest of this round, the active squad first, and the whole next one. */
+/**
+ * What the order bar shows: the rest of this round, the active squad first, and the whole next one. Whoever has
+ * waited comes after everyone who has not, in the usual order.
+ */
 export function turnQueue(rules: Rules, battle: BattleState): { current: Squad[]; next: Squad[] } {
   if (battle.winner) return { current: [], next: [] };
   const next = turnOrder(rules, battle.squads);
-  return { current: next.filter((squad) => !squad.acted), next };
+  const left = next.filter((squad) => !squad.acted);
+  return { current: [...left.filter(({ waited }) => !waited), ...left.filter(({ waited }) => waited)], next };
 }

@@ -72,6 +72,13 @@ export function raised(state: GameState, column: number, row: number, height: nu
   return { ...state, battle: { ...state.battle, board: changed } };
 }
 
+/** The same battle after squads have only passed their turn on: nobody defends. */
+export function undefended(state: GameState): GameState {
+  assert.ok(state.battle);
+  const squads = state.battle.squads.map((squad) => ({ ...squad, defending: false }));
+  return freeze({ ...state, battle: { ...state.battle, squads } });
+}
+
 /** Runs the commands, all of which must be legal. Every state is frozen, so `apply` cannot change its input. */
 export function play(
   start: GameState,

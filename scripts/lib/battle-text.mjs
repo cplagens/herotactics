@@ -12,11 +12,12 @@ const CELL = 8;
 // Column and row as in the map of a story: the inverse of fromOffset
 const place = ({ q, r }) => `${q + Math.floor(r / 2)},${r}`;
 
-// Step of the active squad: "1,2" = move to column 1, row 2 · "d1" = attack d1 · "end" = end the turn
+// Step of the active squad: "1,2" = move to column 1, row 2 · "d1" = attack d1 · "end" = end the turn, or defend · "wait" · "retreat"
 // "pull@3,2" = use this ability on column 3, row 2 · "magnet@3,2" = cast this spell, without the part before the dot
 export function readStep(rules, battle, step) {
   const squad = battle.active;
   if (step === "end") return { type: "endTurn", squad };
+  if (step === "wait" || step === "retreat") return { type: step, squad };
   const to = /^(\d+),(\d+)$/.exec(step);
   if (to) return { type: "moveSquad", squad, to: fromOffset(Number(to[1]), Number(to[2])) };
   const use = /^([\w-]+)@(\d+),(\d+)$/.exec(step);
@@ -32,7 +33,7 @@ export function readStep(rules, battle, step) {
   }
   if (findSquad(battle, step)) return { type: "attack", squad, target: step };
   throw new Error(
-    `cannot read step "${step}": use "column,row", "ability@column,row", "spell@column,row", a squad id or "end"`,
+    `cannot read step "${step}": use "column,row", "ability@column,row", "spell@column,row", a squad id, "end", "wait" or "retreat"`,
   );
 }
 
@@ -62,6 +63,9 @@ function writeStep(rules, battle, command) {
     }
     case "castSpell":
       return `${command.spell.split(".").at(-1)}@${place(command.target)}`;
+    case "wait":
+    case "retreat":
+      return command.type;
     default:
       return "end";
   }
@@ -114,6 +118,12 @@ export function eventText(event) {
       return `${event.squad} suffers from poison: ${lossText(event)}`;
     case "squadRouted":
       return `${event.squad} is routed`;
+    case "squadWaited":
+      return `${event.squad} waits`;
+    case "squadDefended":
+      return `${event.squad} defends`;
+    case "sideRetreated":
+      return `${event.side} retreats, ${event.squad} pays: ${lossText(event)}`;
     case "roundStarted":
       return `== round ${event.round} ==`;
     case "turnStarted":

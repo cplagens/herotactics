@@ -20,7 +20,12 @@ export type BattleCommand =
       readonly spell: string;
       readonly target: Hex;
     }
-  | { readonly type: "endTurn"; readonly squad: SquadId };
+  /** Lets the others of this round go first. Only before the move, and once per round. */
+  | { readonly type: "wait"; readonly squad: SquadId }
+  /** Without a move before it, the squad defends itself. */
+  | { readonly type: "endTurn"; readonly squad: SquadId }
+  /** The whole side of the squad gives up the battle. */
+  | { readonly type: "retreat"; readonly squad: SquadId };
 export type Command = BattleCommand;
 
 export type GameEvent =
@@ -99,6 +104,16 @@ export type GameEvent =
       readonly health: number;
     }
   | { readonly type: "squadRouted"; readonly squad: SquadId }
+  | { readonly type: "squadWaited"; readonly squad: SquadId }
+  | { readonly type: "squadDefended"; readonly squad: SquadId }
+  /** `squad` is the slowest one and pays for it. Comes before `battleEnded`. */
+  | {
+      readonly type: "sideRetreated";
+      readonly side: Side;
+      readonly squad: SquadId;
+      readonly damage: number;
+      readonly health: number;
+    }
   | { readonly type: "roundStarted"; readonly round: number }
   | { readonly type: "turnStarted"; readonly squad: SquadId }
   | { readonly type: "battleEnded"; readonly winner: Side };
@@ -109,6 +124,9 @@ export type RuleError =
   | "battleOver"
   | "notActive"
   | "alreadyMoved"
+  | "alreadyWaited"
+  | "nobodyLeft"
+  | "tooEarly"
   | "unreachable"
   | "noTarget"
   | "outOfRange"

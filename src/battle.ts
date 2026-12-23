@@ -49,8 +49,8 @@ type Choice = {
   readonly passing: boolean;
   /** Set if the AI has suggested the command: what it would do right after. */
   readonly followUp: readonly Foreseen[] | null;
-  /** Without a command: the AI is still thinking, or finds nothing better than to end the turn. */
-  readonly advice: "advising" | "adviseEnd" | null;
+  /** Without a command: the AI is still thinking, or suggests something without a target. */
+  readonly advice: "advising" | "adviseEnd" | "adviseDefend" | "adviseWait" | null;
 };
 const NOTHING: Choice = {
   action: BASIC,
@@ -191,7 +191,10 @@ export function openBattle(
   /** Shows the first command of a suggested turn as if the player had chosen it, and tells the rest. */
   const suggest = ([command, second]: readonly Command[]) => {
     const hex = command && targetHex(battleNow(), command);
-    if (!command || !hex) return choose({ ...NOTHING, advice: "adviseEnd" });
+    if (!command || !hex) {
+      const end = battleNow().moved ? "adviseEnd" : "adviseDefend";
+      return choose({ ...NOTHING, advice: command?.type === "wait" ? "adviseWait" : end });
+    }
     const first = session.preview(command);
     const after = first.ok && second ? foresee(story, first.state, second) : null;
     const followUp = after?.ok ? after.events : [];
@@ -253,9 +256,9 @@ export function openBattle(
       choose(NOTHING);
       session.undo().catch(onError);
     },
-    onEndTurn() {
+    onPlain(wanted) {
       if (skipped()) return;
-      const command = shown.legal.find(({ type }) => type === "endTurn");
+      const command = shown.legal.find(({ type }) => type === wanted);
       if (command) send(command);
     },
     onAgain,

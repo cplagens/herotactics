@@ -7,8 +7,17 @@ import { startTurn } from "./effects.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { turnQueue } from "./order.ts";
+import { retreat, retreatRefusal } from "./retreat.ts";
 import { castSpell, spellTargets } from "./spells.ts";
-import { type BattleState, changeSquad, findSquad, isStanding, type Side } from "./state.ts";
+import {
+  type BattleState,
+  changeSquad,
+  findSquad,
+  isStanding,
+  otherSide,
+  type Side,
+  type Squad,
+} from "./state.ts";
 
 type BattleResult =
   | { readonly ok: true; readonly battle: BattleState; readonly events: readonly GameEvent[] }
@@ -55,8 +64,24 @@ export function applyBattle(
       const result = castSpell(rules, battle, squad, command.spell, command.target, luck);
       return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
     }
-    case "endTurn":
-      return nextTurn(rules, battle, []);
+    case "wait": {
+      const reason = waitRefusal(rules, battle, squad);
+      if (reason) return illegal(reason);
+      return nextTurn(rules, battle, [{ type: "squadWaited", squad: squad.id }], { waited: true });
+    }
+    case "endTurn": {
+      if (battle.moved) return nextTurn(rules, battle, []);
+      const events: GameEvent[] = [{ type: "squadDefended", squad: squad.id }];
+      return nextTurn(rules, battle, events, { acted: true, defending: true });
+    }
+    case "retreat": {
+      const reason = retreatRefusal(battle);
+      if (reason) return illegal(reason);
+      const left = retreat(rules, battle, squad.side);
+      const winner = otherSide(squad.side);
+      const events: GameEvent[] = [...left.events, { type: "battleEnded", winner }];
+      return { ok: true, battle: { ...left.battle, winner }, events };
+    }
   }
 }
 
@@ -77,12 +102,26 @@ export function legalBattleCommands(rules: Rules, battle: BattleState): BattleCo
       (cast): BattleCommand => ({ type: "castSpell", squad: squad.id, ...cast }),
     ),
     { type: "endTurn", squad: squad.id },
+    ...(waitRefusal(rules, battle, squad) ? [] : [{ type: "wait", squad: squad.id } as const]),
+    ...(retreatRefusal(battle) ? [] : [{ type: "retreat", squad: squad.id } as const]),
   ];
 }
 
-function nextTurn(rules: Rules, before: BattleState, soFar: readonly GameEvent[]): BattleResult {
+function waitRefusal(rules: Rules, battle: BattleState, squad: Squad): RuleError | null {
+  if (battle.moved) return "alreadyMoved";
+  if (squad.waited) return "alreadyWaited";
+  return turnQueue(rules, battle).current.length > 1 ? null : "nobodyLeft";
+}
+
+/** `ending`: what becomes of the squad whose turn is over. */
+function nextTurn(
+  rules: Rules,
+  before: BattleState,
+  soFar: readonly GameEvent[],
+  ending: Partial<Squad> = { acted: true },
+): BattleResult {
   const events = [...soFar];
-  let battle: BattleState = { ...changeSquad(before, before.active, { acted: true }), moved: false };
+  let battle: BattleState = { ...changeSquad(before, before.active, ending), moved: false };
 
   // More than once only if poison routs the squad whose turn begins
   for (;;) {
@@ -94,7 +133,8 @@ function nextTurn(rules: Rules, before: BattleState, soFar: readonly GameEvent[]
 
     let [next] = turnQueue(rules, battle).current;
     if (!next) {
-      const squads = battle.squads.map((squad) => ({ ...squad, acted: false, countered: false }));
+      const fresh = { acted: false, waited: false, countered: false };
+      const squads = battle.squads.map((squad) => ({ ...squad, ...fresh }));
       battle = { ...battle, squads, round: battle.round + 1 };
       events.push({ type: "roundStarted", round: battle.round });
       [next] = turnQueue(rules, battle).current;

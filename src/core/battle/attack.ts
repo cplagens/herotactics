@@ -10,6 +10,7 @@ import { type BattleState, changeSquad, findSquad, heightAt, isStanding, type Sq
 const WOUNDED = -25;
 const FLANKING = 25;
 const HIGH_GROUND = 15;
+const DEFENDING = -25;
 
 export function canReach(rules: Rules, squad: Squad, target: Squad): boolean {
   return distance(squad.hex, target.hex) <= unitDef(rules, squad.unit).range;
@@ -53,6 +54,7 @@ function damageWith(
   let modifiers = position;
   if (squad.health * 2 < unitDef(rules, squad.unit).health) modifiers += WOUNDED;
   if (heightAt(battle, squad.hex) > heightAt(battle, target.hex)) modifiers += HIGH_GROUND;
+  if (target.defending) modifiers += DEFENDING;
   return Math.max(1, Math.floor((base * (100 + modifiers)) / 100));
 }
 

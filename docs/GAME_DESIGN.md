@@ -142,7 +142,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 ## 6. Battle (tactical level)
 
 - **Board:** 11 × 8 hexes, built from the terrain of the world hex, including height and water. A 2-row setup zone per side.
-- **Order:** by initiative, the queue for this and the next round is always visible. **Wait** moves a squad back once per round.
+- **Order:** by initiative, the queue for this and the next round is always visible. **Wait** puts the turn off
+  until everyone else has acted, once per round and only before the move. It stays the same turn: poison and reloading count once.
   With equal initiative the sides alternate, the attacker first.
 - **A turn:** move and one action (attack, ability, spell, defend). Each squad has 1 normal attack and 1–2 abilities, no more.
   The move comes first: the action ends the turn. It also ends by itself when nothing is left to do after the move; the
@@ -190,7 +191,9 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   level of the game, as well as the opponent does: convenient, but not better than thinking for yourself.
 - **Quick battle:** the same AI plays both sides. You see the forecast beforehand, and may play it yourself if you dislike
   the result.
-- **Retreat** is possible from round 2 and costs the slowest squad's health, not the army.
+- **Defend:** whoever ends the turn without having moved or acted takes 25 % less from hits until its next turn begins.
+- **Retreat** is possible from round 2, instead of a move. The battle is lost, but only the slowest squad pays: with half of the
+  health it has left. The AI never retreats on its own yet: whether an army is worth saving is up to the world map.
 
 Formula (integers only): `damage = max(1, attack − armour) × modifiers`, modifiers added together as percentages.
 A squad below half health deals 25 % less. Rounded down once at the end, at least 1.

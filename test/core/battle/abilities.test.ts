@@ -6,7 +6,7 @@ import { findSquad, type Squad } from "../../../src/core/battle/state.ts";
 import type { Command } from "../../../src/core/commands.ts";
 import { fromOffset, hexKey } from "../../../src/core/hex.ts";
 import type { GameState } from "../../../src/core/state.ts";
-import { at, battleOf, play, raised, refusal, rules } from "../../fixtures/battle.ts";
+import { at, battleOf, play, raised, refusal, rules, undefended } from "../../fixtures/battle.ts";
 
 const ABILITIES = { pull: 0, push: 1, heal: 0, shield: 1, poison: 0, changeTerrain: 1 };
 const use = (name: keyof typeof ABILITIES, column: number, row: number, squad = "a1"): Command => ({
@@ -135,8 +135,9 @@ test("change terrain: not under a squad that could not stand there", () => {
 
 test("a shield absorbs damage before health does and stays until used up", () => {
   const start = battleOf([at("medic", 0, 2), at("welder", 1, 2)], [at("welder", 2, 2)]);
-  const { battle, events } = play(start, use("shield", 1, 2), end("a2"), attack("d1", "a2"));
-  assert.deepEqual(events[0], { type: "squadShielded", squad: "a1", target: "a2", shield: 4 });
+  const shielded = play(start, use("shield", 1, 2), end("a2"));
+  assert.deepEqual(shielded.events[0], { type: "squadShielded", squad: "a1", target: "a2", shield: 4 });
+  const { battle, events } = play(undefended(shielded.state), attack("d1", "a2"));
   assert.partialDeepStrictEqual(
     events.find(({ type }) => type === "squadHit"),
     { damage: 2, absorbed: 4, health: 18 },
@@ -212,7 +213,7 @@ test("poison can rout a squad at the start of its turn: the next one acts, or th
   const { battle, events } = play(two, end("a1"));
   assert.deepEqual(
     events.map(({ type }) => type),
-    ["turnStarted", "poisonHurt", "squadRouted", "turnStarted"],
+    ["squadDefended", "turnStarted", "poisonHurt", "squadRouted", "turnStarted"],
   );
   assert.equal(battle.active, "d2");
   const last = play(battleOf([at("chemist", 0, 2)], [at("welder", 4, 2)], change), end("a1"));
@@ -241,7 +242,8 @@ test("whole battles with abilities: every offered command is legal, the state st
     for (const command of commands) assert.equal(refusal(state, command), null);
     // Each ability of each squad once as soon as it is possible, otherwise wander through the commands
     const fresh = commands.find((c) => c.type === "useAbility" && !used.has(`${c.squad} ${c.ability}`));
-    const choice = fresh ?? commands[(step * 7) % commands.length];
+    const others = commands.filter(({ type }) => type !== "retreat");
+    const choice = fresh ?? others[(step * 7) % others.length];
     assert.ok(choice);
     if (choice.type === "useAbility") used.add(`${choice.squad} ${choice.ability}`);
     const { state: next, events } = play(state, choice);

@@ -6,7 +6,16 @@ import { findSquad } from "../../../src/core/battle/state.ts";
 import type { Command } from "../../../src/core/commands.ts";
 import { fromOffset } from "../../../src/core/hex.ts";
 import type { GameState } from "../../../src/core/state.ts";
-import { at, battleOf, play, raised, refusal, rules, board as startBoard } from "../../fixtures/battle.ts";
+import {
+  at,
+  battleOf,
+  play,
+  raised,
+  refusal,
+  rules,
+  board as startBoard,
+  undefended,
+} from "../../fixtures/battle.ts";
 
 const blast = (column: number, row: number, squad = "a1"): Command => ({
   type: "useAbility",
@@ -67,7 +76,7 @@ test("a blast counts armour, wounds, high ground, cover and shields, but no flan
   assert.equal(healthAfter(wounded, blast(3, 2), "d1"), 17);
   const soft = battleOf([at("launcher", 0, 2)], [at("slinger", 3, 2)]);
   // The slinger is faster and has to pass first
-  assert.equal(healthAfter(play(soft, end("d1")).state, blast(3, 2), "d1"), 5);
+  assert.equal(healthAfter(undefended(play(soft, end("d1")).state), blast(3, 2), "d1"), 5);
   const shielded = battleOf([at("launcher", 0, 2)], [at("welder", 3, 2)], { d1: { shield: 4 } });
   assert.equal(healthAfter(shielded, blast(3, 2), "d1"), 19);
 

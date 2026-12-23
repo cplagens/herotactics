@@ -31,6 +31,8 @@ export function chooseBattleCommand(
       plans.push({ first, battle: after, rating: rate(rules, distances, after, side) });
     };
     for (const first of legalBattleCommands(rules, before)) {
+      // Whether an army is worth saving is no question of this battle alone
+      if (first.type === "retreat") continue;
       if (first.type !== "moveSquad") {
         add(first, before, first);
         continue;

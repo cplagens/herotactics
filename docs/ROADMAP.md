@@ -71,7 +71,9 @@ goes on instead of the next one starting.
 - [x] Undo a move, until the squad does something else
 - [x] 15 % luck on damage, on trial; the preview names both ends (D23, GD §10)
 - [x] Automatic: hand the own side to the AI during a battle and take it back (GD §6)
-- [ ] Wait, defend, retreat; battle report
+- [x] Turns end by themselves once nothing is left to do; coloured hexes for moves, a bow for ranged squads
+- [x] Wait, defend, retreat (GD §6)
+- [ ] Battle report
 - [ ] 6 puzzle-like practice battles that double as a tutorial. Done: flanking, distance, holding a gap. Open: height and cover · push and pull off a cliff · order and area damage
 - [ ] Balance: win rates 45–55 % between the factions. Reached on average; open: 5–8 rounds (now 10–11), and the gap between dry and flooded ground
 

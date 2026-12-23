@@ -6,7 +6,7 @@ import { startBattle } from "../../../src/core/battle/state.ts";
 import type { Command } from "../../../src/core/commands.ts";
 import { fromOffset } from "../../../src/core/hex.ts";
 import type { GameState } from "../../../src/core/state.ts";
-import { at, battleOf, board, play, raised, refusal, rules } from "../../fixtures/battle.ts";
+import { at, battleOf, board, play, raised, refusal, rules, undefended } from "../../fixtures/battle.ts";
 
 const move = (column: number, row: number, squad = "a1"): Command => ({
   type: "moveSquad",
@@ -24,9 +24,9 @@ function damages(start: GameState, squad: string, target: string): number[] {
 test("high ground adds 15 %, low ground takes nothing away", () => {
   // Without a modifier a welder deals 8 to a slinger. The slinger answers wounded: 4 - 25 %
   const down = battleOf([at("welder", 2, 2)], [at("slinger", 3, 2)]);
-  assert.deepEqual(damages(play(down, end("d1")).state, "a1", "d1"), [9, 3]);
+  assert.deepEqual(damages(undefended(play(down, end("d1")).state), "a1", "d1"), [9, 3]);
   const up = battleOf([at("welder", 3, 2)], [at("slinger", 2, 2)]);
-  assert.deepEqual(damages(play(up, end("d1")).state, "a1", "d1"), [8, 3]);
+  assert.deepEqual(damages(undefended(play(up, end("d1")).state), "a1", "d1"), [8, 3]);
 });
 
 test("high ground also counts from a distance, once for any difference", () => {

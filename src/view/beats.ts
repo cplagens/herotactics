@@ -83,6 +83,8 @@ function durationOf(event: GameEvent): number {
     case "turnStarted":
     case "battleEnded":
     case "squadRouted":
+    case "squadWaited":
+    case "squadDefended":
       return 0;
     default:
       return DEED;
@@ -123,12 +125,21 @@ export function afterEvent(battle: BattleState, event: GameEvent): BattleState {
     }
     case "roundStarted":
       return { ...battle, round: event.round };
-    case "turnStarted":
-      return { ...battle, active: event.squad };
+    case "turnStarted": {
+      const now = { ...battle, active: event.squad };
+      return findSquad(battle, event.squad)?.defending
+        ? changeSquad(now, event.squad, { defending: false })
+        : now;
+    }
+    case "squadDefended":
+      return changeSquad(battle, event.squad, { defending: true });
+    case "sideRetreated":
+      return changeSquad(battle, event.squad, { health: event.health });
     case "battleEnded":
       return { ...battle, winner: event.winner };
     case "areaStruck":
     case "squadRouted":
+    case "squadWaited":
       return battle;
   }
 }
@@ -148,7 +159,7 @@ function labelsOf(battle: BattleState, events: readonly GameEvent[]): Label[] {
   };
   return events.flatMap((event) => {
     if (event.type === "squadHit") return label(event.target, `−${event.damage}`);
-    if (event.type === "squadFell" || event.type === "poisonHurt") {
+    if (event.type === "squadFell" || event.type === "poisonHurt" || event.type === "sideRetreated") {
       return label(event.squad, `−${event.damage}`);
     }
     return event.type === "squadHealed" ? label(event.target, `+${event.amount}`) : [];
@@ -217,6 +228,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         break;
       case "squadFell":
       case "poisonHurt":
+      case "sideRetreated":
         suffer(event.squad);
         if (landed) squads.set(event.squad, { at: shaken(centreOf(event.squad), time), alpha: 1 });
         break;

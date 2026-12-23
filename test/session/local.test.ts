@@ -38,8 +38,8 @@ test("a command goes through, the AI answers, then it is the player's turn again
   assert.deepEqual(await session.send(end("a1")), { ok: true });
   await settle();
   assert.deepEqual(steps(updates), [
-    ["amber", "violet", "turnStarted"],
-    ["amber", "amber", "roundStarted", "turnStarted"],
+    ["amber", "violet", "squadDefended", "turnStarted"],
+    ["amber", "amber", "squadDefended", "roundStarted", "turnStarted"],
   ]);
   assert.deepEqual(updates[0]?.view.legal, []);
   assert.ok(session.view().legal.length > 0);
@@ -53,7 +53,7 @@ test("the AI waits for the start, even if it has the first turn", async () => {
   session.start();
   session.start();
   await settle();
-  assert.deepEqual(steps(updates), [["violet", "violet", "turnStarted"]]);
+  assert.deepEqual(steps(updates), [["violet", "violet", "squadDefended", "turnStarted"]]);
 });
 
 test("two people on one device: the change of the viewer is an update of its own", async () => {
@@ -61,7 +61,7 @@ test("two people on one device: the change of the viewer is an update of its own
   session.start();
   await session.send(end("a1"));
   assert.deepEqual(steps(updates), [
-    ["amber", "violet", "turnStarted"],
+    ["amber", "violet", "squadDefended", "turnStarted"],
     ["violet", "violet"],
   ]);
   assert.deepEqual(await session.send(end("d1")), { ok: true });

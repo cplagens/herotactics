@@ -36,7 +36,9 @@ export function targetHex(battle: BattleState, command: Command): Hex | null {
     case "useAbility":
     case "castSpell":
       return command.target;
+    case "wait":
     case "endTurn":
+    case "retreat":
       return null;
   }
 }

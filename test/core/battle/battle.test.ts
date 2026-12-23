@@ -35,7 +35,9 @@ test("after the last squad a new round begins", () => {
   assert.equal(battle.round, 2);
   assert.equal(findSquad(battle, "d1")?.countered, false);
   assert.deepEqual(events, [
+    { type: "squadDefended", squad: "d1" },
     { type: "turnStarted", squad: "a1" },
+    { type: "squadDefended", squad: "a1" },
     { type: "roundStarted", round: 2 },
     { type: "turnStarted", squad: "d1" },
   ]);
