@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.6.0 – 2026-12-23
+
+Fewer buttons, shorter battles, and a look back at what decided them.
+
+- Coloured hexes now show where a squad can go, instead of dots. A bow above a squad marks it as ranged, with its range.
+- A turn ends by itself once nothing is left to do. Otherwise tap your squad twice after its move. The preview says so beforehand.
+- New: "Wait" lets the others go first. Whoever ends the turn without moving defends and takes 25 % less damage. From round 2 you can retreat, which costs your slowest squad half its health.
+- The computer leaves a battle it can no longer win. No more chasing the last squad across the board.
+- After a battle, a report names up to three turning points, and what you could have done better.
+- Three more practice battles: high ground and cover, pushing enemies off a cliff, and hitting a whole crowd at once.
+- The highest level thinks three turns ahead.
+
 ## 0.5.0 – 2026-12-23
 
 A little luck, and battles that play themselves.
