@@ -1,6 +1,6 @@
 // What map and battlefield share: draws hexes, lets the player look around, and reports hexes pointed at.
 import Phaser from "phaser";
-import { type Hex, hexKey, sameHex } from "../core/hex.ts";
+import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { Theme } from "../story/types.ts";
 import { Gestures } from "./gestures.ts";
@@ -19,6 +19,7 @@ import {
 } from "./hexLayout.ts";
 import { toNumber, vectors } from "./paint.ts";
 import { clamp, fit, type Insets, pan, type Size, toWorld, type Viewport, zoomAt } from "./viewport.ts";
+import { Waves } from "./waves.ts";
 
 export type HexSceneOptions = {
   readonly fields: FieldMap;
@@ -49,6 +50,8 @@ const KEY_ZOOM_PER_SECOND = 3;
 /** Turning: after this many milliseconds about a third of the way is left. */
 const TURN_PACE = 90;
 
+const NONE: ReadonlySet<HexKey> = new Set();
+
 /** Draws all fields of the map anew. */
 export type Ground = { readonly draw: (fields: FieldMap, angle: number) => void };
 
@@ -71,6 +74,7 @@ export abstract class HexScene extends Phaser.Scene {
   private goal = 0;
   private viewport: Viewport = { x: 0, y: 0, zoom: 1 };
   private ground: Ground | null = null;
+  private waves: Waves | null = null;
   private marks: Phaser.GameObjects.Graphics | null = null;
   private keys: Keys | null = null;
   private hovered: Hex | null = null;
@@ -98,11 +102,22 @@ export abstract class HexScene extends Phaser.Scene {
 
   create(): void {
     this.ground = this.createGround();
+    this.waves = new Waves(this, this.theme);
     this.marks = this.add.graphics();
     this.drawFields();
     this.drawMarks();
     this.listen();
     this.show(fit(this.bounds, this.screen(), this.insets));
+  }
+
+  /** Whether the player wants no motion at all, not even of water. */
+  protected calm(): boolean {
+    return this.still();
+  }
+
+  /** Known, but not in sight. */
+  protected faded(): ReadonlySet<HexKey> {
+    return NONE;
   }
 
   /** Lies under everything else. A large map brings its own. */
@@ -111,13 +126,14 @@ export abstract class HexScene extends Phaser.Scene {
     return {
       draw: (fields, angle) => {
         graphics.clear();
-        drawGround(graphicsInk(graphics), fields.values(), this.theme, angle);
+        drawGround(graphicsInk(graphics), fields.values(), fields, this.theme, angle);
       },
     };
   }
 
   override update(_time: number, delta: number): void {
     this.moveTurn(delta);
+    this.waves?.flow(delta, this.calm(), this.cameras.main.worldView, this.viewport.zoom);
     const keys = this.keys;
     if (!keys) return;
     const seconds = delta / 1000;
@@ -180,6 +196,7 @@ export abstract class HexScene extends Phaser.Scene {
 
   protected drawFields(): void {
     this.ground?.draw(this.fields, this.angle);
+    this.waves?.lay(this.fields, this.faded(), this.angle);
   }
 
   protected drawMarks(): void {

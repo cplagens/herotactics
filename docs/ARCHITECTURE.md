@@ -297,6 +297,8 @@ at the nearest enemy, or at their target while they strike; more health makes a 
 
 Cities and outposts are figures as well (`city.<faction>`, `outpost.<id>`, `find.<id>`). The ground of the world map is baked into tiles
 (`src/view/groundTiles.ts`) and only drawn again where something changes; that is why this map turns in one step.
+What the ground is made of: `texture` per terrain in the theme, from the catalogue in `src/view/textures.ts`, computed like the figures instead of
+loaded as images. `waves` move in a layer of their own (`src/view/waves.ts`), only where someone looks, and stand still with animation off.
 
 This lets one story look like an ink-drawn nautical chart and another like a neon space station. Fixed: the arrangement of the controls and the
 minimum requirements for legibility (§11).

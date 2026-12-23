@@ -59,7 +59,7 @@ export class GroundTiles {
       const wanted = `${angle} ${content}`;
       if (tile.drawn === wanted) continue;
       tile.drawn = wanted;
-      this.paint(tile, place, part, angle);
+      this.paint(tile, place, part, fields, angle);
     }
   }
 
@@ -80,14 +80,20 @@ export class GroundTiles {
     return tile;
   }
 
-  private paint({ texture, context }: Tile, place: string, fields: readonly Field[], angle: number): void {
+  private paint(
+    { texture, context }: Tile,
+    place: string,
+    fields: readonly Field[],
+    all: FieldMap,
+    angle: number,
+  ): void {
     const [column = 0, row = 0] = place.split(",").map(Number);
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, context.canvas.width, context.canvas.height);
     const { scale } = this;
     context.setTransform(scale, 0, 0, scale, -column * SIZE * scale, -row * SIZE * scale);
     context.lineJoin = "round";
-    drawGround(canvasInk(context), fields, this.theme, angle, ({ hex }) => this.faded.has(hexKey(hex)));
+    drawGround(canvasInk(context), fields, all, this.theme, angle, ({ hex }) => this.faded.has(hexKey(hex)));
     texture.refresh();
   }
 }

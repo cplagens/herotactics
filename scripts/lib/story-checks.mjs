@@ -541,6 +541,9 @@ function checkTexts(pack) {
   return problems;
 }
 
+// GroundTexture in src/story/types.ts
+const TEXTURES = ["ripples", "waves", "cracks", "plates", "branches", "stones", "reeds"];
+
 function checkTheme(pack) {
   const { colours, terrain, factions } = pack.look.theme;
   const ids = contentIds(pack);
@@ -549,7 +552,12 @@ function checkTheme(pack) {
     ...sameKeys("theme.factions", Object.keys(factions), ids.faction),
   ];
   const groups = { colours };
-  for (const [id, value] of Object.entries(terrain)) groups[`terrain.${id}`] = value;
+  for (const [id, { texture, ...value }] of Object.entries(terrain)) {
+    groups[`terrain.${id}`] = value;
+    if (texture !== undefined && !TEXTURES.includes(texture)) {
+      problems.push(`theme.terrain.${id}: unknown texture "${texture}"`);
+    }
+  }
   for (const [id, value] of Object.entries(factions)) groups[`factions.${id}`] = value;
   let readable = true;
   for (const [group, values] of Object.entries(groups)) {

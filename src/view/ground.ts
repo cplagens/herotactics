@@ -1,9 +1,10 @@
 // Draws the ground: hexes as columns, seen from any direction. On the graphics of Phaser or on a canvas, see `Ink`.
 import type Phaser from "phaser";
-import type { Field } from "../core/map.ts";
-import type { Theme } from "../story/types.ts";
-import { frontSides, hexCentre, hexCorners, LEVEL, type Point, SLAB } from "./hexLayout.ts";
-import { darker, toNumber, vectors } from "./paint.ts";
+import type { Field, FieldMap } from "../core/map.ts";
+import type { TerrainLook, Theme } from "../story/types.ts";
+import { frontSides, hexCentre, hexCorners, LEVEL, type Point, project, SLAB } from "./hexLayout.ts";
+import { darker, lighter, toNumber, vectors } from "./paint.ts";
+import { chance, strokesOf } from "./textures.ts";
 
 /** The little that drawing the ground needs. */
 export type Ink = {
@@ -47,10 +48,14 @@ export function canvasInk(context: CanvasRenderingContext2D): Ink {
   };
 }
 
-/** `faded`: known, but not in sight. These hexes sink into the background. */
+/**
+ * `faded`: known, but not in sight. These hexes sink into the background. `all`: the whole map, because textures run on
+ * from hex to hex.
+ */
 export function drawGround(
   ink: Ink,
   fields: Iterable<Field>,
+  all: FieldMap,
   theme: Theme,
   angle: number,
   faded: (field: Field) => boolean = () => false,
@@ -64,16 +69,37 @@ export function drawGround(
     const look = theme.terrain[terrain];
     if (!look) throw new Error(`The theme has no colours for the terrain ${terrain}`);
     const line = toNumber(look.line);
-    const fill = toNumber(look.fill);
+    const fill = shadeOf(field, look);
     const surface = hexCorners(hex, height, 1, angle);
     drawSides(ink, surface, height, fill, line);
     ink.fill(surface, fill, 1);
     ink.line(surface, 1, line, 0.6);
+    // `Waves` draws those that move
+    if (look.texture && (look.texture !== "waves" || faded(field))) {
+      drawTexture(ink, field, all, look, angle);
+    }
     // Contour lines, one per step: on a plateau no side shows how high it is
     for (let step = 1; step <= height; step++) {
       ink.line(hexCorners(hex, height, 1 - step * 0.2, angle), 1.5, line, 0.8);
     }
     if (faded(field)) ink.fill(surface, toNumber(theme.colours.background), 0.55);
+  }
+}
+
+/** No two hexes quite alike. Water is one surface. */
+function shadeOf({ hex }: Field, { fill, texture }: TerrainLook): number {
+  return darker(toNumber(fill), texture === "waves" ? 1 : 0.955 + 0.045 * chance(hex.q, hex.r, 0));
+}
+
+function drawTexture(ink: Ink, field: Field, all: FieldMap, look: TerrainLook, angle: number): void {
+  if (!look.texture) return;
+  const colours = { light: lighter(toNumber(look.fill), 0.45), dark: toNumber(look.line) };
+  for (const { points, tone, solid } of strokesOf(look.texture, field, all, angle)) {
+    const seen = points.map((point) => project(point, angle));
+    if (solid) ink.fill(seen, colours[tone], tone === "light" ? 0.6 : 0.3);
+    // Quiet: figures and marks have to stand out from it
+    if (solid) ink.line(seen, 1, colours.dark, 0.5);
+    else ink.line(seen, 1.2, colours[tone], tone === "light" ? 0.75 : 0.42, true);
   }
 }
 

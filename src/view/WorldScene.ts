@@ -105,6 +105,15 @@ export class WorldScene extends HexScene {
     this.lookAt(this.options.start, true, 1);
   }
 
+  /** `still` is only about turning here. */
+  protected override calm(): boolean {
+    return this.options.calm();
+  }
+
+  protected override faded(): ReadonlySet<HexKey> {
+    return this.picture.faded;
+  }
+
   protected override createGround(): Ground {
     const tiles = new GroundTiles(this, this.theme, this.pixelRatio);
     tiles.faded = this.picture.faded;

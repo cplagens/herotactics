@@ -12,8 +12,8 @@ export const theme = {
     highlight: "#ff5fa8",
   },
   terrain: {
-    deck: { fill: "#1f2540", line: "#3df0c8" },
-    rubble: { fill: "#3a3350", line: "#8f7bd6" },
+    deck: { fill: "#1f2540", line: "#3df0c8", texture: "plates" },
+    rubble: { fill: "#3a3350", line: "#8f7bd6", texture: "stones" },
     bulkhead: { fill: "#05060b", line: "#56608a" },
   },
   factions: {

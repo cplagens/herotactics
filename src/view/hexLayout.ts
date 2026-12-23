@@ -50,7 +50,11 @@ export function hexCentre(hex: Hex, height = 0, angle = 0): Point {
 
 /** The hex at a point of the world, as if everything had height 0. May lie outside the map. */
 export function hexAt(point: Point, angle = 0): Hex {
-  const { x, y } = groundAt(point, angle);
+  return hexOn(groundAt(point, angle));
+}
+
+/** The hex around a place on the ground. */
+export function hexOn({ x, y }: Point): Hex {
   const r = y / (HEX_SIZE * 1.5);
   return roundHex(x / (2 * HALF_WIDTH) - r / 2, r, 1);
 }

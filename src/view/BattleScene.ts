@@ -305,9 +305,12 @@ export class BattleScene extends HexScene {
     const { battle, preview, healed } = this.picture;
     const { surface, accent, text } = this.theme.colours;
     if (!preview) {
+      // Beside the head, clear of the bow above it
       for (const hex of healed) {
         const { x, y } = lifted(this.centreOf(hex));
-        layer.add(this.painter.label({ x, y: y - LABEL }, "+", 26, accent).setStroke(surface, 6));
+        layer.add(
+          this.painter.label({ x: x + 17, y: y - LABEL + 22 }, "+", 26, accent).setStroke(surface, 6),
+        );
       }
       return;
     }

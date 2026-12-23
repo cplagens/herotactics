@@ -172,6 +172,10 @@ const broken = {
     /texts\/en: "difficulty\.hard" is missing/,
   ],
   "missing language": [(p) => delete p.texts.de, /texts\/de is missing/],
+  "unknown texture": [
+    (p) => (p.look.theme.terrain.deck.texture = "lawn"),
+    /theme\.terrain\.deck: unknown texture "lawn"/,
+  ],
   "missing colour": [(p) => delete p.look.theme.terrain.deck, /theme\.terrain: "deck" is missing/],
   "bad colour": [(p) => (p.look.theme.colours.text = "red"), /colours\.text: "red"/],
   "low contrast": [(p) => (p.look.theme.colours.text = "#171b2e"), /text on surface has contrast 1\.0/],

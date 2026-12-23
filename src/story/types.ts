@@ -314,9 +314,18 @@ export type ThemeBasics = {
     Record<"background" | "surface" | "text" | "muted" | "accent" | "highlight", Colour>
   >;
 };
+// What the ground is made of. Catalogue in view/textures.ts, the names also in scripts/lib/story-checks.mjs. Waves move
+export type GroundTexture = "ripples" | "waves" | "cracks" | "plates" | "branches" | "stones" | "reeds";
+export type TerrainLook = {
+  readonly fill: Colour;
+  // Edges, contour lines and the dark strokes of the texture
+  readonly line: Colour;
+  // Missing = smooth
+  readonly texture?: GroundTexture;
+};
 export type Theme = ThemeBasics & {
   // By terrain id and faction id
-  readonly terrain: Readonly<Record<string, { readonly fill: Colour; readonly line: Colour }>>;
+  readonly terrain: Readonly<Record<string, TerrainLook>>;
   readonly factions: Readonly<Record<string, { readonly colour: Colour }>>;
 };
 
