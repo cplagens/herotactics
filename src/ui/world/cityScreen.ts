@@ -49,6 +49,7 @@ export function cityScreen(
   let leaving: string | null = null;
 
   const plan = (world: WorldState, city: City, building: BuildingDef) => {
+    // What it extends stands in its effects already
     const { id, cost, days, needs } = building;
     const name = storyText(story.texts, `building.${id}`);
     const built = city.buildings.includes(id);
@@ -153,7 +154,7 @@ export function cityScreen(
           plans
             .filter((building) => building.branch === branch)
             .map((building) => plan(world, city, building)),
-          branch === BRANCHES[0] ? t("city.slots", { free: freeSlots(city), slots: city.slots }) : "",
+          branch === BRANCHES[0] ? t("city.slots", { free: freeSlots(story, city), slots: city.slots }) : "",
         ),
       ),
       tradeCards(story, world, faction, onCommand),
@@ -176,9 +177,10 @@ export function cityScreen(
 
 /** What a building is good for, one line for each effect. */
 export function effectsOf(story: Rules & Pick<StoryPack, "texts">, plan: BuildingDef): string[] {
-  const { income, recruits = [], heal, sight, march } = plan;
+  const { income, recruits = [], heal, sight, march, extends: base } = plan;
   const watch = watchOf(plan);
   return [
+    ...(base ? [t("building.extends", { building: storyText(story.texts, `building.${base}`) })] : []),
     ...(recruits.length > 0
       ? [t("building.recruits", { units: recruits.map((unit) => unitName(story, unit)).join(", ") })]
       : []),

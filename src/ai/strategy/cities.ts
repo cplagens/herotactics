@@ -1,6 +1,6 @@
 // What the AI builds and whom it hires.
 import { findBuilding, type Rules, unitDef } from "../../core/rules.ts";
-import { MAX_SQUADS, offersOf } from "../../core/world/city.ts";
+import { MAX_SQUADS, offersOf, plansFor } from "../../core/world/city.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
 import { balanceOf, canPay, purseOf } from "../../core/world/economy.ts";
 import { type City, cityOn, type Hero, type WorldState } from "../../core/world/state.ts";
@@ -59,10 +59,13 @@ function benefitOf(rules: Rules, world: WorldState, city: City, plan: BuildingDe
 }
 
 /** What it makes possible. */
-const laterBenefit = (rules: Rules, world: WorldState, city: City, { id }: BuildingDef): number =>
-  rules.buildings
-    .filter(({ needs, faction }) => needs === id && faction === city.faction)
-    .reduce((sum, plan) => sum + benefitOf(rules, world, city, plan), 0);
+function laterBenefit(rules: Rules, world: WorldState, city: City, { id }: BuildingDef): number {
+  const plans = plansFor(rules, city);
+  const worth = (plan: BuildingDef) => benefitOf(rules, world, city, plan);
+  const next = plans.filter(({ needs }) => needs === id).reduce((sum, plan) => sum + worth(plan), 0);
+  // Of what grows out of it only one can be had
+  return next + Math.max(0, ...plans.filter((plan) => plan.extends === id).map(worth));
+}
 
 /** Whoever makes the army strongest and can be fed, null if there is nobody. */
 export function bestRecruit(

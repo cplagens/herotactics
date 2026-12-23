@@ -181,6 +181,7 @@ export type RuleError =
   | "siteBusy"
   | "needsOther"
   | "noSlot"
+  | "otherChosen"
   | "tooPoor"
   | "noHeroHere"
   | "soldOut"

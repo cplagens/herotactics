@@ -5,7 +5,7 @@ import type { Command } from "../../../src/core/commands.ts";
 import { fromOffset } from "../../../src/core/hex.ts";
 import type { GameState } from "../../../src/core/state.ts";
 import { viewFor } from "../../../src/core/visibility.ts";
-import { militiaOf } from "../../../src/core/world/city.ts";
+import { buildRefusal, freeSlots, militiaOf } from "../../../src/core/world/city.ts";
 import { purseOf } from "../../../src/core/world/economy.ts";
 import { marchOf } from "../../../src/core/world/move.ts";
 import type { City } from "../../../src/core/world/state.ts";
@@ -124,4 +124,28 @@ test("a building may name who keeps watch instead of the first unit it offers", 
     plan.id === "tower" ? { ...plan, militia: "slinger" } : plan,
   );
   assert.deepEqual(militiaOf({ ...mini, buildings }, city, 0), ["welder", "welder", "slinger"]);
+});
+
+test("a building can grow out of another: it needs no slot, and only one can grow out of each", () => {
+  const extension = { faction: "amber", branch: "military", cost: {}, days: 1, extends: "berths" } as const;
+  const rules = {
+    ...mini,
+    buildings: [
+      ...mini.buildings,
+      { ...extension, id: "drydock", recruits: ["launcher"] },
+      { ...extension, id: "airlock", recruits: ["medic"] },
+      { ...extension, id: "chimney", extends: "smelter" },
+    ],
+  };
+  const world = worldOf(yard());
+  const full = { ...cityOf(yard()), slots: 1 };
+  const refusal = (city: City, id: string) => buildRefusal(rules, world, city, id);
+  assert.deepEqual([refusal(full, "smelter"), refusal(full, "drydock")], ["noSlot", null]);
+  assert.equal(refusal(full, "chimney"), "needsOther");
+  const site = { building: "drydock", days: 1 };
+  assert.deepEqual([freeSlots(rules, full), freeSlots(rules, { ...full, site })], [0, 0]);
+  const grown = { ...full, buildings: ["berths", "drydock"] };
+  assert.deepEqual([freeSlots(rules, grown), refusal(grown, "airlock")], [0, "otherChosen"]);
+  // It makes an army better, not the watch
+  assert.deepEqual(militiaOf(rules, grown, 0), ["welder", "welder"]);
 });

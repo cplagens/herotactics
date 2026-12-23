@@ -28,16 +28,21 @@ export function offersOf(rules: Rules, city: City): string[] {
   return rules.units.map(({ id }) => id).filter((id) => offered.has(id));
 }
 
-export const freeSlots = ({ slots, buildings, site }: City): number =>
-  slots - buildings.length - (site ? 1 : 0);
+/** What grows out of another building stands in the slot of that one. */
+export const freeSlots = (rules: Rules, { slots, buildings, site }: City): number =>
+  slots -
+  [...buildings, ...(site ? [site.building] : [])].filter((id) => !findBuilding(rules, id).extends).length;
 
 export function buildRefusal(rules: Rules, world: WorldState, city: City, id: string): RuleError | null {
   const plan = plansFor(rules, city).find((building) => building.id === id);
   if (!plan) return "notOffered";
   if (city.buildings.includes(id)) return "alreadyBuilt";
   if (city.site) return "siteBusy";
-  if (plan.needs && !city.buildings.includes(plan.needs)) return "needsOther";
-  if (freeSlots(city) < 1) return "noSlot";
+  const before = plan.extends ?? plan.needs;
+  if (before && !city.buildings.includes(before)) return "needsOther";
+  if (plan.extends && buildingsOf(rules, city).some((other) => other.extends === plan.extends))
+    return "otherChosen";
+  if (!plan.extends && freeSlots(rules, city) < 1) return "noSlot";
   return canPay(purseOf(world, city.faction), plan.cost) ? null : "tooPoor";
 }
 
@@ -142,9 +147,9 @@ function changeCity(world: WorldState, hex: Hex, value: Partial<City>): WorldSta
 /** So many squads defend a city at most, those of a hero included: a battlefield is small. */
 export const DEFENDERS = 8;
 
-/** The unit that a building adds to the militia of its city. */
-export const watchOf = ({ militia, recruits = [] }: BuildingDef): string | undefined =>
-  militia ?? recruits[0];
+/** The unit that a building adds to the militia of its city. What grows out of another one adds nobody. */
+export const watchOf = ({ militia, recruits = [], extends: base }: BuildingDef): string | undefined =>
+  base ? undefined : (militia ?? recruits[0]);
 
 /**
  * Who defends a city besides a hero: for each building that offers units a squad of its first one, and one more for the

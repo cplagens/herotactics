@@ -177,6 +177,8 @@ export type BuildingDef = {
   readonly days: number;
   // Another building that has to stand before
   readonly needs?: string;
+  // Grows out of this building instead: needs it, fills no slot of its own, and only one can grow out of each
+  readonly extends?: string;
   readonly income?: Amounts;
   // Units that can be hired here
   readonly recruits?: readonly string[];
