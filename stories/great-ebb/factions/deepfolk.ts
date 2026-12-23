@@ -265,6 +265,10 @@ export const deepfolkSpells = [
   { id: "deepfolk.surge", use: "push", cost: 2, range: 3, distance: 3 },
   // Brings a front squad back that the League thought was finished
   { id: "deepfolk.wellspring", use: "heal", cost: 2, range: 3, amount: 16 },
+  // Fetches a gunner from behind the pikes
+  { id: "deepfolk.undertow", use: "pull", cost: 2, range: 4, distance: 2 },
+  // Against armour, and best on the first day of a long battle
+  { id: "deepfolk.inkcloud", use: "poison", cost: 2, range: 4, amount: 5, turns: 3 },
 ] satisfies SpellDef[];
 
 export const deepfolkHeroes = [
@@ -284,5 +288,22 @@ export const deepfolkHeroes = [
     march: 11,
     sight: 4,
     spells: ["deepfolk.surge", "deepfolk.wellspring"],
+  },
+  // The opposite of the oracle: stands in front and holds what has been taken, but is slow to get there
+  {
+    id: "deepfolk.kelpwarden",
+    faction: "deepfolk",
+    cost: { gold: 450, pearls: 1 },
+    health: 38,
+    attack: 12,
+    armour: 4,
+    speed: 4,
+    moveCosts: swimmer,
+    initiative: 8,
+    range: 1,
+    power: 4,
+    march: 10,
+    sight: 4,
+    spells: ["deepfolk.undertow", "deepfolk.inkcloud"],
   },
 ] satisfies HeroDef[];

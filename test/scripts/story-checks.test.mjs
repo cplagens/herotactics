@@ -134,7 +134,12 @@ const broken = {
   "hero without a faction": [(p) => (p.heroes[0].faction = "red"), /hero\.foreman: unknown faction "red"/],
   "too many spells": [(p) => p.heroes[0].spells.push("patch"), /hero\.foreman: 3 spells/],
   "unknown spell": [(p) => (p.heroes[0].spells[0] = "fly"), /hero\.foreman: unknown spell "fly"/],
-  "spell without a hero": [(p) => p.heroes[0].spells.pop(), /spell\.patch: no hero has it/],
+  "spell without a hero": [
+    (p) => {
+      for (const hero of p.heroes) hero.spells = ["magnet"];
+    },
+    /spell\.patch: no hero has it/,
+  ],
   "spell nobody can pay": [(p) => (p.spells[0].cost = 4), /never has the power for "magnet"/],
   "free spell": [(p) => (p.spells[0].cost = 0), /spell\.magnet: cost 0/],
   "spell without effect": [(p) => (p.spells[1].amount = 0), /spell\.patch \(heal\): amount 0/],

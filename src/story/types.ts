@@ -100,6 +100,8 @@ export type SpellDef = AbilityDef & { readonly id: string; readonly cost: number
 
 // Fights on the board like a unit (GAME_DESIGN §5), so its id must not be the id of a unit
 export type HeroDef = UnitDef & {
+  // To hire them in a city as another hero. Missing = only there from the beginning, if a world starts with them
+  readonly cost?: Amounts;
   readonly faction: string;
   // Spell power for a whole battle, it does not come back during one
   readonly power: number;

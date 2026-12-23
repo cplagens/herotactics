@@ -1,8 +1,9 @@
-// Tier 3: the figures of tier 2 with what sets the two sides of a fork apart, so that a line stays recognizable.
+// Heroes for hire, and tier 3: the figures of tier 2 with what sets the two sides of a fork apart, so that a line stays recognizable.
 import type { FigureDef, Paint, PartDef } from "../../../../src/story/figure.ts";
 import { BRASS, ball, both, box, INK, IRON, LEATHER, limb, plate, tenths, tube, WOOD } from "./build.ts";
 import { deepfolkFigures } from "./deepfolk.ts";
 import { leagueFigures } from "./league.ts";
+import { face, personBones, personClips, personParts, raise, swing } from "./person.ts";
 
 const STEEL = "#b9bfc8";
 const CLOTH = "#f6f0e2";
@@ -262,4 +263,74 @@ const deepfolk = {
   ]),
 };
 
-export const veteranFigures = { ...league, ...deepfolk };
+const heroes = {
+  // A lamp on a pole, a long coat, and a cape against the weather
+  "hero.league.lightkeeper": {
+    weapon: ["tool"],
+    bones: personBones({ right: [30, -30, 0], left: [-14, -20, 0], tool: [38, 30, 0] }),
+    parts: [
+      ...personParts({
+        coat: "#d9a634",
+        sleeves: "#d9a634",
+        legs: "#3b4a63",
+        boots: INK,
+        long: 7,
+        wide: 0.6,
+      }),
+      tube("body", "faction", [0, 0, 3], [0, 0, 12.4], [9.4, 4.8], { front: 0.8 }),
+      ...face(),
+      // Red hair in a plait, below a cap
+      ball("head", "#a8452c", [-1.6, 0, 7], [6.6, 7, 6], { front: 0.3 }),
+      limb("head", "#a8452c", [-6, 0, 4], [-9, 0, -8], [2.8, 1.4]),
+      tube("head", "faction", [0, 0, 10], [0, 0, 13.4], [6.8, 6.2], { front: 1 }),
+      tube("head", INK, [3, 0, 11.4], [8.4, 0, 11.4], [4.4, 3], { front: 1.4 }),
+      ball("head", BRASS, [6.4, 0, 12], 1.4, { front: 3 }),
+      limb("tool", WOOD, [0, 0, -14], [0, 0, 18], 1),
+      tube("tool", INK, [0, 0, 18], [0, 0, 20], 4),
+      tube("tool", LIGHTNING, [0, 0, 20], [0, 0, 27], 3.4, { front: 0.6 }),
+      tube("tool", INK, [0, 0, 27], [0, 0, 31], [4.4, 0.8], { front: 0.8 }),
+      tube("shield", BRASS, [-2, 0, 0], [8, 0, 1.4], [1.4, 2.2], { front: 1 }),
+    ],
+    clips: personClips({ strike: swing, shoot: raise, cast: raise }),
+  },
+  // Broad, hung with weed, with an anchor stone for a hammer
+  "hero.deepfolk.kelpwarden": {
+    weapon: ["tool"],
+    bones: personBones({ right: [34, -26, 0], left: [-24, 10, 0], tool: [46, 26, 0] }),
+    parts: [
+      ...personParts({
+        coat: "faction",
+        sleeves: "#4f7148",
+        legs: "#4f7148",
+        boots: "#3c5638",
+        skin: "#4f7148",
+        long: 3,
+        wide: 2.4,
+      }),
+      ...pauldrons("#e3b48c"),
+      ball("head", "#4f7148", [0, 0, 6], [6.8, 6.4, 6.4]),
+      ...both((side) => ball("head", PEARL, [5, side * 2.8, 7.4], 1.7, { front: 1 })),
+      ...both((side) => ball("head", INK, [6.4, side * 3, 7.6], 1, { bare: true, front: 2.5 })),
+      // Beard and mane of kelp
+      ...[-4, 0, 4].map((side) =>
+        limb("head", "#7d9a4e", [4.6, side, 3], [5.4, side * 1.3, side === 0 ? -9 : -6], [2, 0.7], {
+          front: 1.5,
+        }),
+      ),
+      ...[-5, 0, 5].map((side) => limb("head", "#7d9a4e", [-4, side, 9], [-9, side * 1.4, -8], [2.8, 1])),
+      // Antlers of coral
+      ...both((side) =>
+        limb("head", CORAL, [0, side * 3.6, 11], [-1, side * 8, 19], [1.6, 0.8], { front: 1 }),
+      ),
+      ...both((side) =>
+        limb("head", CORAL, [-0.4, side * 5.6, 15], [3, side * 5, 20], [1.1, 0.5], { front: 1 }),
+      ),
+      limb("tool", WOOD, [0, 0, -12], [0, 0, 18], 1.2),
+      tube("tool", STEEL, [0, -7, 19], [0, 7, 19], 4.6, { front: 0.6 }),
+      tube("tool", "faction", [0, -1.4, 19], [0, 1.4, 19], 5, { front: 0.9 }),
+    ],
+    clips: personClips({ strike: swing, cast: raise }),
+  },
+} satisfies Readonly<Record<string, FigureDef>>;
+
+export const veteranFigures = { ...league, ...deepfolk, ...heroes };

@@ -131,6 +131,8 @@ const WORLD_COMMANDS: Readonly<Record<WorldCommand["type"], true>> = {
   moveHero: true,
   build: true,
   recruit: true,
+  hireHero: true,
+  handOver: true,
   dismiss: true,
   learn: true,
   evolve: true,
@@ -184,6 +186,7 @@ export type RuleError =
   | "otherChosen"
   | "tooPoor"
   | "noHeroHere"
+  | "heroInTheWay"
   | "soldOut"
   | "armyFull"
   | "noSquad"

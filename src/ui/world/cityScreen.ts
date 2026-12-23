@@ -14,9 +14,10 @@ import {
   watchOf,
 } from "../../core/world/city.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
+import { candidatesFor, hireRefusal } from "../../core/world/heroes.ts";
 import type { City, Hero, WorldState } from "../../core/world/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
-import type { BuildingDef, StoryPack } from "../../story/types.ts";
+import type { BuildingDef, HeroDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { skillTexts } from "../battle/squadText.ts";
 import { button } from "../button.ts";
@@ -94,6 +95,25 @@ export function cityScreen(
     );
   };
 
+  const candidate = (world: WorldState, city: City, { id, cost = {}, march, sight }: HeroDef) => {
+    const { health, attack, armour } = unitDef(story, id);
+    const name = unitName(story, id);
+    const facts = [
+      [
+        t("squad.health", { health, most: health }),
+        t("squad.attack", { attack }),
+        t("squad.armour", { armour }),
+      ].join(" · "),
+      t("city.heroMarch", { march, sight }),
+      ...skillTexts(story, id),
+      t("city.heroPrice", { cost: amountsText(story, cost) }),
+    ];
+    const command: WorldCommand = { type: "hireHero", city: city.hex, hero: id };
+    const refusal = hireRefusal(story, world, city, id);
+    const action = offer(t("city.recruit"), name, refusal, command, onCommand);
+    return card(name, facts, action, picture(id, city.faction));
+  };
+
   const squads = (world: WorldState, hero: Hero, redraw: () => void) =>
     hero.squads.map((squad) => {
       const { id, unit, health } = squad;
@@ -134,6 +154,7 @@ export function cityScreen(
     // Those of whoever had the city before stand and work, but nobody can build more of them
     const strange = buildingsOf(story, city).filter((building) => building.faction !== city.faction);
     const plans = [...strange, ...plansFor(story, city)];
+    const candidates = candidatesFor(story, world, city);
     const hero = guestOf(world, city) ?? world.heroes.find((one) => one.faction === faction);
     fillDialog(
       element,
@@ -148,6 +169,15 @@ export function cityScreen(
         offersOf(story, city).map((unit) => recruit(world, city, unit)),
         t("city.recruitsNote"),
       ),
+      ...(candidates.length > 0
+        ? [
+            group(
+              t("city.heroes"),
+              candidates.map((one) => candidate(world, city, one)),
+              t("city.heroesNote"),
+            ),
+          ]
+        : []),
       ...BRANCHES.map((branch) =>
         group(
           t(`city.branch.${branch}`),

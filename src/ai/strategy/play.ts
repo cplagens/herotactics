@@ -1,6 +1,6 @@
 // The AI on the world map (ARCHITECTURE §6). Asked again after every command, so it always answers to what it sees now
 // and keeps no plans. It gets a view and knows no more than a person in its place.
-import { hexKey, sameHex } from "../../core/hex.ts";
+import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { createRng, type Rng } from "../../core/rng.ts";
 import { findDef, type Rules } from "../../core/rules.ts";
 import type { PlayerView } from "../../core/visibility.ts";
@@ -8,12 +8,14 @@ import { legalWorldCommands } from "../../core/world/apply.ts";
 import { guestOf } from "../../core/world/city.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
 import { findOf } from "../../core/world/finds.ts";
+import { armyOf, mightOf } from "../../core/world/might.ts";
 import { heroPath, heroPathsToday, isHostile } from "../../core/world/move.ts";
 import { cityOn, findHero, type Hero, type WorldState } from "../../core/world/state.ts";
 import { bestBuilding, bestRecruit, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
 import { negotiate } from "./diplomacy.ts";
 import { goalsFor, woundsOf } from "./goals.ts";
+import { bestHire } from "./heroes.ts";
 import { shop } from "./shop.ts";
 import { STRATEGIES, type Strategy } from "./skill.ts";
 import { choiceWorth } from "./worth.ts";
@@ -41,9 +43,7 @@ export function planWorld(rules: Rules, view: PlayerView, standIn = false): Worl
     grow(rules, world, legal) ??
     spend(rules, world, legal, standIn) ??
     (standIn ? null : purchase(rules, world)) ??
-    own
-      .map((hero) => travel(rules, world, hero, strategy, createRng(random), standIn))
-      .find((plan) => plan !== null) ?? {
+    travelAll(rules, world, own, strategy, createRng(random), standIn) ?? {
       command: { type: "endDay" },
       reason: "nothing left to do",
     }
@@ -94,6 +94,12 @@ function spend(
   if (recruit && (hero.squads.length < ARMY || !building)) return { command: recruit, reason: "hire" };
   if (building) return { command: building, reason: "build" };
   if (standIn) return null;
+  const hire = bestHire(
+    rules,
+    world,
+    legal.filter((command) => command.type === "hireHero"),
+  );
+  if (hire) return { command: hire, reason: "another hero" };
   for (const home of world.cities.filter(({ faction }) => faction === world.turn)) {
     const guest = guestOf(world, home);
     const squad = guest && squadToReplace(rules, world, home, guest);
@@ -108,7 +114,26 @@ function purchase(rules: Rules, world: WorldState): WorldPlan | null {
   return command && { command, reason: "buy what is missing" };
 }
 
-/** Towards the best goal, as far as today allows. Null: the hero stays where they are. */
+/** The strongest hero chooses first, and nobody else goes where somebody of their own goes already. */
+function travelAll(
+  rules: Rules,
+  world: WorldState,
+  own: readonly Hero[],
+  strategy: Strategy,
+  rng: Rng,
+  standIn: boolean,
+): WorldPlan | null {
+  const taken = new Set<string>();
+  const might = new Map(own.map((hero) => [hero.id, mightOf(rules, armyOf(hero))]));
+  for (const hero of [...own].sort((a, b) => (might.get(b.id) ?? 0) - (might.get(a.id) ?? 0))) {
+    const { plan, goal } = travel(rules, world, hero, strategy, rng, standIn, taken);
+    if (plan) return plan;
+    if (goal) taken.add(hexKey(goal));
+  }
+  return null;
+}
+
+/** Towards the best goal, as far as today allows. No plan: the hero stays where they are. */
 function travel(
   rules: Rules,
   world: WorldState,
@@ -116,15 +141,16 @@ function travel(
   strategy: Strategy,
   rng: Rng,
   standIn: boolean,
-): WorldPlan | null {
+  taken: ReadonlySet<string>,
+): { readonly plan: WorldPlan | null; readonly goal: Hex | null } {
   const today = new Set(
     heroPathsToday(rules, world, hero).map(({ hexes }) => hexKey(hexes.at(-1) ?? hero.hex)),
   );
-  const goals = goalsFor(rules, world, hero, strategy);
+  const goals = goalsFor(rules, world, hero, strategy).filter(({ hex }) => !taken.has(hexKey(hex)));
   // A mistake is a goal that is only good, as people pick one, and nothing foolish
   if (rng.int(100) < strategy.mistakes) goals.unshift(...goals.splice(rng.int(NEXT_BEST), 1));
   for (const { hex, reason } of goals) {
-    if (sameHex(hex, hero.hex)) return null;
+    if (sameHex(hex, hero.hex)) return { plan: null, goal: hex };
     if (standIn && isHostile(world, hex, hero.faction)) continue;
     const path = heroPath(rules, world, hero, hex)?.hexes ?? [];
     const steps = path.filter((step, index) => index === 0 || today.has(hexKey(step)));
@@ -134,7 +160,10 @@ function travel(
       if (last && !hurtsTomorrow(rules, world, hero, last)) break;
       steps.pop();
     }
-    if (steps.length > 1) return { command: { type: "moveHero", hero: hero.id, path: steps }, reason };
+    if (steps.length > 1)
+      return { plan: { command: { type: "moveHero", hero: hero.id, path: steps }, reason }, goal: hex };
+    // Too tired for today, but on the way: the others look for something else
+    if (path.length > 1) return { plan: null, goal: hex };
   }
-  return null;
+  return { plan: null, goal: null };
 }

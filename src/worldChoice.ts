@@ -3,6 +3,7 @@
 import type { Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { heroPath } from "./core/world/move.ts";
+import type { Hero } from "./core/world/state.ts";
 import { knowsHow } from "./handHint.ts";
 import type { SessionView } from "./session/session.ts";
 import type { StoryPack } from "./story/types.ts";
@@ -23,12 +24,13 @@ export function readChoice(
   ground: WorldGround & Pick<WorldPicture, "coast">,
   /** Something is still moving: nothing can be chosen. */
   playing: boolean,
+  /** The one the player commands right now. */
+  hero: Hero | null,
   chosen: Hex | null,
   /** The hero is being carried there. */
   carried = false,
 ): Reading {
   if (!world) throw new Error("The session has no world");
-  const hero = world.heroes.find(({ faction }) => faction === viewer) ?? null;
   const calm = {
     ...ground,
     active: active === viewer ? (hero?.id ?? null) : null,

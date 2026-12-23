@@ -357,9 +357,10 @@ export function openBattle(
           if (hex) pick(hex, true);
           else if (choice.passing) choose({ ...NOTHING, action: choice.action });
         },
-        onGrab() {
+        onGrab(touches) {
           const mine = shown.active === shown.viewer && !battleNow().winner;
-          return mine && !director.playing() && !automatic.has(shown.viewer) ? activeHex() : null;
+          const hex = mine && !director.playing() && !automatic.has(shown.viewer) ? activeHex() : null;
+          return hex && touches(hex) ? hex : null;
         },
         onCarry: (hex) => void carry(hex),
         onDrop(hex) {

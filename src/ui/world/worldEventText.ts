@@ -63,6 +63,13 @@ export function worldEventText(
       return t("worldEvent.buildingFinished", { building: storyText(texts, `building.${event.building}`) });
     case "squadRecruited":
       return t("worldEvent.squadRecruited", { unit: unitName(story, event.unit) });
+    case "heroHired":
+      return t("worldEvent.heroHired", { hero: unitName(story, event.unit) });
+    case "squadHandedOver":
+      return t("worldEvent.squadHandedOver", {
+        unit: unitName(story, event.unit),
+        hero: unitName(story, event.to),
+      });
     case "squadDismissed":
       return t("worldEvent.squadDismissed", { unit: unitName(story, event.unit) });
     case "treatyOffered":

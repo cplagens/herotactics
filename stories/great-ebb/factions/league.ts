@@ -236,6 +236,10 @@ export const leagueSpells = [
   { id: "league.chain", use: "pull", cost: 2, range: 5, distance: 3 },
   // Whoever holds the gap keeps holding it for a round
   { id: "league.breakwater", use: "shield", cost: 2, range: 3, amount: 14 },
+  // Finds those who hide behind others, and burns friends as well
+  { id: "league.flare", use: "blast", cost: 2, range: 5, radius: 1, attack: 9 },
+  // The only healing that reaches the front line from the back
+  { id: "league.tonic", use: "heal", cost: 2, range: 4, amount: 12 },
 ] satisfies SpellDef[];
 
 export const leagueHeroes = [
@@ -253,5 +257,21 @@ export const leagueHeroes = [
     march: 11,
     sight: 4,
     spells: ["league.chain", "league.breakwater"],
+  },
+  // Sees and travels far, for outposts and wrecks while the harbourmaster is at war. Must not be caught alone
+  {
+    id: "league.lightkeeper",
+    faction: "league",
+    cost: { gold: 450, pearls: 1 },
+    health: 26,
+    attack: 9,
+    armour: 1,
+    speed: 4,
+    initiative: 13,
+    range: 3,
+    power: 4,
+    march: 13,
+    sight: 6,
+    spells: ["league.flare", "league.tonic"],
   },
 ] satisfies HeroDef[];

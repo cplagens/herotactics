@@ -96,6 +96,9 @@ function infoOf(
     case "hero":
       return [
         ...heroInfo(story, world, info.hero, picture),
+        ...world.away
+          .filter(({ hero }) => hero.faction === viewer)
+          .map(({ hero, days }) => el("p", {}, t("world.away", { hero: unitName(story, hero.unit), days }))),
         el("p", { class: info.known ? `muted ${MORE}` : "muted" }, t("world.hint")),
       ];
     case "hex":

@@ -8,6 +8,7 @@ import type { WorldCommand, WorldEvent } from "./commands.ts";
 import { endDay } from "./day.ts";
 import { answerOffer, breakTreaty, isBreakable, offerRefusal, offerTreaty, payTribute } from "./diplomacy.ts";
 import { choiceRefusal, choicesOf, choose, findOf } from "./finds.ts";
+import { candidatesFor, handOver, hireHero, hireRefusal, takersFor } from "./heroes.ts";
 import { evolve, evolveRefusal, learn, skillOffers } from "./learning.ts";
 import { heroPathsToday, ownHero, walk } from "./move.ts";
 import type { Hero, WorldState } from "./state.ts";
@@ -40,6 +41,10 @@ export function applyWorld(
       return answer(build(rules, world, command.city, command.building));
     case "recruit":
       return answer(recruit(rules, world, command.city, command.unit));
+    case "hireHero":
+      return answer(hireHero(rules, world, command.city, command.hero));
+    case "handOver":
+      return answer(handOver(world, command.hero, command.squad, command.to));
     case "dismiss": {
       const hero = ownHero(world, command.hero);
       return answer(hero ? dismiss(world, hero, command.squad) : "noHero");
@@ -88,8 +93,18 @@ export function legalWorldCommands(rules: Rules, world: WorldState): WorldComman
       ...offersOf(rules, city)
         .filter((unit) => !recruitRefusal(rules, world, city, unit))
         .map((unit): WorldCommand => ({ type: "recruit", city: city.hex, unit })),
+      ...candidatesFor(rules, world, city)
+        .filter(({ id }) => !hireRefusal(rules, world, city, id))
+        .map(({ id }): WorldCommand => ({ type: "hireHero", city: city.hex, hero: id })),
     ]),
     ...own.flatMap((hero) => progressOf(rules, world, hero)),
+    ...own.flatMap((hero) =>
+      takersFor(world, hero).flatMap((to) =>
+        hero.squads.map(
+          (squad): WorldCommand => ({ type: "handOver", hero: hero.id, squad: squad.id, to: to.id }),
+        ),
+      ),
+    ),
     ...own.flatMap(({ id, squads }) =>
       squads.map((squad): WorldCommand => ({ type: "dismiss", hero: id, squad: squad.id })),
     ),

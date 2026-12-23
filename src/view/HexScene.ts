@@ -34,8 +34,8 @@ export type HexSceneOptions = {
 
 /** What the player does with the figure whose turn it is. */
 export type CarryHandlers = {
-  /** Where the figure stands that can be carried now, null if there is none. */
-  readonly onGrab: () => Hex | null;
+  /** Where the figure stands that is carried from now on, null if it is none. `touches`: whether the finger is on the one there. */
+  readonly onGrab: (touches: (hex: Hex) => boolean) => Hex | null;
   /** Another hex lies under the finger. Null: beside the map. */
   readonly onCarry: (hex: Hex | null) => void;
   /** Null: let go without a goal. */
@@ -248,9 +248,8 @@ export abstract class HexScene extends Phaser.Scene {
       onZoom: (point, factor) => this.zoom(point, factor),
       onTap: (point) => this.tapped(this.fieldAt(point)),
       onGrab: (point) => {
-        const hex = this.carry()?.onGrab() ?? null;
-        this.over = hex;
-        return hex !== null && this.isOnFigure(hex, point);
+        this.over = this.carry()?.onGrab((hex) => this.isOnFigure(hex, point)) ?? null;
+        return this.over !== null;
       },
       onCarry: (point) => {
         const hex = this.fieldAt(point)?.hex ?? null;

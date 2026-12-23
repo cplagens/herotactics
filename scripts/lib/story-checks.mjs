@@ -332,7 +332,10 @@ const MAX_SPELLS = 2;
 
 function checkHero({ faction, spells, ...unit }, pack) {
   const at = `hero.${unit.id}`;
-  const problems = checkUnit(at, unit, pack.terrain);
+  const problems = [
+    ...checkUnit(at, unit, pack.terrain),
+    ...checkAmounts(`${at}: cost`, unit.cost, pack.resources),
+  ];
   if (!pack.factions.some(({ id }) => id === faction)) problems.push(`${at}: unknown faction "${faction}"`);
   if (spells.length < 1 || spells.length > MAX_SPELLS)
     problems.push(`${at}: ${spells.length} spells, allowed: 1–${MAX_SPELLS}`);

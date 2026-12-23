@@ -4,6 +4,7 @@ import { activeFaction, apply, legalCommands } from "../../src/core/apply.ts";
 import type { BattleState } from "../../src/core/battle/state.ts";
 import { type BattleEvent, battleEvents } from "../../src/core/commands.ts";
 import { fromOffset } from "../../src/core/hex.ts";
+import { createRng, seedRng } from "../../src/core/rng.ts";
 import type { GameState } from "../../src/core/state.ts";
 import type { SessionUpdate } from "../../src/session/session.ts";
 import { afterEvent, beatsOf, type Frame, flagOf, frameOf } from "../../src/view/beats.ts";
@@ -63,6 +64,7 @@ test("played events end where the rules end, in whole battles with every unit", 
   const units = [...rules.units, ...rules.heroes].map(({ id }) => id);
   const seen = new Set<string>();
   for (let seed = 0; seed < 40; seed++) {
+    const rng = createRng(seedRng(seed, "game"));
     const unit = (offset: number) => units[(seed + offset) % units.length] as string;
     let state = battleOf([at(unit(0), 0, 2), at(unit(1), 1, 2)], [at(unit(2), 3, 2), at(unit(3), 4, 2)]);
     for (let step = 0; step < 60 && !battleIn(state).winner; step++) {
@@ -70,7 +72,7 @@ test("played events end where the rules end, in whole battles with every unit", 
       // Moves are most of the list: every other time something else, if there is anything
       const deeds = legal.filter(({ type }) => type !== "moveSquad" && type !== "endTurn");
       const choice = step % 2 === 0 && deeds.length > 0 ? deeds : legal;
-      const command = choice[(seed * 7 + step * 13) % choice.length];
+      const command = choice[rng.int(choice.length)];
       assert.ok(command);
       const result = apply(rules, state, command);
       assert.ok(result.ok);

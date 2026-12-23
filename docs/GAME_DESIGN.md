@@ -193,6 +193,9 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 
 - **Heroes** lead up to **6 squads**, fight on the board themselves and learn on level-up: always a choice of 2
   skills, no random junk. Three paths per faction (war, magic, world). At most 4 heroes per faction.
+- **Another hero** is hired in a city whose hex is free, for the price in the story (`cost`), comes without squads and sets out the next day.
+  Each hero of a story exists once: whoever is routed comes back and cannot be hired again. Heroes on neighbouring hexes hand squads over, with
+  wounds and experience, as often as they like.
 - **Squads** are individuals, not stacks of 500: one health bar, experience, a name. They evolve in 3 tiers, with a
   fork at tier 3. You get attached to them, small numbers stay readable, and doubling the stack is no longer the best plan.
 - **Experience:** whoever still stands at the end of a battle, won or not, gets the full health of every routed enemy squad as experience.

@@ -88,12 +88,14 @@ The Drowned, neutral, wade through silt and shallows at full speed but are slow 
 | **Netters** (*Netzwerfer*) | Ranged 3, **poison** |
 | **Bosuns** (*Bootsleute*) | Tough and strong, **push** 2 hexes |
 
-Heroes, so far one each. Breath 4, every spell costs 2:
+Heroes: one from the beginning, another one for hire (450 gold, 1 pearl). Breath 4, every spell costs 2:
 
 | Hero | Strength | Spells |
 |---|---|---|
 | **Harbourmaster** (*Hafenmeister*), League | Tough, stands at the front | **Anchor Chain** (*Ankerkette*): pulls 3 hexes. **Breakwater** (*Wellenbrecher*): shield of 14 |
 | **Oracle** (*Orakel*), Deepfolk | Ranged, fast in water, fragile | **Surge** (*Flutwelle*): pushes 3 hexes. **Wellspring** (*Quell*): heals 16 |
+| **Lightkeeper** (*Leuchtturmwärterin*), League, for hire | Fast, sees far, shoots, fragile | **Signal Flare** (*Signalrakete*): 9 damage around a hex. **Seaman's Tonic** (*Seemannstrunk*): heals 12 |
+| **Kelp Warden** (*Tangwächter*), Deepfolk, for hire | Tough, stands in front, slow on the map | **Undertow** (*Sog*): pulls 2 hexes. **Ink Cloud** (*Tintenwolke*): poison 5 for 3 turns |
 
 Skills (`stories/great-ebb/skills.ts`): per faction three paths of three steps. Squads of tier 1 become tier 2 with 150 experience, that is two or
 three won battles against the Drowned; tier 2 becomes tier 3 with 250.

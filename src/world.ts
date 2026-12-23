@@ -86,11 +86,21 @@ export function openWorld(
     if (!world) throw new Error("The session has no world");
     return world;
   }
-  const heroNow = (): Hero | null => worldNow().heroes.find((hero) => hero.faction === viewer()) ?? null;
+  const ownHeroes = (): Hero[] => worldNow().heroes.filter((hero) => hero.faction === viewer());
+  /** The one the player commands right now. Whoever is not there any more gives way to the first. */
+  let led: HeroId | null = null;
+  const heroNow = (): Hero | null => {
+    const own = ownHeroes();
+    return own.find((hero) => hero.id === led) ?? own[0] ?? null;
+  };
+  const lead = ({ id }: Hero) => {
+    led = id;
+    chosen = null;
+  };
 
   const read = (): Reading => {
     const coast = coastShown() ? coastOf(story, worldNow(), viewer()) : null;
-    return readChoice(story, shown, { ...ground, coast }, playing, chosen, carried);
+    return readChoice(story, shown, { ...ground, coast }, playing, heroNow(), chosen, carried);
   };
 
   /** What the player wants to see of the calendar. By itself it shows when a change is near. */
@@ -114,6 +124,7 @@ export function openWorld(
         act,
         city: cityState(),
         hero: heroState(),
+        nextHero: ownHeroes().length > 1,
       },
     });
     map?.show(picture);
@@ -141,8 +152,9 @@ export function openWorld(
   };
 
   const heroState = () => {
-    if (!heroNow()) return null;
-    return shown.legal.some(({ type }) => type === "learn") ? "choice" : "open";
+    const hero = heroNow();
+    if (!hero) return null;
+    return shown.legal.some((legal) => legal.type === "learn" && legal.hero === hero.id) ? "choice" : "open";
   };
 
   const send = (command: Command) => void session.send(command).catch(onError);
@@ -182,6 +194,9 @@ export function openWorld(
       shown = update.view;
       ground = groundOf(story, looks, worldNow(), viewer(), ground);
       if (!update.view.state.battle) passing.read(viewer());
+      for (const event of update.events) {
+        if (event.type === "heroHired" && event.faction === viewer()) led = event.hero;
+      }
       const hero = heroNow();
       if (hero && chosen && sameHex(hero.hex, chosen)) chosen = null;
       if (update.events.some(({ type }) => type === "heroMoved") && findNow() && !shown.standIn)
@@ -207,6 +222,7 @@ export function openWorld(
     const ready = passing.to(view, late ? t("clock.up") : null);
     late = false;
     chosen = null;
+    led = null;
     coastWanted = null;
     greeted = false;
     sighted.clear();
@@ -273,7 +289,12 @@ export function openWorld(
       start: heroNow()?.hex ?? pages.home()?.hex ?? lastFight ?? { q: 0, r: 0 },
       onTap: pick,
       calm: () => readSetting("speed") === "0" || matchMedia("(prefers-reduced-motion: reduce)").matches,
-      onGrab: () => (mayAct() ? (heroNow()?.hex ?? null) : null),
+      onGrab(touches) {
+        if (!mayAct()) return null;
+        const hero = ownHeroes().find(({ hex }) => touches(hex));
+        if (hero && hero.id !== heroNow()?.id) lead(hero);
+        return hero?.hex ?? null;
+      },
       onCarry(hex) {
         carried = true;
         chosen = hex;
@@ -300,6 +321,12 @@ export function openWorld(
     if (hurried()) return;
     const { go } = read();
     if (hex && chosen && sameHex(hex, chosen) && go) return sendByHand(go);
+    const other = hex && ownHeroes().find((one) => sameHex(one.hex, hex));
+    if (other && other.id !== heroNow()?.id) {
+      lead(other);
+      greeted = true;
+      return draw();
+    }
     const hero = heroNow();
     const onHero = hex !== null && hero !== null && sameHex(hex, hero.hex);
     const again = onHero && greeted;
@@ -361,6 +388,15 @@ export function openWorld(
     onHero() {
       if (hurried() || !heroNow()) return;
       pages.open("hero");
+      draw();
+    },
+    onNextHero() {
+      if (hurried()) return;
+      const own = ownHeroes();
+      const next = own[(own.findIndex(({ id }) => id === heroNow()?.id) + 1) % own.length];
+      if (!next) return;
+      lead(next);
+      map?.focus(next.hex);
       draw();
     },
     onRivals() {

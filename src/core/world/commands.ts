@@ -16,6 +16,10 @@ export type WorldCommand =
   | { readonly type: "build"; readonly city: Hex; readonly building: string }
   /** The squad joins the hero in the city. */
   | { readonly type: "recruit"; readonly city: Hex; readonly unit: string }
+  /** Another hero of the story enters the service of the faction. */
+  | { readonly type: "hireHero"; readonly city: Hex; readonly hero: string }
+  /** To an own hero on a neighbouring hex. */
+  | { readonly type: "handOver"; readonly hero: HeroId; readonly squad: SquadId; readonly to: HeroId }
   /** Sends a squad away for good. */
   | { readonly type: "dismiss"; readonly hero: HeroId; readonly squad: SquadId }
   /** One of the skills the hero can choose from. */
@@ -78,6 +82,10 @@ export type WorldEvent = { readonly faction: FactionId } & (
   /** `days`: mornings until they are back in a city. Fewer for whoever has only fled. */
   | { readonly type: "heroRouted"; readonly hero: HeroId; readonly unit: string; readonly days: number }
   | { readonly type: "heroReturned"; readonly hero: HeroId; readonly unit: string }
+  /** `revealed`: whether the player has seen new ground by it. */
+  | { readonly type: "heroHired"; readonly hero: HeroId; readonly unit: string; readonly revealed: boolean }
+  /** `to`: the hero of the story who leads the squad now. */
+  | { readonly type: "squadHandedOver"; readonly hero: HeroId; readonly unit: string; readonly to: string }
   | { readonly type: "buildingBegun"; readonly building: string; readonly days: number }
   | { readonly type: "buildingFinished"; readonly building: string }
   | { readonly type: "squadRecruited"; readonly hero: HeroId; readonly unit: string }

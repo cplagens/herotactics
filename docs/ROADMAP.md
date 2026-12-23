@@ -137,7 +137,7 @@ Then the first story in full:
 - [x] Tier 3 with forks for the League and the Deepfolk (the other factions bring theirs along)
 - [ ] Balance of the factions on the world map: 18 to 2 for the Deepfolk in 24 games before the city watch (D35), 3 to 2 with 3 open (seeds 21–28, 50 days)
   with watch, surrender and ritual. Too few games for a verdict: measure more seeds
-- [ ] Something to spend on later: from about day 20 slots and army are full, and 3000 gold lie idle by day 30 (tier 3, second hero, repairs?)
+- [x] Something to spend on later: tier 3 and a second hero for hire. AI games now end by day 33 (median) with 1000–5000 gold left
 - [x] Tribute, trade
 - [ ] Alliances: need a map with at least three factions
 - [x] Victory condition: ritual (Ebb: Tidal Heart)

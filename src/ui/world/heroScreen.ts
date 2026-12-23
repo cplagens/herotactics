@@ -1,5 +1,6 @@
 // The hero: level, skills to choose from, and how far the squads are.
 import { findSkill, unitDef } from "../../core/rules.ts";
+import { takersFor } from "../../core/world/heroes.ts";
 import { experienceFor, levelOf, skillOffers } from "../../core/world/learning.ts";
 import type { Hero, WorldState } from "../../core/world/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -59,7 +60,16 @@ export function heroScreen(
         t("battle.squads"),
         hero.squads.map((squad) => {
           const health = t("squad.health", { health: squad.health, most: unitDef(story, squad.unit).health });
-          const offers = el("div", {}, ...evolveOffers(story, world, hero, squad, onCommand));
+          const offers = el(
+            "div",
+            { class: "city-actions" },
+            ...evolveOffers(story, world, hero, squad, onCommand),
+            ...takersFor(world, hero).map((to) => {
+              const command = { type: "handOver", hero: hero.id, squad: squad.id, to: to.id } as const;
+              const text = t("squad.handOver", { hero: unitName(story, to.unit) });
+              return offer(text, `${unitName(story, squad.unit)} ${squad.id}`, null, command, onCommand);
+            }),
+          );
           const text = [health, ...progressFacts(story, squad)];
           return card(unitName(story, squad.unit), text, offers, picture(squad.unit, hero.faction));
         }),
