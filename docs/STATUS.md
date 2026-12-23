@@ -1,5 +1,5 @@
 # Status – Einstieg für jede Session
-Stand: 2026-12-23 · v0.2.0 ist live (https://herotactics.github.io/) · Phase 1 abgenommen · Phase 2: Kampf gegen die KI spielbar
+Stand: 2026-12-23 · v0.3.0 ist live (https://herotactics.github.io/) · Phase 1 abgenommen · Phase 2: Kampf gegen die KI spielbar
 Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (Einzelheiten: ROADMAP), das nicht auf den Maintainer wartet.
 
 ## Wo wir stehen

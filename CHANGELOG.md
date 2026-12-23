@@ -2,6 +2,17 @@
 
 What changes for players, newest version first.
 
+## 0.3.0 – 2026-12-23
+
+Learn to fight: practice battles and more help during a battle.
+
+- Three practice battles, each about one idea: attacking from two sides, keeping your distance, holding a gap. Open the map of *The Great Ebb* and choose "Practice".
+- Choose how strong the computer plays, in four levels, or play with a second person on the same device.
+- "Suggest" shows the turn the strongest computer player would make, with an exact preview.
+- Took a wrong step? Undo a move until the squad does something else.
+- Health, armour and range stand on every squad. Tap one, even an enemy, to see where it can go and strike in its next turn.
+- Not there yet: saving, and a fair balance between the two sides. The League is still too strong.
+
 ## 0.2.0 – 2026-12-23
 
 The first battle: the Harbour League against the Deepfolk, played by the computer.
