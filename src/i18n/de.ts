@@ -268,6 +268,10 @@ export const de = {
   "world.guards": "Wächter: {faction}",
   "world.reward": "Für den Sieg: {reward}",
   "world.rival": "{hero}, {faction}",
+  "world.rivalHomeless": "Ohne Stadt: {faction}. Scheidet aus in Tagen: {days}",
+  "world.garrison":
+    "Sie wachsen mit: Es kommen so viele dazu, dass sie fast so stark sind wie dein Heer. Hier stehen alle.",
+  "world.freeCity": "Freie Stadt, besetzt",
   "world.cityHint":
     "Die Miliz hilft bei der Verteidigung. Wer sie nach einem Sieg betritt, dem gehört sie mit allen Gebäuden.",
   "city.next": "Nächste Stadt",

@@ -194,12 +194,21 @@ export type WorldDef = MapDef & {
   readonly purse: Amounts;
   // Whoever holds one holds the region around it
   readonly outposts: readonly { readonly outpost: string; readonly column: number; readonly row: number }[];
+  // Free cities that belong to a neutral faction until somebody takes them. Guards on the same hex defend them
+  readonly cities: readonly WorldCityDef[];
   // Whoever wants their hex has to beat them
   readonly guards: readonly WorldGuardDef[];
   // Where something can be found, also below guards
   readonly finds: readonly { readonly find: string; readonly column: number; readonly row: number }[];
   // The map for a battle, by the terrain it is fought for
   readonly grounds: Readonly<Record<string, string>>;
+};
+export type WorldCityDef = {
+  // A neutral one
+  readonly faction: string;
+  readonly column: number;
+  readonly row: number;
+  readonly slots: number;
 };
 export type WorldGuardDef = {
   // A neutral one
@@ -210,6 +219,9 @@ export type WorldGuardDef = {
   readonly squads: readonly string[];
   // For whoever beats them
   readonly reward?: Amounts;
+  // They keep up with the attacker: others of their kinds join them until they have this percentage of the might of
+  // that army. Missing = they stay as they are
+  readonly match?: number;
 };
 // Where the city of a faction stands. Its first hero waits there.
 export type WorldStartDef = {

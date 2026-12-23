@@ -3,6 +3,7 @@ import type { FigureDef, Paint, PartDef } from "../../../../src/story/figure.ts"
 import type { Colour } from "../../../../src/story/types.ts";
 import { limb } from "./build.ts";
 import { leagueFigures } from "./league.ts";
+import { cityLeague } from "./places.ts";
 
 const DEEP = [116, 146, 128];
 const WEED = "#4c6340";
@@ -25,12 +26,19 @@ const weed: readonly PartDef[] = [
   limb("body", WEED, [4.5, -4, 10], [7, 2, -1], [1.4, 0.8], { front: 1.5 }),
 ];
 
+/** A town of the League that the crews have taken over. */
+const faded = (figure: FigureDef): FigureDef => ({
+  ...figure,
+  parts: figure.parts.map((part) => ({ ...part, paint: pale(part.paint) })),
+});
+
 const drown = (figure: FigureDef): FigureDef => ({
   ...figure,
   parts: [...figure.parts.map((part) => ({ ...part, paint: pale(part.paint) })), ...weed],
 });
 
 export const drownedFigures = {
+  "city.drowned": faded(cityLeague),
   "unit.drowned.wader": drown(leagueFigures["unit.league.dockhand"]),
   "unit.drowned.netter": drown(leagueFigures["unit.league.harpooner"]),
   "unit.drowned.bosun": drown(leagueFigures["unit.league.pikeman"]),

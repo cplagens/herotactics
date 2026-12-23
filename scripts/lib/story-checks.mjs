@@ -419,7 +419,7 @@ function checkWorld(world, pack) {
     const def = pack.heroes.find(({ id }) => id === hero);
     if (def && def.faction !== faction) problems.push(`${at}: "${hero}" does not belong to "${faction}"`);
   }
-  problems.push(...checkGuards(world, pack));
+  problems.push(...checkGuards(world, pack), ...checkCities(world, pack));
   problems.push(...checkPlaces(world, pack));
   try {
     const difficulty = { battle: "normal", world: "normal" };
@@ -473,14 +473,34 @@ function checkPlaces({ id, legend, rows, starts, outposts, finds }, pack) {
 function checkGuards({ id, legend, rows, starts, guards }, pack) {
   const problems = [];
   const taken = new Set(starts.map(({ column, row }) => `${column}, ${row}`));
-  for (const { faction, column, row, squads, reward } of guards) {
+  for (const { faction, column, row, squads, reward, match = 0 } of guards) {
     const place = `${column}, ${row}`;
     const at = `world.${id}: guards on ${place}`;
     problems.push(...checkAmounts(`${at}: reward`, reward, pack.resources));
     if (!pack.factions.some((entry) => entry.id === faction && entry.neutral))
       problems.push(`${at}: "${faction}" is not a neutral faction`);
     if (squads.length === 0) problems.push(`${at}: no squads`);
+    if (!Number.isInteger(match) || match < 0 || match > 200)
+      problems.push(`${at}: match ${match} is not 0 to 200`);
     if (taken.has(place)) problems.push(`${at}: someone else stands there`);
+    taken.add(place);
+    const terrain = legend[rows[row]?.split(" ")[column]?.[0]];
+    if ((pack.terrain.find((entry) => entry.id === terrain)?.moveCost ?? null) === null)
+      problems.push(`${at}: nobody can get there`);
+  }
+  return problems;
+}
+
+function checkCities({ id, legend, rows, starts, outposts, finds, cities }, pack) {
+  const problems = [];
+  const taken = new Set([...starts, ...outposts, ...finds].map(({ column, row }) => `${column}, ${row}`));
+  for (const { faction, column, row, slots } of cities) {
+    const place = `${column}, ${row}`;
+    const at = `world.${id}: free city on ${place}`;
+    if (!pack.factions.some((entry) => entry.id === faction && entry.neutral))
+      problems.push(`${at}: "${faction}" is not a neutral faction`);
+    if (!(slots >= 1)) problems.push(`${at}: no slots`);
+    if (taken.has(place)) problems.push(`${at}: something else is there`);
     taken.add(place);
     const terrain = legend[rows[row]?.split(" ")[column]?.[0]];
     if ((pack.terrain.find((entry) => entry.id === terrain)?.moveCost ?? null) === null)
@@ -595,7 +615,9 @@ function checkFigures(pack) {
     ...pack.heroes.map(({ id }) => `hero.${id}`),
     ...pack.outposts.map(({ id }) => `outpost.${id}`),
     ...pack.finds.map(({ id }) => `find.${id}`),
-    ...pack.worlds.flatMap(({ starts }) => starts.map(({ faction }) => `city.${faction}`)),
+    ...pack.worlds.flatMap(({ starts, cities }) =>
+      [...starts, ...cities].map(({ faction }) => `city.${faction}`),
+    ),
   ];
   for (const [key, { bones, parts, weapon = [], clips }] of Object.entries(pack.look.figures ?? {})) {
     const problem = (text) => problems.push(`figures.${key}: ${text}`);

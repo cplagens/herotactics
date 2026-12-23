@@ -139,17 +139,22 @@ export const DEFENDERS = 8;
 
 /**
  * Who defends a city besides a hero: for each building that offers units a squad of its first one, and one more for the
- * first building. Gone after the battle, and there again for the next one.
+ * first building, or of the simplest kind if nothing is built yet. Gone after the battle, and there again for the next.
  */
 export function militiaOf(rules: Rules, city: City, others: number): string[] {
-  const units = buildingsOf(rules, city).flatMap(({ recruits = [] }) => recruits.slice(0, 1));
-  return [...units.slice(0, 1), ...units].slice(0, Math.max(0, DEFENDERS - others));
+  const firstOf = (plans: readonly BuildingDef[]) =>
+    plans.flatMap(({ recruits = [] }) => recruits.slice(0, 1));
+  const units = firstOf(buildingsOf(rules, city));
+  const one = units[0] ?? firstOf(plansFor(rules, city))[0];
+  return [...(one ? [one] : []), ...units].slice(0, Math.max(0, DEFENDERS - others));
 }
 
 /** The buildings stand and work for the new owner. What was under construction is lost. */
 export function takeCity(world: WorldState, { hex, faction: before }: City, faction: FactionId): WorldState {
   // Nobody hires on the day of the battle
   const taken = changeCity(world, hex, { faction, site: null, recruited: true });
+  // Nobody plays a neutral owner, so nobody has to hear of it
+  if (!world.factions.includes(before)) return taken;
   return discover(taken, before, new Set([hexKey(hex)]));
 }
 

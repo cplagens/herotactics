@@ -4,6 +4,8 @@ import type { Hex } from "../../core/hex.ts";
 import { cycleOf, phaseOn } from "../../core/modules/terrainCycle.ts";
 import { unitDef } from "../../core/rules.ts";
 import type { FactionId } from "../../core/state.ts";
+import { garrisonOf } from "../../core/world/garrison.ts";
+import { armyOf, mightOf } from "../../core/world/might.ts";
 import { marchOf } from "../../core/world/move.ts";
 import {
   type Away,
@@ -59,13 +61,25 @@ export function worldInfo(
   viewer: FactionId,
 ): Node[] {
   // Today included
-  const left = Math.min(EXILE, EXILE + 1 - (world.exile[viewer] ?? 0));
+  const leftFor = (faction: FactionId) => Math.min(EXILE, EXILE + 1 - (world.exile[faction] ?? 0));
+  const left = leftFor(viewer);
   const homeless = !hasCity(world, viewer) && world.factions.includes(viewer) && left > 0;
   const warning = homeless ? [el("p", {}, el("strong", {}, t("world.homeless", { days: left })))] : [];
-  return [...warning, ...infoOf(story, world, info, picture)];
+  const rivals = world.factions
+    .filter((faction) => faction !== viewer && (world.exile[faction] ?? 0) > 0)
+    .map((faction) =>
+      el("p", {}, t("world.rivalHomeless", { faction: factionName(story, faction), days: leftFor(faction) })),
+    );
+  return [...warning, ...rivals, ...infoOf(story, world, info, picture, viewer)];
 }
 
-function infoOf(story: StoryPack, world: WorldState, info: WorldInfo, picture: UnitPicture): Node[] {
+function infoOf(
+  story: StoryPack,
+  world: WorldState,
+  info: WorldInfo,
+  picture: UnitPicture,
+  viewer: FactionId,
+): Node[] {
   switch (info.kind) {
     case "hero":
       return [
@@ -73,7 +87,7 @@ function infoOf(story: StoryPack, world: WorldState, info: WorldInfo, picture: U
         el("p", { class: info.known ? `muted ${MORE}` : "muted" }, t("world.hint")),
       ];
     case "hex":
-      return hexInfo(story, world, info, picture);
+      return hexInfo(story, world, info, picture, viewer);
     case "away": {
       const { hero, days } = info.away;
       return [
@@ -124,6 +138,7 @@ function hexInfo(
   world: WorldState,
   { hex, days, refusal, by }: Extract<WorldInfo, { kind: "hex" }>,
   picture: UnitPicture,
+  viewer: FactionId,
 ): Node[] {
   const field = fieldAt(story, world, hex);
   if (!field) return [];
@@ -132,7 +147,7 @@ function hexInfo(
   const guard = guardOn(world, hex);
   const rival = heroOn(world, hex);
   return [
-    ...(guard ? guardInfo(story, guard, picture) : []),
+    ...(guard ? guardInfo(story, guard, strongestOf(story, world, viewer), picture) : []),
     ...(rival ? rivalInfo(story, rival, picture) : []),
     ...(place ? [el("h2", {}, place.name), el("p", {}, place.text)] : []),
     ...(place?.more ? [el("p", { class: MORE }, place.more)] : []),
@@ -145,11 +160,23 @@ function hexInfo(
   ];
 }
 
-function guardInfo(story: StoryPack, { faction, squads, reward }: Guard, picture: UnitPicture): Node[] {
+/** Whoever would attack: garrisons that keep up are measured by them. */
+const strongestOf = (story: StoryPack, world: WorldState, faction: FactionId): Hero | null =>
+  world.heroes
+    .filter((hero) => hero.faction === faction)
+    .reduce<Hero | null>(
+      (best, hero) => (best && mightOf(story, armyOf(best)) >= mightOf(story, armyOf(hero)) ? best : hero),
+      null,
+    );
+
+function guardInfo(story: StoryPack, guard: Guard, attacker: Hero | null, picture: UnitPicture): Node[] {
+  const { faction, reward, match } = guard;
+  const squads = attacker ? garrisonOf(story, guard, attacker) : guard.squads;
   const found = amountsText(story, reward);
   return [
     el("h2", {}, t("world.guards", { faction: factionName(story, faction) })),
     armyList(story, faction, squads, picture),
+    ...(match > 0 ? [el("p", {}, t("world.garrison"))] : []),
     ...(found ? [el("p", {}, t("world.reward", { reward: found }))] : []),
     el("p", { class: `muted ${MORE}` }, t("world.guardsHint")),
   ];
@@ -179,7 +206,12 @@ function placeInfo(
 ): { readonly name: string; readonly text: string; readonly more?: string } | null {
   const city = cityOn(world, hex);
   if (city) {
-    return { name: t("world.city"), text: factionName(story, city.faction), more: t("world.cityHint") };
+    const free = !world.factions.includes(city.faction) && guardOn(world, hex);
+    return {
+      name: t("world.city"),
+      text: free ? t("world.freeCity") : factionName(story, city.faction),
+      more: t("world.cityHint"),
+    };
   }
   const find = findOn(world, hex);
   if (find) return findInfo(story, world, find);

@@ -48,7 +48,10 @@ export function clashBattle(rules: Rules, world: WorldState): BattleState {
     board,
     sides: {
       attacker: { faction: hero.faction, squads: side("attacker", hero, []) },
-      defender: { faction: defence.faction, squads: side("defender", host, guard?.squads ?? militia) },
+      defender: {
+        faction: defence.faction,
+        squads: side("defender", host, [...(guard?.squads ?? []), ...militia]),
+      },
     },
   });
 }
@@ -71,7 +74,9 @@ export function settle(rules: Rules, before: WorldState, battle: BattleState): S
     events.push(...defended.events);
     world = replaced(world, host, defended.hero);
   } else if (guard) {
-    const left = { ...guard, squads: survivors(battle, guard.squads, 0) };
+    // Whoever has joined them goes again, unless nobody else is left to hold the place
+    const own = survivors(battle, guard.squads, 0);
+    const left = { ...guard, squads: own.length > 0 ? own : survivors(battle, before.clash.militia, 0) };
     const guards = world.guards.flatMap((one) => (one.id !== guard.id ? [one] : won ? [] : [left]));
     world = { ...world, guards };
   } else {

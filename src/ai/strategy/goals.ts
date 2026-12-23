@@ -4,6 +4,8 @@ import { distance, type Hex, hexKey, neighbours, sameHex } from "../../core/hex.
 import { findDef, findSkill, heroDefOf, type Rules, unitDef } from "../../core/rules.ts";
 import { MAX_SQUADS, offersOf } from "../../core/world/city.ts";
 import { canPay, purseOf } from "../../core/world/economy.ts";
+import { garrisonOf } from "../../core/world/garrison.ts";
+import { armyOf, mightOf, oddsOf } from "../../core/world/might.ts";
 import { heroReach, isHostile, marchOf } from "../../core/world/move.ts";
 import {
   cityOn,
@@ -17,7 +19,6 @@ import {
 } from "../../core/world/state.ts";
 import { canFeed, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
-import { armyOf, mightOf, oddsOf } from "./might.ts";
 import { guessedDefence, isHunted, needsHelp, preyOn, rivalsOf } from "./rivals.ts";
 import { daring, type Strategy } from "./skill.ts";
 import { choiceWorth, HORIZON, worthOf } from "./worth.ts";
@@ -30,12 +31,16 @@ const HIRE = 90;
 /** For each hex that has never been seen. */
 const UNSEEN = 4;
 const BATTLE = 20;
+/** Percent of health that may be missing in an army that is ready for an equal fight. */
+const WELL = 10;
 /** A night on ground that hurts everyone: worth it for an outpost, not for a look around. */
 const BAD_NIGHT = 150;
 /** To beat a rival. A city is worth more than any outpost, and everything to whoever has none. */
 const RIVAL = 250;
 const CITY = 1500;
 const ONLY_CITY = 5000;
+/** To end it with a rival who has no city left: stay until their time is up, or beat their hero. */
+const FINISH = 1500;
 /** Percent of the might needed by whoever has nothing left to lose. */
 const DESPERATE = 60;
 /** To save a city of one's own. */
@@ -63,15 +68,19 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero, strategy: 
     goals.push({ hex, rating: Math.floor(((value - price) * 100 * march) / (march + way)), reason });
   };
 
+  const wounds = woundsOf(rules, hero);
+  const ready = wounds <= WELL && hero.squads.length === MAX_SQUADS;
   /** What it brings to beat whoever stands there, null if they are too strong. */
   const prize = (hex: Hex): number | null => {
     const guard = guardOn(world, hex);
     if (!guard) return 0;
-    if (oddsOf(might, mightOf(rules, guard.squads)) < strategy.guards) return null;
+    const odds = oddsOf(might, mightOf(rules, garrisonOf(rules, guard, hero)));
+    // Waiting makes nobody stronger than those who keep up: go as soon as everyone is well
+    const enough = guard.match > 0 && ready ? Math.min(strategy.guards, strategy.garrisons) : strategy.guards;
+    if (odds < enough) return null;
     return worthOf(rules, guard.reward) + BATTLE;
   };
 
-  const wounds = woundsOf(rules, hero);
   for (const { hex, outpost, owner } of world.outposts) {
     const won = prize(hex);
     if (owner === hero.faction || won === null) continue;
@@ -94,10 +103,20 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero, strategy: 
   for (const rival of rivalsOf(world, hero)) {
     if (oddsOf(might, mightOf(rules, preyOn(rules, world, rival))) < bold) continue;
     // In their city it is about the city, see below
-    if (!cityOn(world, rival.hex)) add(rival.hex, RIVAL, "beat a rival");
+    if (cityOn(world, rival.hex)) continue;
+    add(rival.hex, isHomeless(world, rival.faction) ? FINISH : RIVAL, "beat a rival");
+  }
+  const home = own.some(({ hex }) => sameHex(hex, hero.hex));
+  if (home && world.factions.some((one) => one !== hero.faction && isHomeless(world, one))) {
+    add(hero.hex, FINISH, "hold the city until they are out");
   }
   for (const city of world.cities) {
     if (city.faction !== hero.faction) {
+      const won = prize(city.hex);
+      if (guardOn(world, city.hex)) {
+        if (won !== null) add(city.hex, (own.length > 0 ? CITY : ONLY_CITY) + won, "take a neutral city");
+        continue;
+      }
       const odds = oddsOf(might, mightOf(rules, guessedDefence(rules, world, city)));
       if (odds >= (own.length > 0 ? bold : DESPERATE)) {
         add(city.hex, own.length > 0 ? CITY : ONLY_CITY, "take a city");
@@ -121,6 +140,9 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero, strategy: 
   }
   return goals.sort((a, b) => b.rating - a.rating);
 }
+
+/** Everyone hears of it (`exile`). */
+const isHomeless = ({ exile }: WorldState, rival: string): boolean => (exile[rival] ?? 0) > 0;
 
 /** Percent of health that hero and squads lack. */
 export function woundsOf(rules: Rules, hero: Hero): number {

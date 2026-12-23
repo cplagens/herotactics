@@ -63,6 +63,14 @@ for (const version of Array.from({ length: SAVE_VERSION }, (_, index) => index +
   });
 }
 
+test("guards of older saves do not keep up", () => {
+  const read = readSave(mini, old("v3"));
+  assert.ok(read.ok);
+  const { guards, remembered } = worldOf(read.save.state);
+  const known = Object.values(remembered).flatMap((memory) => memory.guards);
+  assert.ok([...guards, ...known].every(({ match }) => match === 0));
+});
+
 test("the newest stored save has the shape of today: a change of it needs a new version", () => {
   const today = shapeOf(old(`v${SAVE_VERSION}`));
   const { state } = old(`v${SAVE_VERSION}`) as Save;

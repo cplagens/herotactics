@@ -64,6 +64,8 @@ export type Guard = {
   readonly hex: Hex;
   readonly squads: readonly ArmySquad[];
   readonly reward: Amounts;
+  /** They keep up: percent of the might of an attacker that they reach at least, with others who join them. 0 = never. */
+  readonly match: number;
 };
 
 /** Something to find. Whoever has explored its hex knows of it. */
@@ -85,7 +87,7 @@ export type Memory = {
   readonly finds: readonly Find[];
 };
 
-/** `militia`: citizens who defend their city together with whoever else stands there. */
+/** `militia`: citizens who defend their city, or whoever joins the guards, together with whoever else stands there. */
 export type Clash = { readonly hero: HeroId; readonly hex: Hex; readonly militia: readonly ArmySquad[] };
 
 /** A hero who was routed or has fled. `days`: mornings until they are back. */
@@ -105,7 +107,7 @@ export type WorldState = {
   readonly guards: readonly Guard[];
   readonly finds: readonly Find[];
   readonly away: readonly Away[];
-  /** For how many mornings each faction has had no city. */
+  /** For how many mornings each faction has had no city. Everyone knows. */
   readonly exile: Readonly<Record<FactionId, number>>;
   /** Then the game is over. */
   readonly winner: FactionId | null;

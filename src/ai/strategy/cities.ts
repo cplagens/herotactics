@@ -4,7 +4,7 @@ import { MAX_SQUADS, offersOf } from "../../core/world/city.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
 import { balanceOf, canPay, purseOf } from "../../core/world/economy.ts";
 import { type City, cityOn, type Hero, type WorldState } from "../../core/world/state.ts";
-import { mightOf } from "./might.ts";
+import { mixedMightOf } from "./might.ts";
 import { HORIZON, worthOf } from "./worth.ts";
 
 type BuildingDef = Rules["buildings"][number];
@@ -77,7 +77,7 @@ export function bestRecruit(
   for (const recruit of recruits) {
     if (!canFeed(rules, world, hero.faction, recruit.unit)) continue;
     const { unit } = recruit;
-    const might = mightOf(rules, [...army, { unit, health: unitDef(rules, unit).health }]);
+    const might = mixedMightOf(rules, [...army, { unit, health: unitDef(rules, unit).health }]);
     if (might > highest) [best, highest] = [recruit, might];
   }
   return best;
@@ -91,7 +91,7 @@ export function squadToReplace(rules: Rules, world: WorldState, city: City, hero
   if (city.recruited || hero.squads.length < MAX_SQUADS) return null;
   // Wounds heal: they count as if everyone were well
   const well = hero.squads.map(({ id, unit }) => ({ id, unit, health: unitDef(rules, unit).health }));
-  const now = mightOf(rules, [hero, ...well]);
+  const now = mixedMightOf(rules, [hero, ...well]);
   const purse = purseOf(world, hero.faction);
   let weakest: string | null = null;
   let highest = Math.floor((now * CLEARLY) / 100);
@@ -100,7 +100,7 @@ export function squadToReplace(rules: Rules, world: WorldState, city: City, hero
     if (!canPay(purse, cost) || !canFeed(rules, world, hero.faction, unit)) continue;
     for (const { id } of well) {
       const kept = well.filter((squad) => squad.id !== id);
-      const might = mightOf(rules, [hero, ...kept, { unit, health }]);
+      const might = mixedMightOf(rules, [hero, ...kept, { unit, health }]);
       if (might > highest) [weakest, highest] = [id, might];
     }
   }

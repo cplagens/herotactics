@@ -146,6 +146,15 @@ const broken = {
     (p) => (p.worlds[0].guards[0].faction = "violet"),
     /guards on 0, 5: "violet" is not a neutral faction/,
   ],
+  "guards who keep up too much": [(p) => (p.worlds[0].guards[0].match = 500), /guards on 0, 5: match 500/],
+  "free city of a player": [
+    (p) => p.worlds[0].cities.push({ faction: "violet", column: 5, row: 3, slots: 2 }),
+    /free city on 5, 3: "violet" is not a neutral faction/,
+  ],
+  "free city on an outpost": [
+    (p) => p.worlds[0].cities.push({ faction: "strays", column: 2, row: 5, slots: 2 }),
+    /free city on 2, 5: something else is there/,
+  ],
   "guards behind a wall": [
     (p) => Object.assign(p.worlds[0].guards[0], { column: 3, row: 2 }),
     /nobody can get/,

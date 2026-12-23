@@ -72,6 +72,10 @@ With several players, see §4.8.
 - **Neutral guards** hold a hex, mostly an outpost. They never move and nobody gets past them: entering their hex starts a battle, and
   whoever wins stands on it and finds the reward. Once seen, their squads and the reward are known. They keep their losses, the rest
   heal 34 % per day.
+- **Garrisons that keep up:** some guards are always about as strong as whoever attacks them: others of their kind join them for the battle until
+  they reach a share of the might of that army (set by the story, e.g. 85 %) or eight squads. Who will be there stands on the card before the
+  attack. So there is a fight worth its name on every day, not only against a rival.
+- **Free cities** belong to nobody who plays and are held by such a garrison. Whoever beats it has a second city: losing one no longer ends a game.
 - Fog of war: unexplored / explored / in sight. Out of sight, a place stays on the map as it was last seen: who holds it now, or whether the
   guards are still there, shows only at the next look. Whoever loses an outpost knows it at once, and what a rule module puts on known ground is told to all. AI factions are bound by it too. A hero sees 4 hexes far, one more for each
   level of height they stand on.
@@ -122,7 +126,7 @@ Squads can be dismissed anywhere. **Rest:** whoever wakes up in an own city gets
 The buildings also decide which form a squad can evolve into (as in Disciples).
 
 **Taking a city:** entering its hex means attacking whoever defends it: a hero who stands there, and always the **militia**, one squad for each
-building that offers units, plus one. It costs nothing, takes no orders, is gone after the battle and stands there again for the next one. So nobody loses a
+building that offers units, plus one; a city without such a building still has that one. It costs nothing, takes no orders, is gone after the battle and stands there again for the next one. So nobody loses a
 city to a single scout, and leaving it is still a risk. The winner gets the city with all its buildings and can hire what they offer; what was under construction is lost,
 and nobody hires on the day of the battle.
 
@@ -139,7 +143,7 @@ Catalogue; a story picks from it, names the conditions and can set mission goals
 - **Domination:** all rivals destroyed or subjugated.
 - **Ritual:** hold several relics, then protect a ritual for a number of days. Everyone is told.
 - **Alliance:** all surviving factions allied and a common enemy defeated.
-- **Loss** (always): no city for 5 days. As long as a hero lives, a city can be retaken. Whoever has neither a city nor a hero on
+- **Loss** (always): no city for 5 days; everyone hears of it and sees the days. As long as a hero lives, a city can be retaken. Whoever has neither a city nor a hero on
   the map is out at once. The heroes of a fallen faction vanish, its outposts belong to nobody.
 
 ### 4.8 Several players

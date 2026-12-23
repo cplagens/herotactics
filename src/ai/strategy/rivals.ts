@@ -3,12 +3,10 @@
 import { distance, type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { type Rules, unitDef } from "../../core/rules.ts";
 import { militiaOf } from "../../core/world/city.ts";
+import { armyOf, type Fighter, mightOf, oddsOf } from "../../core/world/might.ts";
 import { marchOf } from "../../core/world/move.ts";
 import { inSight } from "../../core/world/sight.ts";
 import { type City, cityOn, type Hero, heroOn, type WorldState } from "../../core/world/state.ts";
-import { armyOf, mightOf, oddsOf } from "./might.ts";
-
-type Fighter = { readonly unit: string; readonly health: number };
 
 /** From this advantage on, a rival is better avoided. */
 const STRONGER = 130;

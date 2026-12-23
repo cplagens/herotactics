@@ -265,6 +265,10 @@ export const en = {
   "world.guards": "Guards: {faction}",
   "world.reward": "For the victory: {reward}",
   "world.rival": "{hero}, {faction}",
+  "world.rivalHomeless": "Without a city: {faction}. Days until they are out: {days}",
+  "world.garrison":
+    "They keep up: enough of them join to be almost as strong as your army. These are all of them.",
+  "world.freeCity": "Free city, occupied",
   "world.cityHint":
     "Citizens help to defend it. Whoever enters it after a victory owns it, with all its buildings.",
   "city.next": "Next city",

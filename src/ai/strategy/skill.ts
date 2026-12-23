@@ -6,15 +6,17 @@ export type Strategy = {
   readonly mistakes: number;
   /** Percent of the might of guards that is needed to attack them. Measured: at 150 almost every battle is won. */
   readonly guards: number;
+  /** The same for garrisons that are always about as strong as whoever comes. */
+  readonly garrisons: number;
   /** The same for rivals and their cities. Whoever dares less starts later. */
   readonly rivals: number;
 };
 
 export const STRATEGIES: Readonly<Record<Difficulty, Strategy>> = {
-  easy: { mistakes: 30, guards: 230, rivals: 300 },
-  normal: { mistakes: 10, guards: 170, rivals: 180 },
-  hard: { mistakes: 0, guards: 150, rivals: 140 },
-  hardest: { mistakes: 0, guards: 150, rivals: 140 },
+  easy: { mistakes: 30, guards: 230, garrisons: 130, rivals: 300 },
+  normal: { mistakes: 10, guards: 170, garrisons: 110, rivals: 180 },
+  hard: { mistakes: 0, guards: 150, garrisons: 100, rivals: 140 },
+  hardest: { mistakes: 0, guards: 150, garrisons: 100, rivals: 140 },
 };
 
 /** Until this day a rival has to be clearly weaker. Afterwards the AI dares more from day to day, or no game would end. */

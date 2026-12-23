@@ -51,7 +51,11 @@ test("a city taken back in time saves a faction", () => {
   // The conqueror goes home, the pilot returns
   const gone = withHero(act(taken, endDay).state, { hex: fromOffset(1, 2) });
   const back = withHero(gone, { hex: fromOffset(9, 3) }, PILOT);
-  const { state } = act(back, { ...take, hero: PILOT });
+  // One squad of the simplest kind defends even a city without any buildings
+  const attacked = act(back, { ...take, hero: PILOT }).state;
+  assert.ok(attacked.battle);
+  const won = { ...attacked, battle: { ...attacked.battle, winner: "attacker" as const } };
+  const { state } = act(won, { type: "closeBattle" });
   assert.ok(
     worldOf(state).cities.some(
       ({ hex, faction }) => sameHex(hex, take.path[1] ?? hex) && faction === "violet",

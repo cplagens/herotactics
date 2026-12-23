@@ -116,6 +116,7 @@ goes on instead of the next one starting.
 - [ ] Time limit per turn for people, can be set or switched off; when it is up, the AI finishes the turn (GD §10, question 5)
 - [ ] Hot seat: choose person or AI per faction, handover screen, battle between two people (§5.1, GD §4.8)
 - [x] Victory by domination, defeat, end screen
+- [x] Free cities and garrisons that keep up with whoever attacks them (GD §4.2)
 - [ ] Offer of surrender
 - [x] AI vs. AI over whole games: every game ends, none crashes (`npm run world`)
 
@@ -134,7 +135,8 @@ Then the first story in full:
 - [ ] Salt Order: units, buildings, salt lines, AI weights
 - [ ] Reefgrowth: units, buildings, growth, split and merge, AI weights
 - [ ] Tier 3 with forks for all factions
-- [ ] Balance of the factions on the world map: in 12 games of AI against AI the Deepfolk won 12 (seeds 1–12, median day 26)
+- [ ] Balance of the factions on the world map: began at 0:12 for the Deepfolk (seeds 1–12). With equal march, mixed AI armies and a free city it is 2:7,
+  3 open after 120 days. Next: why the Deepfolk hold half as many outposts more by day 15
 - [ ] Alliances, tribute, trade
 - [ ] Victory condition: ritual (Ebb: Tidal Heart)
 - [ ] Map generator from a seed, with a fairness check of start positions

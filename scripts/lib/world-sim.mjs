@@ -1,11 +1,11 @@
 // Whole games on a world map, AI against AI. Used by agent/world.mjs, tested in test/scripts/world-sim.test.mjs.
 import { playBattle } from "../../src/ai/battle/skill.ts";
-import { mightOf } from "../../src/ai/strategy/might.ts";
 import { planWorld } from "../../src/ai/strategy/play.ts";
 import { activeFaction, apply } from "../../src/core/apply.ts";
 import { toOffset } from "../../src/core/hex.ts";
 import { viewFor } from "../../src/core/visibility.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
+import { mightOf } from "../../src/core/world/might.ts";
 
 // So many commands in one day mean that the AI runs in circles
 const MAX_COMMANDS = 5000;

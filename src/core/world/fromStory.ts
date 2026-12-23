@@ -40,25 +40,28 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
     factions: starts.map(({ faction }) => faction),
     turn: first.faction,
     heroes,
-    cities: starts.map(({ faction, column, row, slots, buildings }) => ({
-      hex: fromOffset(column, row),
-      faction,
-      slots,
-      buildings,
-      site: null,
-      recruited: false,
-    })),
+    cities: [...starts, ...def.cities.map((city) => ({ ...city, buildings: [] }))].map(
+      ({ faction, column, row, slots, buildings }) => ({
+        hex: fromOffset(column, row),
+        faction,
+        slots,
+        buildings,
+        site: null,
+        recruited: false,
+      }),
+    ),
     outposts: def.outposts.map(({ outpost, column, row }) => ({
       outpost,
       hex: fromOffset(column, row),
       owner: null,
     })),
-    guards: def.guards.map(({ faction, column, row, squads, reward = {} }) => ({
+    guards: def.guards.map(({ faction, column, row, squads, reward = {}, match = 0 }) => ({
       id: newId(),
       faction,
       hex: fromOffset(column, row),
       squads: squads.map(newSquad),
       reward,
+      match,
     })),
     finds: def.finds.map(({ find, column, row }) => ({
       id: newId(),

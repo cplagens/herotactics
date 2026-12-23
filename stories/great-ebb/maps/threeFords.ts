@@ -86,8 +86,18 @@ export const threeFords = {
     { outpost: "wreck", column: 36, row: 26 },
     { outpost: "spring", column: 29, row: 27 },
   ],
-  // Two weak wrecks close to home to begin with; what pays best and the fords in the middle are held in strength
+  // A free town in the no man's land, as far from both. Whoever loses home can go on from there. With two of them,
+  // cities changed hands for ever
+  cities: [{ faction: "drowned", column: 18, row: 2, slots: 5 }],
+  // Two weak wrecks close to home to begin with; what pays best is held in strength. The town and the fords in the
+  // middle keep up with whoever comes
   guards: [
+    {
+      ...{ faction: "drowned", column: 18, row: 2 },
+      squads: ["drowned.bosun", "drowned.wader", "drowned.netter"],
+      reward: { gold: 100, salvage: 10 },
+      match: 85,
+    },
     ...[
       { column: 8, row: 16 },
       { column: 37, row: 14 },
@@ -126,8 +136,9 @@ export const threeFords = {
     ].map((place) => ({
       ...place,
       faction: "drowned",
-      squads: ["drowned.bosun", "drowned.bosun", "drowned.wader", "drowned.wader", "drowned.netter"],
+      squads: ["drowned.bosun", "drowned.wader", "drowned.netter"],
       reward: { gold: 100, salvage: 10, pearls: 2 },
+      match: 75,
     })),
     ...[
       { column: 20, row: 9 },

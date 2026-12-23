@@ -54,7 +54,7 @@ const house = ([x, y]: readonly [number, number], wide: number, high: number, ro
   tube("root", roof, [x, y, high], [x, y, high + wide * 2.6], [wide * 1.5, 0.3], { front: 2 }),
 ];
 
-const cityLeague = place([
+export const cityLeague = place([
   // A quay on land: the harbour that the sea has left
   box("root", STONE, [0, 0, 1], [15, 19, 1], { front: -12 }),
   ...house([-7, -10], 4.6, 9, ROOF),

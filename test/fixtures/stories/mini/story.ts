@@ -251,6 +251,7 @@ export default {
         { outpost: "workshop", column: 2, row: 5 },
         { outpost: "vault", column: 7, row: 4 },
       ],
+      cities: [],
       guards: [
         { faction: "strays", column: 0, row: 5, squads: ["welder", "slinger"], reward: { credits: 15 } },
       ],

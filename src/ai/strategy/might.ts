@@ -1,28 +1,20 @@
-// How strong an army is, without playing a battle (ARCHITECTURE §6). Integers only.
-import { type Rules, unitDef } from "../../core/rules.ts";
-import type { Hero } from "../../core/world/state.ts";
+// What the AI makes of the strength of an army it puts together (ARCHITECTURE §6).
+import type { Rules } from "../../core/rules.ts";
+import { type Fighter, mightOf } from "../../core/world/might.ts";
 
-type Fighter = { readonly unit: string; readonly health: number };
-
-/** Percent more for each point of armour: about what it takes off a blow. */
-const ARMOUR = 10;
+/** Percent less for each squad of the same kind before it, and what is left of the last ones. */
+const SAME = 20;
+const LEAST = 20;
 
 /**
- * Damage and health of all together, multiplied: twice as many squads are four times as mighty, because they strike
- * together and last twice as long.
+ * The might of an army for whoever hires: many of a kind count less. A mixed army has an answer to more of what it
+ * meets, and the plain numbers know nothing of reach or ground.
  */
-export function mightOf(rules: Rules, army: readonly Fighter[]): number {
-  let [strikes, health] = [0, 0];
-  for (const { unit, health: left } of army) {
-    const { attack, armour, abilities = [] } = unitDef(rules, unit);
-    const blasts = abilities.flatMap((ability) => (ability.use === "blast" ? ability.attack : []));
-    strikes += Math.max(attack, ...blasts);
-    health += Math.floor((left * (100 + armour * ARMOUR)) / 100);
-  }
-  return strikes * health;
+export function mixedMightOf(rules: Rules, army: readonly Fighter[]): number {
+  const seen = new Map<string, number>();
+  return mightOf(rules, army, ({ unit }) => {
+    const before = seen.get(unit) ?? 0;
+    seen.set(unit, before + 1);
+    return Math.max(LEAST, 100 - SAME * before);
+  });
 }
-
-export const armyOf = (hero: Hero): Fighter[] => [hero, ...hero.squads];
-
-/** How much mightier the first is, in percent: 100 = equal. */
-export const oddsOf = (own: number, foe: number): number => Math.floor((own * 100) / Math.max(1, foe));

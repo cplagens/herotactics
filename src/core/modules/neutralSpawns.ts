@@ -88,6 +88,7 @@ function appear(rules: Rules, def: NeutralSpawnsDef, before: WorldState, rng: Rn
           experience: 0,
         })),
         reward: def.reward ?? {},
+        match: 0,
       });
     }
     finds.push({ id: `s${nextId++}`, hex, find: rng.pick(def.finds), passing: true });

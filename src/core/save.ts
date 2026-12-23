@@ -6,7 +6,7 @@ import type { GameState } from "./state.ts";
 import { viewFor } from "./visibility.ts";
 
 /** Goes up with every change of `GameState` that old saves do not have, together with a step in `MIGRATIONS`. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** The way to a state, for `npm run replay`: `commands` lead from `from` to it. */
 export type Replay = { readonly from: GameState; readonly commands: readonly Command[] };
@@ -25,7 +25,7 @@ const FORMAT = "herotactics-save";
 
 type Json = { readonly [key: string]: unknown };
 /** Each turns the state of one version into that of the next; the first one starts from version 1. */
-const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience, withMemory];
+const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience, withMemory, withGarrisons];
 
 export function toSave(rules: Rules, state: GameState, replay: Replay | null): Save {
   return {
@@ -120,6 +120,20 @@ function withMemory(state: Json): Json {
   const guard = clash && (world.guards as Json[]).find(({ id }) => id === clash.guard);
   const fought = guard ? { hero: clash.hero, hex: guard.hex, militia: [] } : null;
   return { ...state, difficulty, world: { ...world, remembered, clash: fought, exile: {}, winner: null } };
+}
+
+/** 3 → 4: some guards keep up with whoever attacks them. */
+function withGarrisons(state: Json): Json {
+  const world = state.world as Json | null;
+  if (!world) return state;
+  const guards = (list: unknown) => (list as Json[]).map((guard) => ({ ...guard, match: 0 }));
+  const remembered = Object.fromEntries(
+    Object.entries(world.remembered as { readonly [faction: string]: Json }).map(([faction, memory]) => [
+      faction,
+      { ...memory, guards: guards(memory.guards) },
+    ]),
+  );
+  return { ...state, world: { ...world, guards: guards(world.guards), remembered } };
 }
 
 const isObject = (value: unknown): value is Json =>

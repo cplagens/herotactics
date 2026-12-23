@@ -18,6 +18,7 @@ import { findBuilding, findSkill, heroDefOf, type Rules, unitDef } from "../rule
 import type { FactionId } from "../state.ts";
 import { militiaOf, takeCity } from "./city.ts";
 import type { WorldEvent } from "./commands.ts";
+import { reinforcementsOf } from "./garrison.ts";
 import { knownWorld } from "./known.ts";
 import { explore, inSight, knownFields, remember, strangersInSight } from "./sight.ts";
 import {
@@ -143,10 +144,12 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
 }
 
 /** The battle for a hex, null if nobody defends it. */
-function attack(rules: Rules, world: WorldState, { id, faction }: Hero, hex: Hex): Walk | null {
+function attack(rules: Rules, world: WorldState, hero: Hero, hex: Hex): Walk | null {
+  const { id, faction } = hero;
   if (!isHostile(world, hex, faction)) return null;
   const [guard, host, city] = [guardOn(world, hex), heroOn(world, hex), cityOn(world, hex)];
-  const units = city && !guard ? militiaOf(rules, city, host ? host.squads.length + 1 : 0) : [];
+  const citizens = city && !guard ? militiaOf(rules, city, host ? host.squads.length + 1 : 0) : [];
+  const units = guard ? reinforcementsOf(rules, guard, hero) : citizens;
   const against = (guard ?? host ?? city)?.faction ?? "";
   if (!guard && !host && units.length === 0) return null;
   const militia = units.map((unit, index) => ({

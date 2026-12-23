@@ -151,8 +151,8 @@ export const deepfolkHeroes = [
     initiative: 10,
     range: 3,
     power: 4,
-    // More, because dry ground costs double
-    march: 12,
+    // Dry ground costs double, but the lowlands are a road: with 12 they were always first (`npm run world`)
+    march: 11,
     sight: 4,
     spells: ["deepfolk.surge", "deepfolk.wellspring"],
   },
