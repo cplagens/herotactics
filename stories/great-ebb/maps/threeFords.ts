@@ -40,6 +40,7 @@ export const threeFords = {
     "a1 a1 a1 a1 s1 s1 s1 a1 a1 a1 c1 c1 c1 c1 s1 s1 s1 a1 i0 s0 t0 t0 s0 s0 a1 a1 a1 s1 s1 s0 s0 s0 s0 s0 s0 s0 s0 s0 i0 i0",
     "a1 a1 a1 a1 s1 s1 s1 a1 a1 a1 a1 s1 c1 s1 s1 a1 a1 a1 i0 i0 t0 t0 s0 s0 a1 a1 s1 s1 s1 s0 s0 s0 s0 s0 s0 s0 s0 s0 s0 s0",
   ],
+  purse: { gold: 150, salvage: 10, water: 12, pearls: 0 },
   starts: [
     {
       faction: "league",

@@ -78,7 +78,16 @@ function checkValues(pack) {
     if (!Number.isSafeInteger(cover) || cover < 0 || cover > 100)
       problems.push(`terrain.${id}: cover ${cover} is not a percentage from 0 to 100`);
   }
-  for (const unit of units) problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
+  for (const unit of units) {
+    problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
+    problems.push(...checkAmounts(`unit.${unit.id}: upkeep`, unit.upkeep, resources));
+  }
+  for (const { id, income } of factions) {
+    problems.push(...checkAmounts(`faction.${id}: income`, income, resources));
+  }
+  for (const { id, income } of pack.outposts) {
+    problems.push(...checkAmounts(`outpost.${id}: income`, income, resources));
+  }
   for (const spell of pack.spells) {
     const at = `spell.${spell.id}`;
     problems.push(...checkEffect(at, spell, terrain));
@@ -92,7 +101,14 @@ function checkValues(pack) {
   return problems;
 }
 
-function checkUnit(at, { id: _, moveCosts = {}, abilities = [], ...values }, terrain) {
+function checkAmounts(at, amounts = {}, resources) {
+  return Object.entries(amounts).flatMap(([resource, amount]) => [
+    ...(resources.some(({ id }) => id === resource) ? [] : [`${at} names unknown resource "${resource}"`]),
+    ...(Number.isSafeInteger(amount) && amount >= 0 ? [] : [`${at}.${resource} ${amount} is not an integer`]),
+  ]);
+}
+
+function checkUnit(at, { id: _, upkeep: __, moveCosts = {}, abilities = [], ...values }, terrain) {
   const problems = checkAbilities(at, abilities, terrain);
   for (const [on, cost] of Object.entries(moveCosts)) {
     if (!terrain.some((entry) => entry.id === on))
@@ -208,7 +224,10 @@ function checkBattle(battle, pack) {
 
 function checkWorld(world, pack) {
   const at = `world.${world.id}`;
-  const problems = checkMap(world, new Set(pack.terrain.map(({ id }) => id)), at);
+  const problems = [
+    ...checkMap(world, new Set(pack.terrain.map(({ id }) => id)), at),
+    ...checkAmounts(`${at}: purse`, world.purse, pack.resources),
+  ];
   if (problems.length > 0) return problems;
   const factions = world.starts.map(({ faction }) => faction);
   for (const [index, faction] of factions.entries()) {

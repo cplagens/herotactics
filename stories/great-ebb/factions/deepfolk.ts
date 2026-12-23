@@ -1,6 +1,9 @@
 import type { FactionDef, HeroDef, SpellDef, UnitDef } from "../../../src/story/types.ts";
 
-export const deepfolk = { id: "deepfolk" } satisfies FactionDef;
+export const deepfolk = {
+  id: "deepfolk",
+  income: { gold: 50, salvage: 2, water: 4 },
+} satisfies FactionDef;
 
 // All of them swim: dry ground costs double, water and silt are a road. That makes flooding a hex worth a turn.
 const swimmer = { salt: 2, sand: 2, silt: 1, shallows: 1 };
@@ -18,6 +21,7 @@ export const deepfolkUnits = [
     moveCosts: swimmer,
     initiative: 7,
     range: 1,
+    upkeep: { water: 1 },
     abilities: [{ use: "shield", range: 0, amount: 6 }],
   },
   {
@@ -29,6 +33,7 @@ export const deepfolkUnits = [
     moveCosts: swimmer,
     initiative: 8,
     range: 1,
+    upkeep: { water: 2 },
     abilities: [{ use: "shield", range: 1, amount: 8 }],
   },
   // Its speed is its ability: whom to flank, and how to get away again?
@@ -41,6 +46,7 @@ export const deepfolkUnits = [
     moveCosts: swimmer,
     initiative: 13,
     range: 1,
+    upkeep: { water: 1 },
   },
   {
     id: "deepfolk.stormeel",
@@ -51,6 +57,7 @@ export const deepfolkUnits = [
     moveCosts: swimmer,
     initiative: 14,
     range: 1,
+    upkeep: { water: 2 },
     abilities: [{ use: "push", distance: 1 }],
   },
   // A road for the others now, or an enemy out of its position?
@@ -63,6 +70,7 @@ export const deepfolkUnits = [
     moveCosts: swimmer,
     initiative: 10,
     range: 2,
+    upkeep: { water: 1 },
     abilities: [
       { use: "push", distance: 1 },
       { use: "changeTerrain", range: 3, from: floodable, to: "shallows" },
@@ -77,6 +85,7 @@ export const deepfolkUnits = [
     moveCosts: swimmer,
     initiative: 11,
     range: 2,
+    upkeep: { water: 2 },
     abilities: [
       { use: "push", distance: 2 },
       { use: "changeTerrain", range: 4, from: floodable, to: "shallows" },
@@ -92,6 +101,7 @@ export const deepfolkUnits = [
     moveCosts: swimmer,
     initiative: 6,
     range: 1,
+    upkeep: { water: 1 },
     abilities: [{ use: "poison", range: 2, amount: 3, turns: 2 }],
   },
   {
@@ -103,6 +113,7 @@ export const deepfolkUnits = [
     moveCosts: swimmer,
     initiative: 7,
     range: 1,
+    upkeep: { water: 2 },
     abilities: [{ use: "poison", range: 2, amount: 4, turns: 3 }],
   },
 ] satisfies UnitDef[];

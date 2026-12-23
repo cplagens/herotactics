@@ -1,4 +1,5 @@
 // What can be asked and answered on the world map (GAME_DESIGN §4).
+import type { Amounts } from "../../story/types.ts";
 import type { Hex } from "../hex.ts";
 import type { FactionId } from "../state.ts";
 import type { HeroId } from "./state.ts";
@@ -27,4 +28,8 @@ export type WorldEvent = { readonly faction: FactionId } & (
   /** Comes after the walk that ended or led there. */
   | { readonly type: "outpostTaken"; readonly outpost: string; readonly hex: Hex }
   | { readonly type: "dayStarted"; readonly day: number }
+  /** What the day has brought, minus upkeep. */
+  | { readonly type: "supplied"; readonly balance: Amounts }
+  /** The purse was empty: the squads that need this have lost health. */
+  | { readonly type: "supplyMissing"; readonly resource: string }
 );

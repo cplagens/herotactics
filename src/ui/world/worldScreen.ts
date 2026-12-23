@@ -1,5 +1,6 @@
 // Frame around the world map: the day above, what is chosen and the buttons beside it. Everything can be done with
 // these buttons alone, so keyboard and screen reader do not need the map.
+import type { FactionId } from "../../core/state.ts";
 import type { WorldState } from "../../core/world/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
@@ -7,6 +8,7 @@ import { button, enable } from "../button.ts";
 import { el } from "../el.ts";
 import { storyHash } from "../route.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
+import { purseItems } from "./purse.ts";
 import { type UnitPicture, type WorldInfo, worldInfo } from "./worldInfo.ts";
 
 export type WorldHandlers = {
@@ -20,6 +22,7 @@ export type WorldHandlers = {
 
 export type WorldShown = {
   readonly world: WorldState;
+  readonly viewer: FactionId;
   readonly info: WorldInfo;
   readonly can: { readonly go: boolean; readonly undo: boolean; readonly act: boolean };
 };
@@ -41,6 +44,7 @@ export function worldScreen(
 ): WorldScreen {
   const mapArea = el("div", { class: "board-area", attrs: { role: "img", "aria-label": t("world.map") } });
   const day = el("strong", { class: "world-day" });
+  const purse = el("ul", { class: "purse", attrs: { "aria-label": t("world.purse") } });
   const info = el("div", { class: "battle-info", attrs: { "aria-live": "polite" } });
   const log = el("ol", { class: "battle-log muted", attrs: { role: "log", "aria-label": t("battle.log") } });
   const go = button(t("world.go"), handlers.onGo, "primary");
@@ -56,6 +60,7 @@ export function worldScreen(
       el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("world.leave")),
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `world.${id}`)),
       day,
+      purse,
     ),
     el("div", { class: "board-frame" }, mapArea, turnButtons(handlers.onTurn)),
     el(
@@ -68,7 +73,8 @@ export function worldScreen(
   return {
     element,
     mapArea,
-    show({ world, info: shown, can }) {
+    show({ world, viewer, info: shown, can }) {
+      purse.replaceChildren(...purseItems(story, world, viewer));
       day.textContent = t("world.day", { day: world.day });
       info.replaceChildren(...worldInfo(story, world, shown, picture));
       enable(go, can.go);

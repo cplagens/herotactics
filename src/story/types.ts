@@ -35,7 +35,14 @@ export type TerrainDef = {
   readonly cover?: number;
 };
 
-export type FactionDef = { readonly id: string };
+// By resource id, integers
+export type Amounts = Readonly<Record<string, number>>;
+
+export type FactionDef = {
+  readonly id: string;
+  // Each city brings this every day, whatever is built in it
+  readonly income?: Amounts;
+};
 
 // A squad is one of these on the board (GAME_DESIGN §5, §6). All values are integers.
 export type UnitDef = {
@@ -51,6 +58,8 @@ export type UnitDef = {
   readonly initiative: number;
   // Distance of the normal attack in hexes, 1 = only neighbours
   readonly range: number;
+  // Used up every day on the world map
+  readonly upkeep?: Amounts;
   // One or two (GAME_DESIGN §6). Commands name them by position
   readonly abilities?: readonly UnitAbilityDef[];
 };
@@ -98,12 +107,18 @@ export type MapDef = {
 };
 
 // A kind of place on the world map that can be taken by entering it
-export type OutpostDef = { readonly id: string };
+export type OutpostDef = {
+  readonly id: string;
+  // For whoever holds it, every day
+  readonly income: Amounts;
+};
 
 // A world map to conquer (GAME_DESIGN §4). Written like the map of a battle, which it never is. Positions from 0.
 export type WorldDef = MapDef & {
   // One for each faction that can be played here, in the order of their turns
   readonly starts: readonly WorldStartDef[];
+  // What everyone begins with
+  readonly purse: Amounts;
   // Whoever holds one holds the region around it
   readonly outposts: readonly { readonly outpost: string; readonly column: number; readonly row: number }[];
 };

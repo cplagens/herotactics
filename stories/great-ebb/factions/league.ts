@@ -1,6 +1,9 @@
 import type { FactionDef, HeroDef, SpellDef, UnitDef } from "../../../src/story/types.ts";
 
-export const league = { id: "league" } satisfies FactionDef;
+export const league = {
+  id: "league",
+  income: { gold: 50, salvage: 2, water: 4 },
+} satisfies FactionDef;
 
 // Each line: tier 1, then tier 2. Values are first guesses until `npm run sim` can measure them.
 export const leagueUnits = [
@@ -13,6 +16,7 @@ export const leagueUnits = [
     speed: 3,
     initiative: 8,
     range: 1,
+    upkeep: { water: 1 },
     abilities: [{ use: "push", distance: 1 }],
   },
   {
@@ -23,6 +27,7 @@ export const leagueUnits = [
     speed: 3,
     initiative: 9,
     range: 1,
+    upkeep: { water: 2 },
     abilities: [{ use: "push", distance: 2 }],
   },
   // Damage from afar, or pull someone out of cover, off a cliff or to the pikes?
@@ -34,6 +39,7 @@ export const leagueUnits = [
     speed: 3,
     initiative: 11,
     range: 3,
+    upkeep: { water: 1 },
     abilities: [{ use: "pull", distance: 1 }],
   },
   {
@@ -44,6 +50,7 @@ export const leagueUnits = [
     speed: 3,
     initiative: 12,
     range: 3,
+    upkeep: { water: 2 },
     abilities: [{ use: "pull", distance: 2 }],
   },
   // Fire now, or wait until more of them stand together? Helpless against whoever gets close
@@ -55,6 +62,7 @@ export const leagueUnits = [
     speed: 2,
     initiative: 6,
     range: 1,
+    upkeep: { water: 1 },
     abilities: [{ use: "blast", range: 3, radius: 1, attack: 9, reload: 1 }],
   },
   {
@@ -65,6 +73,7 @@ export const leagueUnits = [
     speed: 2,
     initiative: 7,
     range: 1,
+    upkeep: { water: 2 },
     abilities: [{ use: "blast", range: 4, radius: 1, attack: 10, reload: 1 }],
   },
   // Who is worth the turn? Has to stand close to the front to help
@@ -76,6 +85,7 @@ export const leagueUnits = [
     speed: 3,
     initiative: 7,
     range: 1,
+    upkeep: { water: 1 },
     abilities: [{ use: "heal", amount: 8 }],
   },
   {
@@ -86,6 +96,7 @@ export const leagueUnits = [
     speed: 3,
     initiative: 8,
     range: 1,
+    upkeep: { water: 2 },
     abilities: [{ use: "heal", range: 2, amount: 10 }],
   },
 ] satisfies UnitDef[];

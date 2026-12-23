@@ -220,7 +220,7 @@ test("on the world map factions take turns, and nobody hears what the others do"
   await settle();
   assert.deepEqual(steps(updates), [
     ["amber", "violet"],
-    ["amber", "amber", "dayStarted"],
+    ["amber", "amber", "dayStarted", "supplied"],
   ]);
   assert.deepEqual(
     updates.map(({ view }) => view.state.world?.heroes.length),

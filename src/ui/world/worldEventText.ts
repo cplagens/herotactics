@@ -1,7 +1,7 @@
 // Events of the world map as lines of the log. Null: seen on the map, not worth a line.
 import type { WorldEvent } from "../../core/world/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
-import type { StoryPack } from "../../story/types.ts";
+import type { Amounts, StoryPack } from "../../story/types.ts";
 
 export function worldEventText({ texts }: Pick<StoryPack, "texts">, event: WorldEvent): string | null {
   switch (event.type) {
@@ -11,5 +11,23 @@ export function worldEventText({ texts }: Pick<StoryPack, "texts">, event: World
       return t("worldEvent.outpostTaken", { outpost: storyText(texts, `outpost.${event.outpost}`) });
     case "dayStarted":
       return t("world.day", { day: event.day });
+    case "supplied":
+      return amountsText({ texts }, event.balance, true);
+    case "supplyMissing":
+      return t("worldEvent.supplyMissing", { resource: storyText(texts, `resource.${event.resource}`) });
   }
 }
+
+/** "+30 Gold, −2 Water". Without `signed` a price: "30 Gold". Leaves out what is 0. */
+export function amountsText({ texts }: Pick<StoryPack, "texts">, amounts: Amounts, signed = false): string {
+  return Object.entries(amounts)
+    .filter(([, amount]) => amount !== 0)
+    .map(
+      ([resource, amount]) =>
+        `${signed ? signedText(amount) : amount} ${storyText(texts, `resource.${resource}`)}`,
+    )
+    .join(", ");
+}
+
+export const signedText = (amount: number): string =>
+  amount < 0 ? `−${0 - amount}` : amount > 0 ? `+${amount}` : "±0";

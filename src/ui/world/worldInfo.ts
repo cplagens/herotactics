@@ -9,6 +9,7 @@ import type { StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { el } from "../el.ts";
 import { describeField } from "../fieldPanel.ts";
+import { amountsText } from "./worldEventText.ts";
 
 /** A picture of a unit in the colours of a faction, null if there is none. */
 export type UnitPicture = (unit: string, faction: FactionId) => HTMLCanvasElement | null;
@@ -84,6 +85,7 @@ function hexInfo(
   const place = placeInfo(story, world, hex);
   return [
     ...(place ? [el("h2", {}, place.name), el("p", {}, place.text)] : []),
+    ...(place?.income ? [el("p", {}, place.income)] : []),
     ...(place ? [el("p", {}, name)] : [el("h2", {}, name)]),
     el("ul", { class: "facts" }, ...facts.map((fact) => el("li", {}, fact))),
     ...(days === null ? [] : [el("p", {}, days === 0 ? t("world.today") : t("world.days", { days }))]),
@@ -95,14 +97,16 @@ function placeInfo(
   story: StoryPack,
   world: WorldState,
   hex: Hex,
-): { readonly name: string; readonly text: string } | null {
+): { readonly name: string; readonly text: string; readonly income?: string } | null {
   const city = cityOn(world, hex);
   if (city) return { name: t("world.city"), text: factionName(story, city.faction) };
   const outpost = outpostOn(world, hex);
   if (!outpost) return null;
   const { owner } = outpost;
+  const def = story.outposts.find(({ id }) => id === outpost.outpost);
   return {
     name: storyText(story.texts, `outpost.${outpost.outpost}`),
     text: owner ? t("world.owner", { faction: factionName(story, owner) }) : t("world.noOwner"),
+    income: t("world.income", { income: amountsText(story, def?.income ?? {}, true) }),
   };
 }

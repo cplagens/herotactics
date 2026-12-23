@@ -1,0 +1,89 @@
+// Resources of a faction (GAME_DESIGN §4.4): what comes in, what the squads use up, and what happens if it runs out.
+import type { Amounts } from "../../story/types.ts";
+import { type Rules, unitDef } from "../rules.ts";
+import type { FactionId } from "../state.ts";
+import type { WorldEvent } from "./commands.ts";
+import type { WorldState } from "./state.ts";
+
+/** Percent of its full health that a squad loses for each day without supplies. Nobody is routed by it. */
+export const HUNGER = 25;
+
+export function sumOf(...all: readonly Amounts[]): Amounts {
+  const sum: Record<string, number> = {};
+  for (const amounts of all) {
+    for (const [resource, amount] of Object.entries(amounts)) sum[resource] = (sum[resource] ?? 0) + amount;
+  }
+  return sum;
+}
+
+export const minus = (amounts: Amounts): Amounts =>
+  Object.fromEntries(Object.entries(amounts).map(([resource, amount]) => [resource, 0 - amount]));
+
+export const purseOf = (world: WorldState, faction: FactionId): Amounts => world.purses[faction] ?? {};
+
+export const canPay = (purse: Amounts, cost: Amounts): boolean =>
+  Object.entries(cost).every(([resource, amount]) => (purse[resource] ?? 0) >= amount);
+
+/** `amounts` below 0 are paid: check `canPay` before. */
+export function change(world: WorldState, faction: FactionId, amounts: Amounts): WorldState {
+  return { ...world, purses: { ...world.purses, [faction]: sumOf(purseOf(world, faction), amounts) } };
+}
+
+export function incomeOf(rules: Rules, world: WorldState, faction: FactionId): Amounts {
+  const def = rules.factions.find(({ id }) => id === faction);
+  const kinds = new Map(rules.outposts.map((outpost) => [outpost.id, outpost]));
+  return sumOf(
+    ...world.cities.filter((city) => city.faction === faction).map(() => def?.income ?? {}),
+    ...world.outposts
+      .filter(({ owner }) => owner === faction)
+      .map(({ outpost }) => kinds.get(outpost)?.income ?? {}),
+  );
+}
+
+/** For squads only: heroes look after themselves. */
+export function upkeepOf(rules: Rules, world: WorldState, faction: FactionId): Amounts {
+  return sumOf(
+    ...world.heroes
+      .filter((hero) => hero.faction === faction)
+      .flatMap(({ squads }) => squads.map(({ unit }) => unitDef(rules, unit).upkeep ?? {})),
+  );
+}
+
+/** What a day changes, for each resource of the story. */
+export function balanceOf(rules: Rules, world: WorldState, faction: FactionId): Amounts {
+  return sumOf(
+    Object.fromEntries(rules.resources.map(({ id }) => [id, 0])),
+    incomeOf(rules, world, faction),
+    minus(upkeepOf(rules, world, faction)),
+  );
+}
+
+/** Income and upkeep of one day. What is missing makes the squads that need it suffer. */
+export function supply(
+  rules: Rules,
+  before: WorldState,
+  faction: FactionId,
+): { readonly world: WorldState; readonly events: readonly WorldEvent[] } {
+  const balance = balanceOf(rules, before, faction);
+  let world = change(before, faction, balance);
+  const events: WorldEvent[] = [{ type: "supplied", faction, balance }];
+  for (const [resource, amount] of Object.entries(purseOf(world, faction))) {
+    if (amount >= 0) continue;
+    world = starve(rules, change(world, faction, { [resource]: 0 - amount }), faction, resource);
+    events.push({ type: "supplyMissing", faction, resource });
+  }
+  return { world, events };
+}
+
+function starve(rules: Rules, world: WorldState, faction: FactionId, resource: string): WorldState {
+  const heroes = world.heroes.map((hero) => {
+    if (hero.faction !== faction) return hero;
+    const squads = hero.squads.map((squad) => {
+      const { upkeep = {}, health } = unitDef(rules, squad.unit);
+      if (!upkeep[resource]) return squad;
+      return { ...squad, health: Math.max(1, squad.health - Math.floor((health * HUNGER) / 100)) };
+    });
+    return { ...hero, squads };
+  });
+  return { ...world, heroes };
+}

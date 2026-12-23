@@ -17,9 +17,21 @@ export default {
     { id: "rubble", moveCost: 2, cover: 25 },
     { id: "bulkhead", moveCost: null },
   ],
-  factions: [{ id: "amber" }, { id: "violet" }],
+  factions: [
+    { id: "amber", income: { credits: 10, parts: 1 } },
+    { id: "violet", income: { credits: 12 } },
+  ],
   units: [
-    { id: "welder", health: 20, attack: 9, armour: 3, speed: 3, initiative: 8, range: 1 },
+    {
+      id: "welder",
+      health: 20,
+      attack: 9,
+      armour: 3,
+      speed: 3,
+      initiative: 8,
+      range: 1,
+      upkeep: { credits: 3 },
+    },
     {
       id: "slinger",
       health: 12,
@@ -143,7 +155,10 @@ export default {
       },
     },
   ],
-  outposts: [{ id: "workshop" }, { id: "vault" }],
+  outposts: [
+    { id: "workshop", income: { parts: 2 } },
+    { id: "vault", income: { credits: 5 } },
+  ],
   worlds: [
     {
       // A wall with one gap in the north and one in the south, and a step that only a slope leads up to
@@ -157,6 +172,7 @@ export default {
         "d0 d0 d0 d0 d0 d0 r0 r0 d0 d0 d0 d0",
         "d0 d0 d0 d0 d0 d0 r0 r0 d0 d0 d0 d0",
       ],
+      purse: { credits: 20, parts: 3 },
       starts: [
         { faction: "amber", column: 1, row: 2, hero: "foreman", squads: ["welder", "slinger"] },
         { faction: "violet", column: 10, row: 2, hero: "pilot", squads: ["welder"] },

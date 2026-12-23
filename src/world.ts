@@ -88,7 +88,12 @@ export function openWorld(
   const draw = () => {
     const { info, picture, go } = read();
     const act = !playing && shown.active === shown.viewer;
-    screen.show({ world: worldNow(), info, can: { go: go !== null, undo: act && shown.canUndo, act } });
+    screen.show({
+      world: worldNow(),
+      viewer: faction,
+      info,
+      can: { go: go !== null, undo: act && shown.canUndo, act },
+    });
     map?.show(picture);
   };
 

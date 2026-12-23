@@ -39,6 +39,7 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
       hex: fromOffset(column, row),
       owner: null,
     })),
+    purses: Object.fromEntries(starts.map(({ faction }) => [faction, def.purse])),
     explored: {},
   };
   return {

@@ -1,4 +1,5 @@
 // State of the world map (GAME_DESIGN §4). Terrain stays in the rules, because it does not change by itself.
+import type { Amounts } from "../../story/types.ts";
 import type { SquadId } from "../battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import { type Field, type FieldMap, readMap } from "../map.ts";
@@ -45,6 +46,7 @@ export type WorldState = {
   readonly heroes: readonly Hero[];
   readonly cities: readonly City[];
   readonly outposts: readonly Outpost[];
+  readonly purses: Readonly<Record<FactionId, Amounts>>;
   /** What each faction has ever seen. */
   readonly explored: Readonly<Record<FactionId, readonly HexKey[]>>;
 };

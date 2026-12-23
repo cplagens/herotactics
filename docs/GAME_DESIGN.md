@@ -97,6 +97,10 @@ A story defines 2–5 resources. Each has exactly one main **role**, so none is 
 | `upkeep` | Running cost of squads; limits army size and makes its sources worth fighting over |
 | `rare` | Magic, top-tier squads |
 
+Every morning brings the income of cities and outposts, minus the upkeep of all squads. If a resource runs out, each squad that needs
+it loses 25 % of its full health per day, but never its last point: too large an army is a mistake one can recover from. The screen warns
+the day before. Heroes need no upkeep.
+
 ### 4.5 Cities
 
 Few but important: 1 at the start, typically 3–5 late in the game. One building at a time, one per slot (6–9 slots depending on

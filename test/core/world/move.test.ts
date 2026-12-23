@@ -82,7 +82,7 @@ test("factions take turns, and a new day begins after the last one", () => {
   assert.deepEqual([activeFaction(second.state), worldOf(second.state).day], ["violet", 1]);
   const third = act(second.state, endDay);
   assert.deepEqual([activeFaction(third.state), worldOf(third.state).day], ["amber", 2]);
-  assert.deepEqual(third.events, [{ type: "dayStarted", faction: "amber", day: 2 }]);
+  assert.deepEqual(third.events[0], { type: "dayStarted", faction: "amber", day: 2 });
 });
 
 test("a view holds what the faction knows, and rules work on it as on the game", () => {

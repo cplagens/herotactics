@@ -85,6 +85,11 @@ const broken = {
   "spell nobody can pay": [(p) => (p.spells[0].cost = 4), /never has the power for "magnet"/],
   "free spell": [(p) => (p.spells[0].cost = 0), /spell\.magnet: cost 0/],
   "spell without effect": [(p) => (p.spells[1].amount = 0), /spell\.patch \(heal\): amount 0/],
+  "income of nothing": [
+    (p) => (p.outposts[0].income.gems = 1),
+    /outpost.workshop: income names unknown resource "gems"/,
+  ],
+  "start inside a wall": [(p) => (p.worlds[0].starts[0].column = 3), /world.yard: foreman cannot stand/],
   "unknown terrain": [(p) => (p.maps[0].legend.d = "lava"), /unknown terrain "lava"/],
   "short row": [(p) => (p.maps[0].rows[1] = "d0 d0"), /row 1: 2 hexes, expected 5/],
   "too high": [(p) => (p.maps[0].rows[0] = "d4 d0 d0 d0 d0"), /row 0: "d4"/],

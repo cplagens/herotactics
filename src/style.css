@@ -540,8 +540,35 @@ select {
 
 /* World map: the same frame as a battle */
 .world-day {
-  flex: 1;
   white-space: nowrap;
+}
+
+.purse {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 18px;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.purse li {
+  padding: 0 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.purse li.short {
+  border-color: var(--accent);
+}
+
+.purse li > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.purse .muted {
+  font-size: 0.8rem;
 }
 
 .army {
