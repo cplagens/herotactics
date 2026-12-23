@@ -2,8 +2,8 @@
 import type Phaser from "phaser";
 import type { BattleState, Squad } from "../core/battle/state.ts";
 import type { Theme } from "../story/types.ts";
-import { toNumber } from "./HexScene.ts";
 import type { Point } from "./hexLayout.ts";
+import { toNumber } from "./paint.ts";
 
 /** By unit id: what its token says, and its full health. */
 export type UnitLooks = ReadonlyMap<string, { readonly letters: string; readonly health: number }>;

@@ -5,7 +5,8 @@ import type { BattleState, Squad, SquadId } from "../core/battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { Frame, Label } from "./beats.ts";
-import { HexScene, type HexSceneOptions, toNumber, vectors } from "./HexScene.ts";
+import { HexScene, type HexSceneOptions } from "./HexScene.ts";
+import { toNumber, vectors } from "./paint.ts";
 import { BAR, barAt, lifted, RADIUS, TokenPainter, type UnitLooks } from "./tokens.ts";
 
 export type BattlePicture = {
@@ -63,9 +64,7 @@ export class BattleScene extends HexScene {
     this.layer = this.add.container();
     this.forecast = this.add.container();
     this.flying = this.add.graphics();
-    this.drawTokens();
-    this.drawForecast();
-    this.drawMotion();
+    this.drawSquads();
   }
 
   override update(time: number, delta: number): void {
@@ -78,8 +77,17 @@ export class BattleScene extends HexScene {
     const before = this.picture.battle;
     this.picture = picture;
     if (picture.battle.board !== before.board) this.changeFields(fieldsOf(picture.battle));
-    this.drawTokens();
     this.drawMarks();
+    this.drawSquads();
+  }
+
+  protected override redraw(): void {
+    super.redraw();
+    this.drawSquads();
+  }
+
+  private drawSquads(): void {
+    this.drawTokens();
     this.drawForecast();
     this.drawMotion();
   }
@@ -130,7 +138,7 @@ export class BattleScene extends HexScene {
         layer.add(token.container);
         this.tokens.set(squad.id, token);
       }
-      const { x, y } = moving?.at ?? this.centreOf(squad.hex);
+      const { x, y } = moving ? this.pointOf(moving.at) : this.centreOf(squad.hex);
       // A squad that was just routed stays until it has faded
       const visible = squad.health > 0 || moving !== undefined;
       token.container
@@ -149,7 +157,7 @@ export class BattleScene extends HexScene {
     const { shot = null, labels = NO_LABELS, rise = 0 } = this.picture.motion ?? {};
     flying.clear();
     if (shot) {
-      const { x, y } = shot;
+      const { x, y } = this.pointOf(shot);
       flying.fillStyle(toNumber(surface), 1).fillCircle(x, y, 8);
       flying.fillStyle(toNumber(accent), 1).fillCircle(x, y, 5);
     }
@@ -162,7 +170,9 @@ export class BattleScene extends HexScene {
     }
     this.labelTexts.forEach((label, index) => {
       const hex = labels[index]?.hex;
-      if (hex) label.setY(lifted(this.centreOf(hex)).y - RADIUS - 9 - 12 * rise);
+      if (!hex) return;
+      const { x, y } = lifted(this.centreOf(hex));
+      label.setPosition(x, y - RADIUS - 9 - 12 * rise);
     });
   }
 

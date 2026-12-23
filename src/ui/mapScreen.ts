@@ -5,6 +5,7 @@ import type { MapDef, StoryPack } from "../story/types.ts";
 import { el } from "./el.ts";
 import { fieldPanel } from "./fieldPanel.ts";
 import { battleHash } from "./route.ts";
+import { type Turn, turnButtons } from "./turnButtons.ts";
 
 export type MapScreen = {
   readonly element: HTMLElement;
@@ -12,7 +13,7 @@ export type MapScreen = {
   readonly showField: (field: Field | null) => void;
 };
 
-export function mapScreen(story: StoryPack, map: MapDef): MapScreen {
+export function mapScreen(story: StoryPack, map: MapDef, onTurn: (by: Turn) => void): MapScreen {
   const mapArea = el("div", { class: "map-area", attrs: { role: "img", "aria-label": t("map.view") } });
   const panel = fieldPanel(story);
   const element = el(
@@ -33,6 +34,7 @@ export function mapScreen(story: StoryPack, map: MapDef): MapScreen {
       ),
     ),
     panel.element,
+    turnButtons(onTurn),
   );
   return { element, mapArea, showField: panel.show };
 }

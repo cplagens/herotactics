@@ -10,6 +10,7 @@ import type { BattleDef, StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
 import { describeField } from "../fieldPanel.ts";
 import { storyHash } from "../route.ts";
+import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, BASIC, commandsOf, sameAction } from "./choice.ts";
 import { eventText } from "./eventText.ts";
 import { unitName } from "./names.ts";
@@ -24,6 +25,7 @@ export type BattleHandlers = {
   readonly onEndTurn: () => void;
   readonly onAgain: () => void;
   readonly onSpeed: (speed: Speed) => void;
+  readonly onTurn: (by: Turn) => void;
 };
 
 /** How fast events are played, 0 = not at all. */
@@ -100,7 +102,7 @@ export function battleScreen(
       order.element,
       pace,
     ),
-    boardArea,
+    el("div", { class: "board-frame" }, boardArea, turnButtons(handlers.onTurn)),
     el(
       "section",
       { class: "battle-side" },

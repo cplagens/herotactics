@@ -3,6 +3,7 @@ import Phaser from "phaser";
 import { type Field, readMap } from "../core/map.ts";
 import type { MapDef, Theme } from "../story/types.ts";
 import { type BattlePicture, BattleScene, type BattleSceneOptions } from "./BattleScene.ts";
+import type { HexScene } from "./HexScene.ts";
 import { MapScene } from "./MapScene.ts";
 
 export type MapViewOptions = {
@@ -15,18 +16,24 @@ export type MapViewOptions = {
 
 export type BattleViewOptions = Omit<BattleSceneOptions, "pixelRatio"> & { readonly parent: HTMLElement };
 export type { BattlePicture };
-export type BattleView = { readonly show: (picture: BattlePicture) => void; readonly close: () => void };
+export type MapView = {
+  /** Turns by steps of 60°, clockwise if positive. */
+  readonly turn: (steps: number) => void;
+  readonly close: () => void;
+};
+export type BattleView = MapView & { readonly show: (picture: BattlePicture) => void };
 
 /** Phones report up to 4. More than 2 costs a lot of pixels that nobody sees. */
 const MAX_PIXEL_RATIO = 2;
 
-/** Shows the map. Returns the function that removes it again. */
-export function showMap({ parent, map, theme, onPick }: MapViewOptions): () => void {
-  return startGame(
-    parent,
-    theme,
-    (pixelRatio) => new MapScene({ fields: readMap(map), theme, pixelRatio, onPick }),
-  );
+export function showMap({ parent, map, theme, onPick }: MapViewOptions): MapView {
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let scene: HexScene | null = null;
+  const close = startGame(parent, theme, (pixelRatio) => {
+    scene = new MapScene({ fields: readMap(map), theme, pixelRatio, still, onPick });
+    return scene;
+  });
+  return { turn: (steps) => scene?.turn(steps), close };
 }
 
 /** Shows a battlefield. `show` changes what is on it. */
@@ -36,7 +43,7 @@ export function showBattle({ parent, ...options }: BattleViewOptions): BattleVie
     scene = new BattleScene({ ...options, pixelRatio });
     return scene;
   });
-  return { show: (picture) => scene?.present(picture), close };
+  return { show: (picture) => scene?.present(picture), turn: (steps) => scene?.turn(steps), close };
 }
 
 function startGame(

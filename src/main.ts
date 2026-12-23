@@ -67,10 +67,13 @@ function showStory(story: StoryPack): void {
   const map = story.maps[0];
   if (!map) throw new Error(`Story ${story.id} has no map`);
   const { theme } = story.look;
-  const screen = mapScreen(story, map);
+  let turn = (_steps: number) => {};
+  const screen = mapScreen(story, map, (by) => turn(by));
   show(screen.element, `${storyText(story.texts, "story.name")} – Herotactics`);
   setVars(app, themeVars(theme));
-  leaveScreen = showMap({ parent: screen.mapArea, map, theme, onPick: screen.showField });
+  const view = showMap({ parent: screen.mapArea, map, theme, onPick: screen.showField });
+  turn = view.turn;
+  leaveScreen = view.close;
 }
 
 function showBattle(story: StoryPack, def: BattleDef): void {

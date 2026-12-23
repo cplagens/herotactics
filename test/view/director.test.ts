@@ -8,7 +8,7 @@ import type { GameState } from "../../src/core/state.ts";
 import type { SessionUpdate } from "../../src/session/session.ts";
 import { afterEvent, beatsOf, type Frame, frameOf } from "../../src/view/beats.ts";
 import { createDirector, type Speed } from "../../src/view/director.ts";
-import { hexCentre } from "../../src/view/hexLayout.ts";
+import { spotOf } from "../../src/view/hexLayout.ts";
 import { at, battleOf, play, rules } from "../fixtures/battle.ts";
 
 const viewOf = (state: GameState): SessionUpdate["view"] => ({
@@ -87,9 +87,9 @@ test("a move runs through every hex of its way", () => {
   const { events } = play(start, { type: "moveSquad", squad: "a1", to: fromOffset(2, 2) });
   const [beat] = beatsOf(battleIn(start), events);
   assert.ok(beat);
-  assert.deepEqual(frameOf(beat, 0).squads.get("a1")?.at, hexCentre(fromOffset(0, 2)));
-  assert.deepEqual(frameOf(beat, 0.5).squads.get("a1")?.at, hexCentre(fromOffset(1, 2)));
-  assert.deepEqual(frameOf(beat, 1).squads.get("a1")?.at, hexCentre(fromOffset(2, 2), 1));
+  assert.deepEqual(frameOf(beat, 0).squads.get("a1")?.at, spotOf(fromOffset(0, 2)));
+  assert.deepEqual(frameOf(beat, 0.5).squads.get("a1")?.at, spotOf(fromOffset(1, 2)));
+  assert.deepEqual(frameOf(beat, 1).squads.get("a1")?.at, spotOf(fromOffset(2, 2), 1));
 });
 
 test("health changes when the blow lands, and whoever is routed fades", () => {

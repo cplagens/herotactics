@@ -2,9 +2,22 @@
 import Phaser from "phaser";
 import { type Hex, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
-import type { Colour, Theme } from "../story/types.ts";
+import type { Theme } from "../story/types.ts";
 import { Gestures } from "./gestures.ts";
-import { type Box, boundsOf, fieldAt, hexCentre, hexCorners, LEVEL, type Point, SLAB } from "./hexLayout.ts";
+import { drawGround } from "./ground.ts";
+import {
+  type Box,
+  boundsOf,
+  fieldAt,
+  groundAt,
+  hexCorners,
+  type Point,
+  project,
+  type Spot,
+  spotOf,
+  TURN_STEP,
+} from "./hexLayout.ts";
+import { toNumber, vectors } from "./paint.ts";
 import { clamp, fit, pan, type Size, toWorld, type Viewport, zoomAt } from "./viewport.ts";
 
 export type HexSceneOptions = {
@@ -12,10 +25,14 @@ export type HexSceneOptions = {
   readonly theme: Theme;
   /** Canvas pixels per CSS pixel. */
   readonly pixelRatio: number;
+  /** Whether the player wants no animation right now: the map then turns at once. */
+  readonly still: () => boolean;
 };
 
 const KEY_PAN_PER_SECOND = 700;
 const KEY_ZOOM_PER_SECOND = 3;
+/** Turning: after this many milliseconds about a third of the way is left. */
+const TURN_PACE = 90;
 
 type Keys = Record<
   "left" | "right" | "up" | "down" | "plus" | "minus" | "numPlus" | "numMinus",
@@ -26,18 +43,25 @@ export abstract class HexScene extends Phaser.Scene {
   protected readonly theme: Theme;
   protected readonly pixelRatio: number;
   private fields: FieldMap;
-  private readonly bounds: Box;
+  private readonly still: () => boolean;
+  private bounds: Box;
+  /** How the map is turned now, and where it is turning to. */
+  private angle = 0;
+  private goal = 0;
+  /** Nobody has moved or zoomed yet: the whole map stays in sight while it turns. */
+  private untouched = true;
   private viewport: Viewport = { x: 0, y: 0, zoom: 1 };
   private ground: Phaser.GameObjects.Graphics | null = null;
   private marks: Phaser.GameObjects.Graphics | null = null;
   private keys: Keys | null = null;
   private hovered: Hex | null = null;
 
-  constructor(key: string, { fields, theme, pixelRatio }: HexSceneOptions) {
+  constructor(key: string, { fields, theme, pixelRatio, still }: HexSceneOptions) {
     super(key);
     this.fields = fields;
     this.theme = theme;
     this.pixelRatio = pixelRatio;
+    this.still = still;
     this.bounds = boundsOf(fields.values());
   }
 
@@ -58,6 +82,7 @@ export abstract class HexScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
+    this.moveTurn(delta);
     const keys = this.keys;
     if (!keys) return;
     const seconds = delta / 1000;
@@ -65,7 +90,7 @@ export abstract class HexScene extends Phaser.Scene {
     const dy = Number(keys.up.isDown) - Number(keys.down.isDown);
     if (dx !== 0 || dy !== 0) {
       const step = KEY_PAN_PER_SECOND * seconds;
-      this.show(pan(this.viewport, dx * step, dy * step));
+      this.pan(dx * step, dy * step);
     }
     const closer = Number(keys.plus.isDown || keys.numPlus.isDown);
     const further = Number(keys.minus.isDown || keys.numMinus.isDown);
@@ -73,6 +98,32 @@ export abstract class HexScene extends Phaser.Scene {
       const { width, height } = this.screen();
       this.zoom({ x: width / 2, y: height / 2 }, KEY_ZOOM_PER_SECOND ** ((closer - further) * seconds));
     }
+  }
+
+  /** Turns the map by steps of 60°, clockwise if positive. */
+  turn(steps: number): void {
+    this.goal += steps * TURN_STEP;
+    // Another hex will lie under the mouse
+    this.hover(null);
+  }
+
+  private moveTurn(delta: number): void {
+    const left = this.goal - this.angle;
+    if (left === 0) return;
+    const arrives = this.still() || Math.abs(left) < 0.005;
+    const next = arrives ? this.goal : this.angle + left * (1 - Math.exp(-delta / TURN_PACE));
+    // The place in the middle of the screen stays there
+    const middle = project(groundAt(this.viewport, this.angle), next);
+    this.angle = next;
+    this.bounds = boundsOf(this.fields.values(), next);
+    this.show(this.untouched ? fit(this.bounds, this.screen()) : { ...this.viewport, ...middle });
+    this.redraw();
+  }
+
+  /** Everything again, because the map lies differently. */
+  protected redraw(): void {
+    this.drawFields();
+    this.drawMarks();
   }
 
   /** The same hexes as before, with other terrain or height. */
@@ -83,26 +134,7 @@ export abstract class HexScene extends Phaser.Scene {
   }
 
   private drawFields(): void {
-    const graphics = this.ground;
-    if (!graphics) return;
-    graphics.clear();
-    // From back to front, so that the sides of a high hex hide what lies behind it
-    const fields = [...this.fields.values()].sort((a, b) => a.hex.r - b.hex.r);
-    for (const { hex, terrain, height } of fields) {
-      const look = this.theme.terrain[terrain];
-      if (!look) throw new Error(`The theme has no colours for the terrain ${terrain}`);
-      const line = toNumber(look.line);
-      const fill = toNumber(look.fill);
-      const surface = vectors(hexCorners(hex, height));
-      drawSides(graphics, hexCorners(hex, height), height, fill, line);
-      graphics.fillStyle(fill, 1).fillPoints(surface, true);
-      graphics.lineStyle(1, line, 0.6).strokePoints(surface, true, true);
-      // Contour lines, one per step: on a plateau no side shows how high it is
-      graphics.lineStyle(1.5, line, 0.8);
-      for (let step = 1; step <= height; step++) {
-        graphics.strokePoints(vectors(hexCorners(hex, height, 1 - step * 0.2)), true, true);
-      }
-    }
+    if (this.ground) drawGround(this.ground, this.fields, this.theme, this.angle);
   }
 
   protected drawMarks(): void {
@@ -118,11 +150,16 @@ export abstract class HexScene extends Phaser.Scene {
 
   /** The middle of a hex, at the height it has on this map. */
   protected centreOf(hex: Hex): Point {
-    return hexCentre(hex, this.heightOf(hex));
+    return this.pointOf(spotOf(hex, this.heightOf(hex)));
+  }
+
+  /** Where a place on the ground is seen now. */
+  protected pointOf(spot: Spot): Point {
+    return project(spot, this.angle);
   }
 
   protected cornersOf(hex: Hex, scale = 1): Point[] {
-    return hexCorners(hex, this.heightOf(hex), scale);
+    return hexCorners(hex, this.heightOf(hex), scale, this.angle);
   }
 
   private heightOf(hex: Hex): number {
@@ -145,7 +182,7 @@ export abstract class HexScene extends Phaser.Scene {
       y: pointer.y / pixelRatio,
     });
     const gestures = new Gestures({
-      onPan: (dx, dy) => this.show(pan(this.viewport, dx, dy)),
+      onPan: (dx, dy) => this.pan(dx, dy),
       onZoom: (point, factor) => this.zoom(point, factor),
       onTap: (point) => this.tapped(this.fieldAt(point)),
     });
@@ -188,6 +225,11 @@ export abstract class HexScene extends Phaser.Scene {
       false,
     ) ?? null) as Keys | null;
 
+    const turnBy = (steps: number) => (event: KeyboardEvent) => {
+      if (!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) this.turn(steps);
+    };
+    this.input.keyboard?.on("keydown-Q", turnBy(-1)).on("keydown-E", turnBy(1));
+
     // The scale manager belongs to the game and outlives the scene
     const onResize = () => this.show(this.viewport);
     this.scale.on(Phaser.Scale.Events.RESIZE, onResize);
@@ -202,7 +244,7 @@ export abstract class HexScene extends Phaser.Scene {
   }
 
   private fieldAt(point: Point): Field | null {
-    return fieldAt(this.fields, toWorld(this.viewport, this.screen(), point));
+    return fieldAt(this.fields, toWorld(this.viewport, this.screen(), point), this.angle);
   }
 
   private hover(field: Field | null): void {
@@ -213,7 +255,13 @@ export abstract class HexScene extends Phaser.Scene {
     this.pointed(field);
   }
 
+  private pan(dx: number, dy: number): void {
+    this.untouched = false;
+    this.show(pan(this.viewport, dx, dy));
+  }
+
   private zoom(point: Point, factor: number): void {
+    this.untouched = false;
     this.show(zoomAt(this.viewport, this.screen(), this.bounds, point, factor));
   }
 
@@ -222,43 +270,4 @@ export abstract class HexScene extends Phaser.Scene {
     const { x, y, zoom } = this.viewport;
     this.cameras.main.setZoom(zoom * this.pixelRatio).centerOn(x, y);
   }
-}
-
-/** The two sides that face the player, with a line per level like layers of rock. */
-function drawSides(
-  graphics: Phaser.GameObjects.Graphics,
-  corners: readonly Point[],
-  height: number,
-  fill: number,
-  line: number,
-): void {
-  const [, , right, front, left] = corners;
-  if (!right || !front || !left) return;
-  const down = ({ x, y }: Point, by: number): Point => ({ x, y: y + by });
-  const depth = height * LEVEL + SLAB;
-  // Light from the left
-  graphics.fillStyle(darker(fill, 0.78), 1);
-  graphics.fillPoints(vectors([left, front, down(front, depth), down(left, depth)]), true);
-  graphics.fillStyle(darker(fill, 0.62), 1);
-  graphics.fillPoints(vectors([front, right, down(right, depth), down(front, depth)]), true);
-  graphics.lineStyle(1, line, 0.6);
-  for (let level = 1; level <= height; level++) {
-    const by = level * LEVEL;
-    graphics.strokePoints(vectors([down(left, by), down(front, by), down(right, by)]));
-  }
-  graphics.lineBetween(front.x, front.y, front.x, front.y + depth);
-}
-
-function darker(colour: number, part: number): number {
-  const channel = (shift: number) => Math.round(((colour >> shift) & 0xff) * part) << shift;
-  return channel(16) | channel(8) | channel(0);
-}
-
-export function toNumber(colour: Colour): number {
-  return Number.parseInt(colour.slice(1), 16);
-}
-
-// Phaser's types ask for its own vectors
-export function vectors(points: readonly Point[]): Phaser.Math.Vector2[] {
-  return points.map(({ x, y }) => new Phaser.Math.Vector2(x, y));
 }

@@ -3,7 +3,7 @@
 import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
 import type { GameEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey } from "../core/hex.ts";
-import { hexCentre, type Point } from "./hexLayout.ts";
+import { type Spot, spotOf } from "./hexLayout.ts";
 
 export type Beat = {
   readonly events: readonly GameEvent[];
@@ -20,9 +20,9 @@ export type Label = { readonly hex: Hex; readonly text: string };
 export type Frame = {
   readonly battle: BattleState;
   /** Squads that are not at rest: where they are now, and how visible. */
-  readonly squads: ReadonlyMap<SquadId, { readonly at: Point; readonly alpha: number }>;
+  readonly squads: ReadonlyMap<SquadId, { readonly at: Spot; readonly alpha: number }>;
   /** Something on its way to a target. */
-  readonly shot: Point | null;
+  readonly shot: Spot | null;
   readonly area: readonly Hex[];
   readonly labels: readonly Label[];
   /** From 0 to 1 while the labels rise. */
@@ -145,10 +145,10 @@ function labelsOf(battle: BattleState, events: readonly GameEvent[]): Label[] {
 export function frameOf(beat: Beat, time: number): Frame {
   const { before, after, events, labels } = beat;
   const landed = time >= IMPACT;
-  const squads = new Map<SquadId, { at: Point; alpha: number }>();
-  const placeOf = (hex: Hex) => hexCentre(hex, before.board[hexKey(hex)]?.height ?? 0);
+  const squads = new Map<SquadId, { at: Spot; alpha: number }>();
+  const placeOf = (hex: Hex) => spotOf(hex, before.board[hexKey(hex)]?.height ?? 0);
   const centreOf = (id: SquadId) => placeOf(hexOf(before, id));
-  let shot: Point | null = null;
+  let shot: Spot | null = null;
   const area: Hex[] = [];
 
   /** Next to each other they lunge, from afar something flies. */
@@ -216,18 +216,19 @@ export function frameOf(beat: Beat, time: number): Frame {
 
 const hexOf = (battle: BattleState, id: SquadId): Hex => findSquad(battle, id)?.hex ?? { q: 0, r: 0 };
 
-function between(from: Point, to: Point, part: number): Point {
-  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
+function between(from: Spot, to: Spot, part: number): Spot {
+  const mix = (start: number, end: number) => start + (end - start) * part;
+  return { x: mix(from.x, to.x), y: mix(from.y, to.y), height: mix(from.height, to.height) };
 }
 
-function along(path: readonly Point[], time: number): Point {
+function along(path: readonly Spot[], time: number): Spot {
   const way = time * (path.length - 1);
   const step = Math.min(Math.floor(way), path.length - 2);
   const [from, to] = [path[Math.max(0, step)], path[step + 1]];
-  if (!from || !to) return path[0] ?? { x: 0, y: 0 };
+  if (!from || !to) return path[0] ?? { x: 0, y: 0, height: 0 };
   return between(from, to, way - step);
 }
 
-function shaken({ x, y }: Point, time: number): Point {
-  return { x: x + Math.sin(time * 40) * 4 * (1 - time), y };
+function shaken({ x, y, height }: Spot, time: number): Spot {
+  return { x: x + Math.sin(time * 40) * 4 * (1 - time), y, height };
 }

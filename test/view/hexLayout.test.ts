@@ -2,7 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fromOffset, hexKey } from "../../src/core/hex.ts";
 import type { Field, FieldMap } from "../../src/core/map.ts";
-import { boundsOf, fieldAt, hexAt, hexCentre, hexCorners, LEVEL, SLAB } from "../../src/view/hexLayout.ts";
+import {
+  boundsOf,
+  fieldAt,
+  frontSides,
+  groundAt,
+  hexAt,
+  hexCentre,
+  hexCorners,
+  LEVEL,
+  project,
+  SLAB,
+  TURN_STEP,
+} from "../../src/view/hexLayout.ts";
 
 test("a hex contains its centre and everything just inside its corners", () => {
   for (let row = 0; row < 6; row++) {
@@ -61,4 +73,42 @@ test("a high field in front hides the one behind, a low one does not", () => {
 
 test("beside the map there is no field", () => {
   assert.equal(fieldAt(mapOf(fieldOf(0, 0, 1)), { x: 500, y: 0 }), null);
+});
+
+test("a hex is found again however the map is turned", () => {
+  for (const angle of [0.4, TURN_STEP, 2 * TURN_STEP, -TURN_STEP, 7]) {
+    const hex = fromOffset(4, 3);
+    assert.equal(hexKey(hexAt(hexCentre(hex, 0, angle), angle)), hexKey(hex));
+    for (const corner of hexCorners(hex, 0, 0.98, angle)) {
+      assert.equal(hexKey(hexAt(corner, angle)), hexKey(hex));
+    }
+    const point = { x: 70, y: -40 };
+    const back = project(groundAt(point, angle), angle);
+    assert.ok(Math.abs(back.x - point.x) < 1e-9 && Math.abs(back.y - point.y) < 1e-9);
+  }
+});
+
+test("turned by half, what a high field hid lies in front of it", () => {
+  const behind = fieldOf(1, 0, 0);
+  const wall = fieldOf(1, 1, 3);
+  const fields = mapOf(behind, wall);
+  const seen = (angle: number) =>
+    hexCorners(behind.hex, 0, 0.9, angle).filter((corner) => fieldAt(fields, corner, angle) === behind)
+      .length;
+  assert.ok(seen(0) < 6);
+  assert.equal(seen(3 * TURN_STEP), 6);
+});
+
+test("two sides face the player after every step, three in between", () => {
+  const sides = (angle: number) => frontSides(hexCorners(fromOffset(2, 2), 0, 1, angle));
+  for (let step = 0; step < 6; step++) {
+    const facing = sides(step * TURN_STEP)
+      .map((side) => side.facing)
+      .sort((a, b) => b - a);
+    assert.deepEqual(
+      facing.map((value) => value.toFixed(2)),
+      ["0.50", "-0.50"],
+    );
+  }
+  assert.equal(sides(0.3).length, 3);
 });

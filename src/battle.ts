@@ -63,11 +63,12 @@ export function openBattle(
   const letters = unitLetters(story);
   let choice = NOTHING;
   let draw = (_picture: BattlePicture) => {};
+  let turn = (_steps: number) => {};
 
   // What the player sees. The session can be ahead of it while events are played.
   let shown = session.view();
   let frame: Frame | null = null;
-  const speed = startSpeed();
+  let speed = startSpeed();
   const director = createDirector(shown, {
     speed,
     onEvents: (events) => screen.tell(battleNow(), events),
@@ -173,8 +174,11 @@ export function openBattle(
     onAgain,
     onSpeed(next) {
       writeSetting("speed", String(next));
+      speed = next;
       director.setSpeed(next);
     },
+    // Only another view of the same moment: neither skips an animation nor drops a choice
+    onTurn: (by) => turn(by),
   });
 
   return {
@@ -203,8 +207,10 @@ export function openBattle(
           else if (choice.passing) choose({ ...NOTHING, action: choice.action });
         },
         onTick: director.tick,
+        still: () => speed === 0,
       });
       draw = board.show;
+      turn = board.turn;
       screen.update(shown);
       choose(NOTHING);
       session.start();
