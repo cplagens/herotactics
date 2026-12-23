@@ -28,6 +28,9 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   let before: GameState | null = null;
   let started = false;
   let closed = false;
+  /** The AI plays the running battle for everyone, and nobody is told before it is decided. */
+  let quick = false;
+  let playing = false;
 
   // Factions without an entry, such as neutral guards, are played by the AI
   const isHuman = (faction: FactionId) => state.controllers[faction] === "human";
@@ -44,6 +47,13 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   };
 
   const accept = (next: GameState, all: readonly GameEvent[], command: Command) => {
+    if (quick) {
+      state = next;
+      onStep?.(state, command);
+      if (state.battle && !state.battle.winner) return;
+      quick = false;
+      return publish([]);
+    }
     const events = eventsFor(rules, state, all, viewer);
     const same = activeFaction(next) === viewer && isHuman(viewer);
     before = same && revealsNothing(events) ? state : null;
@@ -60,16 +70,27 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
 
   // Once nobody is active any more, `apply` gives the better reason
   const othersTurn = () => {
+    if (quick) return true;
     const active = activeFaction(state);
     return active !== null && (active !== viewer || !isHuman(active));
   };
 
+  /** What the AI is asked with. In a quick battle it plays for all as if nobody else did. */
+  const viewForAi = (faction: FactionId): PlayerView => {
+    const seen = viewFor(rules, state, faction);
+    if (!quick) return seen;
+    const controllers = Object.fromEntries(Object.keys(state.controllers).map((one) => [one, "ai"] as const));
+    return { ...seen, controllers };
+  };
+
   const playOthers = async () => {
+    if (playing) return;
+    playing = true;
     try {
       for (;;) {
         const faction = activeFaction(state);
-        if (closed || faction === null || isHuman(faction)) return;
-        const command = await ai(viewFor(rules, state, faction), faction);
+        if (closed || faction === null || (isHuman(faction) && !quick)) return;
+        const command = await ai(viewForAi(faction), faction);
         if (closed) return;
         const result = apply(rules, state, command);
         if (!result.ok) throw new Error(`AI of ${faction}: ${result.reason} ${JSON.stringify(command)}`);
@@ -77,6 +98,8 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
       }
     } catch (error) {
       if (!closed) onError(error);
+    } finally {
+      playing = false;
     }
   };
 
@@ -106,6 +129,16 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
       before = null;
       onStep?.(state, null);
       tell({ events: [], view: view(), undone: true });
+      return true;
+    },
+    async quick() {
+      // As with `send`
+      await null;
+      if (closed) throw new Error("The session is closed");
+      if (!state.battle || state.battle.winner) return false;
+      quick = true;
+      before = null;
+      void playOthers();
       return true;
     },
     subscribe(listener) {

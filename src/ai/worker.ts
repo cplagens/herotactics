@@ -6,17 +6,19 @@ import type { Rules } from "../core/rules.ts";
 import type { PlayerView } from "../core/visibility.ts";
 import { type PastTurn, reportOn, type TurningPoint } from "./battle/report.ts";
 import { adviseBattle, playBattle } from "./battle/skill.ts";
+import { type Trial, tryOut } from "./battle/tryOut.ts";
 import { playWorld } from "./strategy/play.ts";
 
 export type AiRequest =
   | { readonly type: "rules"; readonly rules: Rules }
   | { readonly type: "choose" | "advise"; readonly view: PlayerView }
+  | { readonly type: "tryOut"; readonly view: PlayerView; readonly side: Side; readonly nth: number }
   | { readonly type: "report"; readonly turns: readonly PastTurn[]; readonly side: Side };
 
 // This layer is compiled without the DOM library, so it names the little it needs
 declare const self: {
   onmessage: ((event: { readonly data: AiRequest }) => void) | null;
-  postMessage(answer: Command | readonly Command[] | readonly TurningPoint[]): void;
+  postMessage(answer: Command | readonly Command[] | readonly TurningPoint[] | Trial): void;
 };
 
 let rules: Rules | null = null;
@@ -33,6 +35,10 @@ self.onmessage = ({ data }) => {
     return;
   }
   const { view } = data;
+  if (data.type === "tryOut") {
+    self.postMessage(tryOut(rules, view, data.side, data.nth));
+    return;
+  }
   // A battle ends with its winner, whatever goes on around it
   const alone = { ...view, world: null };
   if (data.type === "advise") self.postMessage(adviseBattle(rules, alone));

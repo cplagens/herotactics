@@ -256,3 +256,38 @@ test("a battle on the world map: the AI plays the guards, and who began it goes 
   assert.ok(session.view().legal.some(({ type }) => type === "endDay"));
   assert.ok(updates.every(({ view }) => view.viewer === "amber"));
 });
+
+test("a quick battle: the AI plays for everyone, and nobody is told before it is decided", async () => {
+  const updates: SessionUpdate[] = [];
+  const asked = new Set<string>();
+  let steps = 0;
+  const session = localSession({
+    rules,
+    state: yard(),
+    ai: async (view, faction) => {
+      // It plays as if there were no people, or its level would depend on them
+      asked.add(`${faction} ${Object.values(view.controllers).join()}`);
+      const legal = legalCommands(rules, view, faction);
+      const gives = legal.find(({ type }) => type === "retreat" && faction === "strays");
+      const next = gives ?? legal.find(({ type }) => type === "endTurn");
+      assert.ok(next);
+      return next;
+    },
+    onError: (error) => assert.fail(String(error)),
+    onStep: () => steps++,
+  });
+  assert.equal(await session.quick(), false);
+  session.subscribe((update) => updates.push(update));
+  session.start();
+  await session.send(go(yard(), 0, 5));
+  const told = updates.length;
+  assert.equal(await session.quick(), true);
+  assert.deepEqual(await session.send({ type: "endDay" }), { ok: false, reason: "notYourTurn" });
+  for (let turn = 0; turn < 80 && !session.view().state.battle?.winner; turn++) await settle();
+  assert.equal(session.view().state.battle?.winner, "attacker");
+  assert.equal(updates.length, told + 1);
+  assert.ok(steps > 5);
+  assert.deepEqual([...asked].sort(), ["amber ai", "strays ai"]);
+  assert.deepEqual(await session.send({ type: "closeBattle" }), { ok: true });
+  assert.ok(session.view().legal.some(({ type }) => type === "endDay"));
+});

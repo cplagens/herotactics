@@ -112,7 +112,7 @@ goes on instead of the next one starting.
 - [x] Slimmer interface: map and board fill the screen, figures are carried or sent with two taps, an arrow marks whose turn it is
 - [ ] Scout reports, rumours
 - [ ] War, truce and peace with visible reasons
-- [ ] Quick battle with forecast
+- [x] Quick battle with forecast
 - [ ] Time limit per turn for people, can be set or switched off; when it is up, the AI finishes the turn (GD §10, question 5)
 - [ ] Hot seat: choose person or AI per faction, handover screen, battle between two people (§5.1, GD §4.8)
 - [x] Victory by domination, defeat, end screen

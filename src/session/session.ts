@@ -45,6 +45,11 @@ export type Session = {
   send(command: Command): Promise<SendResult>;
   /** Takes back the last command, as long as `canUndo`. Answers whether it did; the update comes before that. */
   undo(): Promise<boolean>;
+  /**
+   * The AI plays the battle to its end for everyone, at the level of battles among AIs (GAME_DESIGN §6). Comes as a
+   * single update without events, once it is decided. False: there is none to play.
+   */
+  quick(): Promise<boolean>;
   /** Returns the function that ends the subscription. */
   subscribe(listener: (update: SessionUpdate) => void): () => void;
   /** Call once everyone has subscribed: only then do others begin to play. */

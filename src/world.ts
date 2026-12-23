@@ -27,6 +27,7 @@ import { type WorldBattle, worldBattle } from "./worldBattle.ts";
 import { type Reading, readChoice } from "./worldChoice.ts";
 import { worldPages } from "./worldPages.ts";
 import { coastOf, goalsOf, groundOf, withWalker } from "./worldPicture.ts";
+import { worldQuick } from "./worldQuick.ts";
 
 type Walked = Extract<WorldEvent, { readonly type: "heroMoved" }>;
 
@@ -157,6 +158,10 @@ export function openWorld(
         await battle.left;
         endBattle();
       }
+      if (quick.runs() && update.view.state.battle) {
+        await quick.ended(update.view);
+        continue;
+      }
       const speed = Number(readSetting("speed") ?? "1");
       draw();
       for (const event of update.events) {
@@ -173,8 +178,9 @@ export function openWorld(
       if (update.events.some(({ type }) => type === "factionFell") && endingFor(worldNow(), faction)) {
         pages.open("end");
       }
-      if (update.view.state.battle) startBattle(update.view);
-      else map ??= openMap();
+      if (update.view.state.battle) {
+        if (await quick.ask(update.view)) startBattle(update.view);
+      } else map ??= openMap();
       const mine = update.events.some((event) => isWorldEvent(event) && event.faction === faction);
       if (hero && mine) map?.focus(hero.hex);
     }
@@ -276,6 +282,7 @@ export function openWorld(
   };
 
   const picture = unitPictures(story, looks);
+  const quick = worldQuick(story, session, ai, picture, onError);
   const pages = worldPages(story, picture, faction, { world: worldNow, hero: heroNow }, (chosen) => {
     if (!playing) send(chosen);
   });
@@ -326,7 +333,7 @@ export function openWorld(
     onTurn: (by) => map?.turn(by),
   });
 
-  screen.element.append(...pages.elements);
+  screen.element.append(...pages.elements, quick.element);
   const element = el("div", { class: "world-game" }, screen.element);
   return {
     element,
@@ -348,6 +355,7 @@ export function openWorld(
         session.close();
         ai.close();
         battle?.close();
+        quick.close();
         map?.close();
       };
     },

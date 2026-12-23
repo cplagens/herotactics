@@ -96,7 +96,7 @@ export const threeFords = {
       ...{ faction: "drowned", column: 18, row: 2 },
       squads: ["drowned.bosun", "drowned.wader", "drowned.netter"],
       reward: { gold: 100, salvage: 10 },
-      match: 85,
+      match: 100,
     },
     ...[
       { column: 8, row: 16 },
@@ -138,7 +138,7 @@ export const threeFords = {
       faction: "drowned",
       squads: ["drowned.bosun", "drowned.wader", "drowned.netter"],
       reward: { gold: 100, salvage: 10, pearls: 2 },
-      match: 75,
+      match: 90,
     })),
     ...[
       { column: 20, row: 9 },

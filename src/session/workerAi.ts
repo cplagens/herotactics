@@ -1,5 +1,6 @@
 // The AI for a local session, thinking in a worker (ARCHITECTURE §6).
 import type { PastTurn, TurningPoint } from "../ai/battle/report.ts";
+import type { Trial } from "../ai/battle/tryOut.ts";
 import type { AiRequest } from "../ai/worker.ts";
 import type { Side } from "../core/battle/state.ts";
 import type { BattleCommand, Command } from "../core/commands.ts";
@@ -11,6 +12,8 @@ export type WorkerAi = {
   readonly choose: ChooseCommand;
   /** What the strongest AI would do with this turn, for a player who asks. */
   readonly advise: (view: PlayerView) => Promise<readonly BattleCommand[]>;
+  /** How the battle could end if the AI plays it for both. Another `nth`, other luck. */
+  readonly tryOut: (view: PlayerView, side: Side, nth: number) => Promise<Trial>;
   /** The turns that decided a battle, seen from one side. */
   readonly report: (turns: readonly PastTurn[], side: Side) => Promise<readonly TurningPoint[]>;
   readonly close: () => void;
@@ -51,6 +54,7 @@ export function workerAi(rules: Rules): WorkerAi {
   return {
     choose: (view) => ask<Command>({ type: "choose", view }),
     advise: (view) => ask<readonly BattleCommand[]>({ type: "advise", view }),
+    tryOut: (view, side, nth) => ask<Trial>({ type: "tryOut", view, side, nth }),
     // Only what it reads: the events would have to be copied for nothing
     report: (turns, side) =>
       ask<readonly TurningPoint[]>({

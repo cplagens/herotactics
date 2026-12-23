@@ -73,7 +73,7 @@ With several players, see §4.8.
   whoever wins stands on it and finds the reward. Once seen, their squads and the reward are known. They keep their losses, the rest
   heal 34 % per day.
 - **Garrisons that keep up:** some guards are always about as strong as whoever attacks them: others of their kind join them for the battle until
-  they reach a share of the might of that army (set by the story, e.g. 85 %) or eight squads. Who will be there stands on the card before the
+  they reach a share of the might of that army (set by the story, e.g. 100 %) or eight squads. Who will be there stands on the card before the
   attack. So there is a fight worth its name on every day, not only against a rival.
 - **Free cities** belong to nobody who plays and are held by such a garrison. Whoever beats it has a second city: losing one no longer ends a game.
 - Fog of war: unexplored / explored / in sight. Out of sight, a place stays on the map as it was last seen: who holds it now, or whether the
@@ -231,8 +231,9 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Target:** 5–8 rounds, 3–8 minutes.
 - **Automatic:** during a battle anyone can hand their side to the AI and take it back at any time. It plays at the battle
   level of the game, as well as the opponent does: convenient, but not better than thinking for yourself.
-- **Quick battle:** the same AI plays both sides. You see the forecast beforehand, and may play it yourself if you dislike
-  the result.
+- **Quick battle:** the same AI plays both sides, on Breeze. Before every battle on the world map a page shows both armies and a forecast: the AI plays
+  the battle five times with other luck and says how many it has won and how much health was left. Whoever dislikes that plays it themselves.
+  The result of a quick battle counts.
 - **Defend:** whoever ends the turn without having moved or acted takes 25 % less from hits until its next turn begins.
 - **Retreat** is possible from round 2, instead of a move. The battle is lost, but only the slowest squad pays: with half of the
   health it has left. The AI leaves once it has no more than a third of the strength of the other side (health × attack), which
