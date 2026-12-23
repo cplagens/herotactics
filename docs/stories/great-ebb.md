@@ -48,7 +48,7 @@ the first city below. Stand-alone scenarios and events need only content files, 
 
 | Faction | Who | Wants | Signature mechanic | Weakness | Difficulty |
 |---|---|---|---|---|---|
-| **Harbour League** (*Hafenbund*) | People of the stranded ports: traders, whalers, gunners | Trade routes, land | **Trading posts:** buys squads at once with gold, trades resources at good rates | Expensive upkeep, no healing in the field | easy |
+| **Harbour League** (*Hafenbund*) | People of the stranded ports: traders, whalers, gunners | Trade routes, land | **Trading posts:** buys squads at once with gold, trades resources at good rates | Expensive upkeep, no healing on the world map outside cities (in battle its doctors do heal) | easy |
 | **Deepfolk** (*Tiefenvolk*) | The people who lived in the sea | The water back | **Call water:** floods single hexes in battle and on the map, heals and moves fast there | Slow and fragile on dry, high ground | medium |
 | **Salt Order** (*Salzorden*) | Monks who see the Ebb as a judgement | To guard the Bed, fend off everyone | **Salt lines:** draws barriers in battle; its constructs do not tire but need repairs | Slow, few squads | easy–medium |
 | **Reefgrowth** (*Riffwuchs*) | A shared mind of coral and fungus, adapting to dry land | To grow | **Growth:** its territory spreads as terrain; squads can split and merge | Weak away from its growth, fire | hard |

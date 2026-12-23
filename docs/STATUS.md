@@ -18,7 +18,6 @@ Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (
 
 - Abnahme Phase 1 (ROADMAP, „Exit“): läuft v0.1.0 offline auf dem Mac und einem Handy?
 - Thema der zweiten Story (ARCHITECTURE §16), nötig in Phase 5.
-- Schiffsarzt und Bader heilen im Kampf, das Story-Dokument (§2) nennt als Schwäche des Hafenbunds „no healing in the field“. Gemeint nur die Weltkarte?
 
 ## Hinweise
 
