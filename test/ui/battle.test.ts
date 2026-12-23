@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { apply, legalCommands } from "../../src/core/apply.ts";
+import { battleGame } from "../../src/core/battle/fromStory.ts";
+import type { Command } from "../../src/core/commands.ts";
+import { fromOffset } from "../../src/core/hex.ts";
+import type { GameState } from "../../src/core/state.ts";
+import { BASIC, commandAt, commandsOf, targetHex, wishAt } from "../../src/ui/battle/choice.ts";
+import { eventText } from "../../src/ui/battle/eventText.ts";
+import { unitLetters } from "../../src/ui/battle/names.ts";
+import { ownEvents, previewMarks } from "../../src/ui/battle/preview.ts";
+import { battleFrom, battleHash, storyFrom } from "../../src/ui/route.ts";
+import { at, battleOf, rules } from "../fixtures/battle.ts";
+import mini from "../fixtures/stories/mini/story.ts";
+
+function look(state: GameState, actor: string) {
+  assert.ok(state.battle);
+  return { battle: state.battle, legal: legalCommands(rules, state, actor) };
+}
+function run(state: GameState, command: Command) {
+  const result = apply(rules, state, command);
+  assert.ok(result.ok);
+  return result.events;
+}
+
+test("the address names story and battle", () => {
+  const hash = battleHash("a-b", "c.d");
+  assert.deepEqual([storyFrom(hash), battleFrom(hash)], ["a-b", "c.d"]);
+  assert.equal(battleFrom("#story=a-b"), null);
+});
+
+test("the battle of the story starts as described", () => {
+  const [drill] = mini.battles;
+  assert.ok(drill);
+  const { battle } = battleGame(mini, drill, { amber: "human", violet: "human" });
+  assert.deepEqual(
+    battle?.squads.map(({ id, unit, hex }) => [id, unit, hex]),
+    [
+      ["a1", "foreman", fromOffset(0, 2)],
+      ["a2", "slinger", fromOffset(0, 3)],
+      ["d1", "welder", fromOffset(4, 1)],
+      ["d2", "launcher", fromOffset(4, 3)],
+    ],
+  );
+});
+
+test("a hex means move, attack or the chosen ability", () => {
+  const state = battleOf([at("winch", 1, 2)], [at("welder", 2, 2)]);
+  const { battle, legal } = look(state, "amber");
+  const enemy = fromOffset(2, 2);
+  assert.deepEqual(commandAt(BASIC, battle, legal, enemy), { type: "attack", squad: "a1", target: "d1" });
+  assert.equal(commandAt(BASIC, battle, legal, fromOffset(0, 2))?.type, "moveSquad");
+  const push = { kind: "ability", ability: 1 } as const;
+  assert.deepEqual(commandAt(push, battle, legal, enemy), {
+    type: "useAbility",
+    squad: "a1",
+    ability: 1,
+    target: enemy,
+  });
+  assert.equal(commandAt(push, battle, legal, fromOffset(0, 2)), null);
+});
+
+test("stepping through targets reaches every legal move and attack, attacks first", () => {
+  const { battle, legal } = look(battleOf([at("slinger", 1, 2)], [at("welder", 3, 2)]), "amber");
+  const commands = commandsOf(BASIC, legal);
+  assert.equal(commands[0]?.type, "attack");
+  assert.equal(commands.length, legal.length - 1); // all but the end of the turn
+  assert.ok(commands.every((command) => targetHex(battle, command)));
+});
+
+test("where nothing is legal, the rules explain the likely wish", () => {
+  const state = battleOf([at("slinger", 0, 2), at("welder", 0, 3)], [at("welder", 4, 2)]);
+  const { battle } = look(state, "amber");
+  const wish = wishAt(BASIC, battle, fromOffset(4, 2));
+  assert.ok(wish);
+  assert.deepEqual(apply(rules, state, wish), { ok: false, reason: "outOfRange" });
+  assert.equal(wishAt(BASIC, battle, fromOffset(0, 3)), null);
+});
+
+test("the preview shows both blows, but not the poison of whoever acts next", () => {
+  const state = battleOf([at("welder", 1, 2)], [at("welder", 2, 2)], {
+    d1: { poison: { damage: 3, turns: 2 } },
+  });
+  assert.ok(state.battle);
+  const all = run(state, { type: "attack", squad: "a1", target: "d1" });
+  assert.ok(all.some(({ type }) => type === "poisonHurt"));
+  const events = ownEvents(all);
+  assert.deepEqual(
+    events.map(({ type }) => type),
+    ["squadHit", "squadHit"],
+  );
+  const hits = events.flatMap((event) => (event.type === "squadHit" ? event.health : []));
+  assert.deepEqual(previewMarks(state.battle, events).health, [
+    { squad: "a1", before: 20, after: hits[1] },
+    { squad: "d1", before: 20, after: hits[0] },
+  ]);
+});
+
+test("the preview of a shove shows the way of the target", () => {
+  const state = battleOf([at("winch", 1, 2)], [at("welder", 2, 2)]);
+  assert.ok(state.battle);
+  const target = fromOffset(2, 2);
+  const events = run(state, { type: "useAbility", squad: "a1", ability: 1, target });
+  const [path] = previewMarks(state.battle, events).paths;
+  assert.equal(path?.squad, "d1");
+  assert.deepEqual(path?.hexes, [target, fromOffset(3, 2), fromOffset(4, 2)]);
+});
+
+test("events are told in the words of the story", () => {
+  const state = battleOf([at("welder", 1, 2)], [at("slinger", 2, 2)]);
+  assert.ok(state.battle);
+  const { battle } = state;
+  const hit = { type: "squadHit", squad: "a1", target: "d1", damage: 3, health: 9, counter: false } as const;
+  assert.equal(eventText(mini, battle, { ...hit, absorbed: 0 }), "Welders → Slingers: 3 damage, 9 left");
+  assert.match(eventText(mini, battle, { ...hit, absorbed: 2 }), /9 left \(shield: 2\)$/);
+  assert.equal(eventText(mini, battle, { type: "battleEnded", winner: "defender" }), "Victory: Violet crew");
+});
+
+test("no two units share their letters", () => {
+  const letters = unitLetters(mini);
+  assert.equal(letters.size, mini.units.length + mini.heroes.length);
+  assert.equal(new Set(letters.values()).size, letters.size);
+  assert.equal(letters.get("welder"), "We");
+});

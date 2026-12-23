@@ -1,5 +1,6 @@
 // The Great Ebb. World, names and reasons: docs/stories/great-ebb.md
 import type { StoryPack } from "../../src/story/types.ts";
+import { battles } from "./battles.ts";
 import { deepfolk, deepfolkHeroes, deepfolkSpells, deepfolkUnits } from "./factions/deepfolk.ts";
 import { league, leagueHeroes, leagueSpells, leagueUnits } from "./factions/league.ts";
 import { assets } from "./look/assets.ts";
@@ -21,6 +22,7 @@ export default {
   spells: [...leagueSpells, ...deepfolkSpells],
   heroes: [...leagueHeroes, ...deepfolkHeroes],
   maps: [shoals],
+  battles,
   texts: { en, de },
   look: { theme, assets },
 } satisfies StoryPack;

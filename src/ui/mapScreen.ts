@@ -4,6 +4,7 @@ import { storyText, t } from "../i18n/i18n.ts";
 import type { MapDef, StoryPack } from "../story/types.ts";
 import { el } from "./el.ts";
 import { fieldPanel } from "./fieldPanel.ts";
+import { battleHash } from "./route.ts";
 
 export type MapScreen = {
   readonly element: HTMLElement;
@@ -23,6 +24,13 @@ export function mapScreen(story: StoryPack, map: MapDef): MapScreen {
       { class: "map-header" },
       el("a", { class: "button", attrs: { href: "#" } }, t("map.back")),
       el("h1", { class: "panel" }, storyText(story.texts, `map.${map.id}`)),
+      ...story.battles.map(({ id }) =>
+        el(
+          "a",
+          { class: "button primary", attrs: { href: battleHash(story.id, id) } },
+          t("map.battle", { name: storyText(story.texts, `battle.${id}`) }),
+        ),
+      ),
     ),
     panel.element,
   );

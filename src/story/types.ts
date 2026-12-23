@@ -15,6 +15,7 @@ export type StoryPack = {
   readonly spells: readonly SpellDef[];
   readonly heroes: readonly HeroDef[];
   readonly maps: readonly MapDef[];
+  readonly battles: readonly BattleDef[];
   readonly texts: StoryTexts;
   readonly look: StoryLook;
 };
@@ -87,6 +88,19 @@ export type MapDef = {
   readonly id: string;
   readonly legend: Readonly<Record<string, string>>;
   readonly rows: readonly string[];
+};
+
+// A battle that can be chosen on its own: who stands where on which map. Positions as in the rows of the map, from 0.
+export type BattleDef = {
+  readonly id: string;
+  readonly map: string;
+  readonly attacker: BattleSideDef;
+  readonly defender: BattleSideDef;
+};
+export type BattleSideDef = {
+  readonly faction: string;
+  // Units and heroes by id
+  readonly squads: readonly { readonly unit: string; readonly column: number; readonly row: number }[];
 };
 
 // Keys: "story.name", "<kind>.<id>", e.g. "terrain.sand". English is required, it stands in for missing languages.

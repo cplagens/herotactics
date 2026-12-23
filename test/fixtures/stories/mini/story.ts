@@ -105,6 +105,26 @@ export default {
       rows: ["d0 d0 r0 d0 d0", "d0 b0 r1 b0 d0", "d0 d0 d1 d0 d0", "d0 b0 r1 b0 d0", "d0 d0 r0 d0 d0"],
     },
   ],
+  battles: [
+    {
+      id: "drill",
+      map: "hangar",
+      attacker: {
+        faction: "amber",
+        squads: [
+          { unit: "foreman", column: 0, row: 2 },
+          { unit: "slinger", column: 0, row: 3 },
+        ],
+      },
+      defender: {
+        faction: "violet",
+        squads: [
+          { unit: "welder", column: 4, row: 1 },
+          { unit: "launcher", column: 4, row: 3 },
+        ],
+      },
+    },
+  ],
   texts: {
     en: {
       "story.name": "Mini",
@@ -126,6 +146,7 @@ export default {
       "spell.patch": "Patch",
       "hero.foreman": "The Foreman",
       "map.hangar": "Hangar",
+      "battle.drill": "Drill",
     },
     de: {
       "story.name": "Mini",
@@ -147,6 +168,7 @@ export default {
       "spell.patch": "Flicken",
       "hero.foreman": "Die Vorarbeiterin",
       "map.hangar": "Hangar",
+      "battle.drill": "Übung",
     },
   },
   look: { theme, assets: { "faction.amber": "amber.svg" } },

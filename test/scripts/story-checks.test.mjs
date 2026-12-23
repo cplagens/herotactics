@@ -22,6 +22,15 @@ test("the fixture story has no problems", () => {
 });
 
 const broken = {
+  "battle on unknown map": [(p) => (p.battles[0].map = "moon"), /battle\.drill: Unknown map "moon"/],
+  "battle of unknown faction": [
+    (p) => (p.battles[0].attacker.faction = "nobody"),
+    /battle\.drill: Unknown faction "nobody"/,
+  ],
+  "squad inside a wall": [
+    (p) => Object.assign(p.battles[0].attacker.squads[0], { column: 1, row: 1 }),
+    /battle\.drill: Squad a1 cannot stand on/,
+  ],
   "folder name": [(p) => (p.id = "other"), /differs from the folder/],
   "double id": [(p) => (p.factions[1].id = "deck"), /"deck" is used twice/],
   "no money": [(p) => (p.resources[0].role = "rare"), /no resource with the role "money"/],

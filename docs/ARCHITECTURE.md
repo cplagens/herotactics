@@ -83,6 +83,7 @@ src/
   i18n/       de.ts, en.ts: menus only; story texts are in the pack
   platform/   saves, service worker, audio unlock, file export
   main.ts     wires everything up
+  battle.ts   the same for one battle: session, battlefield and panel, and what the player has chosen
   sw.js       offline cache
 host/         LAN relay, a Go program without game rules (§5.1)
 stories/      one folder per story (§7): data, texts, look
@@ -225,6 +226,7 @@ stories/great-ebb/
   factions/       one file per faction: traits, heroes, units, buildings, AI weights
   spells.ts  events.ts
   maps/  campaign/
+  battles.ts      single battles: map, factions, who stands where
   texts/          en.ts, de.ts: all names and texts of the story
   look/           theme.ts (colours, font, map style, effects), assets.ts (key → file), images, sound
   retired.ts      replacements for removed ids

@@ -46,6 +46,8 @@ goes on instead of the next one starting.
 
 **Exit:** does it run offline on the Mac and on one phone? Does the same build show `mini` with a different look?
 
+**Accepted** by the maintainer on 2026-12-23: v0.1.0 runs offline on the Mac and on a phone.
+
 ## Phase 2 – The battle → v0.2
 
 *One battle, Harbour League against Deepfolk, against a serious AI. No world map.*
@@ -58,7 +60,7 @@ goes on instead of the next one starting.
 - [x] Ebb: Gunner → Cannoneer; first area damage and reloading for the catalogue (skill `gameplay`)
 - [x] Ebb: one hero each with 2 spells, paid with spell power
 - [x] `session` interface with the local session (§5.1); view and interface use nothing else
-- [ ] Battle scene: board, tokens, order bar, exact preview
+- [x] Battle scene: board, tokens, order bar, exact preview; two players on one device until there is an AI
 - [ ] `director`: events as animation, speed, skip
 - [ ] Battle AI in a worker (§6); `npm run sim`
 - [ ] Battle difficulty: four levels through search budget and error rate, chosen before a battle (GD §7)

@@ -40,4 +40,5 @@ export const de = {
   "spell.deepfolk.surge": "Flutwelle",
   "spell.deepfolk.wellspring": "Quell",
   "map.shoals": "Die Untiefen",
+  "battle.ford": "Kampf um die Furt",
 } satisfies Record<keyof typeof en, string>;

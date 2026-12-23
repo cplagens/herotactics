@@ -1,0 +1,55 @@
+// Who acts when: the rest of this round and the whole next one. Tapping a squad shows its values.
+import { turnQueue } from "../../core/battle/order.ts";
+import type { BattleState, Squad } from "../../core/battle/state.ts";
+import type { Hex } from "../../core/hex.ts";
+import { unitDef } from "../../core/rules.ts";
+import { t } from "../../i18n/i18n.ts";
+import type { StoryPack } from "../../story/types.ts";
+import { el } from "../el.ts";
+import { unitName } from "./names.ts";
+
+export type OrderBar = { readonly element: HTMLElement; readonly update: (battle: BattleState) => void };
+
+export function orderBar(
+  story: StoryPack,
+  letters: ReadonlyMap<string, string>,
+  onInspect: (hex: Hex) => void,
+): OrderBar {
+  const element = el("ol", { class: "order-bar", attrs: { "aria-label": t("battle.order") } });
+
+  const chip = (battle: BattleState, squad: Squad, active: boolean) => {
+    const { health } = unitDef(story, squad.unit);
+    const values = t("squad.health", { health: squad.health, most: health });
+    const name = [unitName(story, squad.unit), values, ...(active ? [t("battle.active")] : [])].join(", ");
+    const colour = story.look.theme.factions[battle.sides[squad.side]]?.colour;
+    return el(
+      "li",
+      {},
+      el(
+        "button",
+        {
+          class: `order-chip ${squad.side}${active ? " active" : ""}`,
+          vars: colour ? { "--faction": colour } : {},
+          attrs: { type: "button", "aria-label": name, title: name },
+          on: { click: () => onInspect(squad.hex) },
+        },
+        el("strong", {}, letters.get(squad.unit) ?? "?"),
+        el("span", {}, String(squad.health)),
+      ),
+    );
+  };
+
+  return {
+    element,
+    update(battle) {
+      const { current, next } = turnQueue(story, battle);
+      element.replaceChildren(
+        ...current.map((squad) => chip(battle, squad, squad.id === battle.active)),
+        ...(next.length > 0
+          ? [el("li", { class: "order-round" }, t("battle.round", { round: battle.round + 1 }))]
+          : []),
+        ...next.map((squad) => chip(battle, squad, false)),
+      );
+    },
+  };
+}

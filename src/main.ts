@@ -1,14 +1,15 @@
 // Entry point: wires the layers together and changes between the screens.
 import "./style.css";
+import { openBattle } from "./battle.ts";
 import { chooseLanguage, type language, setLanguage, storyText } from "./i18n/i18n.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
-import type { StoryIndexEntry, StoryPack } from "./story/types.ts";
+import type { BattleDef, StoryIndexEntry, StoryPack } from "./story/types.ts";
 import { setVars } from "./ui/el.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
-import { storyFrom } from "./ui/route.ts";
+import { battleFrom, storyFrom } from "./ui/route.ts";
 import { themeVars } from "./ui/theme.ts";
 import { type TitleScreen, titleScreen } from "./ui/titleScreen.ts";
 import { showMap } from "./view/game.ts";
@@ -72,6 +73,19 @@ function showStory(story: StoryPack): void {
   leaveScreen = showMap({ parent: screen.mapArea, map, theme, onPick: screen.showField });
 }
 
+function showBattle(story: StoryPack, def: BattleDef): void {
+  const battle = openBattle(story, def, {
+    onAgain: () => showBattle(story, def),
+    onError: (error) => {
+      console.error(error);
+      show(errorScreen(() => void openAddress()));
+    },
+  });
+  show(battle.element, `${storyText(story.texts, `battle.${def.id}`)} – Herotactics`);
+  setVars(app, themeVars(story.look.theme));
+  leaveScreen = battle.start();
+}
+
 async function openAddress(): Promise<void> {
   // Whoever goes on while something still loads must not be thrown back by it
   const mine = ++visit;
@@ -86,7 +100,9 @@ async function openAddress(): Promise<void> {
       show(loadingScreen());
       const story = await loadStory(readStoryFile, entry);
       if (mine !== visit) return;
-      showStory(story);
+      const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
+      if (battle) showBattle(story, battle);
+      else showStory(story);
     } else {
       showTitle(stories);
       offline?.lookForUpdate();

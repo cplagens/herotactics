@@ -40,4 +40,5 @@ export const en = {
   "spell.deepfolk.surge": "Surge",
   "spell.deepfolk.wellspring": "Wellspring",
   "map.shoals": "The Shoals",
+  "battle.ford": "Battle for the Ford",
 } satisfies TextTable;

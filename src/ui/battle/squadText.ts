@@ -1,0 +1,50 @@
+// Values of a squad and what its abilities and spells do, as short texts.
+import type { Squad } from "../../core/battle/state.ts";
+import { type Rules, unitDef } from "../../core/rules.ts";
+import { storyText, t } from "../../i18n/i18n.ts";
+import type { AbilityDef, StoryPack } from "../../story/types.ts";
+
+export function squadFacts(rules: Rules, squad: Squad): string[] {
+  const { health, attack, armour, speed, range, initiative } = unitDef(rules, squad.unit);
+  const facts = [
+    t("squad.health", { health: squad.health, most: health }),
+    t("squad.attack", { attack }),
+    t("squad.armour", { armour }),
+    t("squad.speed", { speed }),
+    t("squad.range", { range }),
+    t("squad.initiative", { initiative }),
+  ];
+  if (squad.power > 0) facts.push(t("squad.power", { power: squad.power }));
+  if (squad.shield > 0) facts.push(t("squad.shield", { shield: squad.shield }));
+  if (squad.poison) facts.push(t("squad.poison", squad.poison));
+  return facts;
+}
+
+/** `ownRange`: range of the normal attack, which counts if the ability has none of its own. */
+export function abilityText(story: Pick<StoryPack, "texts">, ability: AbilityDef, ownRange: number): string {
+  const range = t("squad.range", { range: ability.range ?? ownRange });
+  return `${effectText(story, ability)} ${range}.`;
+}
+
+function effectText(story: Pick<StoryPack, "texts">, ability: AbilityDef): string {
+  const terrain = (id: string) => storyText(story.texts, `terrain.${id}`);
+  switch (ability.use) {
+    case "pull":
+      return t("abilityInfo.pull", { distance: ability.distance });
+    case "push":
+      return t("abilityInfo.push", { distance: ability.distance });
+    case "changeTerrain":
+      return t("abilityInfo.changeTerrain", {
+        from: ability.from.map(terrain).join(", "),
+        to: terrain(ability.to),
+      });
+    case "shield":
+      return t("abilityInfo.shield", { amount: ability.amount });
+    case "heal":
+      return t("abilityInfo.heal", { amount: ability.amount });
+    case "poison":
+      return t("abilityInfo.poison", { amount: ability.amount, turns: ability.turns });
+    case "blast":
+      return t("abilityInfo.blast", { attack: ability.attack, radius: ability.radius });
+  }
+}

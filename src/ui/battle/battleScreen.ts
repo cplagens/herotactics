@@ -1,0 +1,204 @@
+// Frame around the battlefield: order bar above, actions, preview and log beside it. Everything can be done with
+// these buttons alone, so keyboard and screen reader do not need the board.
+import { type BattleState, findSquad, isStanding } from "../../core/battle/state.ts";
+import type { GameEvent } from "../../core/commands.ts";
+import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
+import { heroDef, spellDef, unitDef } from "../../core/rules.ts";
+import { storyText, t } from "../../i18n/i18n.ts";
+import type { Refusal, SessionView } from "../../session/session.ts";
+import type { BattleDef, StoryPack } from "../../story/types.ts";
+import { el } from "../el.ts";
+import { describeField } from "../fieldPanel.ts";
+import { storyHash } from "../route.ts";
+import { type Action, BASIC, commandsOf, sameAction } from "./choice.ts";
+import { eventText } from "./eventText.ts";
+import { unitName } from "./names.ts";
+import { orderBar } from "./orderBar.ts";
+import { abilityText, squadFacts } from "./squadText.ts";
+
+export type BattleHandlers = {
+  readonly onAction: (action: Action) => void;
+  readonly onInspect: (hex: Hex) => void;
+  readonly onNext: () => void;
+  readonly onConfirm: () => void;
+  readonly onEndTurn: () => void;
+  readonly onAgain: () => void;
+};
+
+/** What the panel explains. `events`: what the chosen command would do. */
+export type Info =
+  | { readonly kind: "hint" }
+  | { readonly kind: "preview"; readonly events: readonly GameEvent[] }
+  | { readonly kind: "hex"; readonly hex: Hex; readonly refusal: Refusal | null };
+
+export type BattleScreen = {
+  readonly element: HTMLElement;
+  readonly boardArea: HTMLElement;
+  /** A step of the game. */
+  readonly update: (view: SessionView, events: readonly GameEvent[]) => void;
+  /** Something else was chosen, the game is the same. */
+  readonly choose: (action: Action, info: Info) => void;
+};
+
+/** More than a round of a large battle; older lines are of no use during one. */
+const MAX_LOG = 40;
+
+export function battleScreen(
+  story: StoryPack,
+  def: BattleDef,
+  letters: ReadonlyMap<string, string>,
+  handlers: BattleHandlers,
+): BattleScreen {
+  const boardArea = el("div", {
+    class: "board-area",
+    attrs: { role: "img", "aria-label": t("battle.board") },
+  });
+  const order = orderBar(story, letters, handlers.onInspect);
+  const heading = el("h2");
+  const actions = el("div", { class: "battle-actions" });
+  const info = el("div", { class: "battle-info", attrs: { "aria-live": "polite" } });
+  const log = el("ol", { class: "battle-log muted", attrs: { role: "log", "aria-label": t("battle.log") } });
+  const next = button(t("battle.next"), handlers.onNext);
+  const confirm = button(t("battle.confirm"), handlers.onConfirm, "primary");
+  const end = button(t("battle.endTurn"), handlers.onEndTurn);
+  const again = button(t("battle.again"), handlers.onAgain, "primary");
+  const buttons = el("div", { class: "battle-buttons" }, next, confirm, end);
+
+  const element = el(
+    "div",
+    { class: "battle-screen" },
+    el(
+      "header",
+      { class: "battle-header" },
+      el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("battle.back")),
+      el("h1", { class: "visually-hidden" }, storyText(story.texts, `battle.${def.id}`)),
+      order.element,
+    ),
+    boardArea,
+    el(
+      "section",
+      { class: "battle-side" },
+      heading,
+      actions,
+      el("div", { class: "battle-text", attrs: { tabindex: 0 } }, info, log),
+      buttons,
+    ),
+  );
+
+  let view: SessionView | null = null;
+  let toggles: { readonly action: Action; readonly element: HTMLElement }[] = [];
+
+  const drawActions = (battle: BattleState, legal: SessionView["legal"]) => {
+    const squad = findSquad(battle, battle.active);
+    const choices: { action: Action; name: string }[] = [];
+    if (squad && !battle.winner) {
+      (unitDef(story, squad.unit).abilities ?? []).forEach((ability, index) => {
+        const name = t(`ability.${ability.use}`);
+        const turns = squad.reload[index] ?? 0;
+        choices.push({
+          action: { kind: "ability", ability: index },
+          name: turns > 0 ? t("battle.reload", { name, turns }) : name,
+        });
+      });
+      for (const spell of heroDef(story, squad.unit)?.spells ?? []) {
+        const name = storyText(story.texts, `spell.${spell}`);
+        const { cost } = spellDef(story, spell);
+        choices.push({ action: { kind: "spell", spell }, name: t("battle.cost", { name, cost }) });
+      }
+    }
+    toggles = choices.map(({ action, name }) => {
+      // Stays usable without a target: the panel then still says what it does
+      const quiet = commandsOf(action, legal).length === 0 ? "quiet" : "";
+      return { action, element: button(name, () => handlers.onAction(action), quiet) };
+    });
+    actions.replaceChildren(...toggles.map((toggle) => toggle.element));
+  };
+
+  const infoOf = (battle: BattleState, action: Action, shown: Info): Node[] => {
+    if (battle.winner) {
+      const side = storyText(story.texts, `faction.${battle.sides[battle.winner]}`);
+      return [el("p", {}, el("strong", {}, t("event.battleEnded", { side })))];
+    }
+    if (shown.kind === "preview") {
+      return [lines(shown.events.map((event) => eventText(story, battle, event)))];
+    }
+    if (shown.kind === "hex") {
+      const reason = shown.refusal ? [el("p", {}, t(`reason.${shown.refusal}`))] : [];
+      return [...reason, ...hexInfo(story, battle, shown.hex)];
+    }
+    return [el("p", { class: "muted" }, actionText(story, battle, action) ?? t("battle.hint"))];
+  };
+
+  return {
+    element,
+    boardArea,
+    update(latest, events) {
+      view = latest;
+      const { battle } = latest.state;
+      if (!battle) return;
+      order.update(battle);
+      const active = findSquad(battle, battle.active);
+      const round = t("battle.round", { round: battle.round });
+      heading.textContent = active && !battle.winner ? `${unitName(story, active.unit)} · ${round}` : round;
+      drawActions(battle, latest.legal);
+      // Newest first, so that it is in sight without scrolling
+      for (const event of events) log.prepend(el("li", {}, eventText(story, battle, event)));
+      while (log.childElementCount > MAX_LOG) log.lastElementChild?.remove();
+      if (battle.winner && !again.isConnected) {
+        buttons.replaceChildren(again);
+        again.focus();
+      }
+    },
+    choose(action, shown) {
+      const battle = view?.state.battle;
+      if (!view || !battle) return;
+      for (const toggle of toggles) {
+        toggle.element.setAttribute("aria-pressed", String(sameAction(toggle.action, action)));
+      }
+      // Not `disabled`: that would take the focus away from whoever just pressed the button
+      confirm.setAttribute("aria-disabled", String(shown.kind !== "preview"));
+      next.setAttribute("aria-disabled", String(commandsOf(action, view.legal).length === 0));
+      info.replaceChildren(...infoOf(battle, action, shown));
+    },
+  };
+}
+
+function button(text: string, onPress: () => void, extra = ""): HTMLButtonElement {
+  // The second click of a double click would hit whatever the first one brought up
+  const click = (event: Event) => {
+    if (!(event instanceof MouseEvent) || event.detail <= 1) onPress();
+  };
+  return el("button", { class: `button ${extra}`.trim(), attrs: { type: "button" }, on: { click } }, text);
+}
+
+const lines = (texts: readonly string[]): HTMLElement =>
+  el("ul", {}, ...texts.map((text) => el("li", {}, text)));
+
+function actionText(story: StoryPack, battle: BattleState, action: Action): string | null {
+  const squad = findSquad(battle, battle.active);
+  if (!squad || sameAction(action, BASIC)) return null;
+  const { abilities = [], range } = unitDef(story, squad.unit);
+  const def =
+    action.kind === "ability"
+      ? abilities[action.ability]
+      : action.kind === "spell"
+        ? spellDef(story, action.spell)
+        : undefined;
+  return def ? abilityText(story, def, range) : null;
+}
+
+function hexInfo(story: StoryPack, battle: BattleState, hex: Hex): Node[] {
+  const field = battle.board[hexKey(hex)];
+  if (!field) return [];
+  const ground = describeField(story, field);
+  const facts = (list: readonly string[]) =>
+    el("ul", { class: "facts" }, ...list.map((fact) => el("li", {}, fact)));
+  const squad = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
+  return [
+    ...(squad
+      ? [el("p", {}, el("strong", {}, unitName(story, squad.unit))), facts(squadFacts(story, squad))]
+      : []),
+    el("p", {}, el("strong", {}, ground.name)),
+    facts(ground.facts),
+  ];
+}

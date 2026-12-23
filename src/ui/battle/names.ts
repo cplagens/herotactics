@@ -1,0 +1,37 @@
+// Names of what fights in a battle, in the words of the story.
+import type { BattleState, SquadId } from "../../core/battle/state.ts";
+import { storyText } from "../../i18n/i18n.ts";
+import type { StoryPack } from "../../story/types.ts";
+
+export function unitName(story: Pick<StoryPack, "heroes" | "texts">, unit: string): string {
+  const kind = story.heroes.some(({ id }) => id === unit) ? "hero" : "unit";
+  return storyText(story.texts, `${kind}.${unit}`);
+}
+
+export function squadName(
+  story: Pick<StoryPack, "heroes" | "texts">,
+  battle: BattleState,
+  id: SquadId,
+): string {
+  const squad = battle.squads.find((candidate) => candidate.id === id);
+  return squad ? unitName(story, squad.unit) : id;
+}
+
+/**
+ * Two letters for each unit, for tokens without a picture: the first one and the next that keeps it apart from the
+ * others. The order of the pack decides, so a unit has the same letters in every battle.
+ */
+export function unitLetters(
+  story: Pick<StoryPack, "heroes" | "units" | "texts">,
+): ReadonlyMap<string, string> {
+  const letters = new Map<string, string>();
+  const used = new Set<string>();
+  for (const { id } of [...story.units, ...story.heroes]) {
+    const [first = "?", ...rest] = [...unitName(story, id).replace(/[^\p{L}\p{N}]/gu, "")];
+    const options = rest.map((letter) => first.toUpperCase() + letter.toLowerCase());
+    const choice = options.find((option) => !used.has(option)) ?? options[0] ?? first;
+    used.add(choice);
+    letters.set(id, choice);
+  }
+  return letters;
+}

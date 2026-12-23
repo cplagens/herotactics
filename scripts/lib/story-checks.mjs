@@ -2,6 +2,7 @@
 // The compiler has checked the shape already; here is what types cannot express.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
+import { battleGame } from "../../src/core/battle/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
 
 const ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
@@ -24,6 +25,7 @@ export function contentIds(pack) {
     spell: ids(pack.spells),
     hero: ids(pack.heroes),
     map: ids(pack.maps),
+    battle: ids(pack.battles),
   };
 }
 
@@ -32,6 +34,7 @@ export function checkPack(pack, dir) {
     ...checkIds(pack, dir),
     ...checkValues(pack),
     ...pack.maps.flatMap((map) => checkMap(map, new Set(pack.terrain.map((terrain) => terrain.id)))),
+    ...pack.battles.flatMap((battle) => checkBattle(battle, pack)),
     ...checkTexts(pack),
     ...checkTheme(pack),
     ...checkAssets(pack, dir),
@@ -185,6 +188,16 @@ function checkMap(map, terrainIds) {
     }
   });
   return problems;
+}
+
+// The rules refuse an impossible battle themselves
+function checkBattle(battle, pack) {
+  try {
+    battleGame(pack, battle, {});
+    return [];
+  } catch (error) {
+    return [`battle.${battle.id}: ${error.message}`];
+  }
 }
 
 function checkTexts(pack) {
