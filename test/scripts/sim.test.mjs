@@ -64,6 +64,8 @@ test("other values for one run: the pack stays as it is, and a typing error is r
   const changed = withValues(rules, [`${unit.id}.attack=99`]);
   assert.equal(changed.units[0].attack, 99);
   assert.notEqual(unit.attack, 99);
+  const [ground] = rules.terrain;
+  assert.equal(withValues(rules, [`${ground.id}.moveCost=7`]).terrain[0].moveCost, 7);
   for (const wrong of [`${unit.id}.atack=9`, `${unit.id}.attack=x`, "nobody.attack=9"])
     assert.throws(() => withValues(rules, [wrong]), /cannot set/);
 });
@@ -77,4 +79,6 @@ test("all open maps equally often, with their own win rates", () => {
     [map.id, map.id, "second", "second"],
   );
   assert.match(simText(pack, results), /\n {2}second: amber \d+ %, violet \d+ %\n/);
+  assert.equal(playSim(pack, { ...options, index: 0, map: "second" }).map, "second");
+  assert.throws(() => simBattle(pack, { ...options, index: 0, map: "nowhere" }), /no open map/);
 });

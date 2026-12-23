@@ -26,18 +26,21 @@ const openMaps = ({ maps, battles = [] }) => {
 };
 
 // All maps equally often: ground that suits one faction must not count more by chance
-function mapOf(rules, { index, versus }) {
-  const maps = openMaps(rules);
+function mapOf(rules, { index, versus, map }) {
+  const maps = openMaps(rules).filter(({ id }) => !map || id === map);
+  if (maps.length === 0) throw new Error(`no open map "${map}"`);
   return maps[Math.floor(index / (versus ? 4 : 2)) % maps.length];
 }
 
 // The pack with other values, to try them without touching it: "league.whaler.attack=10",
-// "league.gunner.abilities.0.attack=8"
+// "league.gunner.abilities.0.attack=8", "shallows.moveCost=2"
 export function withValues(rules, changes) {
   const copy = structuredClone(rules);
   for (const change of changes) {
     const [path, value] = change.split("=");
-    const def = [...copy.units, ...copy.heroes, ...copy.spells].find(({ id }) => path.startsWith(`${id}.`));
+    const def = [...copy.units, ...copy.heroes, ...copy.spells, ...copy.terrain].find(({ id }) =>
+      path.startsWith(`${id}.`),
+    );
     const keys = def ? path.slice(def.id.length + 1).split(".") : [];
     const last = keys.pop();
     const target = keys.reduce((part, key) => part?.[key], def);
@@ -51,10 +54,10 @@ export function withValues(rules, changes) {
 
 // Battle number `index`. Two in a row are the same armies on the same places, only attacker and defender swap:
 // neither the map nor the first turn then favours a faction. With `versus` it is four in a row: the AIs swap as well.
-export function simBattle(rules, { seed, index, squads, versus }) {
+export function simBattle(rules, { seed, index, squads, versus, map: only }) {
   const rng = createRng(seedRng(seed + Math.floor(index / (versus ? 4 : 2)), "sim"));
   const [one, two] = rules.factions.map(({ id }) => id);
-  const map = readMap(mapOf(rules, { index, versus }));
+  const map = readMap(mapOf(rules, { index, versus, map: only }));
   const heroes = [one, two].map((faction) => rules.heroes.filter((hero) => hero.faction === faction));
   const armies = new Map(
     [one, two].map((faction, position) => {
