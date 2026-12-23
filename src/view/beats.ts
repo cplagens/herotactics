@@ -1,0 +1,232 @@
+// Turns the events of a battle into beats: short scenes one after another, each with a picture for every moment.
+// Works out no rules: events carry the results, and the next state of the game has the last word (see director.ts).
+import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
+import type { GameEvent } from "../core/commands.ts";
+import { distance, type Hex, hexKey } from "../core/hex.ts";
+import { hexCentre, type Point } from "./hexLayout.ts";
+
+export type Beat = {
+  readonly events: readonly GameEvent[];
+  readonly before: BattleState;
+  readonly after: BattleState;
+  /** Milliseconds at normal speed. 0: nothing to see, only something to tell. */
+  readonly duration: number;
+  readonly labels: readonly Label[];
+};
+
+export type Label = { readonly hex: Hex; readonly text: string };
+
+/** One moment of a beat. */
+export type Frame = {
+  readonly battle: BattleState;
+  /** Squads that are not at rest: where they are now, and how visible. */
+  readonly squads: ReadonlyMap<SquadId, { readonly at: Point; readonly alpha: number }>;
+  /** Something on its way to a target. */
+  readonly shot: Point | null;
+  readonly area: readonly Hex[];
+  readonly labels: readonly Label[];
+  /** From 0 to 1 while the labels rise. */
+  readonly rise: number;
+};
+
+/** When a blow lands: only then health and terrain change. */
+const IMPACT = 0.35;
+const FADE_FROM = 0.6;
+const PER_STEP = 130;
+const ROUTED = 200;
+
+export function beatsOf(start: BattleState, events: readonly GameEvent[]): Beat[] {
+  const beats: Beat[] = [];
+  let before = start;
+  for (let index = 0; index < events.length; ) {
+    const lead = events[index] as GameEvent;
+    let end = index + 1;
+    // Whoever is routed leaves in the same beat, and a blast hits everyone at once
+    while (belongsTo(lead, events[end])) end++;
+    const own = events.slice(index, end);
+    const after = own.reduce(afterEvent, before);
+    const routs = own.some(({ type }) => type === "squadRouted");
+    const duration = durationOf(lead) + (routs ? ROUTED : 0);
+    beats.push({ events: own, before, after, duration, labels: labelsOf(after, own) });
+    before = after;
+    index = end;
+  }
+  return beats;
+}
+
+function belongsTo(lead: GameEvent, next: GameEvent | undefined): boolean {
+  return next?.type === "squadRouted" || (lead.type === "areaStruck" && next?.type === "squadHit");
+}
+
+function durationOf(event: GameEvent): number {
+  switch (event.type) {
+    case "squadMoved":
+    case "squadShoved":
+      return PER_STEP * Math.max(1, event.path.length - 1);
+    case "areaStruck":
+      return 700;
+    case "roundStarted":
+    case "turnStarted":
+    case "battleEnded":
+    case "squadRouted":
+      return 0;
+    default:
+      return 450;
+  }
+}
+
+/** What the board shows after the event. Leaves out what cannot be seen, such as who has already countered. */
+export function afterEvent(battle: BattleState, event: GameEvent): BattleState {
+  switch (event.type) {
+    case "squadMoved":
+      return changeSquad(battle, event.squad, { hex: event.path.at(-1) as Hex });
+    case "squadShoved":
+      return changeSquad(battle, event.target, { hex: event.path.at(-1) as Hex });
+    case "squadHit":
+      return lose(battle, event.target, event);
+    case "squadFell":
+      return lose(battle, event.squad, event);
+    case "poisonHurt": {
+      const poison = findSquad(battle, event.squad)?.poison;
+      return changeSquad(battle, event.squad, {
+        health: event.health,
+        poison: poison && poison.turns > 1 ? { ...poison, turns: poison.turns - 1 } : null,
+      });
+    }
+    case "squadHealed":
+      return changeSquad(battle, event.target, { health: event.health });
+    case "squadShielded":
+      return changeSquad(battle, event.target, { shield: event.shield });
+    case "squadPoisoned":
+      return changeSquad(battle, event.target, { poison: { damage: event.damage, turns: event.turns } });
+    case "spellCast":
+      return changeSquad(battle, event.squad, { power: event.power });
+    case "terrainChanged": {
+      const key = hexKey(event.hex);
+      const field = battle.board[key];
+      if (!field) return battle;
+      return { ...battle, board: { ...battle.board, [key]: { ...field, terrain: event.to } } };
+    }
+    case "roundStarted":
+      return { ...battle, round: event.round };
+    case "turnStarted":
+      return { ...battle, active: event.squad };
+    case "battleEnded":
+      return { ...battle, winner: event.winner };
+    case "areaStruck":
+    case "squadRouted":
+      return battle;
+  }
+}
+
+function lose(
+  battle: BattleState,
+  id: SquadId,
+  { health, absorbed }: { readonly health: number; readonly absorbed: number },
+): BattleState {
+  return changeSquad(battle, id, { health, shield: (findSquad(battle, id)?.shield ?? 0) - absorbed });
+}
+
+function labelsOf(battle: BattleState, events: readonly GameEvent[]): Label[] {
+  const label = (id: SquadId, text: string) => {
+    const squad = findSquad(battle, id);
+    return squad ? [{ hex: squad.hex, text }] : [];
+  };
+  return events.flatMap((event) => {
+    if (event.type === "squadHit") return label(event.target, `−${event.damage}`);
+    if (event.type === "squadFell" || event.type === "poisonHurt") {
+      return label(event.squad, `−${event.damage}`);
+    }
+    return event.type === "squadHealed" ? label(event.target, `+${event.amount}`) : [];
+  });
+}
+
+/** The picture at `time`, from 0 to 1. */
+export function frameOf(beat: Beat, time: number): Frame {
+  const { before, after, events, labels } = beat;
+  const landed = time >= IMPACT;
+  const squads = new Map<SquadId, { at: Point; alpha: number }>();
+  const centreOf = (id: SquadId) => hexCentre(hexOf(before, id));
+  let shot: Point | null = null;
+  const area: Hex[] = [];
+
+  /** Next to each other they lunge, from afar something flies. */
+  const reach = (id: SquadId, goal: Hex) => {
+    const from = findSquad(before, id);
+    if (!from) return;
+    const [start, end] = [hexCentre(from.hex), hexCentre(goal)];
+    if (distance(from.hex, goal) > 1) {
+      if (!landed) shot = between(start, end, time / IMPACT);
+      return;
+    }
+    const out = landed ? (1 - time) / (1 - IMPACT) : time / IMPACT;
+    squads.set(id, { at: between(start, end, 0.4 * out), alpha: 1 });
+  };
+
+  for (const event of events) {
+    switch (event.type) {
+      case "squadMoved":
+        squads.set(event.squad, { at: along(event.path, time), alpha: 1 });
+        break;
+      case "squadShoved":
+        squads.set(event.target, { at: along(event.path, 1 - (1 - time) ** 2), alpha: 1 });
+        break;
+      case "areaStruck":
+        reach(event.squad, event.target);
+        area.push(...event.hexes);
+        break;
+      case "squadHit":
+        if (events[0]?.type !== "areaStruck") reach(event.squad, hexOf(before, event.target));
+        if (landed) squads.set(event.target, { at: shaken(centreOf(event.target), time), alpha: 1 });
+        break;
+      case "squadFell":
+      case "poisonHurt":
+        if (landed) squads.set(event.squad, { at: shaken(centreOf(event.squad), time), alpha: 1 });
+        break;
+      case "spellCast":
+        area.push(event.target);
+        break;
+      case "terrainChanged":
+        area.push(event.hex);
+        break;
+      case "squadHealed":
+      case "squadShielded":
+      case "squadPoisoned":
+        area.push(hexOf(before, event.target));
+        break;
+      case "squadRouted": {
+        const at = squads.get(event.squad)?.at ?? centreOf(event.squad);
+        const alpha = 1 - Math.max(0, time - FADE_FROM) / (1 - FADE_FROM);
+        // Without health it would no longer be drawn: the entry keeps it on the board until it has faded
+        squads.set(event.squad, { at, alpha });
+        break;
+      }
+    }
+  }
+  return {
+    battle: landed ? after : before,
+    squads,
+    shot,
+    area,
+    labels: landed ? labels : [],
+    rise: landed ? (time - IMPACT) / (1 - IMPACT) : 0,
+  };
+}
+
+const hexOf = (battle: BattleState, id: SquadId): Hex => findSquad(battle, id)?.hex ?? { q: 0, r: 0 };
+
+function between(from: Point, to: Point, part: number): Point {
+  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
+}
+
+function along(path: readonly Hex[], time: number): Point {
+  const way = time * (path.length - 1);
+  const step = Math.min(Math.floor(way), path.length - 2);
+  const [from, to] = [path[Math.max(0, step)], path[step + 1]];
+  if (!from || !to) return hexCentre(path[0] ?? { q: 0, r: 0 });
+  return between(hexCentre(from), hexCentre(to), way - step);
+}
+
+function shaken({ x, y }: Point, time: number): Point {
+  return { x: x + Math.sin(time * 40) * 4 * (1 - time), y };
+}
