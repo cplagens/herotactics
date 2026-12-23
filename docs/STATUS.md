@@ -6,14 +6,14 @@ Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (
 ## Wo wir stehen
 
 - **Oberfläche:** `src/ui/` (HTML mit `el()`), Texte über `t()` in `src/i18n/`. `main.ts` wechselt die Bildschirme nach der Adresse: leer = Titelbild, `#story=<id>` = Karte. Farben: `themeVars()` setzt die CSS-Variablen, Karte: `src/view/`, Start in `game.ts`.
-- **Kampfregeln:** `apply()` und `legalCommands()` in `src/core/apply.ts`, Kampf in `src/core/battle/`: Reihenfolge, Bewegen, Angriff, Sieg. Testkämpfe baut `test/fixtures/battle.ts`; benannte in `battles.ts` zeigt `npm run battle -- <name>` als Text, eigene Züge mit `--do`. `great-ebb` hat noch keine Einheiten (`units: []`), nur `mini`.
+- **Kampfregeln:** `apply()` und `legalCommands()` in `src/core/apply.ts`, Kampf in `src/core/battle/`: Reihenfolge, Bewegen (Höhe, Klippen, Kontrollzonen in `move.ts`), Angriff (Flanke, Höhe, Deckung in `attack.ts`), Sieg. Testkämpfe baut `test/fixtures/battle.ts`; benannte in `battles.ts` zeigt `npm run battle -- <name>` als Text, eigene Züge mit `--do`. `great-ebb` hat noch keine Einheiten (`units: []`), nur `mini`.
 - **Story-Pakete:** Typen und Laden in `src/story/`, Build in `scripts/lib/stories.mjs`, Prüfung `npm run stories` (Teil von `check`).
 - **Auslieferung:** `src/sw.js` + `src/platform/offline.ts`, Stempel in `scripts/lib/sw.mjs`, CSP in `vite.config.mjs`, Workflows in `.github/`.
 
 ## Nächste Aufgaben
 
-1. **Gelände im Kampf** (eigene Session): Höhe, Wasser, Deckung, Flanke, Kontrollzonen (GAME_DESIGN §6, `md-section` mit `"6."`); Ansatz: `damageOf` in `attack.ts`, `stepCost` in `move.ts`.
-2. **Katalog der Fähigkeiten** (eigene Session, nach 1): Ziehen, Stoßen, Gelände ändern, Schild, Heilen, Gift (ARCHITECTURE §7.2).
+1. **Katalog der Fähigkeiten** (eigene Session): Ziehen, Stoßen, Gelände ändern, Schild, Heilen, Gift (ARCHITECTURE §7.2, GAME_DESIGN §6) in `src/core/battle/abilities.ts`. Vorher klären: Was passiert beim Schieben über eine Klippe, und wenn sich das Gelände unter einem Trupp in unpassierbares ändert?
+2. **Einheiten für `great-ebb`** (nach 1): 4 je Fraktion auf Stufe 1 und 2 (docs/stories/great-ebb.md, ROADMAP Phase 2). Braucht ein Wasser-Gelände; Schwimmer bekommen `moveCosts`.
 
 ## Wartet auf den Maintainer
 

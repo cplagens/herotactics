@@ -22,7 +22,12 @@ export type ResourceRole = "money" | "build" | "upkeep" | "rare";
 export type ResourceDef = { readonly id: string; readonly role: ResourceRole };
 
 // moveCost: points to enter the hex, null = nobody can
-export type TerrainDef = { readonly id: string; readonly moveCost: number | null };
+// cover: percent less damage from attacks at a distance for whoever stands here, missing = none
+export type TerrainDef = {
+  readonly id: string;
+  readonly moveCost: number | null;
+  readonly cover?: number;
+};
 
 export type FactionDef = { readonly id: string };
 
@@ -34,6 +39,8 @@ export type UnitDef = {
   readonly armour: number;
   // Movement points per turn, spent on the moveCost of the terrain
   readonly speed: number;
+  // By terrain id: what this unit pays instead of the moveCost, e.g. a swimmer in water
+  readonly moveCosts?: Readonly<Record<string, number>>;
   // Higher acts earlier
   readonly initiative: number;
   // Distance of the normal attack in hexes, 1 = only neighbours

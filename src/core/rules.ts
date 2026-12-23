@@ -12,6 +12,11 @@ export function terrainDef(rules: Rules, id: string): TerrainDef {
   return find("terrain", rules.terrain, id);
 }
 
+/** Points this unit pays to enter the terrain, null = it cannot. */
+export function moveCostOf(rules: Rules, unit: string, terrain: string): number | null {
+  return unitDef(rules, unit).moveCosts?.[terrain] ?? terrainDef(rules, terrain).moveCost;
+}
+
 function find<T extends { readonly id: string }>(kind: string, list: readonly T[], id: string): T {
   const entry = list.find((candidate) => candidate.id === id);
   if (!entry) throw new Error(`Unknown ${kind} "${id}"`);

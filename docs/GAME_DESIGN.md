@@ -149,8 +149,15 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **No randomness in combat.** The preview shows exactly what happens, including the counterattack.
   Only an attack from a neighbouring hex is answered, so distance is what makes ranged squads worth their price.
   Tension comes from order, position and the opponent's plan.
-- **Position counts:** flanking +25 %, high ground +15 %, one counterattack per round, zones of control.
-  Cover against ranged attacks behind coral and wrecks.
+- **Position counts,** for counterattacks too:
+  - **Flanking** +25 %: an attack from a neighbouring hex while another own squad also stands next to the target, but not
+    next to the attacker.
+  - **High ground** +15 %: the attacker stands higher than the target, at any distance.
+  - **Cover:** terrain such as coral and wrecks weakens attacks from a distance on whoever stands in it, by a percentage from the story.
+  - **Zones of control:** entering a hex next to an enemy ends the movement. Leaving one is free.
+- **Height:** one level up costs 1 movement point more, down costs nothing extra. Two levels or more in one step are a
+  cliff: nobody can walk there, but attacks reach across.
+- **Water** is terrain with a high movement cost. A unit can have its own cost for a terrain, so swimmers are fast there.
 - **Moving others** is the common language of all factions: pull, push, swap, block. Dangerous terrain gives it
   its weight.
 - **Magic:** heroes have spell power (named by the story), 1–2 spells per battle that matter instead of ten small ones.

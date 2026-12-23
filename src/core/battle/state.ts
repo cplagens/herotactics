@@ -1,7 +1,7 @@
 // State of a battle and how one begins (GAME_DESIGN §6).
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
-import { type Rules, terrainDef, unitDef } from "../rules.ts";
+import { moveCostOf, type Rules, unitDef } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import { turnOrder } from "./order.ts";
 
@@ -61,7 +61,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
 
   squads.forEach((squad, index) => {
     const field = setup.board.get(hexKey(squad.hex));
-    if (!field || terrainDef(rules, field.terrain).moveCost === null) {
+    if (!field || moveCostOf(rules, squad.unit, field.terrain) === null) {
       throw new Error(`Squad ${squad.id} cannot stand on ${hexKey(squad.hex)}`);
     }
     for (const other of squads.slice(0, index)) {
@@ -84,6 +84,10 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
 
 export function isStanding(squad: Squad): boolean {
   return squad.health > 0;
+}
+
+export function heightAt(battle: BattleState, hex: Hex): number {
+  return battle.board[hexKey(hex)]?.height ?? 0;
 }
 
 export function findSquad(battle: BattleState, id: SquadId): Squad | undefined {

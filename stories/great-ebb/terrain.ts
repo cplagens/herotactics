@@ -4,7 +4,7 @@ import type { TerrainDef } from "../../src/story/types.ts";
 export const terrain = [
   { id: "salt", moveCost: 1 },
   { id: "sand", moveCost: 1 },
-  { id: "coral", moveCost: 2 },
+  { id: "coral", moveCost: 2, cover: 25 },
   { id: "reef", moveCost: 3 },
   { id: "silt", moveCost: 3 },
   { id: "trench", moveCost: null },

@@ -26,6 +26,12 @@ const broken = {
   "double id": [(p) => (p.factions[1].id = "deck"), /"deck" is used twice/],
   "no money": [(p) => (p.resources[0].role = "rare"), /no resource with the role "money"/],
   "free terrain": [(p) => (p.terrain[0].moveCost = 0), /terrain\.deck: moveCost 0/],
+  "too much cover": [(p) => (p.terrain[0].cover = 101), /terrain\.deck: cover 101/],
+  "own cost on unknown terrain": [
+    (p) => (p.units[0].moveCosts = { lava: 1 }),
+    /unit\.welder: moveCosts names unknown terrain "lava"/,
+  ],
+  "free terrain for a unit": [(p) => (p.units[0].moveCosts = { deck: 0 }), /unit\.welder: moveCosts\.deck 0/],
   "unit without health": [(p) => (p.units[0].health = 0), /unit\.welder: health 0/],
   "unknown terrain": [(p) => (p.maps[0].legend.d = "lava"), /unknown terrain "lava"/],
   "short row": [(p) => (p.maps[0].rows[1] = "d0 d0"), /row 1: 2 hexes, expected 5/],

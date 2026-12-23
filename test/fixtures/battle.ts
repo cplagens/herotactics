@@ -1,9 +1,9 @@
 // Small battles on the hangar of `mini`:
 //   row 0   d d r d d     welder:  health 20, attack 9, armour 3, speed 3, initiative 8,  range 1
 //   row 1    d # r # d    slinger: health 12, attack 7, armour 1, speed 2, initiative 10, range 3
-//   row 2   d d d d d     r costs 2, # is impassable
+//   row 2   d d d d d     r costs 2 (slinger: 1) and gives 25 % cover, # is impassable
 //   row 3    d # r # d
-//   row 4   d d r d d
+//   row 4   d d r d d       height 1 at column 2 of rows 1–3, otherwise 0
 import assert from "node:assert/strict";
 import { apply } from "../../src/core/apply.ts";
 import { type BattleState, type Placement, type Squad, startBattle } from "../../src/core/battle/state.ts";

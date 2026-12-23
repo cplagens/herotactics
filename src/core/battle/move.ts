@@ -1,7 +1,17 @@
 // Where a squad can go (GAME_DESIGN §6).
-import { findPath, type Hex, type HexKey, hexKey, type Path, reachable, type StepCost } from "../hex.ts";
-import { type Rules, terrainDef, unitDef } from "../rules.ts";
-import { type BattleState, isStanding, type Squad } from "./state.ts";
+import {
+  distance,
+  findPath,
+  type Hex,
+  type HexKey,
+  hexKey,
+  type Path,
+  reachable,
+  type StepCost,
+  sameHex,
+} from "../hex.ts";
+import { moveCostOf, type Rules, unitDef } from "../rules.ts";
+import { type BattleState, heightAt, isStanding, type Squad } from "./state.ts";
 
 /** Hexes where the squad can end its move, without the one it stands on. */
 export function moveTargets(rules: Rules, battle: BattleState, squad: Squad): Hex[] {
@@ -24,14 +34,26 @@ function occupants(battle: BattleState): Map<HexKey, Squad> {
   return new Map(battle.squads.filter(isStanding).map((squad) => [hexKey(squad.hex), squad]));
 }
 
-/** Own squads let each other through, enemies block. */
+/** Extra points for one level up. */
+const CLIMB = 1;
+/** From this difference in height on, up or down, a step is impossible. */
+const CLIFF = 2;
+
+/** Own squads let each other through, enemies block and stop whoever comes next to them. */
 function stepCost(rules: Rules, battle: BattleState, squad: Squad, occupied: Map<HexKey, Squad>): StepCost {
-  return (_from, to) => {
+  const enemies = battle.squads.filter((other) => other.side !== squad.side && isStanding(other));
+  const controlled = (hex: Hex) => enemies.some((enemy) => distance(enemy.hex, hex) === 1);
+  return (from, to) => {
+    // The start is exempt: leaving a zone of control is free
+    if (!sameHex(from, squad.hex) && controlled(from)) return null;
     const key = hexKey(to);
     const field = battle.board[key];
     if (!field) return null;
     const other = occupied.get(key);
     if (other && other.side !== squad.side) return null;
-    return terrainDef(rules, field.terrain).moveCost;
+    const cost = moveCostOf(rules, squad.unit, field.terrain);
+    const climb = field.height - heightAt(battle, from);
+    if (cost === null || Math.abs(climb) >= CLIFF) return null;
+    return cost + Math.max(0, climb) * CLIMB;
   };
 }

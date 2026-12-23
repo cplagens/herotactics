@@ -59,12 +59,20 @@ function checkValues(pack) {
   for (const { id, role } of resources) {
     if (!ROLES.includes(role)) problems.push(`resource.${id}: unknown role "${role}"`);
   }
-  for (const { id, moveCost } of terrain) {
+  for (const { id, moveCost, cover = 0 } of terrain) {
     if (moveCost !== null && !(Number.isSafeInteger(moveCost) && moveCost > 0)) {
       problems.push(`terrain.${id}: moveCost ${moveCost} is neither a positive integer nor null`);
     }
+    if (!Number.isSafeInteger(cover) || cover < 0 || cover > 100)
+      problems.push(`terrain.${id}: cover ${cover} is not a percentage from 0 to 100`);
   }
-  for (const { id, ...values } of units) {
+  for (const { id, moveCosts = {}, ...values } of units) {
+    for (const [on, cost] of Object.entries(moveCosts)) {
+      if (!terrain.some((entry) => entry.id === on))
+        problems.push(`unit.${id}: moveCosts names unknown terrain "${on}"`);
+      if (!Number.isSafeInteger(cost) || cost < 1)
+        problems.push(`unit.${id}: moveCosts.${on} ${cost} is not a positive integer`);
+    }
     for (const [name, value] of Object.entries(values)) {
       const least = name === "armour" ? 0 : 1;
       if (!Number.isSafeInteger(value) || value < least)

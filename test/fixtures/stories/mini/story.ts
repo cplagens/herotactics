@@ -13,13 +13,22 @@ export default {
   ],
   terrain: [
     { id: "deck", moveCost: 1 },
-    { id: "rubble", moveCost: 2 },
+    { id: "rubble", moveCost: 2, cover: 25 },
     { id: "bulkhead", moveCost: null },
   ],
   factions: [{ id: "amber" }, { id: "violet" }],
   units: [
     { id: "welder", health: 20, attack: 9, armour: 3, speed: 3, initiative: 8, range: 1 },
-    { id: "slinger", health: 12, attack: 7, armour: 1, speed: 2, initiative: 10, range: 3 },
+    {
+      id: "slinger",
+      health: 12,
+      attack: 7,
+      armour: 1,
+      speed: 2,
+      moveCosts: { rubble: 1 },
+      initiative: 10,
+      range: 3,
+    },
   ],
   maps: [
     {

@@ -71,8 +71,8 @@ test("a squad cannot move too far, off the board, into walls or onto others", ()
 });
 
 test("own squads let through, enemies block", () => {
-  // From (0,2) to (2,2) in 2 steps only through (1,2)
-  const from = at("slinger", 0, 2);
+  // From (0,2) to (2,2) with 3 points only through (1,2)
+  const from = at("welder", 0, 2);
   const own = battleOf([from, at("welder", 1, 2)], [at("welder", 4, 4)]);
   assert.equal(refusal(own, move("a1", 2, 2)), null);
   const enemy = battleOf([from], [at("welder", 1, 2)]);
