@@ -126,7 +126,7 @@ export const en = {
   "event.squadRouted": "{squad}: routed",
   "event.squadWaited": "{squad}: waits",
   "event.squadDefended": "{squad}: defends",
-  "event.sideRetreated": "Retreat: {side}. {squad} pay for it: −{damage}",
+  "event.sideRetreated": "White flag: {side} gives up. {squad} pay for it: −{damage}",
   "event.roundStarted": "Round {round}",
   "event.turnStarted": "Turn: {squad}",
   "event.battleEnded": "Victory: {side}",

@@ -7,7 +7,7 @@ import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { FactionId } from "../core/state.ts";
 import type { Colour } from "../story/types.ts";
-import type { Frame, Label } from "./beats.ts";
+import { type Frame, flagOf, type Label } from "./beats.ts";
 import { headingTo, headingToNearest, turnTowards } from "./figures/facing.ts";
 import { clipOf, type Moment } from "./figures/pose.ts";
 import { HexScene, type HexSceneOptions } from "./HexScene.ts";
@@ -208,6 +208,7 @@ export class BattleScene extends HexScene {
         token.heading = still || token.heading === null ? goal : turnTowards(token.heading, goal, passed);
       }
       token.pose(battle, act ?? this.waiting(squad, index, still), this.angle, !act, passed);
+      token.surrender(flagOf(battle, motion, squad), still ? 0 : this.clock + index * 400);
     });
   }
 

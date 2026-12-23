@@ -67,6 +67,22 @@ const BURST: readonly Point[] = Array.from({ length: 16 }, (_, index) => {
   return { x: Math.cos(angle) * far, y: Math.sin(angle) * far };
 });
 
+/** Taller than any figure, with the cloth above the head. */
+const POLE: readonly Point[] = [
+  { x: 0, y: 0 },
+  { x: 0, y: -62 },
+];
+const CLOTH: readonly Point[] = [
+  { x: 0, y: -62 },
+  { x: 9, y: -65 },
+  { x: 18, y: -60 },
+  { x: 27, y: -63 },
+  { x: 27, y: -46 },
+  { x: 18, y: -43 },
+  { x: 9, y: -48 },
+  { x: 0, y: -45 },
+];
+
 export class TokenPainter {
   private readonly scene: Phaser.Scene;
   private readonly theme: Theme;
@@ -179,6 +195,17 @@ export class TokenPainter {
     return this.label({ x: at.x + 8, y: at.y }, String(range), 12, colours.surface);
   }
 
+  /** A white flag on its pole. The origin is the foot of the pole, so that it can sway. */
+  flag(): Graphics {
+    const [text, surface] = [toNumber(this.theme.colours.text), toNumber(this.theme.colours.surface)];
+    const graphics = this.scene.add.graphics();
+    graphics.lineStyle(5, surface, 1).strokePoints(vectors(POLE));
+    graphics.lineStyle(2.5, text, 1).strokePoints(vectors(POLE));
+    graphics.fillStyle(0xffffff, 1).fillPoints(vectors(CLOTH), true);
+    graphics.lineStyle(1.8, text, 1).strokePoints(vectors(CLOTH), true, true);
+    return graphics;
+  }
+
   label(at: Point, text: string, size: number, colour: string): Phaser.GameObjects.Text {
     const style = { fontFamily: this.theme.font, fontSize: `${size}px`, fontStyle: "bold", color: colour };
     // Sharp up to a zoom of 1.5
@@ -212,6 +239,7 @@ export class Token {
   private figure: FigureImage | null = null;
   private squad: Squad | null = null;
   private active = false;
+  private flag: Graphics | null = null;
 
   constructor(painter: TokenPainter) {
     this.painter = painter;
@@ -230,6 +258,7 @@ export class Token {
     if (this.figure) body.remove(this.figure.image);
     body.removeAll(true);
     numbers.removeAll(true);
+    this.flag = null;
     body.add(painter.ground(battle, squad));
     if (this.figure) body.add(this.figure.image);
     numbers.add(painter.values(battle, squad));
@@ -237,6 +266,17 @@ export class Token {
 
   place({ x, y }: Point, alpha: number): void {
     for (const half of [this.body, this.numbers]) half.setPosition(x, y).setAlpha(alpha).setVisible(true);
+  }
+
+  /** `part`: how far it is up, 0 = no flag. `time` in milliseconds lets it sway. */
+  surrender(part: number, time: number): void {
+    if (part === 0 && !this.flag) return;
+    if (!this.flag) {
+      this.flag = this.painter.flag().setPosition(-13, 2);
+      this.numbers.add(this.flag);
+    }
+    this.flag.setVisible(part > 0).setScale(1, part);
+    this.flag.setRotation(Math.sin(time / 320) * 0.07);
   }
 
   hide(): void {

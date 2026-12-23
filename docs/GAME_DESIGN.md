@@ -195,6 +195,7 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Retreat** is possible from round 2, instead of a move. The battle is lost, but only the slowest squad pays: with half of the
   health it has left. The AI leaves once it has no more than a third of the strength of the other side (health × attack), which
   almost never turns. That spares everyone the hunt for the last squads. It never gives up for a person on "Automatic".
+  Whoever gives up raises a white flag, and their squads keep it up until the battle is closed.
 
 Formula (integers only): `damage = max(1, attack − armour) × modifiers`, modifiers added together as percentages.
 A squad below half health deals 25 % less. Rounded down once at the end, at least 1.

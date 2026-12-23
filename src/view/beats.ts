@@ -1,6 +1,14 @@
 // Turns the events of a battle into beats: short scenes one after another, each with a picture for every moment.
 // Works out no rules: events carry the results, and the next state of the game has the last word (see director.ts).
-import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
+import {
+  type BattleState,
+  changeSquad,
+  findSquad,
+  isStanding,
+  type Side,
+  type Squad,
+  type SquadId,
+} from "../core/battle/state.ts";
 import type { GameEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey, sameHex } from "../core/hex.ts";
 import type { ClipName } from "../story/figure.ts";
@@ -38,6 +46,8 @@ export type Frame = {
   readonly labels: readonly Label[];
   /** From 0 to 1 while the labels rise. */
   readonly rise: number;
+  /** Who is just giving up, and from 0 to 1 how far the white flag is up. */
+  readonly flag: { readonly side: Side; readonly part: number } | null;
 };
 
 /** When a blow lands: only then health and terrain change. */
@@ -47,6 +57,9 @@ const DEED = 600;
 const PER_STEP = 220;
 /** Time to fall over. */
 const ROUTED = 600;
+/** Longer than any blow: a battle ends with it, and nobody should miss why. */
+const SURRENDER = 1600;
+const FLAG_UP = 0.3;
 
 export function beatsOf(start: BattleState, events: readonly GameEvent[]): Beat[] {
   const beats: Beat[] = [];
@@ -79,6 +92,8 @@ function durationOf(event: GameEvent): number {
       return Math.max(DEED, PER_STEP * (event.path.length - 1));
     case "areaStruck":
       return 800;
+    case "sideRetreated":
+      return SURRENDER;
     case "roundStarted":
     case "turnStarted":
     case "battleEnded":
@@ -176,6 +191,7 @@ export function frameOf(beat: Beat, time: number): Frame {
   const acts = new Map<SquadId, Act>();
   let shot: Spot | null = null;
   const area: Hex[] = [];
+  let flag: Frame["flag"] = null;
 
   /** From the blow to the end of the beat. */
   const since = Math.max(0, (time - IMPACT) / (1 - IMPACT));
@@ -229,6 +245,9 @@ export function frameOf(beat: Beat, time: number): Frame {
       case "squadFell":
       case "poisonHurt":
       case "sideRetreated":
+        if (event.type === "sideRetreated") {
+          flag = { side: event.side, part: Math.min(1, time / FLAG_UP) };
+        }
         suffer(event.squad);
         if (landed) squads.set(event.squad, { at: shaken(centreOf(event.squad), time), alpha: 1 });
         break;
@@ -264,7 +283,15 @@ export function frameOf(beat: Beat, time: number): Frame {
     area,
     labels: landed ? labels : [],
     rise: since,
+    flag,
   };
+}
+
+/** How far a squad has its white flag up. Only who gave up still stands on the side that has lost. */
+export function flagOf(battle: BattleState, frame: Pick<Frame, "flag"> | null, squad: Squad): number {
+  if (!isStanding(squad)) return 0;
+  if (frame?.flag?.side === squad.side) return frame.flag.part;
+  return battle.winner && battle.winner !== squad.side ? 1 : 0;
 }
 
 const hexOf = (battle: BattleState, id: SquadId): Hex => findSquad(battle, id)?.hex ?? { q: 0, r: 0 };

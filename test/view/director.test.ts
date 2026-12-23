@@ -6,7 +6,7 @@ import type { GameEvent } from "../../src/core/commands.ts";
 import { fromOffset } from "../../src/core/hex.ts";
 import type { GameState } from "../../src/core/state.ts";
 import type { SessionUpdate } from "../../src/session/session.ts";
-import { afterEvent, beatsOf, type Frame, frameOf } from "../../src/view/beats.ts";
+import { afterEvent, beatsOf, type Frame, flagOf, frameOf } from "../../src/view/beats.ts";
 import { createDirector, type Speed } from "../../src/view/director.ts";
 import { spotOf } from "../../src/view/hexLayout.ts";
 import { at, battleOf, play, rules } from "../fixtures/battle.ts";
@@ -116,6 +116,24 @@ test("whoever strikes looks at its target, and whoever is routed falls", () => {
   const { x, y } = spotOf(fromOffset(2, 2));
   assert.deepEqual([acts(0.1).get("a1")?.towards?.x, acts(0.1).get("a1")?.towards?.y], [x, y]);
   assert.deepEqual([acts(0.9).get("d1")?.clip, acts(1).get("d1")?.time], ["fall", 1]);
+});
+
+test("whoever gives up raises the white flag and keeps it, and nobody else", () => {
+  const start = battleOf([at("welder", 0, 2)], [at("welder", 4, 2), at("medic", 4, 4)]);
+  const second = { ...start, battle: { ...battleIn(start), round: 2, active: "d1" } };
+  const { battle, events } = play(second, { type: "retreat", squad: "d1" });
+  const [beat] = beatsOf(battleIn(second), events);
+  assert.ok(beat);
+  const flags = (state: BattleState, frame: Frame | null) =>
+    state.squads.map((squad) => flagOf(state, frame, squad));
+  assert.deepEqual(flags(beat.before, frameOf(beat, 0)), [0, 0, 0]);
+  assert.deepEqual(flags(beat.before, frameOf(beat, 0.3)), [0, 1, 1]);
+  assert.deepEqual(flags(battle, null), [0, 1, 1]);
+  const { battle: fought } = play(
+    battleOf([at("welder", 1, 2)], [at("welder", 2, 2)], { d1: { health: 1 } }),
+    attack,
+  );
+  assert.deepEqual(flags(fought, null), [0, 0]);
 });
 
 test("updates wait for each other, and the view comes after its events", () => {
