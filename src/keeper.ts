@@ -1,6 +1,7 @@
 // Keeps a game on the world map: writes its saves while it is played, and finds a game to go on with. Belongs to the
 // entry point, because the session does not know the storage (ARCHITECTURE §4).
 import type { Command } from "./core/commands.ts";
+import { worldsOf } from "./core/rules.ts";
 import { type Replay, readSave, type Save, type SaveError } from "./core/save.ts";
 import type { FactionId, GameState } from "./core/state.ts";
 import { worldGame } from "./core/world/fromStory.ts";
@@ -23,9 +24,9 @@ export type Game = {
 export function createGame(
   story: StoryPack,
   world: string,
-  { faction, others, level, rivals }: WorldChoice,
+  { faction, others, level, rivals, map }: WorldChoice,
 ): Game {
-  const starts = story.worlds.find(({ id }) => id === world)?.starts ?? [];
+  const starts = worldsOf(story).find(({ id }) => id === world)?.starts ?? [];
   const state = worldGame(story, world, {
     // Whoever nobody has chosen is a rival
     controllers: Object.fromEntries(
@@ -33,6 +34,7 @@ export function createGame(
     ),
     difficulty: { battle: level, world: rivals },
     seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
+    ...(map === null ? {} : { map }),
   });
   return { id: newId(), state, replay: null, isNew: true };
 }

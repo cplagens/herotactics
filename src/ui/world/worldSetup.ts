@@ -1,8 +1,9 @@
 // Before a game on the world map: whom to lead, and how strong the AI is, on the map and in battles.
+import { findRecipe } from "../../core/rules.ts";
 import { DIFFICULTIES, type Difficulty, type FactionId } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { TimeLimit } from "../../session/turnClock.ts";
-import type { StoryPack, WorldDef } from "../../story/types.ts";
+import type { StoryPack, WorldDef, WorldRecipeDef } from "../../story/types.ts";
 import { opponentName } from "../battle/setupScreen.ts";
 import { choiceCards, tickCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
@@ -18,20 +19,26 @@ export type WorldChoice = {
   readonly rivals: Difficulty;
   /** For each turn of a person. */
   readonly clock: TimeLimit;
+  /** The number of the map, null if it is not drawn for the game. */
+  readonly map: number | null;
 };
+
+/** Short enough to tell someone else. */
+const MAPS = 9999;
 
 export const levelFrom = (stored: string | null): Difficulty =>
   DIFFICULTIES.find((level) => level === stored) ?? "normal";
 
 export function worldSetup(
   story: StoryPack,
-  world: WorldDef,
+  world: WorldDef | WorldRecipeDef,
   chosen: Pick<WorldChoice, "level" | "rivals" | "clock">,
   /** To choose from for the clock. */
   limits: readonly TimeLimit[],
   onStart: (choice: WorldChoice) => void,
 ): HTMLElement {
-  let choice: WorldChoice = { faction: world.starts[0]?.faction ?? "", others: [], ...chosen };
+  let choice: WorldChoice = { faction: world.starts[0]?.faction ?? "", others: [], map: null, ...chosen };
+  if (findRecipe(story, world.id)) choice = { ...choice, map: 1 + Math.floor(Math.random() * MAPS) };
   const factions = world.starts.map(({ faction }) => ({
     value: faction,
     title: storyText(story.texts, `faction.${faction}`),
@@ -87,6 +94,13 @@ export function worldSetup(
       showOthers();
     }),
     together,
+    ...(choice.map === null
+      ? []
+      : [
+          mapNumber(choice.map, (map) => {
+            choice = { ...choice, map };
+          }),
+        ]),
     choiceCards(
       "clock",
       t("clock.question"),
@@ -106,5 +120,20 @@ export function worldSetup(
     choiceCards("level", t("world.level"), levelsWith("opponentInfo"), chosen.level, (level) => {
       choice = { ...choice, level };
     }),
+  );
+}
+
+/** The browser itself refuses to start the game with anything but a number in range. */
+function mapNumber(chosen: number, onChange: (map: number) => void): HTMLElement {
+  const input = el("input", {
+    attrs: { type: "number", id: "map-number", min: 1, max: MAPS, step: 1, required: true, value: chosen },
+    on: { input: () => onChange(input.valueAsNumber) },
+  });
+  return el(
+    "div",
+    { class: "map-number" },
+    el("label", { attrs: { for: "map-number" } }, t("world.number")),
+    input,
+    el("span", { class: "muted" }, t("world.numberInfo")),
   );
 }

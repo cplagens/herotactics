@@ -19,9 +19,9 @@ export const en = {
   "faction.deepfolk": "Deepfolk",
   "faction.drowned": "The Drowned",
   "faction.league.intro":
-    "People of the stranded ports: steady squads that hold any ground. Begins in the dry west.",
+    "People of the stranded ports: steady squads that hold any ground. Begins on high, dry ground.",
   "faction.deepfolk.intro":
-    "They lived in the sea and want it back: fast in water, slow on dry ground. Begins in the shallows of the east.",
+    "They lived in the sea and want it back: fast in water, slow on dry ground. Begins in the shallows.",
   "unit.league.dockhand": "Dockhands",
   "unit.league.pikeman": "Pikemen",
   "unit.league.harpooner": "Harpooners",
@@ -96,6 +96,7 @@ export const en = {
   "map.ledge": "The Ledge",
   "map.narrows": "The Narrows",
   "world.three-fords": "The Three Fords",
+  "world.new-shores": "New Shores",
   "module.terrainCycle": "Spring tide",
   "module.terrainCycle.begins": "The spring tide is here: all low ground lies under water.",
   "module.terrainCycle.ends": "The water falls. The Bed is dry again.",

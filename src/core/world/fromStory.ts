@@ -2,8 +2,9 @@
 import type { WorldStartDef } from "../../story/types.ts";
 import { fromOffset, hexKey } from "../hex.ts";
 import { seedRng } from "../rng.ts";
-import { findWorld, heroDefOf, moveCostOf, type Rules, unitDef } from "../rules.ts";
+import { findRecipe, findWorld, heroDefOf, moveCostOf, type Rules, unitDef } from "../rules.ts";
 import type { Controller, FactionId, GameState } from "../state.ts";
+import { drawWorld } from "./draw.ts";
 import { explore } from "./sight.ts";
 import type { Hero, WorldState } from "./state.ts";
 import { originalFields } from "./state.ts";
@@ -14,12 +15,17 @@ export type WorldOptions = {
   readonly difficulty: GameState["difficulty"];
   /** Unsigned 32-bit integer. */
   readonly seed: number;
+  /** The seed of the map, if it is drawn for the game. The same as `seed` if missing. */
+  readonly map?: number;
 };
 
 /** Throws if the story does not fit together. */
 export function worldGame(rules: Rules, id: string, options: WorldOptions): GameState {
   const { controllers, difficulty, seed } = options;
-  const def = findWorld(rules, id);
+  const recipe = findRecipe(rules, id);
+  const def = recipe ? drawWorld(rules, recipe, options.map ?? seed) : findWorld(rules, id);
+  const { legend, rows, grounds } = def;
+  const drawn = recipe ? { id, legend, rows, grounds, starts: def.starts } : null;
   const starts = def.starts.filter(({ faction }) => controllers[faction]);
   const [first] = starts;
   if (!first || starts.length < Object.keys(controllers).length) {
@@ -33,9 +39,10 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
     health: unitDef(rules, unit).health,
     experience: 0,
   });
-  const heroes = starts.map((one) => startHero(rules, id, one, newId));
+  const heroes = starts.map((one) => startHero(rules, { id, drawn }, one, newId));
   const start: WorldState = {
     id,
+    drawn,
     day: 1,
     factions: starts.map(({ faction }) => faction),
     turn: first.faction,
@@ -93,10 +100,15 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
   };
 }
 
-function startHero(rules: Rules, id: string, start: WorldStartDef, newId: () => string): Hero {
+function startHero(
+  rules: Rules,
+  map: Pick<WorldState, "id" | "drawn">,
+  start: WorldStartDef,
+  newId: () => string,
+): Hero {
   const { health, march } = heroDefOf(rules, start.hero);
   const hex = fromOffset(start.column, start.row);
-  const field = originalFields(rules, { id }).get(hexKey(hex));
+  const field = originalFields(rules, map).get(hexKey(hex));
   if (!field || moveCostOf(rules, start.hero, field.terrain) === null) {
     throw new Error(`${start.hero} cannot stand on ${start.column}, ${start.row}`);
   }

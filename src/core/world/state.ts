@@ -1,5 +1,5 @@
 // State of the world map (GAME_DESIGN §4). Terrain stays in the rules: what changes it follows from the day.
-import type { Amounts } from "../../story/types.ts";
+import type { Amounts, WorldDef } from "../../story/types.ts";
 import type { SquadId } from "../battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import { type Field, type FieldMap, readMap } from "../map.ts";
@@ -106,9 +106,14 @@ export type Offer = { readonly from: FactionId; readonly to: FactionId; readonly
 /** Surrender is no treaty: whoever offers it is out once the other one agrees. */
 export type OfferKind = TreatyKind | "surrender";
 
+/** What a map drawn for this game is like. Everything else of it stands in the state anyway. */
+export type DrawnMap = Pick<WorldDef, "id" | "legend" | "rows" | "grounds" | "starts">;
+
 export type WorldState = {
   /** Id of the world in the story. */
   readonly id: string;
+  /** Null for the maps that come with the story. */
+  readonly drawn: DrawnMap | null;
   /** From 1. */
   readonly day: number;
   /** Everyone who is still in the game, in the order of their turns. */
@@ -151,9 +156,13 @@ export type WorldState = {
 // Read once for each pack: everything on the world map asks for it
 const read = new WeakMap<object, FieldMap>();
 
-/** The map as the story has drawn it. */
-export function originalFields(rules: Rules, world: Pick<WorldState, "id">): FieldMap {
-  const def = findWorld(rules, world.id);
+type MapOf = Pick<WorldState, "id" | "drawn">;
+
+export const mapOf = (rules: Rules, { id, drawn }: MapOf): DrawnMap => drawn ?? findWorld(rules, id);
+
+/** The map as it was drawn. */
+export function originalFields(rules: Rules, world: MapOf): FieldMap {
+  const def = mapOf(rules, world);
   const fields = read.get(def) ?? readMap(def);
   read.set(def, fields);
   return fields;
@@ -162,7 +171,7 @@ export function originalFields(rules: Rules, world: Pick<WorldState, "id">): Fie
 /** All fields as they are on a day, today if it is not given. What a faction may see: `knownFields`. */
 export function worldFields(
   rules: Rules,
-  world: Pick<WorldState, "id" | "day">,
+  world: MapOf & Pick<WorldState, "day">,
   day: number = world.day,
 ): FieldMap {
   return fieldsOn(rules, world.id, originalFields(rules, world), day);

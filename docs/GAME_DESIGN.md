@@ -66,6 +66,9 @@ hero is routed out of sight, everyone hears that it happened, not where.
 
 - Hexes with terrain from the story and **height 0–3**. Terrain is a set of properties: movement cost, cover, danger, passable for whom.
 - About 40 × 30 hexes for a short game, 64 × 48 for a long one. Hand-made for the campaign, generated from a seed for free play.
+- **Drawn maps:** a story may bring a recipe: shares of ground, spots to begin at, places near each start (by days of travel) and in the
+  middle. The number of the map decides everything, so the same number always gives the same map. It is fair by days of travel with each
+  faction's own first hero, not by distance: the sums of the ways may differ by at most 8 %; otherwise another draft is tried.
 - **Regions** of about 30 hexes (everything within 3 hexes of an outpost or a city, up to the next one) belong to whoever holds
   the outpost. Entering an outpost takes it. They give income, sight and borders, so
   territory matters as in Civilization without filling every hex.

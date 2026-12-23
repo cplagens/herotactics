@@ -173,6 +173,8 @@ export const en = {
   "map.world": "Play: {name}",
   "world.start": "Start game",
   "world.faction": "Whom do you lead?",
+  "world.number": "Number of the map",
+  "world.numberInfo": "The same number always draws the same map. Everyone's ways are about equally long.",
   "world.rivals": "How strong are your rivals on the map?",
   "rivalInfo.easy": "They make mistakes and rarely attack you. Their income: −20 %.",
   "rivalInfo.normal": "They play solidly and make a mistake now and then. Same income as you.",

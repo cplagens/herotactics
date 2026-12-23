@@ -6,7 +6,7 @@ import type { GameState } from "./state.ts";
 import { viewFor } from "./visibility.ts";
 
 /** Goes up with every change of `GameState` that old saves do not have, together with a step in `MIGRATIONS`. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** The way to a state, for `npm run replay`: `commands` lead from `from` to it. */
 export type Replay = { readonly from: GameState; readonly commands: readonly Command[] };
@@ -25,7 +25,13 @@ const FORMAT = "herotactics-save";
 
 type Json = { readonly [key: string]: unknown };
 /** Each turns the state of one version into that of the next; the first one starts from version 1. */
-const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience, withMemory, withTreaties, withGifts];
+const MIGRATIONS: readonly ((state: Json) => Json)[] = [
+  withExperience,
+  withMemory,
+  withTreaties,
+  withGifts,
+  withDrawnMap,
+];
 
 export function toSave(rules: Rules, state: GameState, replay: Replay | null): Save {
   return {
@@ -143,6 +149,12 @@ function withTreaties(state: Json): Json {
 function withGifts(state: Json): Json {
   const world = state.world as Json | null;
   return world ? { ...state, world: { ...world, gifts: [], ritual: {} } } : state;
+}
+
+/** 5 → 6: a map can be drawn for one game. */
+function withDrawnMap(state: Json): Json {
+  const world = state.world as Json | null;
+  return world ? { ...state, world: { ...world, drawn: null } } : state;
 }
 
 const isObject = (value: unknown): value is Json =>

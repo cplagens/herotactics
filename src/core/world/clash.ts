@@ -3,14 +3,23 @@
 import type { Amounts } from "../../story/types.ts";
 import { type BattleState, isStanding, type Side, startBattle } from "../battle/state.ts";
 import { readMap } from "../map.ts";
-import { findWorld, type Rules, unitDef } from "../rules.ts";
+import { type Rules, unitDef } from "../rules.ts";
 import { healed, REST } from "./city.ts";
 import type { WorldEvent } from "./commands.ts";
 import { deploy } from "./deploy.ts";
 import { change } from "./economy.ts";
 import { lessonOf, levelOf, skillSum, taught } from "./learning.ts";
 import { enter, marchOf } from "./move.ts";
-import { type ArmySquad, changeHero, clashOf, fieldAt, type Hero, heroOn, type WorldState } from "./state.ts";
+import {
+  type ArmySquad,
+  changeHero,
+  clashOf,
+  fieldAt,
+  type Hero,
+  heroOn,
+  mapOf,
+  type WorldState,
+} from "./state.ts";
 
 /** Days until a routed hero is back. */
 export const RECOVERY = 5;
@@ -29,7 +38,7 @@ export function clashBattle(rules: Rules, world: WorldState): BattleState {
   const { hero, defence } = clash;
   const { guard, host, militia } = defence;
   const terrain = fieldAt(rules, world, world.clash.hex)?.terrain ?? "";
-  const id = findWorld(rules, world.id).grounds[terrain];
+  const id = mapOf(rules, world).grounds[terrain];
   const map = rules.maps.find((one) => one.id === id);
   if (!map) throw new Error(`World ${world.id} has no battle map for "${terrain}"`);
   const board = readMap(map);

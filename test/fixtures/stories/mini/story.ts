@@ -278,6 +278,38 @@ export default {
       grounds: { deck: "hangar", rubble: "hangar" },
     },
   ],
+  recipes: [
+    {
+      id: "drift",
+      columns: 16,
+      rows: 10,
+      purse: { credits: 20, parts: 2 },
+      layouts: [
+        [
+          [20, 50],
+          [80, 50],
+        ],
+      ],
+      layers: [
+        { share: 1, height: 0, terrain: ["bulkhead"] },
+        { share: 6, height: 0, terrain: ["deck", "rubble"] },
+        { share: 3, height: 1, terrain: ["deck"] },
+      ],
+      starts: [
+        {
+          ...{ faction: "amber", ground: "deck", height: 0, lift: 0 },
+          ...{ slots: 3, buildings: ["berths"], hero: "foreman", squads: ["welder", "slinger"] },
+        },
+        {
+          ...{ faction: "violet", ground: "deck", height: 0, lift: 0 },
+          ...{ slots: 2, buildings: [], hero: "pilot", squads: ["welder"] },
+        },
+      ],
+      near: [{ outpost: "workshop", way: [40, 160] }],
+      middle: [{ find: "crate", guard: { faction: "strays", squads: ["welder"], reward: { credits: 5 } } }],
+      grounds: { deck: "hangar", rubble: "hangar" },
+    },
+  ],
   modules: [],
   texts: {
     en: {
@@ -311,6 +343,7 @@ export default {
       "hero.foreman": "The Foreman",
       "hero.welderchief": "Chief Welder",
       "hero.pilot": "The Pilot",
+      "world.drift": "Drift",
       "world.yard": "The Yard",
       "outpost.workshop": "Workshop",
       "outpost.vault": "Vault",
@@ -361,6 +394,7 @@ export default {
       "hero.foreman": "Die Vorarbeiterin",
       "hero.welderchief": "Schweißmeisterin",
       "hero.pilot": "Der Pilot",
+      "world.drift": "Drift",
       "world.yard": "Der Hof",
       "outpost.workshop": "Werkstatt",
       "outpost.vault": "Tresor",

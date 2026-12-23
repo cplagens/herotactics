@@ -7,6 +7,7 @@ import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
 import { DEFENDERS } from "../../src/core/world/city.ts";
 import { clashBattle } from "../../src/core/world/clash.ts";
+import { drawWorld } from "../../src/core/world/draw.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
 
@@ -36,7 +37,7 @@ export function contentIds(pack) {
     building: ids(pack.buildings),
     outpost: ids(pack.outposts),
     find: ids(pack.finds),
-    world: ids(pack.worlds),
+    world: [...ids(pack.worlds), ...ids(pack.recipes)],
   };
 }
 
@@ -47,6 +48,7 @@ export function checkPack(pack, dir) {
     ...pack.maps.flatMap((map) => checkMap(map, new Set(pack.terrain.map((terrain) => terrain.id)))),
     ...pack.battles.flatMap((battle) => checkBattle(battle, pack)),
     ...pack.worlds.flatMap((world) => checkWorld(world, pack)),
+    ...pack.recipes.flatMap((recipe) => checkRecipe(recipe, pack)),
     ...checkTexts(pack),
     ...checkTheme(pack),
     ...checkAssets(pack, dir),
@@ -481,6 +483,30 @@ function checkWorld(world, pack) {
     }
   } catch (error) {
     problems.push(`${at}: ${error.message}`);
+  }
+  return problems;
+}
+
+// The checks of a world, for some maps that come out of it
+const RECIPE_SEEDS = 3;
+
+function checkRecipe(recipe, pack) {
+  const at = `world.${recipe.id}`;
+  const problems = [];
+  if (recipe.layouts.length === 0) problems.push(`${at}: no layouts`);
+  for (const spots of recipe.layouts) {
+    if (spots.length < recipe.starts.length) problems.push(`${at}: a layout has too few spots`);
+  }
+  if (problems.length > 0) return problems;
+  for (let seed = 0; seed < RECIPE_SEEDS; seed++) {
+    try {
+      const world = drawWorld(pack, recipe, seed);
+      const alone = { ...pack, recipes: [], worlds: [world] };
+      problems.push(...checkWorld(world, alone), ...checkModules(alone));
+    } catch (error) {
+      problems.push(`${at}: ${error.message}`);
+    }
+    if (problems.length > 0) break;
   }
   return problems;
 }

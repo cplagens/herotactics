@@ -9,6 +9,7 @@ import { finds } from "./finds.ts";
 import { assets } from "./look/assets.ts";
 import { figures } from "./look/figures/index.ts";
 import { theme } from "./look/theme.ts";
+import { newShores } from "./maps/newShores.ts";
 import { practiceMaps } from "./maps/practice.ts";
 import { shoals, shoalsFlooded } from "./maps/shoals.ts";
 import { threeFords } from "./maps/threeFords.ts";
@@ -37,6 +38,7 @@ export default {
   finds,
   buildings,
   worlds: [threeFords],
+  recipes: [newShores],
   modules,
   texts: { en, de },
   look: { theme, assets, figures },

@@ -244,7 +244,7 @@ stories/great-ebb/
   outposts.ts     kinds of places that can be taken
   finds.ts        places with choices that are gone afterwards
   skills.ts       what heroes can learn, three paths per faction
-  maps/  campaign/  maps of battles, and `worlds`: map, starts and places of a game on the world map
+  maps/  campaign/  maps of battles, and `worlds`: map, starts and places of a game on the world map; `recipes`: the same, drawn anew from a number
   battles.ts      single battles: map, factions, who stands where; `practice: true` = lesson, with the text `battle.<id>.lesson`
   texts/          en.ts, de.ts: all names and texts of the story
   look/           theme.ts (colours, font, map style, effects), assets.ts (key → file), images, sound
@@ -470,6 +470,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D35 | A building may name its city watch (`militia`); otherwise it is the first unit it offers | Balance of sieges without touching the units, whose battles are balanced on their own |
 | D36 | Surrender is an offer like a treaty, tribute a dated entry (`gifts`), the ritual a count per faction in the world state | All three use what was there: offers, fading attitude, the morning of a faction |
 | D37 | What others do out of sight becomes the event `rumour` in `eventsFor()`, without a place; scout reports are made in the morning from the full state | The secret is removed in one place, and no view ever contains it |
+| D38 | A drawn map is stored whole in the state (`WorldState.drawn`), not only its number; `mapOf()` finds the map of both kinds | A later change of the generator or a recipe must not change running games. Costs a few kB per save |
 
 ## 16. Open questions for the maintainer
 

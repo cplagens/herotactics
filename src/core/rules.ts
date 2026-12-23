@@ -9,6 +9,7 @@ import type {
   TerrainDef,
   UnitDef,
   WorldDef,
+  WorldRecipeDef,
 } from "../story/types.ts";
 
 export type Rules = Omit<StoryPack, "texts" | "look">;
@@ -42,6 +43,17 @@ export function findSkill(rules: Rules, id: string): SkillDef {
 
 export function findWorld(rules: Rules, id: string): WorldDef {
   return find("world", rules.worlds, id);
+}
+
+/** What can be played on the world map: drawn by hand, or anew for each game. */
+export const worldsOf = (rules: Rules): readonly (WorldDef | WorldRecipeDef)[] => [
+  ...rules.worlds,
+  ...rules.recipes,
+];
+
+/** Undefined for a world drawn by hand. */
+export function findRecipe(rules: Rules, id: string): WorldRecipeDef | undefined {
+  return byId(rules.recipes).get(id);
 }
 
 export function spellDef(rules: Rules, id: string): SpellDef {

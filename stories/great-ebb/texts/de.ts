@@ -19,9 +19,9 @@ export const de = {
   "faction.deepfolk": "Tiefenvolk",
   "faction.drowned": "Die Ertrunkenen",
   "faction.league.intro":
-    "Leute aus den gestrandeten Häfen: zähe Trupps, die jeden Boden halten. Beginnt im trockenen Westen.",
+    "Leute aus den gestrandeten Häfen: zähe Trupps, die jeden Boden halten. Beginnt auf hohem, trockenem Boden.",
   "faction.deepfolk.intro":
-    "Sie lebten im Meer und wollen es zurück: schnell im Wasser, langsam auf trockenem Grund. Beginnt im Flachwasser des Ostens.",
+    "Sie lebten im Meer und wollen es zurück: schnell im Wasser, langsam auf trockenem Grund. Beginnt im Flachwasser.",
   "unit.league.dockhand": "Hafenarbeiter",
   "unit.league.pikeman": "Pikeniere",
   "unit.league.harpooner": "Harpuniere",
@@ -96,6 +96,7 @@ export const de = {
   "map.ledge": "Der Sims",
   "map.narrows": "Die Enge",
   "world.three-fords": "Die drei Furten",
+  "world.new-shores": "Neue Ufer",
   "module.terrainCycle": "Springflut",
   "module.terrainCycle.begins": "Die Springflut ist da: Alles tiefe Land steht unter Wasser.",
   "module.terrainCycle.ends": "Das Wasser fällt. Der Grund liegt wieder trocken.",

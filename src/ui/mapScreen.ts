@@ -1,5 +1,6 @@
 // Frame around the map: Phaser draws into `mapArea`, everything with text lies over it as HTML.
 import type { Field } from "../core/map.ts";
+import { worldsOf } from "../core/rules.ts";
 import { storyText, t } from "../i18n/i18n.ts";
 import type { MapDef, StoryPack } from "../story/types.ts";
 import { el } from "./el.ts";
@@ -37,11 +38,11 @@ export function mapScreen(
       ...(running
         ? [link(saveHash(story.id, running.id), t("map.continue", { day: running.day }), "primary")]
         : []),
-      ...story.worlds.map(({ id }) => {
+      ...worldsOf(story).map(({ id }) => {
         const name = storyText(story.texts, `world.${id}`);
         return link(worldHash(story.id, id), t("map.world", { name }), running ? "" : "primary");
       }),
-      ...(story.worlds.length > 0 ? [link(savesHash(story.id), t("saves.title"))] : []),
+      ...(worldsOf(story).length > 0 ? [link(savesHash(story.id), t("saves.title"))] : []),
       ...(practiceBattles(story).length > 0 ? [link(practiceHash(story.id), t("practice.title"))] : []),
       ...story.battles
         .filter(({ practice }) => !practice)

@@ -359,6 +359,28 @@ select {
   font-size: 0.9rem;
 }
 
+.map-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px var(--gap);
+}
+
+.map-number label {
+  font-weight: 600;
+}
+
+.map-number input {
+  width: 7em;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
 .button[aria-pressed="true"] {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 2px var(--accent);

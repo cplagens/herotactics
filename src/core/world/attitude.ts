@@ -6,7 +6,7 @@ import { findBuilding, type Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import { FORGET, giftOf, treatyOf } from "./diplomacy.ts";
 import { armyOf, mightOf, oddsOf } from "./might.ts";
-import type { WorldState } from "./state.ts";
+import { mapOf, type WorldState } from "./state.ts";
 
 /** The interface has a text for each. */
 export type AttitudeReason =
@@ -126,8 +126,9 @@ export function isBeaten(rules: Rules, known: WorldState, faction: FactionId, to
 }
 
 /** The buildings with which the city on this hex has begun the game. */
-function builtOn(rules: Rules, { id }: WorldState, hex: Hex): readonly string[] {
-  const def = rules.worlds.find((world) => world.id === id);
+function builtOn(rules: Rules, world: WorldState, hex: Hex): readonly string[] {
   const { column, row } = toOffset(hex);
-  return def?.starts.find((start) => start.column === column && start.row === row)?.buildings ?? [];
+  return (
+    mapOf(rules, world).starts.find((start) => start.column === column && start.row === row)?.buildings ?? []
+  );
 }

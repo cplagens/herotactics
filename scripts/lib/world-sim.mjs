@@ -15,7 +15,7 @@ const MAX_COMMANDS = 5000;
 // the whole game, so each faction is asked, and gets its income, in a game of its own level.
 export function playWorldGame(rules, world, options) {
   const { days, seed, level = "normal", versus = level, swapped = false, log = false } = options;
-  const { starts } = rules.worlds.find(({ id }) => id === world);
+  const { starts } = [...rules.worlds, ...rules.recipes].find(({ id }) => id === world);
   const controllers = Object.fromEntries(starts.map(({ faction }) => [faction, "ai"]));
   let state = worldGame(rules, world, { controllers, difficulty: { battle: level, world: level }, seed });
   const [first] = state.world.factions;
@@ -50,6 +50,7 @@ export function playWorldGame(rules, world, options) {
   }
   const { winner } = state.world;
   return {
+    seed,
     lines,
     battles,
     winner,

@@ -22,6 +22,7 @@ export type StoryPack = {
   readonly buildings: readonly BuildingDef[];
   readonly finds: readonly FindDef[];
   readonly worlds: readonly WorldDef[];
+  readonly recipes: readonly WorldRecipeDef[];
   // World rules that this story switches on (ARCHITECTURE §7.2), applied in this order. Each at most once
   readonly modules: readonly ModuleDef[];
   readonly texts: StoryTexts;
@@ -230,6 +231,40 @@ export type WorldGuardDef = {
   // They keep up with the attacker: others of their kinds join them until they have this percentage of the might of
   // that army. Missing = they stay as they are
   readonly match?: number;
+};
+// A world map that is drawn anew for every game, from a seed (core/world/draw.ts). Needs the text "world.<id>" like the
+// hand-made ones
+export type WorldRecipeDef = Pick<WorldDef, "id" | "purse" | "grounds"> & {
+  readonly columns: number;
+  readonly rows: number;
+  // Where the starts can lie, in percent of columns and rows: one of these is chosen, and who gets which spot is a matter
+  // of chance as well
+  readonly layouts: readonly (readonly (readonly [number, number])[])[];
+  // The ground from the lowest to the highest. `share`: how much of the map, compared with the others. Which of the
+  // terrains lies where changes in wide patches
+  readonly layers: readonly {
+    readonly share: number;
+    readonly height: number;
+    readonly terrain: readonly string[];
+  }[];
+  readonly starts: readonly (Omit<WorldStartDef, "column" | "row"> & {
+    // Below the city and around it
+    readonly ground: string;
+    readonly height: number;
+    // Raises the land around, below 0 it sinks. Hills and hollows differ by up to 3000
+    readonly lift: number;
+  })[];
+  // Each faction gets all of these. `way`: from their start, in hundredths of a day of their first hero
+  readonly near: readonly (RecipePlace & { readonly way: readonly [number, number] })[];
+  // About as far for everyone
+  readonly middle: readonly RecipePlace[];
+};
+// One of the three, or only guards
+export type RecipePlace = {
+  readonly outpost?: string;
+  readonly find?: string;
+  readonly city?: Pick<WorldCityDef, "faction" | "slots">;
+  readonly guard?: Omit<WorldGuardDef, "column" | "row">;
 };
 // Where the city of a faction stands. Its first hero waits there.
 export type WorldStartDef = {

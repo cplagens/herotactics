@@ -175,6 +175,8 @@ export const de = {
   "map.world": "Spielen: {name}",
   "world.start": "Spiel starten",
   "world.faction": "Wen führst du?",
+  "world.number": "Nummer der Karte",
+  "world.numberInfo": "Dieselbe Nummer ergibt immer dieselbe Karte. Alle haben darauf ähnlich lange Wege.",
   "world.rivals": "Wie stark sind die Rivalen auf der Karte?",
   "rivalInfo.easy": "Sie machen Fehler und greifen dich selten an. Ihr Einkommen: −20 %.",
   "rivalInfo.normal": "Sie spielen solide und machen ab und zu einen Fehler. Gleiches Einkommen wie du.",

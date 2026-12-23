@@ -1,6 +1,7 @@
 // Entry point: wires the layers together and changes between the screens.
 import "./style.css";
 import "./hud.css";
+import { worldsOf } from "./core/rules.ts";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
 import { forgetsSaves, offerFile } from "./platform/files.ts";
@@ -11,7 +12,7 @@ import { readSetting, writeSetting } from "./platform/settings.ts";
 import { TIME_LIMITS, timeLimitFrom } from "./session/turnClock.ts";
 import { openSingle } from "./singleBattle.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
-import type { BattleDef, StoryIndexEntry, StoryPack, WorldDef } from "./story/types.ts";
+import type { BattleDef, StoryIndexEntry, StoryPack, WorldDef, WorldRecipeDef } from "./story/types.ts";
 import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScreen.ts";
 import { setVars } from "./ui/el.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
@@ -103,7 +104,7 @@ function showPractice(story: StoryPack): void {
   setVars(app, themeVars(story.look.theme));
 }
 
-const worldTitle = (story: StoryPack, { id }: WorldDef) =>
+const worldTitle = (story: StoryPack, { id }: Pick<WorldDef, "id">) =>
   `${storyText(story.texts, `world.${id}`)} – Herotactics`;
 
 const battleTitle = (story: StoryPack, def: BattleDef) =>
@@ -130,7 +131,7 @@ function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent): void 
   leaveScreen = battle.start();
 }
 
-function showWorldSetup(story: StoryPack, def: WorldDef): void {
+function showWorldSetup(story: StoryPack, def: WorldDef | WorldRecipeDef): void {
   const levels = {
     level: levelFrom(readSetting("opponent")),
     rivals: levelFrom(readSetting("rivals")),
@@ -147,7 +148,7 @@ function showWorldSetup(story: StoryPack, def: WorldDef): void {
 }
 
 function showWorld(story: StoryPack, game: Game): void {
-  const def = story.worlds.find(({ id }) => id === game.state.world?.id);
+  const def = worldsOf(story).find(({ id }) => id === game.state.world?.id);
   if (!def) throw new Error("The game has no world");
   let open = true;
   const onRunning = () => {
@@ -235,7 +236,7 @@ async function openAddress(): Promise<void> {
       const story = await loadStory(readStoryFile, entry);
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
-      const world = story.worlds.find(({ id }) => id === worldFrom(location.hash));
+      const world = worldsOf(story).find(({ id }) => id === worldFrom(location.hash));
       const save = saveFrom(location.hash);
       if (save) await openSave(story, save);
       else if (isSaves(location.hash)) await showSaves(story);

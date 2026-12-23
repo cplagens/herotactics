@@ -137,6 +137,10 @@ First world map: **The Three Fords** (`maps/threeFords.ts`). A trench splits it 
 low and wet in the east (Deepfolk), about five days from city to city. In the north, as far from both, lies a **free town** that the
 Drowned hold; they and the three guards of the middle fords keep up with whoever comes (GAME_DESIGN §4.2). Outposts: market, wreck, spring, pearl bank.
 
+Second: **New Shores** (*Neue Ufer*, `maps/newShores.ts`), a recipe that draws a new map for every game (GAME_DESIGN §4.2). The same kinds of places,
+each about as many days from home for both sides, the free town and the strong guards in the middle. Who begins on which side is drawn too; the
+League always finds high ground around its city, the Deepfolk shallows.
+
 Buildings (`stories/great-ebb/buildings.ts`): ten per faction for seven slots, plus four extensions. Tier 1 needs only gold and salvage; tier 2 units and
 their buildings cost a pearl each, so the way to them leads through a pearl bank (the Deepfolk can also grow a pearl garden).
 

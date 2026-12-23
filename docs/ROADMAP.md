@@ -141,7 +141,7 @@ Then the first story in full:
 - [x] Tribute, trade
 - [ ] Alliances: need a map with at least three factions
 - [x] Victory condition: ritual (Ebb: Tidal Heart)
-- [ ] Map generator from a seed, with a fairness check of start positions
+- [x] Map generator from a seed, with a fairness check of start positions
 - [ ] Tune the four levels for world and battle, each on its own and mixed
 - [ ] Final artwork for Ebb (Ebb §5; figures for all three tiers of the first two factions are done), `docs/ASSETS.md`
 - [ ] Sound and music
