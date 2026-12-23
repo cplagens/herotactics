@@ -44,6 +44,9 @@ export const en = {
   "map.saltpan": "The Salt Pan",
   "map.causeway": "The Causeway",
   "map.breach": "The Breach",
+  "map.ridge": "The Ridge",
+  "map.ledge": "The Ledge",
+  "map.narrows": "The Narrows",
   "battle.ford": "Battle for the Ford",
   "battle.pincers": "Pincers",
   "battle.pincers.lesson":
@@ -54,6 +57,15 @@ export const en = {
   "battle.gap": "Hold the Breach",
   "battle.gap.lesson":
     "Next to an enemy every move ends, and nobody gets past your squads. Doctors can heal as long as they stay close behind.",
+  "battle.heights": "From Above",
+  "battle.heights.lesson":
+    "Whoever stands higher than the target hits 15 % harder. Coral is cover against shots: a squad inside takes a quarter less damage.",
+  "battle.cliff": "Over the Edge",
+  "battle.cliff.lesson":
+    "Push or pull enemies off the ledge: every level they fall costs 3 health, and no armour helps against that. Mind where your own squads stand.",
+  "battle.volley": "One Volley for All",
+  "battle.volley.lesson":
+    "Gunners hit every squad around a hex, your own included. Shoot first, advance later: a squad that waits acts at the end of the round.",
   "difficulty.easy": "Calm water",
   "difficulty.normal": "Breeze",
   "difficulty.hard": "Storm",

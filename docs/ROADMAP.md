@@ -75,7 +75,7 @@ goes on instead of the next one starting.
 - [x] Wait, defend, retreat (GD §6)
 - [x] Battle report: up to three turning points, and what would have been better (GD §7)
 - [x] The AI leaves a hopeless battle: 8 instead of 11 rounds (GD §6)
-- [ ] 6 puzzle-like practice battles that double as a tutorial. Done: flanking, distance, holding a gap. Open: height and cover · push and pull off a cliff · order and area damage
+- [x] 6 puzzle-like practice battles that double as a tutorial: flanking, distance, holding a gap, height and cover, push and pull off a cliff, area damage and order
 - [ ] Balance: win rates 45–55 % between the factions. Reached on average (54 to 45 %), 8 rounds too; open: the gap between dry and flooded ground
 
 **Exit:** does the maintainer still want to play another one after 10 battles? Answer GD §10, question 1.

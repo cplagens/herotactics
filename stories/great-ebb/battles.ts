@@ -92,4 +92,72 @@ export const battles = [
       ],
     },
   },
+  // Shoot from above, and out of the coral if it has to be
+  {
+    id: "heights",
+    map: "ridge",
+    practice: true,
+    attacker: {
+      faction: "league",
+      squads: [
+        { unit: "league.harpooner", column: 0, row: 1 },
+        { unit: "league.harpooner", column: 0, row: 3 },
+        { unit: "league.dockhand", column: 0, row: 2 },
+      ],
+    },
+    defender: {
+      faction: "deepfolk",
+      squads: [
+        { unit: "deepfolk.singer", column: 8, row: 1 },
+        { unit: "deepfolk.singer", column: 8, row: 3 },
+        { unit: "deepfolk.tideguard", column: 7, row: 2 },
+        { unit: "deepfolk.jellyfish", column: 8, row: 2 },
+      ],
+    },
+  },
+  // Pushed or pulled off the ledge, even an armoured squad is hurt
+  {
+    id: "cliff",
+    map: "ledge",
+    practice: true,
+    attacker: {
+      faction: "league",
+      squads: [
+        { unit: "league.dockhand", column: 1, row: 2 },
+        { unit: "league.harpooner", column: 0, row: 2 },
+      ],
+    },
+    defender: {
+      faction: "deepfolk",
+      squads: [
+        { unit: "deepfolk.tideguard", column: 6, row: 2 },
+        { unit: "deepfolk.tideguard", column: 7, row: 2 },
+      ],
+    },
+  },
+  // First the blast into the crowd, then everyone else
+  {
+    id: "volley",
+    map: "narrows",
+    practice: true,
+    attacker: {
+      faction: "league",
+      squads: [
+        { unit: "league.gunner", column: 1, row: 2 },
+        { unit: "league.dockhand", column: 2, row: 2 },
+        { unit: "league.dockhand", column: 2, row: 3 },
+        { unit: "league.harbourmaster", column: 1, row: 3 },
+      ],
+    },
+    defender: {
+      faction: "deepfolk",
+      squads: [
+        { unit: "deepfolk.tideguard", column: 6, row: 2 },
+        { unit: "deepfolk.tideguard", column: 6, row: 3 },
+        { unit: "deepfolk.eel", column: 7, row: 2 },
+        { unit: "deepfolk.eel", column: 7, row: 3 },
+        { unit: "deepfolk.singer", column: 7, row: 4 },
+      ],
+    },
+  },
 ] satisfies BattleDef[];

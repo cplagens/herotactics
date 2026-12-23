@@ -44,6 +44,9 @@ export const de = {
   "map.saltpan": "Die Salzpfanne",
   "map.causeway": "Der Damm",
   "map.breach": "Die Bresche",
+  "map.ridge": "Der Höhenrücken",
+  "map.ledge": "Der Sims",
+  "map.narrows": "Die Enge",
   "battle.ford": "Kampf um die Furt",
   "battle.pincers": "In die Zange",
   "battle.pincers.lesson":
@@ -54,6 +57,15 @@ export const de = {
   "battle.gap": "Die Bresche halten",
   "battle.gap.lesson":
     "Neben einem Gegner endet jede Bewegung, und an deinen Trupps kommt niemand vorbei. Schiffsärzte heilen, solange sie dicht dahinter stehen.",
+  "battle.heights": "Von oben herab",
+  "battle.heights.lesson":
+    "Wer höher steht als sein Ziel, trifft 15 % härter. Korallen schützen vor Schüssen: Wer darin steht, nimmt ein Viertel weniger Schaden.",
+  "battle.cliff": "Am Abgrund",
+  "battle.cliff.lesson":
+    "Stoße oder ziehe Gegner vom Sims: Jede Stufe Fallhöhe kostet 3 Leben, und dagegen hilft keine Rüstung. Pass auf, wo deine eigenen Trupps stehen.",
+  "battle.volley": "Eine Salve für alle",
+  "battle.volley.lesson":
+    "Büchsenschützen treffen alle Trupps rund um ein Feld, auch deine. Erst schießen, dann vorrücken: Wer wartet, kommt am Ende der Runde dran.",
   "difficulty.easy": "Flaute",
   "difficulty.normal": "Brise",
   "difficulty.hard": "Sturm",
