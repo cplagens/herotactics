@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromOffset, hexKey } from "../../src/core/hex.ts";
+import { fromOffset, hexKey, neighbours } from "../../src/core/hex.ts";
 import type { Field, FieldMap } from "../../src/core/map.ts";
 import {
   boundsOf,
@@ -12,6 +12,7 @@ import {
   hexCorners,
   LEVEL,
   project,
+  rimOf,
   SLAB,
   TURN_STEP,
 } from "../../src/view/hexLayout.ts";
@@ -111,4 +112,22 @@ test("two sides face the player after every step, three in between", () => {
     );
   }
   assert.equal(sides(0.3).length, 3);
+});
+
+test("the rim of a group leaves out exactly the edges between its hexes", () => {
+  const one = fromOffset(2, 2);
+  assert.equal(rimOf([one]).length, 6);
+  for (const other of neighbours(one)) {
+    const rim = rimOf([one, other]);
+    assert.equal(rim.length, 10);
+    const missing = [0, 1, 2, 3, 4, 5].find(
+      (edge) => !rim.some((side) => side.hex === one && side.edge === edge),
+    );
+    assert.ok(missing !== undefined);
+    const [from, to] = [hexCorners(one)[missing], hexCorners(one)[(missing + 1) % 6]];
+    const [here, there] = [hexCentre(one), hexCentre(other)];
+    assert.ok(from && to);
+    // The shared edge lies halfway between the two
+    assert.ok(Math.hypot(from.x + to.x - here.x - there.x, from.y + to.y - here.y - there.y) < 0.01);
+  }
 });

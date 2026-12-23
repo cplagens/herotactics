@@ -1,6 +1,6 @@
 // Frame around the battlefield: order bar above, actions, preview and log beside it. Everything can be done with
 // these buttons alone, so keyboard and screen reader do not need the board.
-import { type BattleState, findSquad, isStanding } from "../../core/battle/state.ts";
+import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import type { GameEvent } from "../../core/commands.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { heroDef, spellDef, unitDef } from "../../core/rules.ts";
@@ -15,12 +15,13 @@ import { type Action, BASIC, commandsOf, sameAction } from "./choice.ts";
 import { eventText } from "./eventText.ts";
 import { unitName } from "./names.ts";
 import { orderBar } from "./orderBar.ts";
-import { abilityText, squadFacts } from "./squadText.ts";
+import { abilityText, skillTexts, squadFacts } from "./squadText.ts";
 
 export type BattleHandlers = {
   readonly onAction: (action: Action) => void;
   readonly onInspect: (hex: Hex) => void;
   readonly onNext: () => void;
+  readonly onAdvise: () => void;
   readonly onConfirm: () => void;
   readonly onEndTurn: () => void;
   readonly onAgain: () => void;
@@ -39,7 +40,16 @@ export type Info =
   | { readonly kind: "playing" }
   /** Someone else is thinking about their turn. */
   | { readonly kind: "waiting" }
-  | { readonly kind: "preview"; readonly events: readonly GameEvent[] }
+  | {
+      readonly kind: "preview";
+      readonly events: readonly GameEvent[];
+      /** Set if the AI has suggested it: what it would do right after. */
+      readonly followUp: readonly GameEvent[] | null;
+      /** The squad it is aimed at. */
+      readonly target: Squad | null;
+    }
+  /** The AI looks for a suggestion, or suggests to end the turn. */
+  | { readonly kind: "advising" | "adviseEnd" }
   | { readonly kind: "hex"; readonly hex: Hex; readonly refusal: Refusal | null };
 
 export type BattleScreen = {
@@ -72,6 +82,7 @@ export function battleScreen(
   const info = el("div", { class: "battle-info", attrs: { "aria-live": "polite" } });
   const log = el("ol", { class: "battle-log muted", attrs: { role: "log", "aria-label": t("battle.log") } });
   const next = button(t("battle.next"), handlers.onNext);
+  const advise = button(t("battle.advise"), handlers.onAdvise);
   const confirm = button(t("battle.confirm"), handlers.onConfirm, "primary");
   const end = button(t("battle.endTurn"), handlers.onEndTurn);
   const again = button(t("battle.again"), handlers.onAgain, "primary");
@@ -89,7 +100,7 @@ export function battleScreen(
     pace.title = name;
   };
   drawPace();
-  const buttons = el("div", { class: "battle-buttons" }, next, confirm, end);
+  const buttons = el("div", { class: "battle-buttons" }, next, confirm, advise, end);
 
   const element = el(
     "div",
@@ -148,13 +159,23 @@ export function battleScreen(
       return [el("p", {}, el("strong", {}, t("event.battleEnded", { side })))];
     }
     if (shown.kind === "preview") {
-      return [lines(shown.events.map((event) => eventText(story, battle, event)))];
+      const told = (events: readonly GameEvent[]) =>
+        lines(events.map((event) => eventText(story, battle, event)));
+      const { events, followUp, target } = shown;
+      return [
+        ...(followUp ? [el("p", {}, el("strong", {}, t("battle.advised")))] : []),
+        told(events),
+        ...(followUp && followUp.length > 0 ? [el("p", {}, t("battle.then")), told(followUp)] : []),
+        ...(target ? squadInfo(story, target) : []),
+      ];
     }
     if (shown.kind === "hex") {
       const reason = shown.refusal ? [el("p", {}, t(`reason.${shown.refusal}`))] : [];
       return [...reason, ...hexInfo(story, battle, shown.hex)];
     }
     if (shown.kind === "playing") return [el("p", { class: "muted" }, t("battle.playing"))];
+    if (shown.kind === "advising") return [el("p", { class: "muted" }, t("battle.advising"))];
+    if (shown.kind === "adviseEnd") return [el("p", {}, el("strong", {}, t("battle.adviseEnd")))];
     if (shown.kind === "waiting") return [el("p", { class: "muted" }, t("battle.waiting"))];
     return [el("p", { class: "muted" }, actionText(story, battle, action) ?? t("battle.hint"))];
   };
@@ -193,6 +214,8 @@ export function battleScreen(
       confirm.textContent = t(playing ? "battle.skip" : "battle.confirm");
       confirm.setAttribute("aria-disabled", String(!playing && shown.kind !== "preview"));
       next.setAttribute("aria-disabled", String(playing || commandsOf(action, view.legal).length === 0));
+      const idle = playing || shown.kind === "advising" || view.legal.length === 0;
+      advise.setAttribute("aria-disabled", String(idle));
       end.setAttribute("aria-disabled", String(playing || view.legal.length === 0));
       info.replaceChildren(...infoOf(battle, action, shown));
     },
@@ -223,17 +246,26 @@ function actionText(story: StoryPack, battle: BattleState, action: Action): stri
   return def ? abilityText(story, def, range) : null;
 }
 
+const facts = (list: readonly string[]): HTMLElement =>
+  el("ul", { class: "facts" }, ...list.map((fact) => el("li", {}, fact)));
+
+/** Values, what it can do, and what the marks on the board mean. */
+function squadInfo(story: StoryPack, squad: Squad): Node[] {
+  return [
+    el("p", {}, el("strong", {}, unitName(story, squad.unit))),
+    facts(squadFacts(story, squad)),
+    lines(skillTexts(story, squad.unit)),
+    el("p", { class: "muted" }, t("squad.reach")),
+  ];
+}
+
 function hexInfo(story: StoryPack, battle: BattleState, hex: Hex): Node[] {
   const field = battle.board[hexKey(hex)];
   if (!field) return [];
   const ground = describeField(story, field);
-  const facts = (list: readonly string[]) =>
-    el("ul", { class: "facts" }, ...list.map((fact) => el("li", {}, fact)));
   const squad = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
   return [
-    ...(squad
-      ? [el("p", {}, el("strong", {}, unitName(story, squad.unit))), facts(squadFacts(story, squad))]
-      : []),
+    ...(squad ? squadInfo(story, squad) : []),
     el("p", {}, el("strong", {}, ground.name)),
     facts(ground.facts),
   ];

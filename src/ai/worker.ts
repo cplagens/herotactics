@@ -3,15 +3,16 @@
 import type { Command } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
 import type { PlayerView } from "../core/visibility.ts";
-import { playBattle } from "./battle/skill.ts";
+import { adviseBattle, playBattle } from "./battle/skill.ts";
 
 export type AiRequest =
-  { readonly type: "rules"; readonly rules: Rules } | { readonly type: "choose"; readonly view: PlayerView };
+  | { readonly type: "rules"; readonly rules: Rules }
+  | { readonly type: "choose" | "advise"; readonly view: PlayerView };
 
 // This layer is compiled without the DOM library, so it names the little it needs
 declare const self: {
   onmessage: ((event: { readonly data: AiRequest }) => void) | null;
-  postMessage(command: Command): void;
+  postMessage(answer: Command | readonly Command[]): void;
 };
 
 let rules: Rules | null = null;
@@ -23,5 +24,6 @@ self.onmessage = ({ data }) => {
     return;
   }
   if (!rules) throw new Error("The AI was asked without rules");
-  self.postMessage(playBattle(rules, data.view));
+  const answer = data.type === "advise" ? adviseBattle : playBattle;
+  self.postMessage(answer(rules, data.view));
 };

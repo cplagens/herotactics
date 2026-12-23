@@ -1,11 +1,15 @@
 // The battlefield: ground, squads as tokens, and what the chosen command would do. Shows what it is given and
 // reports hexes; what a tap means is decided outside.
 import type Phaser from "phaser";
+import type { Reach } from "../core/battle/reach.ts";
 import type { BattleState, Squad, SquadId } from "../core/battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
+import type { FactionId } from "../core/state.ts";
+import type { Colour } from "../story/types.ts";
 import type { Frame, Label } from "./beats.ts";
 import { HexScene, type HexSceneOptions } from "./HexScene.ts";
+import { rimOf } from "./hexLayout.ts";
 import { toNumber, vectors } from "./paint.ts";
 import { BAR, barAt, lifted, RADIUS, TokenPainter, type UnitLooks } from "./tokens.ts";
 
@@ -15,6 +19,8 @@ export type BattlePicture = {
   readonly targets: readonly Hex[];
   /** The hex the player is asking about. */
   readonly chosen: Hex | null;
+  /** What the squad asked about could do in its next turn. */
+  readonly reach: (Reach & { readonly faction: FactionId }) | null;
   readonly preview: {
     readonly paths: readonly { readonly squad: SquadId; readonly hexes: readonly Hex[] }[];
     readonly health: readonly { readonly squad: SquadId; readonly before: number; readonly after: number }[];
@@ -101,8 +107,8 @@ export class BattleScene extends HexScene {
   }
 
   protected override paintMarks(marks: Graphics): void {
-    const { battle, targets, chosen, preview, motion } = this.picture;
-    const { surface, accent } = this.theme.colours;
+    const { battle, targets, chosen, reach, preview, motion } = this.picture;
+    const { surface, accent, text } = this.theme.colours;
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
     marks.fillStyle(toNumber(accent), 0.35);
     for (const hex of preview?.area ?? motion?.area ?? [])
@@ -113,14 +119,34 @@ export class BattleScene extends HexScene {
         this.outline(marks, hex);
         continue;
       }
-      const { x, y } = this.centreOf(hex);
-      marks.fillStyle(toNumber(surface), 1).fillCircle(x, y, 7);
-      marks.fillStyle(toNumber(accent), 1).fillCircle(x, y, 5);
+      this.dot(marks, hex, accent);
+    }
+    if (reach) {
+      for (const hex of reach.moves)
+        this.dot(marks, hex, this.theme.factions[reach.faction]?.colour ?? accent);
+      const rim = rimOf(reach.strikes).map(({ hex, edge }) => {
+        const corners = this.cornersOf(hex);
+        return vectors([corners[edge], corners[(edge + 1) % 6]].filter((corner) => corner !== undefined));
+      });
+      for (const [width, colour] of [
+        [6, surface],
+        [3, text],
+      ] as const) {
+        marks.lineStyle(width, toNumber(colour), 1);
+        for (const edge of rim) marks.strokePoints(edge);
+      }
     }
     if (chosen) {
       marks.fillStyle(toNumber(accent), 0.35).fillPoints(vectors(this.cornersOf(chosen, 0.94)), true);
       this.outline(marks, chosen);
     }
+  }
+
+  /** "Can go there". */
+  private dot(marks: Graphics, hex: Hex, colour: Colour): void {
+    const { x, y } = this.centreOf(hex);
+    marks.fillStyle(toNumber(this.theme.colours.surface), 1).fillCircle(x, y, 7);
+    marks.fillStyle(toNumber(colour), 1).fillCircle(x, y, 5);
   }
 
   private drawTokens(): void {

@@ -20,6 +20,12 @@ export function sameAction(a: Action, b: Action): boolean {
   return b.kind === "basic";
 }
 
+/** Which button belongs to a command. */
+export function actionOf(command: Command): Action {
+  if (command.type === "useAbility") return { kind: "ability", ability: command.ability };
+  return command.type === "castSpell" ? { kind: "spell", spell: command.spell } : BASIC;
+}
+
 /** The hex a command points at, null if it has none. */
 export function targetHex(battle: BattleState, command: Command): Hex | null {
   switch (command.type) {

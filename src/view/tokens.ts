@@ -3,17 +3,43 @@ import type Phaser from "phaser";
 import type { BattleState, Squad } from "../core/battle/state.ts";
 import type { Theme } from "../story/types.ts";
 import type { Point } from "./hexLayout.ts";
-import { toNumber } from "./paint.ts";
+import { toNumber, vectors } from "./paint.ts";
 
-/** By unit id: what its token says, and its full health. */
-export type UnitLooks = ReadonlyMap<string, { readonly letters: string; readonly health: number }>;
+/** By unit id: what its token says. */
+export type UnitLooks = ReadonlyMap<
+  string,
+  {
+    readonly letters: string;
+    /** When unhurt. */
+    readonly health: number;
+    readonly armour: number;
+    /** 1 = only neighbours: then the token does not mention it. */
+    readonly range: number;
+  }
+>;
 
 type Graphics = Phaser.GameObjects.Graphics;
 
 export const RADIUS = 17;
 /** Tokens stand upright on the ground, with the bar at their feet. */
 const LIFT = 12;
-export const BAR = { width: 30, height: 5, top: 9 };
+export const BAR = { width: 34, height: 11, top: 7 };
+
+/** Armour on the left, range on the right: told apart by shape, around a number in the middle. */
+const SHIELD: readonly Point[] = [
+  { x: -7, y: -8 },
+  { x: 7, y: -8 },
+  { x: 7, y: 3 },
+  { x: 0, y: 9 },
+  { x: -7, y: 3 },
+];
+const ARROW: readonly Point[] = [
+  { x: -6, y: -8 },
+  { x: 5, y: -8 },
+  { x: 11, y: 0 },
+  { x: 5, y: 8 },
+  { x: -6, y: 8 },
+];
 
 export class TokenPainter {
   private readonly scene: Phaser.Scene;
@@ -53,8 +79,22 @@ export class TokenPainter {
     graphics.fillRect(left - 1, top - 1, BAR.width + 2, BAR.height + 2);
     graphics.fillStyle(toNumber(colours.surface), 1).fillRect(left, top, BAR.width, BAR.height);
     graphics.fillStyle(faction, 1).fillRect(left, top, this.barWidth(squad, squad.health), BAR.height);
-    const letters = this.label(at, this.units.get(squad.unit)?.letters ?? "?", 15, colours.text);
-    return this.scene.add.container(0, 0, [graphics, letters]);
+    const look = this.units.get(squad.unit);
+    const letters = this.label(at, look?.letters ?? "?", 15, colours.text);
+    const health = this.label({ x: 0, y: top + BAR.height / 2 }, String(squad.health), 12, colours.text);
+    // Readable on the full and on the empty part of the bar
+    health.setStroke(colours.surface, 3);
+    const texts = [letters, health];
+    const badge = (x: number, value: number, corners: readonly Point[]) => {
+      const middle = { x, y: at.y - RADIUS + 4 };
+      const shape = vectors(corners.map((corner) => ({ x: middle.x + corner.x, y: middle.y + corner.y })));
+      graphics.fillStyle(toNumber(colours.text), 1).fillPoints(shape, true);
+      graphics.lineStyle(1.5, toNumber(colours.surface), 1).strokePoints(shape, true, true);
+      texts.push(this.label(middle, String(value), 12, colours.surface));
+    };
+    if (look && look.armour > 0) badge(-RADIUS + 3, look.armour, SHIELD);
+    if (look && look.range > 1) badge(RADIUS - 3, look.range, ARROW);
+    return this.scene.add.container(0, 0, [graphics, ...texts]);
   }
 
   label(at: Point, text: string, size: number, colour: string): Phaser.GameObjects.Text {

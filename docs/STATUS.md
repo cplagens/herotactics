@@ -8,16 +8,16 @@ Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (
 - **Session:** `localSession()` in `src/session/local.ts`, Schnittstelle in `session.ts`: `view`, `preview`, `send`, `subscribe`, `start`, `close`. Die KI ist eine übergebene Funktion (`ChooseCommand`): `workerAi()` in `workerAi.ts`. `viewFor()` in `src/core/visibility.ts` verbirgt noch nichts.
 - **Kampf-KI:** `src/ai/battle/`: `choose.ts` (Suche, `BUDGET` in bewerteten Zuständen), `rate.ts` (Gewichte), `distances.ts` (Wege bis zum Angriff); `src/ai/worker.ts` ist der Worker. Stufen (Budget, Fehlerrate) in `skill.ts`; Fehler kommen aus `random` im `GameState`, das `apply()` mit jedem Befehl weiterschaltet. `npm run sim` misst Balance und mit `--versus` Spielstärke, `npm run battle -- ford --ai` zeigt ihre Züge.
 - **Kampfbildschirm:** `src/battle.ts` verbindet Session, `src/view/BattleScene.ts` und `src/ui/battle/` (Auswahl in `choice.ts`, Vorschau in `preview.ts`, Texte in `eventText.ts`). `HexScene` ist die gemeinsame Basis mit `MapScene`: schräge Ansicht, in 60°-Schritten drehbar (`turn()`, Knöpfe in `src/ui/turnButtons.ts`), Höhen als Säulen (`ground.ts`); Neigung und Stufenhöhe (`TILT`, `LEVEL`) in `hexLayout.ts`. Aufstellungen: `battles` im Story-Paket, zum Spielstand macht sie `battleGame()` in `core/battle/fromStory.ts`. Einheiten sind Marken mit zwei Buchstaben: Bilder aus `assets` lädt die Szene noch nicht. **Vor dem Kampf:** `src/ui/battle/setupScreen.ts` wählt Stufe oder „zu zweit“ (gemerkt als Einstellung `opponent`). Eigene Namen der Stufen: Texte `difficulty.<stufe>` im Story-Paket.
-- **Animation:** `src/view/director.ts` spielt die Updates der Session nacheinander ab (Tempo 1×/2×/aus, Überspringen), `beats.ts` macht aus Ereignissen Bilder je Zeitpunkt, `tokens.ts` zeichnet die Marken. Beides ohne Phaser testbar: `test/view/director.test.ts`. `shown` in `src/battle.ts` ist, was der Spieler sieht.
+- **Animation:** `src/view/director.ts` spielt die Updates der Session nacheinander ab (Tempo 1×/2×/aus, Überspringen), `beats.ts` macht aus Ereignissen Bilder je Zeitpunkt, `tokens.ts` zeichnet die Marken. Beides ohne Phaser testbar: `test/view/director.test.ts`. `shown` in `src/battle.ts` ist, was der Spieler sieht. **Hilfen:** `reachOf()` in `src/core/battle/reach.ts` (nächster Zug eines Trupps), `adviseBattle()` in `skill.ts` (Knopf „Vorschlag“).
 - **Story-Pakete:** Typen und Laden in `src/story/`, Build in `scripts/lib/stories.mjs`, Prüfung `npm run stories` (Teil von `check`).
 - **Auslieferung:** `src/sw.js` + `src/platform/offline.ts`, Stempel in `scripts/lib/sw.mjs`, CSP in `vite.config.mjs`, Workflows in `.github/`.
 
 ## Nächste Aufgaben
-1. **Balance** (ROADMAP Phase 2): `npm run sim` (80 Kämpfe, Seed 1): Liga 80 %, Tiefenvolk 18 %, Mitte 9 Runden. Ziel 45–55 % und 5–8 Runden. Erst klären, was an Werten und Karte liegt und was an der KI (Aale 5 %, Sängerinnen 6 %). `shellguard`: Schild 8 jede Runde hebt einen einzelnen `whaler` (Schaden 7) ganz auf.
-2. **Zug zurücknehmen, Warten, Verteidigen, Rückzug, Kampfbericht** (ROADMAP Phase 2, GAME_DESIGN §6): mehrere Pakete, mit Warten und Verteidigen als Befehlen in `src/core/battle/` anfangen.
+1. **Zug zurücknehmen** (ROADMAP Phase 2, GAME_DESIGN §7), danach die Übungskämpfe: Der Maintainer findet den Kampf auf Brise zu schwer, weil unklar ist, was ein guter Zug ist. Die Hilfen dafür kommen vor der Balance.
+2. **Balance** (ROADMAP Phase 2): `npm run sim` (80 Kämpfe, Seed 1): Liga 80 %, Tiefenvolk 18 %, Mitte 9 Runden. Ziel 45–55 % und 5–8 Runden. Erst klären, was an Werten und Karte liegt und was an der KI (Aale 5 %, Sängerinnen 6 %). `shellguard`: Schild 8 jede Runde hebt einen einzelnen `whaler` (Schaden 7) ganz auf. `ford` ist als Einstieg absichtlich leichter: Liga gewinnt dort KI gegen KI auf Brise 24 von 30.
 
 ## Wartet auf den Maintainer
-- Fühlen sich die vier Stufen richtig an? Maßstab: auf Brise etwa jedes zweite Spiel gewinnen (GAME_DESIGN §7).
+- Helfen Reichweiten, Werte an den Marken und „Vorschlag“ beim Spielen? Sind die Zahlen auf dem Handy lesbar?
 - Thema der zweiten Story (ARCHITECTURE §16), nötig in Phase 5.
 
 ## Hinweise

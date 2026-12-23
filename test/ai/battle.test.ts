@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
 import { createDistances } from "../../src/ai/battle/distances.ts";
-import { playBattle, SKILLS, skillIn } from "../../src/ai/battle/skill.ts";
+import { adviseBattle, playBattle, SKILLS, skillIn } from "../../src/ai/battle/skill.ts";
 import { apply } from "../../src/core/apply.ts";
 import { applyBattle } from "../../src/core/battle/apply.ts";
 import { type BattleState, isStanding } from "../../src/core/battle/state.ts";
@@ -86,6 +86,25 @@ test("the level counts only against a person", () => {
     assert.equal(skillIn(game), SKILLS[battle]);
     assert.equal(skillIn({ ...game, controllers: { amber: "ai", violet: "ai" } }), SKILLS.normal);
   }
+});
+
+test("advice is a whole turn: a move with the action after it, all of it legal", () => {
+  const state = {
+    ...battleOf([at("slinger", 0, 2)], [at("welder", 4, 2)], { d1: { health: 2 } }),
+    difficulty: { battle: "easy" },
+  } as const;
+  const advice = adviseBattle(rules, state);
+  assert.deepEqual(
+    advice.map(({ type }) => type),
+    ["moveSquad", "attack"],
+  );
+  let game: GameState = state;
+  for (const command of advice) {
+    const result = apply(rules, game, command);
+    assert.ok(result.ok);
+    game = result.state;
+  }
+  assert.equal(game.battle?.winner, "attacker");
 });
 
 test("every command moves the random numbers on, and the same game goes the same way", () => {

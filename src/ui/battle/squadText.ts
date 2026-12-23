@@ -1,6 +1,6 @@
 // Values of a squad and what its abilities and spells do, as short texts.
 import type { Squad } from "../../core/battle/state.ts";
-import { type Rules, unitDef } from "../../core/rules.ts";
+import { heroDef, type Rules, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { AbilityDef, StoryPack } from "../../story/types.ts";
 
@@ -18,6 +18,17 @@ export function squadFacts(rules: Rules, squad: Squad): string[] {
   if (squad.shield > 0) facts.push(t("squad.shield", { shield: squad.shield }));
   if (squad.poison) facts.push(t("squad.poison", squad.poison));
   return facts;
+}
+
+/** Everything a unit can do besides its normal attack, by name. */
+export function skillTexts(story: StoryPack, unit: string): string[] {
+  const { abilities = [], range } = unitDef(story, unit);
+  return [
+    ...abilities.map((ability) => `${t(`ability.${ability.use}`)}: ${abilityText(story, ability, range)}`),
+    ...(heroDef(story, unit)?.spells ?? []).map(
+      (id) => `${storyText(story.texts, `spell.${id}`)}: ${abilityText(story, spellDef(story, id), range)}`,
+    ),
+  ];
 }
 
 /** `ownRange`: range of the normal attack, which counts if the ability has none of its own. */

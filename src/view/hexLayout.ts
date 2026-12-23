@@ -1,7 +1,7 @@
 // Hex ↔ pixel, the only place that knows it. World units: one unit is one CSS pixel at zoom 1.
 // The ground is seen at a slant: depth shrinks, and height moves a hex up the screen. The map can be turned under the
 // player's eye: `angle` in radians, clockwise on the screen, 0 = north at the back.
-import { type Hex, hexKey, roundHex } from "../core/hex.ts";
+import { DIRECTIONS, type Hex, hexKey, roundHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 
 export type Point = { readonly x: number; readonly y: number };
@@ -80,6 +80,17 @@ export function hexCorners(hex: Hex, height = 0, scale = 1, angle = 0): Point[] 
     { x: x - w, y: y - h / 2 },
   ];
   return corners.map((corner) => project({ ...corner, height }, angle));
+}
+
+/** The edges around a group of hexes: `edge` runs from that corner of `hexCorners` to the next one. */
+export function rimOf(hexes: readonly Hex[]): { readonly hex: Hex; readonly edge: number }[] {
+  const inside = new Set(hexes.map(hexKey));
+  return hexes.flatMap((hex) =>
+    DIRECTIONS.flatMap(({ q, r }, direction) =>
+      // Corners run clockwise from the top, directions counter-clockwise from the east
+      inside.has(hexKey({ q: hex.q + q, r: hex.r + r })) ? [] : [{ hex, edge: (7 - direction) % 6 }],
+    ),
+  );
 }
 
 export type Side = {

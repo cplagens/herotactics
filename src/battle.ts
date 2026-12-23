@@ -1,7 +1,10 @@
 // A battle on the screen: connects session, battlefield and panel, and keeps what the player has chosen but not
 // done yet. Belongs to the entry point, because view and ui do not know each other (ARCHITECTURE §4).
+import { apply } from "./core/apply.ts";
 import { battleGame } from "./core/battle/fromStory.ts";
-import type { Command } from "./core/commands.ts";
+import { reachOf, strikeRange } from "./core/battle/reach.ts";
+import { isStanding } from "./core/battle/state.ts";
+import type { Command, GameEvent } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
@@ -10,6 +13,7 @@ import type { BattleDef, StoryPack } from "./story/types.ts";
 import { battleScreen, type Info, type Speed } from "./ui/battle/battleScreen.ts";
 import {
   type Action,
+  actionOf,
   BASIC,
   commandAt,
   commandsOf,
@@ -38,10 +42,21 @@ type Choice = {
   readonly command: Command | null;
   /** The mouse only passes over it: goes away with the mouse. */
   readonly passing: boolean;
+  /** Set if the AI has suggested the command: what it would do right after. */
+  readonly followUp: readonly GameEvent[] | null;
+  /** Without a command: the AI is still thinking, or finds nothing better than to end the turn. */
+  readonly advice: "advising" | "adviseEnd" | null;
 };
-const NOTHING: Choice = { action: BASIC, hex: null, command: null, passing: false };
+const NOTHING: Choice = {
+  action: BASIC,
+  hex: null,
+  command: null,
+  passing: false,
+  followUp: null,
+  advice: null,
+};
 /** Always the same ones, so that the board sees at once that nothing has changed. */
-const UNMARKED = { targets: [], chosen: null, preview: null };
+const UNMARKED = { targets: [], chosen: null, reach: null, preview: null };
 
 function startSpeed(): Speed {
   const stored = readSetting("speed");
@@ -105,10 +120,22 @@ export function openBattle(
       return { info: { kind: "playing" }, picture: { ...UNMARKED, battle: frame.battle, motion: frame } };
     }
     const battle = battleNow();
-    const { action, hex, command } = choice;
+    const { action, hex, command, followUp, advice } = choice;
     const targets = commandsOf(action, shown.legal).flatMap((legal) => targetHex(battle, legal) ?? []);
-    const picture = { battle, targets, chosen: hex, preview: null, motion: null };
+    const squad = battle.squads.find((other) => hex && isStanding(other) && sameHex(other.hex, hex)) ?? null;
+    // Besides an ability or a spell it would only cover what those do
+    const asked = squad && !battle.winner && (!command || command.type === "attack");
+    const reach = asked ? { ...reachOf(story, battle, squad), faction: battle.sides[squad.side] } : null;
+    const picture = {
+      battle,
+      targets: reach ? [] : targets,
+      chosen: hex,
+      reach,
+      preview: null,
+      motion: null,
+    };
     if (battle.winner) return { info: { kind: "hint" }, picture };
+    if (advice) return { info: { kind: advice }, picture };
     if (!hex) return { info: { kind: shown.active === shown.viewer ? "hint" : "waiting" }, picture };
     if (!command) {
       const wish = wishAt(action, battle, hex);
@@ -120,7 +147,7 @@ export function openBattle(
     if (!result.ok) return { info: { kind: "hex", hex, refusal: result.reason }, picture };
     const events = ownEvents(result.events);
     return {
-      info: { kind: "preview", events },
+      info: { kind: "preview", events, followUp, target: asked ? squad : null },
       picture: { ...picture, preview: previewMarks(battle, events) },
     };
   };
@@ -141,7 +168,17 @@ export function openBattle(
   const pick = (hex: Hex | null, passing: boolean) => {
     const { action } = choice;
     const command = hex && commandAt(action, battleNow(), shown.legal, hex);
-    choose({ action, hex, command, passing });
+    choose({ ...NOTHING, action, hex, command, passing });
+  };
+
+  /** Shows the first command of a suggested turn as if the player had chosen it, and tells the rest. */
+  const suggest = ([command, second]: readonly Command[]) => {
+    const hex = command && targetHex(battleNow(), command);
+    if (!command || !hex) return choose({ ...NOTHING, advice: "adviseEnd" });
+    const first = session.preview(command);
+    const after = first.ok && second ? apply(story, first.state, second) : null;
+    const followUp = after?.ok ? ownEvents(after.events) : [];
+    choose({ ...NOTHING, action: actionOf(command), hex, command, followUp });
   };
 
   /** While something is played, any input only skips it: what it was meant for may be gone by then. */
@@ -164,11 +201,22 @@ export function openBattle(
       const commands = commandsOf(choice.action, shown.legal);
       const at = choice.command ? commands.findIndex((command) => sameTarget(command, choice.hex)) : -1;
       const command = commands[(at + 1) % commands.length];
-      if (command) choose({ ...choice, command, hex: targetHex(battle, command), passing: false });
+      if (command) {
+        choose({ ...NOTHING, action: choice.action, command, hex: targetHex(battle, command) });
+      }
       function sameTarget(candidate: Command, hex: Hex | null): boolean {
         const target = targetHex(battle, candidate);
         return target !== null && hex !== null && sameHex(target, hex);
       }
+    },
+    onAdvise() {
+      if (skipped() || shown.legal.length === 0 || choice.advice === "advising") return;
+      const asked = shown;
+      choose({ ...NOTHING, advice: "advising" });
+      ai.advise(asked.state).then((commands) => {
+        // The player may have gone on meanwhile
+        if (shown === asked && !director.playing()) suggest(commands);
+      }, onError);
     },
     onConfirm() {
       if (!skipped() && choice.command) send(choice.command);
@@ -197,9 +245,9 @@ export function openBattle(
         theme: story.look.theme,
         picture: read().picture,
         units: new Map(
-          [...story.units, ...story.heroes].map(({ id, health }) => [
+          [...story.units, ...story.heroes].map(({ id, health, armour }) => [
             id,
-            { letters: letters.get(id) ?? "?", health },
+            { letters: letters.get(id) ?? "?", health, armour, range: strikeRange(story, id) },
           ]),
         ),
         onTap(hex) {

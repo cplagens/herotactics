@@ -2,13 +2,19 @@
 import type { AiRequest } from "../ai/worker.ts";
 import type { Command } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
+import type { PlayerView } from "../core/visibility.ts";
 import type { ChooseCommand } from "./local.ts";
 
-export type WorkerAi = { readonly choose: ChooseCommand; readonly close: () => void };
+export type WorkerAi = {
+  readonly choose: ChooseCommand;
+  /** What the strongest AI would do with this turn, for a player who asks. */
+  readonly advise: (view: PlayerView) => Promise<readonly Command[]>;
+  readonly close: () => void;
+};
 
 export function workerAi(rules: Rules): WorkerAi {
   const worker = new Worker(new URL("../ai/worker.ts", import.meta.url), { type: "module" });
-  const ask = (request: AiRequest) => worker.postMessage(request);
+  const post = (request: AiRequest) => worker.postMessage(request);
   // Also when the worker breaks before the first question: that question must not wait forever
   let broken: Error | null = null;
   let refuse = (_error: Error) => {};
@@ -16,16 +22,25 @@ export function workerAi(rules: Rules): WorkerAi {
     broken = new Error(`The AI failed: ${message || "its worker did not start"}`);
     refuse(broken);
   };
-  ask({ type: "rules", rules });
+  post({ type: "rules", rules });
+  // One question at a time, so answers need no number: a player can ask for advice and play on without waiting for it
+  let last: Promise<unknown> = Promise.resolve();
+  const ask = <Answer>(request: AiRequest): Promise<Answer> => {
+    const answer = last.then(
+      () =>
+        new Promise<Answer>((resolve, reject) => {
+          if (broken) return reject(broken);
+          refuse = reject;
+          worker.onmessage = ({ data }: MessageEvent<Answer>) => resolve(data);
+          post(request);
+        }),
+    );
+    last = answer.catch(() => {});
+    return answer;
+  };
   return {
-    // The session waits for each answer before it asks again, so answers need no number
-    choose: (view) =>
-      new Promise<Command>((resolve, reject) => {
-        if (broken) return reject(broken);
-        refuse = reject;
-        worker.onmessage = ({ data }: MessageEvent<Command>) => resolve(data);
-        ask({ type: "choose", view });
-      }),
+    choose: (view) => ask<Command>({ type: "choose", view }),
+    advise: (view) => ask<readonly Command[]>({ type: "advise", view }),
     close: () => worker.terminate(),
   };
 }

@@ -58,7 +58,7 @@ export const battles: Readonly<Record<string, NamedBattle>> = {
       seed: 1,
     }),
     steps:
-      "end end changeTerrain@7,3 3,3 end 2,4 end 7,4 end 7,3 end 5,4 end 2,3 pull@5,4 end d2 3,4 heal@3,3",
+      "end end changeTerrain@7,3 3,3 end end 2,4 end 7,4 end 7,3 end 5,4 end 2,3 pull@5,4 end d2 end 3,4 heal@3,3",
   },
   /** Area damage: a blast into a group, an own squad among them, and a turn of reloading. */
   gunners: {
