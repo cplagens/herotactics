@@ -6,6 +6,7 @@ import type { FactionId } from "../state.ts";
 import { build, buildRefusal, dismiss, offersOf, plansFor, recruit, recruitRefusal } from "./city.ts";
 import type { WorldCommand, WorldEvent } from "./commands.ts";
 import { endDay } from "./day.ts";
+import { answerOffer, breakTreaty, isBreakable, offerRefusal, offerTreaty } from "./diplomacy.ts";
 import { choiceRefusal, choicesOf, choose, findOf } from "./finds.ts";
 import { evolve, evolveRefusal, learn, skillOffers } from "./learning.ts";
 import { heroPathsToday, ownHero, walk } from "./move.ts";
@@ -54,6 +55,12 @@ export function applyWorld(
       const hero = ownHero(world, command.hero);
       return answer(hero ? choose(rules, world, hero, command.choice) : "noHero");
     }
+    case "offerTreaty":
+      return answer(offerTreaty(world, command.to, command.kind));
+    case "answerOffer":
+      return answer(answerOffer(world, command.from, command.accept));
+    case "breakTreaty":
+      return answer(breakTreaty(world, command.with));
     case "endDay":
       return answer(endDay(rules, world, rng, share));
   }
@@ -81,7 +88,25 @@ export function legalWorldCommands(rules: Rules, world: WorldState): WorldComman
     ...own.flatMap(({ id, squads }) =>
       squads.map((squad): WorldCommand => ({ type: "dismiss", hero: id, squad: squad.id })),
     ),
+    ...diplomacyOf(world),
     { type: "endDay" },
+  ];
+}
+
+function diplomacyOf(world: WorldState): WorldCommand[] {
+  return [
+    ...world.offers
+      .filter(({ to }) => to === world.turn)
+      .flatMap(({ from }): WorldCommand[] => [
+        { type: "answerOffer", from, accept: true },
+        { type: "answerOffer", from, accept: false },
+      ]),
+    ...world.factions.flatMap((other): WorldCommand[] => [
+      ...(["truce", "peace"] as const)
+        .filter((kind) => !offerRefusal(world, other, kind))
+        .map((kind): WorldCommand => ({ type: "offerTreaty", to: other, kind })),
+      ...(isBreakable(world, other) ? [{ type: "breakTreaty", with: other } as const] : []),
+    ]),
   ];
 }
 

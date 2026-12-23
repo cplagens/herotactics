@@ -164,6 +164,9 @@
         "violet": 0,
         "amber": 0
       },
+      "treaties": [],
+      "offers": [],
+      "broken": [],
       "winner": null,
       "clash": null,
       "purses": {
@@ -504,6 +507,9 @@
         ],
         "away": [],
         "exile": {},
+        "treaties": [],
+        "offers": [],
+        "broken": [],
         "winner": null,
         "clash": null,
         "purses": {

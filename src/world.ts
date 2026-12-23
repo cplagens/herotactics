@@ -19,6 +19,7 @@ import { unitLetters, unitName } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { isSoon } from "./ui/world/calendar.ts";
 import { endingFor } from "./ui/world/endScreen.ts";
+import { isAsked } from "./ui/world/rivalsScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import { factionName } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
@@ -178,6 +179,7 @@ export function openWorld(
       if (update.events.some(({ type }) => type === "factionFell") && endingFor(worldNow(), faction)) {
         pages.open("end");
       }
+      if (morning(update) && isAsked(worldNow(), faction)) pages.open("rivals");
       if (update.view.state.battle) {
         if (await quick.ask(update.view)) startBattle(update.view);
       } else map ??= openMap();
@@ -187,6 +189,9 @@ export function openWorld(
     playing = false;
     if (!battle) draw();
   };
+
+  const morning = ({ events }: SessionUpdate) =>
+    events.some((event) => event.type === "dayStarted" && event.faction === faction);
 
   /** Rivals who were announced since the morning. */
   const sighted = new Set<HeroId>();
@@ -283,9 +288,15 @@ export function openWorld(
 
   const picture = unitPictures(story, looks);
   const quick = worldQuick(story, session, ai, picture, onError);
-  const pages = worldPages(story, picture, faction, { world: worldNow, hero: heroNow }, (chosen) => {
-    if (!playing) send(chosen);
-  });
+  const pages = worldPages(
+    story,
+    picture,
+    faction,
+    { world: worldNow, hero: heroNow, attitudes: () => shown.attitudes },
+    (chosen) => {
+      if (!playing) send(chosen);
+    },
+  );
 
   const screen = worldScreen(story, id, picture, {
     onGo() {
@@ -318,6 +329,11 @@ export function openWorld(
     onHero() {
       if (hurried() || !heroNow()) return;
       pages.open("hero");
+      draw();
+    },
+    onRivals() {
+      if (hurried()) return;
+      pages.open("rivals");
       draw();
     },
     onCalendar() {

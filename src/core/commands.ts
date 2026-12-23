@@ -135,6 +135,9 @@ const WORLD_COMMANDS: Readonly<Record<WorldCommand["type"], true>> = {
   learn: true,
   evolve: true,
   choose: true,
+  offerTreaty: true,
+  answerOffer: true,
+  breakTreaty: true,
   closeBattle: true,
   endDay: true,
 };
@@ -183,7 +186,13 @@ export type RuleError =
   | "noSquad"
   | "notReady"
   | "notInCity"
-  | "nothingHere";
+  | "nothingHere"
+  // Diplomacy
+  | "nobodyThere"
+  | "haveTreaty"
+  | "alreadyOffered"
+  | "noOffer"
+  | "noTreaty";
 
 export type Result =
   | { readonly ok: true; readonly state: GameState; readonly events: readonly GameEvent[] }

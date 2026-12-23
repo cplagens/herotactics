@@ -3,7 +3,7 @@ import type { Amounts } from "../../story/types.ts";
 import type { SquadId } from "../battle/state.ts";
 import type { Hex } from "../hex.ts";
 import type { FactionId } from "../state.ts";
-import type { HeroId } from "./state.ts";
+import type { HeroId, TreatyKind } from "./state.ts";
 
 export type WorldCommand =
   /**
@@ -23,6 +23,11 @@ export type WorldCommand =
   | { readonly type: "evolve"; readonly hero: HeroId; readonly squad: SquadId; readonly unit: string }
   /** The hero stands on something to find and picks one of its choices. */
   | { readonly type: "choose"; readonly hero: HeroId; readonly choice: string }
+  | { readonly type: "offerTreaty"; readonly to: FactionId; readonly kind: TreatyKind }
+  /** To an offer of `from`. Without an answer, the end of the turn refuses it. */
+  | { readonly type: "answerOffer"; readonly from: FactionId; readonly accept: boolean }
+  /** Holds until the end of the day. */
+  | { readonly type: "breakTreaty"; readonly with: FactionId }
   /** Back to the world map, once the battle is decided. */
   | { readonly type: "closeBattle" }
   /** The turn of the faction is over. After the last one a new day begins. */
@@ -73,6 +78,17 @@ export type WorldEvent = { readonly faction: FactionId } & (
   | { readonly type: "squadRecruited"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "squadDismissed"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "dayStarted"; readonly day: number }
+  | { readonly type: "treatyOffered"; readonly to: FactionId; readonly kind: TreatyKind }
+  | { readonly type: "offerRefused"; readonly from: FactionId; readonly kind: TreatyKind }
+  /** Of these three everyone hears. `until`: the last day. */
+  | {
+      readonly type: "treatyMade";
+      readonly with: FactionId;
+      readonly kind: TreatyKind;
+      readonly until: number | null;
+    }
+  | { readonly type: "treatyBroken"; readonly with: FactionId }
+  | { readonly type: "treatyOver"; readonly with: FactionId }
   /** It is out of the game. Everyone hears of it. */
   | { readonly type: "factionFell" }
   /** The game is over. */

@@ -3,6 +3,7 @@
 import { distance, type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { type Rules, unitDef } from "../../core/rules.ts";
 import { militiaOf } from "../../core/world/city.ts";
+import { treatyOf } from "../../core/world/diplomacy.ts";
 import { armyOf, type Fighter, mightOf, oddsOf } from "../../core/world/might.ts";
 import { marchOf } from "../../core/world/move.ts";
 import { inSight } from "../../core/world/sight.ts";
@@ -47,8 +48,9 @@ export function preyOn(rules: Rules, world: WorldState, rival: Hero): Fighter[] 
   return city && city.faction === rival.faction ? guessedDefence(rules, world, city) : armyOf(rival);
 }
 
+/** Without those who have a treaty with them. */
 export const rivalsOf = (world: WorldState, hero: Hero): Hero[] =>
-  world.heroes.filter(({ faction }) => faction !== hero.faction);
+  world.heroes.filter(({ faction }) => faction !== hero.faction && !treatyOf(world, hero.faction, faction));
 
 /** Whether a clearly stronger rival could attack somebody on this hex within a day. */
 export function isHunted(rules: Rules, world: WorldState, hero: Hero, hex: Hex): boolean {

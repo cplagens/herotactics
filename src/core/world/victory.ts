@@ -1,6 +1,7 @@
 // How a game ends (GAME_DESIGN §4.7): whoever has no city for too long is out, and the last one left has won.
 import type { FactionId } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
+import { forgotten } from "./diplomacy.ts";
 import type { WorldState } from "./state.ts";
 
 /** So many days a faction can go on without a city. */
@@ -45,7 +46,7 @@ function fall(before: WorldState, faction: FactionId): Step {
   const events: WorldEvent[] = [{ type: "factionFell", faction }];
   if (winner) events.push({ type: "gameWon", faction: winner });
   const world: WorldState = {
-    ...before,
+    ...forgotten(before, faction),
     factions,
     winner,
     heroes: before.heroes.filter((hero) => hero.faction !== faction),

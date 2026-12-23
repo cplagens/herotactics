@@ -52,6 +52,12 @@ export function eventsFor(
         const path = event.path.filter(sees);
         return path.length > 0 ? [{ ...event, path }] : [];
       }
+      case "treatyOffered":
+        return event.to === faction ? [event] : [];
+      case "offerRefused":
+        return event.from === faction ? [event] : [];
+      case "treatyMade":
+      case "treatyBroken":
       case "factionFell":
       case "gameWon":
         return [event];

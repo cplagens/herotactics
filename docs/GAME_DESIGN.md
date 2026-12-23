@@ -136,6 +136,13 @@ Kept small: war, truce, peace, alliance; plus tribute, trade and passage. Every 
 reasons** ("you hold our water source: −20"). Rivals grow wary of the leader. No sudden betrayal: a broken treaty is announced
 one day ahead.
 
+So far: **war, truce, peace**. An offer waits for the turn of the other one; no answer is a refusal. A truce lasts 10 days, a peace stays. With a
+treaty nobody attacks, enters a city of the other or takes a place from them. Whoever ends one early says so on that day, it holds until its end, and the
+other one thinks 40 points less of them, which fades by 2 a day. The AI decides by the attitude that people can read: a truce from 0, a peace from 20, and it
+ends a peace at −20. Base −10 (only one can win); land near their cities, a city taken from them, being far ahead, a weak army and a broken
+treaty count against, a strong army in sight, a common enemy and each day of a kept treaty count for it. It judges only by what it knows. Without a
+city, or against somebody without one, it does not make peace.
+
 ### 4.7 Ways to win and lose
 
 Catalogue; a story picks from it, names the conditions and can set mission goals of its own in a campaign:

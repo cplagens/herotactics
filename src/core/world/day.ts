@@ -9,6 +9,7 @@ import type { FactionId } from "../state.ts";
 import { cityMorning, rested } from "./city.ts";
 import { guardsRest, heroesReturn } from "./clash.ts";
 import type { WorldEvent } from "./commands.ts";
+import { offersLapse, treatiesEnd } from "./diplomacy.ts";
 import { supply } from "./economy.ts";
 import { marchOf } from "./move.ts";
 import { explore } from "./sight.ts";
@@ -26,7 +27,8 @@ export function endDay(
 ): Step {
   const order = world.factions;
   let at = order.indexOf(world.turn);
-  let step: Step = judgeOwn(world);
+  const lapsed = offersLapse(world);
+  let step: Step = also(lapsed, judgeOwn(lapsed.world));
   while (!step.world.winner) {
     at = (at + 1) % order.length;
     if (at === 0) {
@@ -62,9 +64,13 @@ function startTurn(rules: Rules, before: WorldState, share: number): Step {
     if (woken !== hero) hurt.push({ type: "groundHurt", faction, hero: id, unit });
     return { ...rested(rules, back.world, woken), moves: marchOf(rules, back.world, hero) };
   });
-  const world = explore(rules, { ...back.world, heroes }, faction);
+  const peace = treatiesEnd({ ...back.world, heroes });
+  const world = explore(rules, peace.world, faction);
   const ground = groundNews(rules, day, faction);
-  return { world, events: [began, ...ground, ...built.events, ...supplied.events, ...back.events, ...hurt] };
+  return {
+    world,
+    events: [began, ...peace.events, ...ground, ...built.events, ...supplied.events, ...back.events, ...hurt],
+  };
 }
 
 function groundNews(rules: Rules, day: number, faction: FactionId): WorldEvent[] {

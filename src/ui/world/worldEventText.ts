@@ -62,6 +62,16 @@ export function worldEventText(
       return t("worldEvent.squadRecruited", { unit: unitName(story, event.unit) });
     case "squadDismissed":
       return t("worldEvent.squadDismissed", { unit: unitName(story, event.unit) });
+    case "treatyOffered":
+      return t("worldEvent.offered", { faction: storyText(texts, `faction.${event.to}`) });
+    case "offerRefused":
+      return null;
+    case "treatyMade":
+      return treatyMade(texts, event, event.with);
+    case "treatyBroken":
+      return t("worldEvent.treatyBroken", { faction: storyText(texts, `faction.${event.with}`) });
+    case "treatyOver":
+      return t("worldEvent.treatyOver", { faction: storyText(texts, `faction.${event.with}`) });
     case "factionFell":
     case "gameWon":
       return null;
@@ -85,6 +95,17 @@ export function worldEventText(
   }
 }
 
+const treatyMade = (
+  texts: StoryPack["texts"],
+  { kind, until }: Extract<WorldEvent, { readonly type: "treatyMade" }>,
+  other: FactionId,
+): string => {
+  const faction = storyText(texts, `faction.${other}`);
+  return kind === "peace"
+    ? t("worldEvent.peace", { faction })
+    : t("worldEvent.truce", { faction, day: until ?? 0 });
+};
+
 /** What others do in sight of the player. */
 function othersText(
   { texts }: Pick<StoryPack, "texts">,
@@ -95,6 +116,16 @@ function othersText(
   switch (event.type) {
     case "outpostTaken":
       return t("worldEvent.outpostLost", { faction, outpost: storyText(texts, `outpost.${event.outpost}`) });
+    case "treatyOffered":
+      return t("worldEvent.asks", { faction });
+    case "offerRefused":
+      return t("worldEvent.refused", { faction });
+    case "treatyMade":
+      if (event.with === viewer) return treatyMade(texts, event, event.faction);
+      return t("worldEvent.othersTreaty", { faction, with: storyText(texts, `faction.${event.with}`) });
+    case "treatyBroken":
+      if (event.with === viewer) return t("worldEvent.betrayed", { faction });
+      return t("worldEvent.othersBroken", { faction, with: storyText(texts, `faction.${event.with}`) });
     case "factionFell":
       return t("worldEvent.factionFell", { faction });
     case "cityTaken":

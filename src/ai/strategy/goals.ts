@@ -3,6 +3,7 @@
 import { distance, type Hex, hexKey, neighbours, sameHex } from "../../core/hex.ts";
 import { findDef, findSkill, heroDefOf, type Rules, unitDef } from "../../core/rules.ts";
 import { MAX_SQUADS, offersOf } from "../../core/world/city.ts";
+import { treatyOf } from "../../core/world/diplomacy.ts";
 import { canPay, purseOf } from "../../core/world/economy.ts";
 import { garrisonOf } from "../../core/world/garrison.ts";
 import { armyOf, mightOf, oddsOf } from "../../core/world/might.ts";
@@ -84,6 +85,7 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero, strategy: 
   for (const { hex, outpost, owner } of world.outposts) {
     const won = prize(hex);
     if (owner === hero.faction || won === null) continue;
+    if (owner && treatyOf(world, hero.faction, owner)) continue;
     const def = rules.outposts.find(({ id }) => id === outpost);
     add(hex, worthOf(rules, def?.income ?? {}) * HORIZON + won, "take an outpost");
   }
@@ -111,6 +113,7 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero, strategy: 
     add(hero.hex, FINISH, "hold the city until they are out");
   }
   for (const city of world.cities) {
+    if (treatyOf(world, hero.faction, city.faction)) continue;
     if (city.faction !== hero.faction) {
       const won = prize(city.hex);
       if (guardOn(world, city.hex)) {

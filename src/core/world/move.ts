@@ -18,6 +18,7 @@ import { findBuilding, findSkill, heroDefOf, type Rules, unitDef } from "../rule
 import type { FactionId } from "../state.ts";
 import { militiaOf, takeCity } from "./city.ts";
 import type { WorldEvent } from "./commands.ts";
+import { isBarred, treatyOf } from "./diplomacy.ts";
 import { reinforcementsOf } from "./garrison.ts";
 import { knownWorld } from "./known.ts";
 import { explore, inSight, knownFields, remember, strangersInSight } from "./sight.ts";
@@ -39,6 +40,7 @@ function stepCost(rules: Rules, world: WorldState, hero: Hero): StepCost {
   return (from, to) => {
     const field = known.get(hexKey(to));
     if (!field || heroOn(world, to)?.faction === hero.faction) return null;
+    if (isBarred(world, to, hero.faction)) return null;
     // Enemies are the end of every way: whoever wants past them has to beat them
     if (isHostile(world, from, hero.faction)) return null;
     return groundCost(rules, hero.unit, known.get(hexKey(from)), field);
@@ -48,7 +50,7 @@ function stepCost(rules: Rules, world: WorldState, hero: Hero): StepCost {
 /** Whether somebody holds this hex against `faction`: entering it means to attack, or to take an empty city. */
 export function isHostile(world: WorldState, hex: Hex, faction: FactionId): boolean {
   const holder = guardOn(world, hex) ?? heroOn(world, hex) ?? cityOn(world, hex);
-  return holder !== undefined && holder.faction !== faction;
+  return holder !== undefined && holder.faction !== faction && !isBarred(world, hex, faction);
 }
 
 /** The cheapest way, however many days it takes. */
@@ -118,6 +120,7 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
     const to = fields.get(hexKey(step));
     const cost = to ? groundCost(rules, hero.unit, from, to) : null;
     if (!to || cost === null || cost > moves || heroOn(world, to.hex)?.faction === faction) break;
+    if (isBarred(world, to.hex, faction)) break;
     moves -= cost;
     const attacked = attack(rules, changeHero(world, hero.id, { moves }), hero, to.hex);
     if (attacked) {
@@ -176,7 +179,9 @@ export function enter(rules: Rules, before: WorldState, hero: Hero, hex: Hex, mo
     };
   }
   const outpost = outpostOn(world, hex);
-  if (!outpost || outpost.owner === faction) return { world: explore(rules, world, faction), events: [] };
+  const kept = outpost?.owner && treatyOf(world, faction, outpost.owner);
+  if (!outpost || outpost.owner === faction || kept)
+    return { world: explore(rules, world, faction), events: [] };
   return {
     world: explore(rules, takeOutpost(world, hex, faction), faction),
     events: [{ type: "outpostTaken", faction, outpost: outpost.outpost, hex }],

@@ -3,6 +3,7 @@ import type { Foreseen } from "../core/battle/foresee.ts";
 import type { BattleCommand, Command, GameEvent, RuleError } from "../core/commands.ts";
 import type { FactionId } from "../core/state.ts";
 import type { PlayerView } from "../core/visibility.ts";
+import type { Attitude } from "../core/world/attitude.ts";
 
 export type Refusal = RuleError | "notYourTurn";
 
@@ -14,6 +15,8 @@ export type SessionView = {
   readonly active: FactionId | null;
   /** What the viewer can do now, empty while it is someone else's turn. */
   readonly legal: readonly Command[];
+  /** What the AI factions think of the viewer, by their id. Empty in a battle without a world. */
+  readonly attitudes: Readonly<Record<FactionId, Attitude>>;
   /** Whether the viewer can take back their last command. */
   readonly canUndo: boolean;
 };

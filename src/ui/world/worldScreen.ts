@@ -21,6 +21,7 @@ export type WorldHandlers = {
   readonly onUndo: () => void;
   readonly onCity: () => void;
   readonly onHero: () => void;
+  readonly onRivals: () => void;
   readonly onSave: () => void;
   /** Shows or hides how far the ground will change. */
   readonly onCalendar: () => void;
@@ -77,6 +78,7 @@ export function worldScreen(
   const element = el("div", { class: "battle-screen" }, mapArea);
   const extras = menu(
     element,
+    button(t("rivals.title"), handlers.onRivals),
     button(t("world.save"), handlers.onSave),
     el("div", { attrs: { "data-stay": true } }, turnButtons(handlers.onTurn)),
     leaveLink(story),

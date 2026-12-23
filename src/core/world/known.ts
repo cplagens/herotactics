@@ -23,6 +23,8 @@ export function knownWorld(rules: Rules, world: WorldState, faction: FactionId):
     outposts: memory.outposts,
     guards: memory.guards,
     finds: memory.finds,
+    // Treaties are no secret, offers are
+    offers: world.offers.filter(({ from, to }) => from === faction || to === faction),
     away: world.away.filter(({ hero }) => hero.faction === faction),
     purses: { [faction]: world.purses[faction] ?? {} },
     explored: { [faction]: world.explored[faction] ?? [] },

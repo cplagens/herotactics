@@ -25,7 +25,7 @@ const FORMAT = "herotactics-save";
 
 type Json = { readonly [key: string]: unknown };
 /** Each turns the state of one version into that of the next; the first one starts from version 1. */
-const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience, withMemory, withGarrisons];
+const MIGRATIONS: readonly ((state: Json) => Json)[] = [withExperience, withMemory, withTreaties];
 
 export function toSave(rules: Rules, state: GameState, replay: Replay | null): Save {
   return {
@@ -122,8 +122,8 @@ function withMemory(state: Json): Json {
   return { ...state, difficulty, world: { ...world, remembered, clash: fought, exile: {}, winner: null } };
 }
 
-/** 3 → 4: some guards keep up with whoever attacks them. */
-function withGarrisons(state: Json): Json {
+/** 3 → 4: some guards keep up with whoever attacks them, and factions can make treaties. */
+function withTreaties(state: Json): Json {
   const world = state.world as Json | null;
   if (!world) return state;
   const guards = (list: unknown) => (list as Json[]).map((guard) => ({ ...guard, match: 0 }));
@@ -133,7 +133,10 @@ function withGarrisons(state: Json): Json {
       { ...memory, guards: guards(memory.guards) },
     ]),
   );
-  return { ...state, world: { ...world, guards: guards(world.guards), remembered } };
+  return {
+    ...state,
+    world: { ...world, guards: guards(world.guards), remembered, treaties: [], offers: [], broken: [] },
+  };
 }
 
 const isObject = (value: unknown): value is Json =>

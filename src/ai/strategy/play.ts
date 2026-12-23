@@ -12,6 +12,7 @@ import { heroPath, heroPathsToday } from "../../core/world/move.ts";
 import { cityOn, findHero, type Hero, type WorldState } from "../../core/world/state.ts";
 import { bestBuilding, bestRecruit, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
+import { negotiate } from "./diplomacy.ts";
 import { goalsFor, woundsOf } from "./goals.ts";
 import { STRATEGIES, type Strategy } from "./skill.ts";
 import { choiceWorth } from "./worth.ts";
@@ -32,6 +33,7 @@ export function planWorld(rules: Rules, { world, battle, difficulty, random }: P
   const legal = legalWorldCommands(rules, world);
   const own = world.heroes.filter(({ faction }) => faction === world.turn);
   return (
+    negotiate(rules, world) ??
     grow(rules, world, legal) ??
     spend(rules, world, legal) ??
     own

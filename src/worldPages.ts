@@ -9,9 +9,10 @@ import { cityScreen } from "./ui/world/cityScreen.ts";
 import { endScreen } from "./ui/world/endScreen.ts";
 import { findScreen } from "./ui/world/findScreen.ts";
 import { heroScreen } from "./ui/world/heroScreen.ts";
+import { type Attitudes, rivalsScreen } from "./ui/world/rivalsScreen.ts";
 import type { UnitPicture } from "./ui/world/worldInfo.ts";
 
-type Page = "city" | "hero" | "find" | "end";
+type Page = "city" | "hero" | "find" | "rivals" | "end";
 
 export type WorldPages = {
   readonly elements: readonly HTMLElement[];
@@ -28,7 +29,11 @@ export function worldPages(
   story: StoryPack,
   picture: UnitPicture,
   faction: FactionId,
-  now: { readonly world: () => WorldState; readonly hero: () => Hero | null },
+  now: {
+    readonly world: () => WorldState;
+    readonly hero: () => Hero | null;
+    readonly attitudes: () => Attitudes;
+  },
   onCommand: (command: WorldCommand) => void,
 ): WorldPages {
   let page: Page | null = null;
@@ -48,6 +53,7 @@ export function worldPages(
   const city = cityScreen(story, picture, onCommand, close, nextCity);
   const hero = heroScreen(story, picture, onCommand, close);
   const find = findScreen(story, onCommand, close);
+  const rivals = rivalsScreen(story, onCommand, close);
   const end = endScreen(story, close);
 
   const draw = () => {
@@ -55,10 +61,11 @@ export function worldPages(
     city.show(world, faction, page === "city" ? home() : null, homes().length > 1);
     hero.show(world, page === "hero" ? now.hero() : null);
     find.show(world, page === "find" ? now.hero() : null);
+    rivals.show(world, faction, now.attitudes(), page === "rivals");
     end.show(world, faction, page === "end");
   };
   return {
-    elements: [city.element, hero.element, find.element, end.element],
+    elements: [city.element, hero.element, find.element, rivals.element, end.element],
     open(next) {
       page = next;
     },

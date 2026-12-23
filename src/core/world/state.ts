@@ -93,6 +93,17 @@ export type Clash = { readonly hero: HeroId; readonly hex: Hex; readonly militia
 /** A hero who was routed or has fled. `days`: mornings until they are back. */
 export type Away = { readonly hero: Hero; readonly days: number };
 
+export type TreatyKind = "truce" | "peace";
+/** `since`: the day on which they stopped fighting. `until`: the last day, null without an end. */
+export type Treaty = {
+  readonly between: readonly [FactionId, FactionId];
+  readonly kind: TreatyKind;
+  readonly since: number;
+  readonly until: number | null;
+};
+/** Waits for the turn of the other one. */
+export type Offer = { readonly from: FactionId; readonly to: FactionId; readonly kind: TreatyKind };
+
 export type WorldState = {
   /** Id of the world in the story. */
   readonly id: string;
@@ -109,6 +120,10 @@ export type WorldState = {
   readonly away: readonly Away[];
   /** For how many mornings each faction has had no city. Everyone knows. */
   readonly exile: Readonly<Record<FactionId, number>>;
+  readonly treaties: readonly Treaty[];
+  readonly offers: readonly Offer[];
+  /** Who has ended a treaty before its time, with whom, and when. Nobody forgets that soon. */
+  readonly broken: readonly { readonly by: FactionId; readonly to: FactionId; readonly day: number }[];
   /** Then the game is over. */
   readonly winner: FactionId | null;
   /** The battle that is running: who has attacked, and which hex they want to enter. */

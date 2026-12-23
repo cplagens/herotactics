@@ -5,6 +5,8 @@ import { type Command, type GameEvent, isWorldCommand } from "../core/commands.t
 import type { Rules } from "../core/rules.ts";
 import type { FactionId, GameState } from "../core/state.ts";
 import { eventsFor, type PlayerView, viewFor } from "../core/visibility.ts";
+import { attitudeOf } from "../core/world/attitude.ts";
+import { knownWorld } from "../core/world/known.ts";
 import type { Session, SessionUpdate, SessionView } from "./session.ts";
 
 /** Picks the next command for a faction no human plays. Asynchronous, because it may think in a worker. */
@@ -35,10 +37,28 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   // Factions without an entry, such as neutral guards, are played by the AI
   const isHuman = (faction: FactionId) => state.controllers[faction] === "human";
 
+  /** Each judges by what it knows itself, so that people read what the AI will decide by. */
+  const attitudes = (): SessionView["attitudes"] => {
+    const { world } = state;
+    if (!world) return {};
+    return Object.fromEntries(
+      world.factions
+        .filter((faction) => faction !== viewer && !isHuman(faction))
+        .map((faction) => [faction, attitudeOf(rules, knownWorld(rules, world, faction), faction, viewer)]),
+    );
+  };
+
   const view = (): SessionView => {
     const seen = viewFor(rules, state, viewer);
     const legal = isHuman(viewer) ? legalCommands(rules, seen, viewer) : [];
-    return { viewer, state: seen, active: activeFaction(state), legal, canUndo: before !== null };
+    return {
+      viewer,
+      state: seen,
+      active: activeFaction(state),
+      legal,
+      attitudes: attitudes(),
+      canUndo: before !== null,
+    };
   };
 
   const publish = (events: readonly GameEvent[]) => tell({ events, view: view() });

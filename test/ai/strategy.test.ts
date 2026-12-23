@@ -130,3 +130,20 @@ test("goes home when a rival comes near who is too strong for the citizens", () 
   assert.ok(reasonsFor(threat).includes("defend a city"));
   assert.ok(!reasonsFor(away).includes("defend a city"));
 });
+
+test("answers an offer by the attitude that people can read, and asks for a truce when afraid", () => {
+  const start = yard({ amber: "human", violet: "ai" });
+  const turn = act(act(start, { type: "offerTreaty", to: "violet", kind: "truce" }).state, {
+    type: "endDay",
+  });
+  const ask = (state: GameState) => {
+    const { command } = planWorld(mini, viewFor(mini, state, "violet"));
+    return command.type === "answerOffer" ? command.accept : command.type;
+  };
+  assert.equal(ask(turn.state), false);
+  const host = { squads: squadsOf(6), hex: fromOffset(9, 4) };
+  assert.equal(ask(withHero(turn.state, host)), true);
+  const quiet = act(start, { type: "endDay" }).state;
+  const seen = withHero({ ...quiet, world: { ...worldOf(quiet), day: 4 } }, host);
+  assert.equal(ask(seen), "offerTreaty");
+});
