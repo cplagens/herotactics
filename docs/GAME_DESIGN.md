@@ -163,7 +163,8 @@ consequences. People see on the rivals page what it takes; they have no button o
 Catalogue; a story picks from it, names the conditions and can set mission goals of its own in a campaign:
 
 - **Domination:** all rivals destroyed or subjugated.
-- **Ritual:** hold several relics, then protect a ritual for a number of days. Everyone is told.
+- **Ritual:** whoever holds enough of certain outposts on a morning begins it, and wins after a number of days (great-ebb: 3 of 5, 8 days). It needs no command. Everyone
+  hears of it, sees the days and learns where its places are. Whoever holds too few on a later morning begins anew. For an AI it is a reason to end any treaty.
 - **Alliance:** all surviving factions allied and a common enemy defeated.
 - **Loss** (always): no city for 5 days; everyone hears of it and sees the days. As long as a hero lives, a city can be retaken. Whoever has neither a city nor a hero on
   the map is out at once. The heroes of a fallen faction vanish, its outposts belong to nobody.

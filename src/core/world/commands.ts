@@ -103,6 +103,9 @@ export type WorldEvent = { readonly faction: FactionId } & (
   | { readonly type: "factionFell" }
   /** The game is over. */
   | { readonly type: "gameWon" }
+  /** By a rule module: in so many `days` they have won, unless somebody takes a place from them. Everyone hears. */
+  | { readonly type: "ritualBegun"; readonly days: number }
+  | { readonly type: "ritualBroken" }
   /** By a rule module: from this morning on, or no longer. */
   | { readonly type: "groundChanged"; readonly begins: boolean }
   /** By a rule module: there is something to find where nothing was before. */

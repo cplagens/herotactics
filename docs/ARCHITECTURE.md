@@ -273,7 +273,7 @@ Behaviour is in the engine as a catalogue; stories choose from it and set values
 | Abilities | `core/battle/abilities.ts` | pull, push, change terrain, shield, heal, poison, blast (any of them with reloading), later split |
 | Spells of heroes | `core/battle/spells.ts` | no catalogue of their own: abilities with an id and a price in spell power |
 | Faction traits | `core/world/traits.ts` | buy squads at once, better trade rates |
-| Rule modules | `core/modules/` | terrain cycle, neutral spawns, spreading territory, mobile city |
+| Rule modules | `core/modules/` | terrain cycle, neutral spawns, ritual, spreading territory, mobile city |
 | Victory conditions | `core/world/victory.ts` | domination, ritual, alliance |
 | Effects of choices | `core/world/finds.ts` | give resource, experience, heal, harm, reveal, a squad joins; later change attitude, start battle |
 
@@ -467,6 +467,9 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D32 | A quick battle is played by the normal battle AI inside the session, for all sides and at the same level; the forecast is five such battles with other luck | One set of rules, and the forecast cannot promise what the battle does not keep |
 | D33 | Treaties are state and commands; the attitude of an AI is computed from what it knows and never stored (`core/world/attitude.ts`) | People read exactly the reasons the AI decides by, and saves stay small |
 | D34 | The time limit is a setting of the device, not part of the state: `src/session/turnClock.ts` counts, the session has `finishTurn()` | The core knows no time, and replays stay independent of it |
+| D35 | A building may name its city watch (`militia`); otherwise it is the first unit it offers | Balance of sieges without touching the units, whose battles are balanced on their own |
+| D36 | Surrender is an offer like a treaty, tribute a dated entry (`gifts`), the ritual a count per faction in the world state | All three use what was there: offers, fading attitude, the morning of a faction |
+| D37 | What others do out of sight becomes the event `rumour` in `eventsFor()`, without a place; scout reports are made in the morning from the full state | The secret is removed in one place, and no view ever contains it |
 
 ## 16. Open questions for the maintainer
 

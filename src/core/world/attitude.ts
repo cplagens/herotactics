@@ -1,6 +1,7 @@
 // What an AI faction thinks of another one, and why (GAME_DESIGN §4.6). The interface shows exactly what the AI decides
 // by. Works on what the faction knows (`knownWorld`): it cannot be angry about something it has not seen.
 import { distance, type Hex, toOffset } from "../hex.ts";
+import { ritualLeft } from "../modules/ritual.ts";
 import { findBuilding, type Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import { FORGET, giftOf, treatyOf } from "./diplomacy.ts";
@@ -20,7 +21,8 @@ export type AttitudeReason =
   | "commonEnemy"
   | "kept"
   | "broken"
-  | "gift";
+  | "gift"
+  | "ritual";
 
 export type Attitude = {
   readonly value: number;
@@ -52,6 +54,8 @@ const WEAKER = -25;
 /** Whoever has no city needs one, and whoever has taken the last one wants to see the end. */
 const HOMELESS = -60;
 const ALMOST_WON = -60;
+/** Whoever is about to win has to be stopped, treaty or not. */
+const RITUAL = -80;
 const COMMON_ENEMY = 10;
 const MOST_KEPT = 20;
 const BROKEN = -40;
@@ -87,6 +91,7 @@ export function attitudeOf(rules: Rules, known: WorldState, faction: FactionId, 
   }
   if (own.length === 0) add("homeless", HOMELESS);
   if ((known.exile[toward] ?? 0) > 0) add("almostWon", ALMOST_WON);
+  if (ritualLeft(rules, known, toward) !== null) add("ritual", RITUAL);
   const common = known.factions.some(
     (one) =>
       one !== faction && one !== toward && !treatyOf(known, one, faction) && !treatyOf(known, one, toward),

@@ -130,6 +130,7 @@ function checkValues(pack) {
 const MODULES = {
   terrainCycle: { check: checkCycle, texts: ["begins", "ends"] },
   neutralSpawns: { check: checkSpawns, texts: ["appear"] },
+  ritual: { check: checkRitual, texts: [] },
 };
 
 function checkModules({ modules, ...pack }) {
@@ -188,6 +189,22 @@ function checkSpawns(at, { count, guarded, finds, faction, armies, reward }, pac
     for (const id of army) {
       if (!pack.units.some((unit) => unit.id === id)) problems.push(`${at}: unknown unit "${id}"`);
     }
+  }
+  return problems;
+}
+
+function checkRitual(at, { outposts, hold, days }, pack) {
+  const problems = [];
+  for (const id of outposts) {
+    if (!pack.outposts.some((outpost) => outpost.id === id)) problems.push(`${at}: unknown outpost "${id}"`);
+  }
+  for (const [name, value] of Object.entries({ hold, days })) {
+    if (!Number.isSafeInteger(value) || value < 1)
+      problems.push(`${at}: ${name} ${value} is not a positive integer`);
+  }
+  for (const world of pack.worlds) {
+    const places = world.outposts.filter(({ outpost }) => outposts.includes(outpost)).length;
+    if (places < hold) problems.push(`${at}: world.${world.id} has only ${places} places for it`);
   }
   return problems;
 }

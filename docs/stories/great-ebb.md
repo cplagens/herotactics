@@ -132,7 +132,8 @@ their buildings cost a pearl each, so the way to them leads through a pearl bank
 ### 4.3 Victory conditions
 
 - **Domination** as in GD §4.7.
-- **Tidal Heart** (ritual): hold 3 of 5 relics, then protect the ritual for 8 days.
+- **Tidal Heart** (ritual): hold 3 of 5 relics, then protect the ritual for 8 days. On the Three Fords two relics lie on high ground in the west, because every flood
+  lets the Deepfolk swim far into it, two in the east and one in the south between both.
 - **Alliance:** all surviving factions defeat the Undertow together.
 
 Spell power is called *breath* (*Atem*). On lowland boards the water rises from battle round 8.

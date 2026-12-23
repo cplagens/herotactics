@@ -80,6 +80,7 @@ const forgotten = (world: WorldState, faction: FactionId): WorldState => ({
   treaties: world.treaties.filter(({ between }) => !between.includes(faction)),
   offers: world.offers.filter(({ from, to }) => from !== faction && to !== faction),
   broken: world.broken.filter(({ by, to }) => by !== faction && to !== faction),
+  ritual: { ...world.ritual, [faction]: 0 },
   gifts: world.gifts.filter(({ by, to }) => by !== faction && to !== faction),
 });
 

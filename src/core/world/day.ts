@@ -2,6 +2,7 @@
 
 import { hexKey } from "../hex.ts";
 import { appearsOn, spawnMorning } from "../modules/neutralSpawns.ts";
+import { ritualMorning } from "../modules/ritual.ts";
 import { cycleOf, harmed, isChanged, levelOn } from "../modules/terrainCycle.ts";
 import type { Rng } from "../rng.ts";
 import type { Rules } from "../rules.ts";
@@ -66,12 +67,14 @@ function startTurn(rules: Rules, before: WorldState, share: number): Step {
     return { ...rested(rules, back.world, woken), moves: marchOf(rules, back.world, hero) };
   });
   const peace = treatiesEnd({ ...back.world, heroes });
-  const world = explore(rules, peace.world, faction);
+  const ritual = ritualMorning(rules, peace.world, faction);
+  const world = explore(rules, ritual.world, faction);
   const ground = groundNews(rules, day, faction);
   return {
     world,
     events: [
       ...[began, ...peace.events, ...ground, ...built.events, ...supplied.events, ...back.events, ...hurt],
+      ...ritual.events,
       ...scoutReports(rules, world, faction),
     ],
   };

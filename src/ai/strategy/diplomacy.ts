@@ -1,4 +1,5 @@
 // What the AI answers, offers and ends (GAME_DESIGN §4.6). Decided by the attitude alone, which people can read.
+import { ritualLeft } from "../../core/modules/ritual.ts";
 import type { Rules } from "../../core/rules.ts";
 import {
   type Attitude,
@@ -9,7 +10,7 @@ import {
   WAR_BELOW,
 } from "../../core/world/attitude.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
-import { offerRefusal, treatyOf } from "../../core/world/diplomacy.ts";
+import { isBreakable, offerRefusal, treatyOf } from "../../core/world/diplomacy.ts";
 import type { WorldState } from "../../core/world/state.ts";
 
 /** A refused offer is not made again every day. */
@@ -38,7 +39,9 @@ export function negotiate(
     }
     const attitude = attitudeOf(rules, world, turn, other);
     const treaty = treatyOf(world, turn, other);
-    if (treaty?.kind === "peace" && treaty.until === null && attitude.value <= WAR_BELOW) {
+    // A truce ends by itself, but a ritual does not wait for that
+    const urgent = treaty?.kind === "peace" || ritualLeft(rules, world, other) !== null;
+    if (urgent && isBreakable(world, other) && attitude.value <= WAR_BELOW) {
       return { command: { type: "breakTreaty", with: other }, reason: `attitude ${attitude.value}` };
     }
     // Whoever is not afraid would rather fight

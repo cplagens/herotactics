@@ -139,10 +139,10 @@ function withTreaties(state: Json): Json {
   };
 }
 
-/** 4 → 5: factions pay tribute. */
+/** 4 → 5: factions pay tribute, and can win by a ritual. */
 function withGifts(state: Json): Json {
   const world = state.world as Json | null;
-  return world ? { ...state, world: { ...world, gifts: [] } } : state;
+  return world ? { ...state, world: { ...world, gifts: [], ritual: {} } } : state;
 }
 
 const isObject = (value: unknown): value is Json =>

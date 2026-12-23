@@ -1,6 +1,7 @@
 // What the panel beside the world map says: about the hero, or about the hex the player asks about.
 import type { RuleError } from "../../core/commands.ts";
 import type { Hex } from "../../core/hex.ts";
+import { placesHeld, ritualLeft, ritualOf } from "../../core/modules/ritual.ts";
 import { cycleOf, phaseOn } from "../../core/modules/terrainCycle.ts";
 import { unitDef } from "../../core/rules.ts";
 import type { FactionId } from "../../core/state.ts";
@@ -71,7 +72,17 @@ export function worldInfo(
     .map((faction) =>
       el("p", {}, t("world.rivalHomeless", { faction: factionName(story, faction), days: leftFor(faction) })),
     );
-  return [...warning, ...rivals, ...infoOf(story, world, info, picture, viewer)];
+  const rituals = world.factions.flatMap((faction) => {
+    const days = ritualLeft(story, world, faction);
+    if (days === null) return [];
+    const name = storyText(story.texts, "module.ritual");
+    const text =
+      faction === viewer
+        ? t("world.ritualOwn", { name, days })
+        : t("world.ritual", { name, days, faction: factionName(story, faction) });
+    return [el("p", {}, el("strong", {}, text))];
+  });
+  return [...warning, ...rituals, ...rivals, ...infoOf(story, world, info, picture, viewer)];
 }
 
 function infoOf(
@@ -156,7 +167,7 @@ function hexInfo(
   const field = fieldAt(story, world, hex);
   if (!field) return [];
   const { name, facts } = describeField(story, field);
-  const place = placeInfo(story, world, hex);
+  const place = placeInfo(story, world, hex, viewer);
   const guard = guardOn(world, hex);
   const rival = heroOn(world, hex);
   return [
@@ -216,6 +227,7 @@ function placeInfo(
   story: StoryPack,
   world: WorldState,
   hex: Hex,
+  viewer: FactionId,
 ): { readonly name: string; readonly text: string; readonly more?: string } | null {
   const city = cityOn(world, hex);
   if (city) {
@@ -232,9 +244,19 @@ function placeInfo(
   if (!outpost) return null;
   const { owner } = outpost;
   const def = story.outposts.find(({ id }) => id === outpost.outpost);
+  const ritual = ritualOf(story);
+  const sacred = ritual?.outposts.includes(outpost.outpost)
+    ? t("world.ritualPlace", {
+        name: storyText(story.texts, "module.ritual"),
+        hold: ritual.hold,
+        days: ritual.days,
+        own: placesHeld(ritual, world, viewer),
+      })
+    : "";
+  const income = t("world.income", { income: amountsText(story, def?.income ?? {}, true) });
   return {
     name: storyText(story.texts, `outpost.${outpost.outpost}`),
     text: owner ? t("world.owner", { faction: factionName(story, owner) }) : t("world.noOwner"),
-    more: t("world.income", { income: amountsText(story, def?.income ?? {}, true) }),
+    more: [income, sacred].filter(Boolean).join(" "),
   };
 }

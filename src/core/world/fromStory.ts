@@ -71,6 +71,7 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
     })),
     away: [],
     exile: {},
+    ritual: {},
     treaties: [],
     offers: [],
     broken: [],

@@ -85,6 +85,13 @@ export const threeFords = {
     { outpost: "pearlbank", column: 27, row: 22 },
     { outpost: "wreck", column: 36, row: 26 },
     { outpost: "spring", column: 29, row: 27 },
+    // Relics: two on high ground for the League, which the tide does not reach, one safe and one contested for the
+    // Deepfolk, whom every flood lets swim far into the west, and one in the middle
+    { outpost: "relic", column: 6, row: 23 },
+    { outpost: "relic", column: 30, row: 5 },
+    { outpost: "relic", column: 6, row: 1 },
+    { outpost: "relic", column: 24, row: 12 },
+    { outpost: "relic", column: 22, row: 27 },
   ],
   // A free town in the no man's land, as far from both. Whoever loses home can go on from there. With two of them,
   // cities changed hands for ever
@@ -130,9 +137,21 @@ export const threeFords = {
       reward: { gold: 60, pearls: 1 },
     })),
     ...[
+      { column: 6, row: 23 },
+      { column: 30, row: 5 },
+      { column: 6, row: 1 },
+      { column: 24, row: 12 },
+    ].map((place) => ({
+      ...place,
+      faction: "drowned",
+      squads: ["drowned.bosun", "drowned.wader", "drowned.netter"],
+      reward: { gold: 60, salvage: 5 },
+    })),
+    ...[
       { column: 20, row: 5 },
       { column: 20, row: 15 },
       { column: 19, row: 24 },
+      { column: 22, row: 27 },
     ].map((place) => ({
       ...place,
       faction: "drowned",

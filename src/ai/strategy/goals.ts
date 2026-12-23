@@ -20,6 +20,7 @@ import {
 } from "../../core/world/state.ts";
 import { canFeed, squadToReplace } from "./cities.ts";
 import { hurtsTomorrow } from "./danger.ts";
+import { ritualWorth } from "./ritual.ts";
 import { guessedDefence, isHunted, isNear, needsHelp, preyOn, rivalsOf } from "./rivals.ts";
 import { daring, type Strategy } from "./skill.ts";
 import { choiceWorth, HORIZON, worthOf } from "./worth.ts";
@@ -82,12 +83,14 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero, strategy: 
     return worthOf(rules, guard.reward) + BATTLE;
   };
 
-  for (const { hex, outpost, owner } of world.outposts) {
+  for (const place of world.outposts) {
+    const { hex, outpost, owner } = place;
     const won = prize(hex);
     if (owner === hero.faction || won === null) continue;
     if (owner && treatyOf(world, hero.faction, owner)) continue;
     const def = rules.outposts.find(({ id }) => id === outpost);
-    add(hex, worthOf(rules, def?.income ?? {}) * HORIZON + won, "take an outpost");
+    const sacred = ritualWorth(rules, world, hero.faction, place);
+    add(hex, worthOf(rules, def?.income ?? {}) * HORIZON + won + sacred, "take an outpost");
   }
   for (const { hex, find } of world.finds) {
     const won = prize(hex);

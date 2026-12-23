@@ -79,10 +79,12 @@ export const en = {
   "module.terrainCycle.ends": "The water falls. The Bed is dry again.",
   "module.neutralSpawns": "What the water leaves behind",
   "module.neutralSpawns.appear": "New wrecks lie where the water stood. Not all of them are empty.",
+  "module.ritual": "Tidal Heart",
   "outpost.market": "Market",
   "outpost.wreck": "Wreck",
   "outpost.spring": "Spring",
   "outpost.pearlbank": "Pearl Bank",
+  "outpost.relic": "Relic",
   "find.rainpool": "Rain Pool",
   "find.rainpool.text":
     "Rainwater has gathered in a hollow of old iron, clear and sweet. For the first time in days there is no salt in the air.",

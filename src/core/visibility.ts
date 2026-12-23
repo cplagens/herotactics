@@ -61,6 +61,8 @@ export function eventsFor(
       case "treatyMade":
       case "treatyBroken":
       case "surrendered":
+      case "ritualBegun":
+      case "ritualBroken":
       case "factionFell":
       case "gameWon":
         return [event];

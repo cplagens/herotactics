@@ -144,6 +144,19 @@ const pearlbank = place([
   ...flag([9, 13, 0], 22),
 ]);
 
+// A ring of old stones around a heart that still beats with the tide
+const relic = place([
+  ball("root", STONE, [0, 0, 1], [14, 15, 3]),
+  ...[-13, 13].flatMap((y): PartDef[] => [
+    limb("root", STONE, [-7, y, 0], [-6, y * 0.9, 19], [3, 2.2]),
+    limb("root", STONE, [6, y * 0.8, 0], [6, y * 0.75, 10], [2.8, 2]),
+  ]),
+  tube("root", BRASS, [0, 0, 2], [0, 0, 7], [4.4, 3]),
+  ball("root", WATER, [0, 0, 13], [5.4, 5.4, 6.4], { front: 6 }),
+  ball("root", PEARL, [2, 0, 14], 2.4, { front: 9 }),
+  ...flag([10, 10, 0], 23),
+]);
+
 // Things to find have no flag: nobody holds them
 
 const rainpool = place([
@@ -244,6 +257,7 @@ export const placeFigures: Readonly<Record<string, FigureDef>> = {
   "outpost.wreck": wreck,
   "outpost.spring": spring,
   "outpost.pearlbank": pearlbank,
+  "outpost.relic": relic,
   "find.rainpool": rainpool,
   "find.beacon": beacon,
   "find.castaways": castaways,

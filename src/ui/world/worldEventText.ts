@@ -84,6 +84,10 @@ export function worldEventText(
       return t("worldEvent.treatyBroken", { faction: storyText(texts, `faction.${event.with}`) });
     case "treatyOver":
       return t("worldEvent.treatyOver", { faction: storyText(texts, `faction.${event.with}`) });
+    case "ritualBegun":
+      return t("worldEvent.ritualOwn", { name: storyText(texts, "module.ritual"), days: event.days });
+    case "ritualBroken":
+      return t("worldEvent.ritualLost", { name: storyText(texts, "module.ritual") });
     case "factionFell":
     case "gameWon":
     case "rumour":
@@ -151,6 +155,14 @@ function othersText(
     case "treatyBroken":
       if (event.with === viewer) return t("worldEvent.betrayed", { faction });
       return t("worldEvent.othersBroken", { faction, with: storyText(texts, `faction.${event.with}`) });
+    case "ritualBegun":
+      return t("worldEvent.ritualBegun", {
+        faction,
+        name: storyText(texts, "module.ritual"),
+        days: event.days,
+      });
+    case "ritualBroken":
+      return t("worldEvent.ritualBroken", { faction, name: storyText(texts, "module.ritual") });
     case "rumour":
       return event.of === "cityTaken"
         ? t("worldEvent.rumourCity", { faction, from: storyText(texts, `faction.${event.from}`) })

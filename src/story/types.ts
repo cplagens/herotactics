@@ -241,7 +241,17 @@ export type WorldStartDef = {
 };
 
 // Needs the text "module.<name>": what this story calls it
-export type ModuleDef = TerrainCycleDef | NeutralSpawnsDef;
+export type ModuleDef = TerrainCycleDef | NeutralSpawnsDef | RitualDef;
+
+// A second way to win: whoever holds enough of these outposts for long enough. Everyone hears of it and can stop it
+export type RitualDef = {
+  readonly module: "ritual";
+  // Ids of outposts
+  readonly outposts: readonly string[];
+  readonly hold: number;
+  // Mornings after the first one on which they are held
+  readonly days: number;
+};
 
 // On a calendar everyone knows, low ground changes its terrain for some days and then changes back. Texts for the
 // moments in which it does: "module.terrainCycle.begins" and "module.terrainCycle.ends"

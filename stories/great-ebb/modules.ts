@@ -37,4 +37,6 @@ export const modules = [
     ],
     reward: { gold: 40 },
   },
+  // The Tidal Heart: docs/stories/great-ebb.md §4.3
+  { module: "ritual", outposts: ["relic"], hold: 3, days: 8 },
 ] satisfies ModuleDef[];

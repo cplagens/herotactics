@@ -2,7 +2,7 @@
 import type { FactionId } from "../../core/state.ts";
 import type { WorldState } from "../../core/world/state.ts";
 import { EXILE } from "../../core/world/victory.ts";
-import { t } from "../../i18n/i18n.ts";
+import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { button } from "../button.ts";
 import { el } from "../el.ts";
@@ -29,12 +29,18 @@ export function endTexts(
   viewer: FactionId,
 ): { readonly title: string; readonly texts: readonly string[] } {
   const { day, winner, exile } = world;
-  if (winner === viewer) return { title: t("end.won"), texts: [t("end.wonText", { day })] };
+  // With rivals still in the game, only a ritual can have ended it
+  const ritual = winner !== null && world.factions.length > 1;
+  const name = ritual ? storyText(story.texts, "module.ritual") : "";
+  if (winner === viewer) {
+    const text = ritual ? t("end.wonRitual", { day, name }) : t("end.wonText", { day });
+    return { title: t("end.won"), texts: [text] };
+  }
   const homeless = (exile[viewer] ?? 0) > EXILE;
   return {
     title: t("end.lost"),
     texts: [
-      homeless ? t("end.exile", { days: EXILE }) : t("end.nothing"),
+      ritual ? t("end.ritual", { name }) : homeless ? t("end.exile", { days: EXILE }) : t("end.nothing"),
       ...(winner ? [t("end.winner", { faction: factionName(story, winner), day })] : []),
       t("end.again"),
     ],

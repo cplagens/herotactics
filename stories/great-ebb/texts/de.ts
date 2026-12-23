@@ -79,10 +79,12 @@ export const de = {
   "module.terrainCycle.ends": "Das Wasser fällt. Der Grund liegt wieder trocken.",
   "module.neutralSpawns": "Was das Wasser zurücklässt",
   "module.neutralSpawns.appear": "Wo das Wasser stand, liegen neue Wracks. Nicht alle sind leer.",
+  "module.ritual": "Gezeitenherz",
   "outpost.market": "Marktplatz",
   "outpost.wreck": "Wrack",
   "outpost.spring": "Quelle",
   "outpost.pearlbank": "Perlenbank",
+  "outpost.relic": "Relikt",
   "find.rainpool": "Regentümpel",
   "find.rainpool.text":
     "In einer Mulde aus altem Eisen steht Regenwasser, klar und süß. Zum ersten Mal seit Tagen ist kein Salz in der Luft.",

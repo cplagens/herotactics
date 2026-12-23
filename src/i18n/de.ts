@@ -260,6 +260,8 @@ export const de = {
   "end.lost": "Niederlage",
   "end.exile": "Du hattest {days} Tage lang keine Stadt.",
   "end.nothing": "Dir ist weder eine Stadt geblieben noch ein Held, der eine einnehmen könnte.",
+  "end.wonRitual": "{name}: An Tag {day} hast du es vollendet. Niemand konnte dich aufhalten.",
+  "end.ritual": "{name}: Ein Rivale hat es vollendet, und niemand hat ihn aufgehalten.",
   "end.winner": "{faction} hat an Tag {day} gewonnen.",
   "end.again": "Geh zu einem früheren Morgen zurück und versuche es anders, oder fang neu an.",
   "end.newGame": "Neues Spiel",
@@ -314,6 +316,17 @@ export const de = {
   "worldEvent.traded": "Gehandelt: {deal}",
   "worldEvent.tribute": "Tribut gezahlt: {money} an {faction}",
   "worldEvent.tributeFrom": "Tribut erhalten: {money} von {faction}",
+  "attitude.ritual": "Du stehst kurz vor dem Sieg, sie müssen dich aufhalten",
+  "world.ritualPlace": "{name}: Wer {hold} dieser Orte {days} Tage lang hält, gewinnt. Du hältst: {own}.",
+  "world.ritual":
+    "{name}: Sieg für {faction} in Tagen: {days}. Nimm einen der Orte ein, um es zu verhindern!",
+  "world.ritualOwn": "{name}: Halte die Orte, dann gewinnst du in Tagen: {days}.",
+  "worldEvent.ritualOwn":
+    "{name}: Du hältst genug Orte. Halte sie, dann gewinnst du in Tagen: {days}. Alle wissen es.",
+  "worldEvent.ritualLost": "{name}: Du hältst nicht mehr genug Orte. Alles beginnt von vorn.",
+  "worldEvent.ritualBegun":
+    "{name}: {faction} hält genug Orte und gewinnt in Tagen: {days}. Nimm einen davon ein!",
+  "worldEvent.ritualBroken": "{name}: Nicht mehr genug Orte hält: {faction}",
   "worldEvent.offered": "Angebot gemacht an: {faction}",
   "worldEvent.asks": "{faction} macht dir ein Angebot.",
   "worldEvent.wantsToSurrender": "Weiße Fahne: {faction} will sich dir ergeben.",

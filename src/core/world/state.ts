@@ -122,6 +122,8 @@ export type WorldState = {
   readonly away: readonly Away[];
   /** For how many mornings each faction has had no city. Everyone knows. */
   readonly exile: Readonly<Record<FactionId, number>>;
+  /** By a rule module: for how many mornings each faction has held enough places. Everyone knows. */
+  readonly ritual: Readonly<Record<FactionId, number>>;
   readonly treaties: readonly Treaty[];
   readonly offers: readonly Offer[];
   /** Who has ended a treaty before its time, with whom, and when. Nobody forgets that soon. */
