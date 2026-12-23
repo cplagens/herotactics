@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
+import { worldGame } from "../../src/core/world/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
 
 const ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
@@ -28,6 +29,7 @@ export function contentIds(pack) {
     hero: ids(pack.heroes),
     map: ids(pack.maps),
     battle: ids(pack.battles),
+    world: ids(pack.worlds),
   };
 }
 
@@ -37,6 +39,7 @@ export function checkPack(pack, dir) {
     ...checkValues(pack),
     ...pack.maps.flatMap((map) => checkMap(map, new Set(pack.terrain.map((terrain) => terrain.id)))),
     ...pack.battles.flatMap((battle) => checkBattle(battle, pack)),
+    ...pack.worlds.flatMap((world) => checkWorld(world, pack)),
     ...checkTexts(pack),
     ...checkTheme(pack),
     ...checkAssets(pack, dir),
@@ -169,9 +172,8 @@ function checkEffect(where, ability, terrain) {
   return problems;
 }
 
-function checkMap(map, terrainIds) {
+function checkMap(map, terrainIds, at = `map.${map.id}`) {
   const problems = [];
-  const at = `map.${map.id}`;
   for (const [letter, terrain] of Object.entries(map.legend)) {
     if (!/^[a-z]$/.test(letter)) problems.push(`${at}: legend "${letter}" is not a single lower case letter`);
     if (!terrainIds.has(terrain))
@@ -201,6 +203,28 @@ function checkBattle(battle, pack) {
   } catch (error) {
     return [`battle.${battle.id}: ${error.message}`];
   }
+}
+
+function checkWorld(world, pack) {
+  const at = `world.${world.id}`;
+  const problems = checkMap(world, new Set(pack.terrain.map(({ id }) => id)), at);
+  if (problems.length > 0) return problems;
+  const factions = world.starts.map(({ faction }) => faction);
+  for (const [index, faction] of factions.entries()) {
+    if (!pack.factions.some(({ id }) => id === faction)) problems.push(`${at}: unknown faction "${faction}"`);
+    if (factions.indexOf(faction) !== index) problems.push(`${at}: "${faction}" starts twice`);
+  }
+  for (const { faction, hero } of world.starts) {
+    const def = pack.heroes.find(({ id }) => id === hero);
+    if (def && def.faction !== faction) problems.push(`${at}: "${hero}" does not belong to "${faction}"`);
+  }
+  try {
+    const controllers = Object.fromEntries(factions.map((faction) => [faction, "ai"]));
+    worldGame(pack, world.id, { controllers, difficulty: "normal", seed: 0 });
+  } catch (error) {
+    problems.push(`${at}: ${error.message}`);
+  }
+  return problems;
 }
 
 function checkTexts(pack) {

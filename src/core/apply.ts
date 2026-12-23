@@ -2,17 +2,25 @@
 import { applyBattle, legalBattleCommands } from "./battle/apply.ts";
 import { drawnFrom } from "./battle/luck.ts";
 import { findSquad } from "./battle/state.ts";
-import type { Command, GameEvent, Result } from "./commands.ts";
+import { type Command, type GameEvent, isWorldCommand, type Result } from "./commands.ts";
 import { createRng, nextRandom } from "./rng.ts";
 import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
+import { applyWorld, legalWorldCommands } from "./world/apply.ts";
 
 /** Checks the rules, not who sent the command: that is up to the session, which knows the players. */
 export function apply(rules: Rules, state: GameState, command: Command): Result {
+  const random = nextRandom(state.random);
+  if (isWorldCommand(command)) {
+    if (!state.world) return { ok: false, reason: "noWorld" };
+    if (state.battle) return { ok: false, reason: "battleRuns" };
+    const result = applyWorld(rules, state.world, command);
+    if (!result.ok) return result;
+    return { ok: true, state: { ...state, random, world: result.world }, events: result.events };
+  }
   if (!state.battle) return { ok: false, reason: "noBattle" };
   const result = applyBattle(rules, state.battle, command, drawnFrom(createRng(state.random)));
   if (!result.ok) return result;
-  const random = nextRandom(state.random);
   return { ok: true, state: { ...state, random, battle: result.battle }, events: result.events };
 }
 
@@ -21,16 +29,21 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
  * nobody was hurt. Names what is harmless, so that a new event counts as a revelation until someone decides.
  */
 export function revealsNothing(events: readonly GameEvent[]): boolean {
-  return events.every(({ type }) => type === "squadMoved");
+  return events.every(
+    (event) => event.type === "squadMoved" || (event.type === "heroMoved" && !event.revealed),
+  );
 }
 
 /** Whose command the game waits for, null when there is nothing to do. */
-export function activeFaction({ battle }: GameState): FactionId | null {
+export function activeFaction({ battle, world }: GameState): FactionId | null {
   const active = battle && !battle.winner && findSquad(battle, battle.active);
-  return active ? battle.sides[active.side] : null;
+  if (active) return battle.sides[active.side];
+  return world && !battle ? world.turn : null;
 }
 
 /** Everything `actor` can do now, empty while it is someone else's turn. */
 export function legalCommands(rules: Rules, state: GameState, actor: FactionId): Command[] {
-  return state.battle && activeFaction(state) === actor ? legalBattleCommands(rules, state.battle) : [];
+  if (activeFaction(state) !== actor) return [];
+  if (state.battle) return legalBattleCommands(rules, state.battle);
+  return state.world ? legalWorldCommands(rules, state.world) : [];
 }

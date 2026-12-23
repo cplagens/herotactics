@@ -1,7 +1,7 @@
 // The report after a battle: the turns that decided it, and what else would have been possible.
 import type { Foreseen } from "../../core/battle/foresee.ts";
 import type { BattleState, Side } from "../../core/battle/state.ts";
-import type { GameEvent } from "../../core/commands.ts";
+import type { BattleEvent } from "../../core/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
@@ -11,7 +11,7 @@ import { squadName } from "./names.ts";
 export type ReportEntry = {
   /** When the turn began. */
   readonly battle: BattleState;
-  readonly events: readonly GameEvent[];
+  readonly events: readonly BattleEvent[];
   /** Whose view it is, and whether the turn was good for that side (above 0). */
   readonly side: Side;
   readonly swing: number;

@@ -8,7 +8,7 @@ import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { battleGame } from "./core/battle/fromStory.ts";
 import { reachOf } from "./core/battle/reach.ts";
 import { isStanding } from "./core/battle/state.ts";
-import type { Command } from "./core/commands.ts";
+import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
@@ -47,7 +47,7 @@ type Choice = {
   /** The hex asked about. */
   readonly hex: Hex | null;
   /** What a second tap on it does. */
-  readonly command: Command | null;
+  readonly command: BattleCommand | null;
   /** The mouse only passes over it: goes away with the mouse. */
   readonly passing: boolean;
   /** Set if the AI has suggested the command: what it would do right after. */
@@ -205,7 +205,7 @@ export function openBattle(
   };
 
   /** Shows the first command of a suggested turn as if the player had chosen it, and tells the rest. */
-  const suggest = ([command, second]: readonly Command[]) => {
+  const suggest = ([command, second]: readonly BattleCommand[]) => {
     const hex = command && targetHex(battleNow(), command);
     if (!command || !hex) {
       const end = battleNow().moved ? "adviseEnd" : "adviseDefend";
@@ -250,7 +250,7 @@ export function openBattle(
       if (command) {
         choose({ ...NOTHING, action: choice.action, command, hex: targetHex(battle, command) });
       }
-      function sameTarget(candidate: Command, hex: Hex | null): boolean {
+      function sameTarget(candidate: BattleCommand, hex: Hex | null): boolean {
         const target = targetHex(battle, candidate);
         return target !== null && hex !== null && sameHex(target, hex);
       }

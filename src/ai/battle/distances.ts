@@ -1,7 +1,8 @@
 // How far a kind of unit has to walk until it can hit a target. Every rating asks this many times: hence hexes as
 // numbers in flat lists, and a memory for each board. Squads in the way are ignored, they will move on.
-import { CLIFF, CLIMB } from "../../core/battle/move.ts";
+
 import type { BattleState } from "../../core/battle/state.ts";
+import { CLIFF, CLIMB } from "../../core/ground.ts";
 import { distance, type Hex, type HexKey, hexKey, neighbours } from "../../core/hex.ts";
 import { moveCostOf, type Rules, unitDef } from "../../core/rules.ts";
 

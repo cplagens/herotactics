@@ -25,6 +25,7 @@ export default {
   heroes: [...leagueHeroes, ...deepfolkHeroes],
   maps: [shoals, shoalsFlooded, ...practiceMaps],
   battles,
+  worlds: [],
   texts: { en, de },
   look: { theme, assets, figures },
 } satisfies StoryPack;

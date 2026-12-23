@@ -1,5 +1,5 @@
 // Battle commands: checks, effects and the change of turns.
-import type { BattleCommand, GameEvent, RuleError } from "../commands.ts";
+import type { BattleCommand, BattleEvent, RuleError } from "../commands.ts";
 import type { Rules } from "../rules.ts";
 import { abilityTargets, applyAbility } from "./abilities.ts";
 import { attackTargets, canReach, strike } from "./attack.ts";
@@ -20,7 +20,7 @@ import {
 } from "./state.ts";
 
 type BattleResult =
-  | { readonly ok: true; readonly battle: BattleState; readonly events: readonly GameEvent[] }
+  | { readonly ok: true; readonly battle: BattleState; readonly events: readonly BattleEvent[] }
   | { readonly ok: false; readonly reason: RuleError };
 
 const illegal = (reason: RuleError): BattleResult => ({ ok: false, reason });
@@ -71,7 +71,7 @@ export function applyBattle(
     }
     case "endTurn": {
       if (battle.moved) return nextTurn(rules, battle, []);
-      const events: GameEvent[] = [{ type: "squadDefended", squad: squad.id }];
+      const events: BattleEvent[] = [{ type: "squadDefended", squad: squad.id }];
       return nextTurn(rules, battle, events, { acted: true, defending: true });
     }
     case "retreat": {
@@ -79,7 +79,7 @@ export function applyBattle(
       if (reason) return illegal(reason);
       const left = retreat(rules, battle, squad.side);
       const winner = otherSide(squad.side);
-      const events: GameEvent[] = [...left.events, { type: "battleEnded", winner }];
+      const events: BattleEvent[] = [...left.events, { type: "battleEnded", winner }];
       return { ok: true, battle: { ...left.battle, winner }, events };
     }
   }
@@ -117,7 +117,7 @@ function waitRefusal(rules: Rules, battle: BattleState, squad: Squad): RuleError
 function nextTurn(
   rules: Rules,
   before: BattleState,
-  soFar: readonly GameEvent[],
+  soFar: readonly BattleEvent[],
   ending: Partial<Squad> = { acted: true },
 ): BattleResult {
   const events = [...soFar];

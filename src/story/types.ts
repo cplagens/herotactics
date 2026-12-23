@@ -17,6 +17,7 @@ export type StoryPack = {
   readonly heroes: readonly HeroDef[];
   readonly maps: readonly MapDef[];
   readonly battles: readonly BattleDef[];
+  readonly worlds: readonly WorldDef[];
   readonly texts: StoryTexts;
   readonly look: StoryLook;
 };
@@ -79,6 +80,10 @@ export type HeroDef = UnitDef & {
   readonly faction: string;
   // Spell power for a whole battle, it does not come back during one
   readonly power: number;
+  // Movement points for one day on the world map, spent like speed in a battle
+  readonly march: number;
+  // How many hexes far the hero sees on the world map
+  readonly sight: number;
   // One or two spell ids
   readonly spells: readonly string[];
 };
@@ -89,6 +94,20 @@ export type MapDef = {
   readonly id: string;
   readonly legend: Readonly<Record<string, string>>;
   readonly rows: readonly string[];
+};
+
+// A world map to conquer (GAME_DESIGN §4). Written like the map of a battle, which it never is. Positions from 0.
+export type WorldDef = MapDef & {
+  // One for each faction that can be played here, in the order of their turns
+  readonly starts: readonly WorldStartDef[];
+};
+export type WorldStartDef = {
+  readonly faction: string;
+  readonly column: number;
+  readonly row: number;
+  readonly hero: string;
+  // Units by id
+  readonly squads: readonly string[];
 };
 
 // A battle that can be chosen on its own: who stands where on which map. Positions as in the rows of the map, from 0.

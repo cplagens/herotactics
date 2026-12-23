@@ -1,7 +1,7 @@
 // Events of a battle as lines of text, for the preview and the log.
 import type { Foreseen, Span } from "../../core/battle/foresee.ts";
 import type { BattleState } from "../../core/battle/state.ts";
-import type { GameEvent } from "../../core/commands.ts";
+import type { BattleEvent } from "../../core/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { squadName } from "./names.ts";
@@ -19,7 +19,7 @@ const spanText = ([least, most]: Span) => (least === most ? `${least}` : `${leas
 export function eventText(
   story: Names,
   battle: BattleState,
-  event: GameEvent,
+  event: BattleEvent,
   span: Foreseen["span"] = null,
 ): string {
   const name = (id: string) => squadName(story, battle, id);

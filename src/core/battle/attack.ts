@@ -1,5 +1,5 @@
 // Attack, damage and counterattack (GAME_DESIGN §6). `damageOf` is the formula, luck comes on top (luck.ts).
-import type { GameEvent } from "../commands.ts";
+import type { BattleEvent } from "../commands.ts";
 import { distance, hexKey } from "../hex.ts";
 import { type Rules, terrainDef, unitDef } from "../rules.ts";
 import { hurt, routed } from "./effects.ts";
@@ -82,7 +82,7 @@ export function strike(
   squad: Squad,
   target: Squad,
   luck: Luck,
-): { battle: BattleState; events: GameEvent[] } {
+): { battle: BattleState; events: BattleEvent[] } {
   const first = hit(rules, battle, squad, target, luck, false);
   const struck = findSquad(first.battle, target.id) ?? target;
   if (!isStanding(struck) || target.countered || distance(squad.hex, target.hex) > 1) return first;
@@ -97,7 +97,7 @@ export function strike(
 function hit(rules: Rules, battle: BattleState, squad: Squad, target: Squad, luck: Luck, counter: boolean) {
   const damage = withLuck(battle, damageOf(rules, battle, squad, target), luck, counter);
   const { battle: after, loss } = hurt(battle, target.id, damage);
-  const events: GameEvent[] = [
+  const events: BattleEvent[] = [
     { type: "squadHit", squad: squad.id, target: target.id, ...loss, counter },
     ...routed(loss.health, target.id),
   ];

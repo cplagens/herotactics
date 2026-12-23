@@ -1,19 +1,19 @@
 // Catalogue of abilities (ARCHITECTURE §7.2, GAME_DESIGN §6). Stories choose from it and set the values.
 // Never answered by a counterattack. Only a blast depends on luck, all other effects are exact.
 import type { AbilityDef } from "../../story/types.ts";
-import type { GameEvent, RuleError } from "../commands.ts";
+import type { BattleEvent, RuleError } from "../commands.ts";
+import { CLIFF } from "../ground.ts";
 import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
 import { moveCostOf, type Rules, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
 import { hurt, routed } from "./effects.ts";
 import { evenLuck, type Luck, withLuck } from "./luck.ts";
-import { CLIFF } from "./move.ts";
 import { type BattleState, changeSquad, heightAt, isStanding, type Squad } from "./state.ts";
 
 /** Health lost per level of a fall. */
 const FALL_DAMAGE = 3;
 
-export type Effect = { readonly battle: BattleState; readonly events: readonly GameEvent[] };
+export type Effect = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
 type Use<Name extends AbilityDef["use"]> = Extract<AbilityDef, { use: Name }>;
 
 /** The battle after the ability, or why it cannot be used like this. `index` counts the abilities of the unit. */
@@ -115,7 +115,7 @@ function shove(
   if (path.length === 1) return "noEffect";
 
   const battle = changeSquad(before, target.id, { hex: at });
-  const events: GameEvent[] = [{ type: "squadShoved", squad: squad.id, target: target.id, path }];
+  const events: BattleEvent[] = [{ type: "squadShoved", squad: squad.id, target: target.id, path }];
   if (drop === 0) return { battle, events };
   const fall = hurt(battle, target.id, drop * FALL_DAMAGE);
   return {
@@ -223,7 +223,7 @@ function blast(
     .filter((hex) => distance(hex, center) <= radius);
   // Built anew: the hex comes from a command
   const target = { q: center.q, r: center.r };
-  const events: GameEvent[] = [{ type: "areaStruck", squad: squad.id, target, hexes }];
+  const events: BattleEvent[] = [{ type: "areaStruck", squad: squad.id, target, hexes }];
   let battle = before;
   for (const other of targets) {
     const damage = withLuck(before, blastDamageOf(rules, before, squad, other, attack), luck, false);

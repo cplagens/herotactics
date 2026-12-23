@@ -110,6 +110,8 @@ export const leagueHeroes = [
     initiative: 9,
     range: 1,
     power: 4,
+    march: 10,
+    sight: 4,
     spells: ["league.chain", "league.breakwater"],
   },
 ] satisfies HeroDef[];

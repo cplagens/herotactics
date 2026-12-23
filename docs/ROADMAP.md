@@ -85,7 +85,7 @@ goes on instead of the next one starting.
 
 *Explore, build, recruit and fight against neutral guards and the Drowned. No rivals yet.*
 
-- [ ] World state with `controllers` (§5.1), rounds, hero movement with pathfinding, fog of war and `viewFor`
+- [x] World state with `controllers` (§5.1), rounds, hero movement with pathfinding, fog of war and `viewFor`
 - [ ] A hand-made map of 40 × 30 with regions and outposts
 - [ ] Resources by role, income, upkeep
 - [ ] City: slots, buildings, recruiting; city screen in HTML

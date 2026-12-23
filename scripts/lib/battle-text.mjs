@@ -42,7 +42,7 @@ export function aiSteps(rules, start, turns) {
   let state = start;
   const steps = [];
   for (let ended = 0; ended < turns && !state.battle.winner; ) {
-    const command = playBattle(rules, viewFor(state, activeFaction(state)));
+    const command = playBattle(rules, viewFor(rules, state, activeFaction(state)));
     steps.push(writeStep(rules, state.battle, command));
     state = apply(rules, state, command).state;
     if (command.type !== "moveSquad") ended++;

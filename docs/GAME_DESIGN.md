@@ -65,7 +65,11 @@ With several players, see §4.8.
 - **Regions** of 15–30 hexes each belong to whoever holds the outpost. They give income, sight and borders, so
   territory matters as in Civilization without filling every hex.
 - Things to find: treasure with risk, places with choices, resource sites, roads, neutral guards, relics.
-- Fog of war: unexplored / explored / in sight. AI factions are bound by it too.
+- Fog of war: unexplored / explored / in sight. AI factions are bound by it too. A hero sees 4 hexes far, one more for each
+  level of height they stand on.
+- **Travel:** a hero has movement points for each day (about 10) and pays the same for terrain and climbing as a squad in battle;
+  cliffs are impassable here too. They walk only over explored ground and stop when someone new comes into sight. A longer way takes
+  several days. A step without any discovery can be taken back.
 
 ### 4.3 Rule modules
 

@@ -1,0 +1,64 @@
+// State of the world map (GAME_DESIGN §4). Terrain stays in the rules, because it does not change by itself.
+import type { SquadId } from "../battle/state.ts";
+import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
+import { type Field, type FieldMap, readMap } from "../map.ts";
+import { findWorld, type Rules } from "../rules.ts";
+import type { FactionId } from "../state.ts";
+
+export type HeroId = SquadId;
+
+/** A squad on its way, outside of battles. */
+export type ArmySquad = { readonly id: SquadId; readonly unit: string; readonly health: number };
+
+export type Hero = {
+  /** Also the id of the hero's squad in a battle. */
+  readonly id: HeroId;
+  /** The hero of the story. */
+  readonly unit: string;
+  readonly faction: FactionId;
+  readonly hex: Hex;
+  /** Points left for today. */
+  readonly moves: number;
+  readonly health: number;
+  readonly squads: readonly ArmySquad[];
+};
+
+export type WorldState = {
+  /** Id of the world in the story. */
+  readonly id: string;
+  /** From 1. */
+  readonly day: number;
+  /** Everyone who plays, in the order of their turns. */
+  readonly factions: readonly FactionId[];
+  readonly turn: FactionId;
+  readonly heroes: readonly Hero[];
+  /** What each faction has ever seen. */
+  readonly explored: Readonly<Record<FactionId, readonly HexKey[]>>;
+};
+
+// Read once for each pack: everything on the world map asks for it
+const read = new WeakMap<object, FieldMap>();
+
+/** All fields, whoever knows them. What a faction may see: `knownFields`. */
+export function worldFields(rules: Rules, world: Pick<WorldState, "id">): FieldMap {
+  const def = findWorld(rules, world.id);
+  const fields = read.get(def) ?? readMap(def);
+  read.set(def, fields);
+  return fields;
+}
+
+export function fieldAt(rules: Rules, world: WorldState, hex: Hex): Field | undefined {
+  return worldFields(rules, world).get(hexKey(hex));
+}
+
+export function findHero(world: WorldState, id: HeroId): Hero | undefined {
+  return world.heroes.find((hero) => hero.id === id);
+}
+
+export function heroOn(world: WorldState, hex: Hex): Hero | undefined {
+  return world.heroes.find((hero) => sameHex(hero.hex, hex));
+}
+
+export function changeHero(world: WorldState, id: HeroId, change: Partial<Hero>): WorldState {
+  return { ...world, heroes: world.heroes.map((hero) => (hero.id === id ? { ...hero, ...change } : hero)) };
+}

@@ -4,7 +4,7 @@ import { foresee } from "../core/battle/foresee.ts";
 import type { Command, GameEvent } from "../core/commands.ts";
 import type { Rules } from "../core/rules.ts";
 import type { FactionId, GameState } from "../core/state.ts";
-import { type PlayerView, viewFor } from "../core/visibility.ts";
+import { eventsFor, type PlayerView, viewFor } from "../core/visibility.ts";
 import type { Session, SessionUpdate, SessionView } from "./session.ts";
 
 /** Picks the next command for a faction no human plays. Asynchronous, because it may think in a worker. */
@@ -31,7 +31,7 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
   const isHuman = (faction: FactionId) => state.controllers[faction] === "human";
 
   const view = (): SessionView => {
-    const seen = viewFor(state, viewer);
+    const seen = viewFor(rules, state, viewer);
     const legal = isHuman(viewer) ? legalCommands(rules, seen, viewer) : [];
     return { viewer, state: seen, active: activeFaction(state), legal, canUndo: before !== null };
   };
@@ -41,7 +41,8 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
     for (const listener of [...listeners]) listener(update);
   };
 
-  const accept = (next: GameState, events: readonly GameEvent[]) => {
+  const accept = (next: GameState, all: readonly GameEvent[]) => {
+    const events = eventsFor(all, viewer);
     const same = activeFaction(next) === viewer && isHuman(viewer);
     before = same && revealsNothing(events) ? state : null;
     state = next;
@@ -64,7 +65,7 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
       for (;;) {
         const faction = activeFaction(state);
         if (closed || faction === null || isHuman(faction)) return;
-        const command = await ai(viewFor(state, faction), faction);
+        const command = await ai(viewFor(rules, state, faction), faction);
         if (closed) return;
         const result = apply(rules, state, command);
         if (!result.ok) throw new Error(`AI of ${faction}: ${result.reason} ${JSON.stringify(command)}`);
@@ -79,7 +80,7 @@ export function localSession({ rules, state: initial, ai, onError }: LocalGame):
     view,
     preview(command) {
       if (othersTurn()) return { ok: false, reason: "notYourTurn" };
-      return foresee(rules, viewFor(state, viewer), command);
+      return foresee(rules, viewFor(rules, state, viewer), command);
     },
     async send(command) {
       // Never inside the call: a listener that sends would otherwise mix up the order for the others

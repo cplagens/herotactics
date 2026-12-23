@@ -42,6 +42,7 @@ export function battleGame(
     controllers,
     difficulty: { battle: difficulty },
     random: seedRng(seed, "game"),
+    world: null,
     battle,
   };
 }

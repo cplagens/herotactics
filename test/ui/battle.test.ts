@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { apply, legalCommands } from "../../src/core/apply.ts";
 import { foresee } from "../../src/core/battle/foresee.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
-import type { Command } from "../../src/core/commands.ts";
+import type { BattleCommand } from "../../src/core/commands.ts";
 import { fromOffset } from "../../src/core/hex.ts";
 import type { GameState } from "../../src/core/state.ts";
 import { BASIC, commandAt, commandsOf, onlyEnd, targetHex, wishAt } from "../../src/ui/battle/choice.ts";
@@ -19,12 +19,12 @@ function look(state: GameState, actor: string) {
   assert.ok(state.battle);
   return { battle: state.battle, legal: legalCommands(rules, state, actor) };
 }
-function run(state: GameState, command: Command) {
+function run(state: GameState, command: BattleCommand) {
   const result = foresee(rules, state, command);
   assert.ok(result.ok);
   return result.events;
 }
-function after(state: GameState, command: Command): GameState {
+function after(state: GameState, command: BattleCommand): GameState {
   const result = foresee(rules, state, command);
   assert.ok(result.ok);
   return result.state;
@@ -119,7 +119,7 @@ test("the preview shows both blows, but not the poison of whoever acts next", ()
     d1: { poison: { damage: 3, turns: 2 } },
   });
   assert.ok(state.battle);
-  const attack: Command = { type: "attack", squad: "a1", target: "d1" };
+  const attack: BattleCommand = { type: "attack", squad: "a1", target: "d1" };
   const done = apply(rules, state, attack);
   assert.ok(done.ok && done.events.some(({ type }) => type === "poisonHurt"));
   const events = run(state, attack);

@@ -1,5 +1,5 @@
 // What a command would do, as far as anyone can know before the dice fall (GAME_DESIGN §6).
-import type { Command, GameEvent, RuleError } from "../commands.ts";
+import type { BattleCommand, BattleEvent, RuleError } from "../commands.ts";
 import type { Rules } from "../rules.ts";
 import type { GameState } from "../state.ts";
 import { applyBattle } from "./apply.ts";
@@ -10,7 +10,7 @@ export type Span = readonly [number, number];
 
 export type Foreseen = {
   /** With average luck, or one possible form of it if it does not happen then. */
-  readonly event: GameEvent;
+  readonly event: BattleEvent;
   /** False if it depends on luck whether this happens at all. */
   readonly certain: boolean;
   /** For hits. */
@@ -22,7 +22,7 @@ export type Foresight =
   | { readonly ok: false; readonly reason: RuleError };
 
 /** `state` is the one with average luck. Does not look at the random numbers of the game. */
-export function foresee(rules: Rules, state: GameState, command: Command): Foresight {
+export function foresee(rules: Rules, state: GameState, command: BattleCommand): Foresight {
   const { battle } = state;
   if (!battle) return { ok: false, reason: "noBattle" };
   const run = (luck: Luck) => applyBattle(rules, battle, command, luck);
@@ -36,7 +36,7 @@ export function foresee(rules: Rules, state: GameState, command: Command): Fores
 
   // Every first hit with the weakest and the strongest answer. Several hits of one blast do not influence each
   // other, so it is enough that all of them reach both ends. The strongest first: it routs the most squads.
-  const runs: (readonly GameEvent[])[] = [];
+  const runs: (readonly BattleEvent[])[] = [];
   for (let shift = widest; shift >= -widest; shift--) {
     for (const answer of widest === 0 ? [0] : [-1, 1]) {
       const result = run((spread, counter) =>
@@ -53,13 +53,13 @@ export function foresee(rules: Rules, state: GameState, command: Command): Fores
 }
 
 /** Without what follows on its own, such as the poison of whoever acts next: that is not the doing of the command. */
-function ownEvents(events: readonly GameEvent[]): readonly GameEvent[] {
+function ownEvents(events: readonly BattleEvent[]): readonly BattleEvent[] {
   const end = events.findIndex(({ type }) => type === "roundStarted" || type === "turnStarted");
   return end < 0 ? events : events.slice(0, end);
 }
 
-function merged(average: readonly GameEvent[], runs: readonly (readonly GameEvent[])[]): Foreseen[] {
-  const forms = new Map<string, GameEvent[]>();
+function merged(average: readonly BattleEvent[], runs: readonly (readonly BattleEvent[])[]): Foreseen[] {
+  const forms = new Map<string, BattleEvent[]>();
   for (const event of runs.flat()) {
     const key = keyOf(event);
     forms.set(key, [...(forms.get(key) ?? []), event]);
@@ -75,7 +75,7 @@ function merged(average: readonly GameEvent[], runs: readonly (readonly GameEven
 }
 
 /** The same for one event in all its forms. No command has two hits by the same squad on the same target. */
-function keyOf(event: GameEvent): string {
+function keyOf(event: BattleEvent): string {
   switch (event.type) {
     case "squadHit":
       return `${event.type} ${event.squad} ${event.target}`;
@@ -88,7 +88,7 @@ function keyOf(event: GameEvent): string {
   }
 }
 
-function spanOf(forms: readonly GameEvent[]): Foreseen["span"] {
+function spanOf(forms: readonly BattleEvent[]): Foreseen["span"] {
   const hits = forms.filter((event) => event.type === "squadHit");
   if (hits.length === 0) return null;
   const span = (values: readonly number[]): Span => [Math.min(...values), Math.max(...values)];

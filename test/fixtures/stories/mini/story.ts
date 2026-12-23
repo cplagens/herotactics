@@ -96,7 +96,24 @@ export default {
       initiative: 9,
       range: 1,
       power: 3,
+      march: 6,
+      sight: 3,
       spells: ["magnet", "patch"],
+    },
+    {
+      id: "pilot",
+      faction: "violet",
+      health: 18,
+      attack: 7,
+      armour: 1,
+      speed: 4,
+      moveCosts: { rubble: 1 },
+      initiative: 12,
+      range: 2,
+      power: 2,
+      march: 8,
+      sight: 4,
+      spells: ["magnet"],
     },
   ],
   maps: [
@@ -126,6 +143,25 @@ export default {
       },
     },
   ],
+  worlds: [
+    {
+      // A wall with one gap in the north and one in the south, and a step that only a slope leads up to
+      id: "yard",
+      legend: { d: "deck", r: "rubble", b: "bulkhead" },
+      rows: [
+        "d0 d0 d0 r0 d0 d0 d0 d0 d0 d0 d0 d0",
+        "d0 d0 d0 b0 d0 d0 d0 d0 d0 d0 d0 d0",
+        "d0 d0 d0 b0 d0 d1 d2 d0 d0 d0 d0 d0",
+        "d0 d0 d0 b0 d0 d0 d0 d0 d0 d0 d0 d0",
+        "d0 d0 d0 d0 d0 d0 r0 r0 d0 d0 d0 d0",
+        "d0 d0 d0 d0 d0 d0 r0 r0 d0 d0 d0 d0",
+      ],
+      starts: [
+        { faction: "amber", column: 1, row: 2, hero: "foreman", squads: ["welder", "slinger"] },
+        { faction: "violet", column: 10, row: 2, hero: "pilot", squads: ["welder"] },
+      ],
+    },
+  ],
   texts: {
     en: {
       "story.name": "Mini",
@@ -146,6 +182,8 @@ export default {
       "spell.magnet": "Magnet",
       "spell.patch": "Patch",
       "hero.foreman": "The Foreman",
+      "hero.pilot": "The Pilot",
+      "world.yard": "The Yard",
       "map.hangar": "Hangar",
       "battle.drill": "Drill",
     },
@@ -168,6 +206,8 @@ export default {
       "spell.magnet": "Magnet",
       "spell.patch": "Flicken",
       "hero.foreman": "Die Vorarbeiterin",
+      "hero.pilot": "Der Pilot",
+      "world.yard": "Der Hof",
       "map.hangar": "Hangar",
       "battle.drill": "Übung",
     },

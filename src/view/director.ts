@@ -1,6 +1,6 @@
 // Plays the steps of a game one after another. The game is often further ahead (ARCHITECTURE §5.1): updates wait
 // here, and what is on the screen follows only once they have been played. Knows no clock and no Phaser.
-import type { GameEvent } from "../core/commands.ts";
+import { type BattleEvent, battleEvents } from "../core/commands.ts";
 import type { SessionUpdate } from "../session/session.ts";
 import { type Beat, beatsOf, type Frame, frameOf } from "./beats.ts";
 
@@ -10,7 +10,7 @@ export type Speed = 0 | 1 | 2;
 export type DirectorOptions = {
   readonly speed: Speed;
   /** A beat begins: time to tell its events. */
-  readonly onEvents: (events: readonly GameEvent[]) => void;
+  readonly onEvents: (events: readonly BattleEvent[]) => void;
   readonly onFrame: (frame: Frame) => void;
   /** Everything about this update has been shown, its view is now what the player sees. */
   readonly onShown: (update: SessionUpdate) => void;
@@ -52,7 +52,7 @@ export function createDirector(start: SessionUpdate["view"], options: DirectorOp
           const update = waiting.shift();
           if (!update) return;
           const { battle } = shown.state;
-          current = { update, beats: battle ? beatsOf(battle, update.events) : [] };
+          current = { update, beats: battle ? beatsOf(battle, battleEvents(update.events)) : [] };
         }
         const next = current.beats.shift();
         if (!next) {

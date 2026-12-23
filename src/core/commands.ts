@@ -2,6 +2,7 @@
 import type { Side, SquadId } from "./battle/state.ts";
 import type { Hex } from "./hex.ts";
 import type { GameState } from "./state.ts";
+import type { WorldCommand, WorldEvent } from "./world/commands.ts";
 
 export type BattleCommand =
   | { readonly type: "moveSquad"; readonly squad: SquadId; readonly to: Hex }
@@ -26,9 +27,9 @@ export type BattleCommand =
   | { readonly type: "endTurn"; readonly squad: SquadId }
   /** The whole side of the squad gives up the battle. */
   | { readonly type: "retreat"; readonly squad: SquadId };
-export type Command = BattleCommand;
+export type Command = BattleCommand | WorldCommand;
 
-export type GameEvent =
+export type BattleEvent =
   /** `path` contains start and goal. */
   | { readonly type: "squadMoved"; readonly squad: SquadId; readonly path: readonly Hex[] }
   /** `absorbed` went into the shield, `damage` got through, `health` is what the target has left. */
@@ -117,6 +118,19 @@ export type GameEvent =
   | { readonly type: "roundStarted"; readonly round: number }
   | { readonly type: "turnStarted"; readonly squad: SquadId }
   | { readonly type: "battleEnded"; readonly winner: Side };
+export type GameEvent = BattleEvent | WorldEvent;
+
+/** Events of the world map say whose doing they are, those of a battle name the squad. */
+export function isWorldEvent(event: GameEvent): event is WorldEvent {
+  return "faction" in event;
+}
+export const battleEvents = (events: readonly GameEvent[]): BattleEvent[] =>
+  events.filter((event) => !isWorldEvent(event));
+
+const WORLD_COMMANDS: Readonly<Record<WorldCommand["type"], true>> = { moveHero: true, endDay: true };
+export function isWorldCommand(command: Command): command is WorldCommand {
+  return Object.hasOwn(WORLD_COMMANDS, command.type);
+}
 
 /** Reasons why a command is illegal. The interface has a text for each. */
 export type RuleError =
@@ -136,7 +150,14 @@ export type RuleError =
   | "noSpell"
   | "noPower"
   | "noEffect"
-  | "occupied";
+  | "occupied"
+  // World map
+  | "noWorld"
+  | "battleRuns"
+  | "noHero"
+  | "noMoves"
+  | "noWay"
+  | "unexplored";
 
 export type Result =
   | { readonly ok: true; readonly state: GameState; readonly events: readonly GameEvent[] }

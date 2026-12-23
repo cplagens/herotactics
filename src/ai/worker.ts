@@ -6,6 +6,7 @@ import type { Rules } from "../core/rules.ts";
 import type { PlayerView } from "../core/visibility.ts";
 import { type PastTurn, reportOn, type TurningPoint } from "./battle/report.ts";
 import { adviseBattle, playBattle } from "./battle/skill.ts";
+import { playWorld } from "./strategy/play.ts";
 
 export type AiRequest =
   | { readonly type: "rules"; readonly rules: Rules }
@@ -31,6 +32,6 @@ self.onmessage = ({ data }) => {
     self.postMessage(reportOn(rules, data.turns, data.side));
     return;
   }
-  const answer = data.type === "advise" ? adviseBattle : playBattle;
-  self.postMessage(answer(rules, data.view));
+  if (data.type === "advise") self.postMessage(adviseBattle(rules, data.view));
+  else self.postMessage(data.view.battle ? playBattle(rules, data.view) : playWorld());
 };

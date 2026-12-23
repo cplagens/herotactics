@@ -1,5 +1,5 @@
 // What happens to the health of a squad outside of the attack formula: losing it, shields, poison (GAME_DESIGN §6).
-import type { GameEvent } from "../commands.ts";
+import type { BattleEvent } from "../commands.ts";
 import { type BattleState, changeSquad, findSquad, type SquadId } from "./state.ts";
 
 export type Loss = { readonly damage: number; readonly absorbed: number; readonly health: number };
@@ -17,7 +17,7 @@ export function hurt(battle: BattleState, id: SquadId, amount: number): { battle
   };
 }
 
-export function routed(health: number, squad: SquadId): GameEvent[] {
+export function routed(health: number, squad: SquadId): BattleEvent[] {
   return health === 0 ? [{ type: "squadRouted", squad }] : [];
 }
 
@@ -25,8 +25,8 @@ export function routed(health: number, squad: SquadId): GameEvent[] {
  * A turn of the squad begins: abilities reload, then poison works, past armour and shield. It can rout the squad.
  * After waiting it is still the same turn, so nothing of that happens again.
  */
-export function startTurn(battle: BattleState, id: SquadId): { battle: BattleState; events: GameEvent[] } {
-  const events: GameEvent[] = [{ type: "turnStarted", squad: id }];
+export function startTurn(battle: BattleState, id: SquadId): { battle: BattleState; events: BattleEvent[] } {
+  const events: BattleEvent[] = [{ type: "turnStarted", squad: id }];
   const squad = findSquad(battle, id);
   if (squad?.waited) return { battle: { ...battle, active: id }, events };
   const reload = squad?.reload.map((turns) => Math.max(0, turns - 1)) ?? [];

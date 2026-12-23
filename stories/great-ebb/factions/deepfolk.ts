@@ -128,6 +128,9 @@ export const deepfolkHeroes = [
     initiative: 10,
     range: 3,
     power: 4,
+    // More, because dry ground costs double
+    march: 12,
+    sight: 4,
     spells: ["deepfolk.surge", "deepfolk.wellspring"],
   },
 ] satisfies HeroDef[];

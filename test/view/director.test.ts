@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { activeFaction, apply, legalCommands } from "../../src/core/apply.ts";
 import type { BattleState } from "../../src/core/battle/state.ts";
-import type { GameEvent } from "../../src/core/commands.ts";
+import { type BattleEvent, battleEvents } from "../../src/core/commands.ts";
 import { fromOffset } from "../../src/core/hex.ts";
 import type { GameState } from "../../src/core/state.ts";
 import type { SessionUpdate } from "../../src/session/session.ts";
@@ -26,7 +26,7 @@ function battleIn(state: GameState): BattleState {
 
 /** A director with a list of all it reports. */
 function stage(start: GameState, speed: Speed = 1) {
-  const told: GameEvent["type"][] = [];
+  const told: BattleEvent["type"][] = [];
   const shown: SessionUpdate[] = [];
   const frames: Frame[] = [];
   const director = createDirector(viewOf(start), {
@@ -73,7 +73,7 @@ test("played events end where the rules end, in whole battles with every unit", 
       const result = apply(rules, state, command);
       assert.ok(result.ok);
       for (const { type } of result.events) seen.add(type);
-      const played = result.events.reduce(afterEvent, battleIn(state));
+      const played = battleEvents(result.events).reduce(afterEvent, battleIn(state));
       assert.deepEqual(visible(played), visible(battleIn(result.state)));
       state = result.state;
     }

@@ -1,5 +1,5 @@
 // Giving up a battle (GAME_DESIGN §6): saves the army, but the slowest squad pays for it.
-import type { GameEvent, RuleError } from "../commands.ts";
+import type { BattleEvent, RuleError } from "../commands.ts";
 import { type Rules, unitDef } from "../rules.ts";
 import { type BattleState, changeSquad, isStanding, type Side } from "./state.ts";
 
@@ -15,7 +15,7 @@ export function retreat(
   rules: Rules,
   battle: BattleState,
   side: Side,
-): { battle: BattleState; events: GameEvent[] } {
+): { battle: BattleState; events: BattleEvent[] } {
   const speedOf = (unit: string) => unitDef(rules, unit).speed;
   const [slowest] = battle.squads
     .filter((squad) => squad.side === side && isStanding(squad))

@@ -2,7 +2,7 @@
 // these buttons alone, so keyboard and screen reader do not need the board.
 
 import { type BattleState, findSquad } from "../../core/battle/state.ts";
-import type { GameEvent } from "../../core/commands.ts";
+import type { BattleEvent } from "../../core/commands.ts";
 import type { Hex } from "../../core/hex.ts";
 import { heroDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -42,7 +42,7 @@ export type BattleScreen = {
   readonly boardArea: HTMLElement;
   /** A step of the game, once its events have been told. */
   readonly update: (view: SessionView) => void;
-  readonly tell: (battle: BattleState, events: readonly GameEvent[]) => void;
+  readonly tell: (battle: BattleState, events: readonly BattleEvent[]) => void;
   /** The last command was taken back. */
   readonly tellUndone: () => void;
   readonly setAutomatic: (on: boolean) => void;

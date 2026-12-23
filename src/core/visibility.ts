@@ -1,14 +1,39 @@
 // What a faction may know of a game (ARCHITECTURE §5). Interface and AI get nothing but this.
+import type { GameEvent } from "./commands.ts";
+import { isWorldEvent } from "./commands.ts";
+import { hexKey } from "./hex.ts";
 import { createRng, seedRng } from "./rng.ts";
+import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
+import { inSight } from "./world/sight.ts";
+import type { WorldState } from "./world/state.ts";
 
 export type PlayerView = GameState;
 
 /**
  * Hides the random numbers, or a preview or an AI could know the luck of a hit beforehand. In their place come others
- * that depend on them, for the mistakes of the AI. Nothing else is hidden in a battle; whatever will be needs a
- * filter for events too.
+ * that depend on them, for the mistakes of the AI. Of the world map, it leaves what the faction has explored and who
+ * is in sight. Everyone in a battle sees all of it.
  */
-export function viewFor(state: GameState, _faction: FactionId): PlayerView {
-  return { ...state, random: seedRng(createRng(state.random).int(2 ** 32), "view") };
+export function viewFor(rules: Rules, state: GameState, faction: FactionId): PlayerView {
+  return {
+    ...state,
+    random: seedRng(createRng(state.random).int(2 ** 32), "view"),
+    world: state.world && worldFor(rules, state.world, faction),
+  };
+}
+
+function worldFor(rules: Rules, world: WorldState, faction: FactionId): WorldState {
+  const seen = inSight(rules, world, faction);
+  return {
+    ...world,
+    heroes: world.heroes.filter((hero) => hero.faction === faction || seen.has(hexKey(hero.hex))),
+    explored: { [faction]: world.explored[faction] ?? [] },
+  };
+}
+
+/** Of what others do on the world map, nothing is told yet: what is in sight afterwards shows in the view. */
+export function eventsFor(events: readonly GameEvent[], faction: FactionId): readonly GameEvent[] {
+  const told = events.filter((event) => !isWorldEvent(event) || event.faction === faction);
+  return told.length === events.length ? events : told;
 }

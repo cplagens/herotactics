@@ -5,14 +5,14 @@ import { apply } from "../../../src/core/apply.ts";
 import { type Foreseen, foresee } from "../../../src/core/battle/foresee.ts";
 import { evenLuck, LUCK, withLuck } from "../../../src/core/battle/luck.ts";
 import type { Squad } from "../../../src/core/battle/state.ts";
-import type { Command, GameEvent } from "../../../src/core/commands.ts";
+import type { BattleCommand, GameEvent } from "../../../src/core/commands.ts";
 import { fromOffset } from "../../../src/core/hex.ts";
 import { seedRng } from "../../../src/core/rng.ts";
 import type { GameState } from "../../../src/core/state.ts";
 import { viewFor } from "../../../src/core/visibility.ts";
 import { at, battleOf, rules } from "../../fixtures/battle.ts";
 
-const attack: Command = { type: "attack", squad: "a1", target: "d1" };
+const attack: BattleCommand = { type: "attack", squad: "a1", target: "d1" };
 
 function lucky(state: GameState, seed = 1): GameState {
   assert.ok(state.battle);
@@ -21,12 +21,12 @@ function lucky(state: GameState, seed = 1): GameState {
 const duel = (change: Record<string, Partial<Squad>> = {}) =>
   lucky(battleOf([at("welder", 1, 2)], [at("welder", 2, 2)], change));
 
-function eventsOf(state: GameState, command: Command): readonly GameEvent[] {
+function eventsOf(state: GameState, command: BattleCommand): readonly GameEvent[] {
   const result = apply(rules, state, command);
   assert.ok(result.ok);
   return result.events;
 }
-function foreseen(state: GameState, command: Command): readonly Foreseen[] {
+function foreseen(state: GameState, command: BattleCommand): readonly Foreseen[] {
   const result = foresee(rules, state, command);
   assert.ok(result.ok);
   return result.events;
@@ -86,7 +86,7 @@ test("whatever happens was foreseen", () => {
     duel({ d1: { health: 13 } }),
     duel({ a1: { health: 5 } }),
   ];
-  const blast: Command = { type: "useAbility", squad: "a1", ability: 0, target: fromOffset(3, 2) };
+  const blast: BattleCommand = { type: "useAbility", squad: "a1", ability: 0, target: fromOffset(3, 2) };
   const crowd = lucky(
     battleOf([at("launcher", 0, 2)], [at("welder", 2, 2), at("welder", 3, 2)], { d1: { health: 5 } }),
   );
@@ -115,6 +115,6 @@ test("whatever happens was foreseen", () => {
 
 test("nobody can look at the dice beforehand", () => {
   const state = duel();
-  assert.notDeepEqual(viewFor(state, "amber").random, state.random);
+  assert.notDeepEqual(viewFor(rules, state, "amber").random, state.random);
   assert.deepEqual(foreseen(lucky(state, 2), attack), foreseen(lucky(state, 3), attack));
 });

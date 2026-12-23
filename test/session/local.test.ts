@@ -2,14 +2,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate as settle } from "node:timers/promises";
+import { playWorld } from "../../src/ai/strategy/play.ts";
 import { legalCommands } from "../../src/core/apply.ts";
-import type { Command } from "../../src/core/commands.ts";
+import type { BattleCommand } from "../../src/core/commands.ts";
 import type { Controller, GameState } from "../../src/core/state.ts";
 import { type ChooseCommand, localSession } from "../../src/session/local.ts";
 import type { SessionUpdate } from "../../src/session/session.ts";
 import { at, battleOf, play, rules } from "../fixtures/battle.ts";
+import { yard } from "../fixtures/world.ts";
 
-const end = (squad: string): Command => ({ type: "endTurn", squad });
+const end = (squad: string): BattleCommand => ({ type: "endTurn", squad });
 const passes: ChooseCommand = async (view) => end(view.battle?.active ?? "");
 
 function open(
@@ -84,7 +86,7 @@ test("the preview is what then happens, and changes nothing", async () => {
     state: battleOf([at("slinger", 1, 2)], [at("welder", 4, 2)]),
   });
   const before = session.view();
-  const attack: Command = { type: "attack", squad: "a1", target: "d1" };
+  const attack: BattleCommand = { type: "attack", squad: "a1", target: "d1" };
   const preview = session.preview(attack);
   assert.ok(preview.ok);
   assert.deepEqual(session.view(), before);
@@ -202,4 +204,26 @@ test("without humans one watches and cannot interfere; closing stops the AIs", a
   assert.equal(updates.length, 4);
   assert.deepEqual(errors, []);
   await assert.rejects(session.send(end("a1")));
+});
+
+test("on the world map factions take turns, and nobody hears what the others do", async () => {
+  const updates: SessionUpdate[] = [];
+  const session = localSession({
+    rules,
+    state: yard({ amber: "human", violet: "ai" }),
+    ai: async () => playWorld(),
+    onError: (error) => assert.fail(String(error)),
+  });
+  session.subscribe((update) => updates.push(update));
+  session.start();
+  assert.deepEqual(await session.send({ type: "endDay" }), { ok: true });
+  await settle();
+  assert.deepEqual(steps(updates), [
+    ["amber", "violet"],
+    ["amber", "amber", "dayStarted"],
+  ]);
+  assert.deepEqual(
+    updates.map(({ view }) => view.state.world?.heroes.length),
+    [1, 1],
+  );
 });

@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { apply } from "../../src/core/apply.ts";
 import { type BattleState, type Placement, type Squad, startBattle } from "../../src/core/battle/state.ts";
-import type { Command, GameEvent, RuleError } from "../../src/core/commands.ts";
+import { type BattleEvent, battleEvents, type Command, type RuleError } from "../../src/core/commands.ts";
 import { fromOffset, hexKey } from "../../src/core/hex.ts";
 import { type FieldMap, readMap } from "../../src/core/map.ts";
 import { seedRng } from "../../src/core/rng.ts";
@@ -57,6 +57,7 @@ export function battleOf(
     controllers: { [ground.attacker]: "human", [ground.defender]: "ai" },
     difficulty: { battle: "hardest" },
     random: seedRng(1, "game"),
+    world: null,
     // Without luck, so that tests can name exact values
     battle: { ...battle, squads, luck: 0 },
   });
@@ -83,14 +84,14 @@ export function undefended(state: GameState): GameState {
 export function play(
   start: GameState,
   ...commands: readonly Command[]
-): { state: GameState; battle: BattleState; events: readonly GameEvent[] } {
+): { state: GameState; battle: BattleState; events: readonly BattleEvent[] } {
   let state = start;
-  const events: GameEvent[] = [];
+  const events: BattleEvent[] = [];
   for (const command of commands) {
     const result = apply(rules, state, command);
     assert.ok(result.ok, `${JSON.stringify(command)}: ${result.ok || result.reason}`);
     state = freeze(result.state);
-    events.push(...result.events);
+    events.push(...battleEvents(result.events));
   }
   assert.ok(state.battle);
   return { state, battle: state.battle, events };

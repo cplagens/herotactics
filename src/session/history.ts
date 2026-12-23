@@ -1,13 +1,13 @@
 // What happened in a battle, turn by turn, for the report at its end. Listens to the updates like everyone else.
 import type { BattleState } from "../core/battle/state.ts";
-import type { GameEvent } from "../core/commands.ts";
+import { type BattleEvent, battleEvents } from "../core/commands.ts";
 import type { SessionUpdate, SessionView } from "./session.ts";
 
 export type PlayedTurn = {
   readonly before: BattleState;
   readonly after: BattleState;
   /** Without what belongs to the turn after it. */
-  readonly events: readonly GameEvent[];
+  readonly events: readonly BattleEvent[];
 };
 
 export type History = {
@@ -20,10 +20,11 @@ export function createHistory({ state }: SessionView): History {
   const turns: PlayedTurn[] = [];
   let before = state.battle;
   /** One entry for each command of the turn so far. */
-  let commands: (readonly GameEvent[])[] = [];
+  let commands: (readonly BattleEvent[])[] = [];
   return {
     turns: () => turns,
-    add({ events, undone, view }) {
+    add({ events: all, undone, view }) {
+      const events = battleEvents(all);
       const { battle } = view.state;
       if (!before || !battle) return;
       if (undone) commands.pop();

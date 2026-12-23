@@ -9,13 +9,13 @@ import {
   type Squad,
   type SquadId,
 } from "../core/battle/state.ts";
-import type { GameEvent } from "../core/commands.ts";
+import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey, sameHex } from "../core/hex.ts";
 import type { ClipName } from "../story/figure.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
 
 export type Beat = {
-  readonly events: readonly GameEvent[];
+  readonly events: readonly BattleEvent[];
   readonly before: BattleState;
   readonly after: BattleState;
   /** Milliseconds at normal speed. 0: nothing to see, only something to tell. */
@@ -61,11 +61,11 @@ const ROUTED = 600;
 const SURRENDER = 1600;
 const FLAG_UP = 0.3;
 
-export function beatsOf(start: BattleState, events: readonly GameEvent[]): Beat[] {
+export function beatsOf(start: BattleState, events: readonly BattleEvent[]): Beat[] {
   const beats: Beat[] = [];
   let before = start;
   for (let index = 0; index < events.length; ) {
-    const lead = events[index] as GameEvent;
+    const lead = events[index] as BattleEvent;
     let end = index + 1;
     // Whoever is routed leaves in the same beat, and a blast hits everyone at once
     while (belongsTo(lead, events[end])) end++;
@@ -80,11 +80,11 @@ export function beatsOf(start: BattleState, events: readonly GameEvent[]): Beat[
   return beats;
 }
 
-function belongsTo(lead: GameEvent, next: GameEvent | undefined): boolean {
+function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   return next?.type === "squadRouted" || (lead.type === "areaStruck" && next?.type === "squadHit");
 }
 
-function durationOf(event: GameEvent): number {
+function durationOf(event: BattleEvent): number {
   switch (event.type) {
     case "squadMoved":
       return PER_STEP * Math.max(1, event.path.length - 1);
@@ -107,7 +107,7 @@ function durationOf(event: GameEvent): number {
 }
 
 /** What the board shows after the event. Leaves out what cannot be seen, such as who has already countered. */
-export function afterEvent(battle: BattleState, event: GameEvent): BattleState {
+export function afterEvent(battle: BattleState, event: BattleEvent): BattleState {
   switch (event.type) {
     case "squadMoved":
       return changeSquad(battle, event.squad, { hex: event.path.at(-1) as Hex });
@@ -167,7 +167,7 @@ function lose(
   return changeSquad(battle, id, { health, shield: (findSquad(battle, id)?.shield ?? 0) - absorbed });
 }
 
-function labelsOf(battle: BattleState, events: readonly GameEvent[]): Label[] {
+function labelsOf(battle: BattleState, events: readonly BattleEvent[]): Label[] {
   const label = (id: SquadId, text: string) => {
     const squad = findSquad(battle, id);
     return squad ? [{ hex: squad.hex, text }] : [];

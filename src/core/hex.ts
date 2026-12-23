@@ -99,7 +99,11 @@ export function findPath(
   stepCost: StepCost,
   budget = Number.MAX_SAFE_INTEGER,
 ): Path | null {
-  const reached = search(start, stepCost, budget, goal);
+  return pathTo(search(start, stepCost, budget, goal), goal);
+}
+
+/** The way to one of the hexes that `reachable` has found. */
+export function pathTo(reached: ReadonlyMap<HexKey, Reached>, goal: Hex): Path | null {
   const end = reached.get(hexKey(goal));
   if (!end) return null;
   const hexes: Hex[] = [];

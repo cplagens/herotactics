@@ -1,0 +1,64 @@
+// A world as the story describes it, ready to be played.
+import type { WorldStartDef } from "../../story/types.ts";
+import { fromOffset, hexKey } from "../hex.ts";
+import { seedRng } from "../rng.ts";
+import { findWorld, heroDefOf, moveCostOf, type Rules, unitDef } from "../rules.ts";
+import type { Controller, Difficulty, FactionId, GameState } from "../state.ts";
+import { explore } from "./sight.ts";
+import type { Hero, WorldState } from "./state.ts";
+import { worldFields } from "./state.ts";
+
+export type WorldOptions = {
+  /** Who plays, and who decides for them. Other starts of the world stay empty. */
+  readonly controllers: Readonly<Record<FactionId, Controller>>;
+  readonly difficulty: Difficulty;
+  /** Unsigned 32-bit integer. */
+  readonly seed: number;
+};
+
+/** Throws if the story does not fit together. */
+export function worldGame(rules: Rules, id: string, options: WorldOptions): GameState {
+  const { controllers, difficulty, seed } = options;
+  const def = findWorld(rules, id);
+  const starts = def.starts.filter(({ faction }) => controllers[faction]);
+  const [first] = starts;
+  if (!first || starts.length < Object.keys(controllers).length) {
+    throw new Error(`World ${id} has no start for ${Object.keys(controllers).join(", ")}`);
+  }
+  let next = 1;
+  const newId = () => `s${next++}`;
+  const start: WorldState = {
+    id,
+    day: 1,
+    factions: starts.map(({ faction }) => faction),
+    turn: first.faction,
+    heroes: starts.map((one) => startHero(rules, id, one, newId)),
+    explored: {},
+  };
+  return {
+    story: rules.id,
+    controllers,
+    difficulty: { battle: difficulty },
+    random: seedRng(seed, "game"),
+    world: start.factions.reduce((world, faction) => explore(rules, world, faction), start),
+    battle: null,
+  };
+}
+
+function startHero(rules: Rules, id: string, start: WorldStartDef, newId: () => string): Hero {
+  const { health, march } = heroDefOf(rules, start.hero);
+  const hex = fromOffset(start.column, start.row);
+  const field = worldFields(rules, { id }).get(hexKey(hex));
+  if (!field || moveCostOf(rules, start.hero, field.terrain) === null) {
+    throw new Error(`${start.hero} cannot stand on ${start.column}, ${start.row}`);
+  }
+  return {
+    id: newId(),
+    unit: start.hero,
+    faction: start.faction,
+    hex,
+    moves: march,
+    health,
+    squads: start.squads.map((unit) => ({ id: newId(), unit, health: unitDef(rules, unit).health })),
+  };
+}
