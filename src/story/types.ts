@@ -178,6 +178,8 @@ export type BuildingDef = {
   readonly income?: Amounts;
   // Units that can be hired here
   readonly recruits?: readonly string[];
+  // Who defends the city because of this building, if not the first of those
+  readonly militia?: string;
   // Percent of full health that whoever rests here gets back on top of the usual
   readonly heal?: number;
   // Hexes that the city sees further

@@ -26,6 +26,8 @@ const league = [
     cost: { gold: 50, salvage: 5 },
     days: 1,
     recruits: ["league.dockhand", "league.harpooner"],
+    // Dockhands and doctors alone never held a wall against shields (`npm run world`)
+    militia: "league.pikeman",
   },
   {
     id: "league.powderhouse",
@@ -34,6 +36,7 @@ const league = [
     days: 2,
     needs: "league.quay",
     recruits: ["league.gunner"],
+    militia: "league.cannoneer",
   },
   // The League heals nowhere but at home, so it had better be quick there
   {
@@ -42,6 +45,7 @@ const league = [
     cost: { gold: 60, salvage: 6 },
     days: 2,
     recruits: ["league.doctor"],
+    militia: "league.whaler",
     heal: 33,
   },
   {

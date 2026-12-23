@@ -5,6 +5,7 @@ import type { Command } from "../../../src/core/commands.ts";
 import { fromOffset } from "../../../src/core/hex.ts";
 import type { GameState } from "../../../src/core/state.ts";
 import { viewFor } from "../../../src/core/visibility.ts";
+import { militiaOf } from "../../../src/core/world/city.ts";
 import { purseOf } from "../../../src/core/world/economy.ts";
 import { marchOf } from "../../../src/core/world/move.ts";
 import type { City } from "../../../src/core/world/state.ts";
@@ -114,4 +115,13 @@ test("others see a city, but not what goes on inside", () => {
   const spy = withHero(act(both, build("smelter")).state, { hex: fromOffset(2, 3) }, "s4");
   const seen = worldOf(viewFor(mini, spy, "violet")).cities.find(({ faction }) => faction === "amber");
   assert.deepEqual([seen?.site, seen?.buildings], [null, []]);
+});
+
+test("a building may name who keeps watch instead of the first unit it offers", () => {
+  const city = { ...cityOf(yard()), buildings: ["berths", "smelter", "tower"] };
+  assert.deepEqual(militiaOf(mini, city, 0), ["welder", "welder", "launcher"]);
+  const buildings = mini.buildings.map((plan) =>
+    plan.id === "tower" ? { ...plan, militia: "slinger" } : plan,
+  );
+  assert.deepEqual(militiaOf({ ...mini, buildings }, city, 0), ["welder", "welder", "slinger"]);
 });

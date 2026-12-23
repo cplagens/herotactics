@@ -250,7 +250,7 @@ const findKeys = ({ finds }) =>
 const BRANCHES = ["economy", "military", "lore"];
 
 function checkBuilding(building, pack) {
-  const { id, faction, branch, cost, days, needs, income, recruits = [] } = building;
+  const { id, faction, branch, cost, days, needs, income, recruits = [], militia } = building;
   const at = `building.${id}`;
   const problems = [
     ...checkAmounts(`${at}: cost`, cost, pack.resources),
@@ -262,7 +262,7 @@ function checkBuilding(building, pack) {
   if (!Number.isSafeInteger(days) || days < 1) problems.push(`${at}: days ${days} is not a positive integer`);
   if (needs && !pack.buildings.some((other) => other.id === needs && other.faction === faction))
     problems.push(`${at}: needs the unknown building "${needs}"`);
-  for (const unit of recruits) {
+  for (const unit of militia ? [...recruits, militia] : recruits) {
     if (!pack.units.some((entry) => entry.id === unit)) problems.push(`${at}: unknown unit "${unit}"`);
   }
   for (const name of ["heal", "sight", "march"]) {

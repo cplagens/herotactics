@@ -234,6 +234,7 @@ export const en = {
   "city.dismiss": "Dismiss",
   "city.dismissSure": "Really dismiss?",
   "building.recruits": "Hire: {units}",
+  "building.militia": "City watch: {unit}",
   "building.heal": "Whoever rests here heals {heal} % more.",
   "building.sight": "The city sees {sight} hexes further.",
   "building.march": "Heroes: +{march} movement per day.",

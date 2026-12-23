@@ -142,13 +142,16 @@ function changeCity(world: WorldState, hex: Hex, value: Partial<City>): WorldSta
 /** So many squads defend a city at most, those of a hero included: a battlefield is small. */
 export const DEFENDERS = 8;
 
+/** The unit that a building adds to the militia of its city. */
+export const watchOf = ({ militia, recruits = [] }: BuildingDef): string | undefined =>
+  militia ?? recruits[0];
+
 /**
  * Who defends a city besides a hero: for each building that offers units a squad of its first one, and one more for the
  * first building, or of the simplest kind if nothing is built yet. Gone after the battle, and there again for the next.
  */
 export function militiaOf(rules: Rules, city: City, others: number): string[] {
-  const firstOf = (plans: readonly BuildingDef[]) =>
-    plans.flatMap(({ recruits = [] }) => recruits.slice(0, 1));
+  const firstOf = (plans: readonly BuildingDef[]) => plans.flatMap((plan) => watchOf(plan) ?? []);
   const units = firstOf(buildingsOf(rules, city));
   const one = units[0] ?? firstOf(plansFor(rules, city))[0];
   return [...(one ? [one] : []), ...units].slice(0, Math.max(0, DEFENDERS - others));

@@ -236,6 +236,7 @@ export const de = {
   "city.dismiss": "Entlassen",
   "city.dismissSure": "Wirklich?",
   "building.recruits": "Anwerben: {units}",
+  "building.militia": "Stadtwache: {unit}",
   "building.heal": "Wer hier rastet, heilt {heal} % mehr.",
   "building.sight": "Die Stadt sieht {sight} Felder weiter.",
   "building.march": "Helden: +{march} Bewegung am Tag.",

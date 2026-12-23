@@ -11,6 +11,7 @@ import {
   offersOf,
   plansFor,
   recruitRefusal,
+  watchOf,
 } from "../../core/world/city.ts";
 import type { WorldCommand } from "../../core/world/commands.ts";
 import type { City, Hero, WorldState } from "../../core/world/state.ts";
@@ -172,14 +173,14 @@ export function cityScreen(
 }
 
 /** What a building is good for, one line for each effect. */
-export function effectsOf(
-  story: Rules & Pick<StoryPack, "texts">,
-  { income, recruits = [], heal, sight, march }: BuildingDef,
-): string[] {
+export function effectsOf(story: Rules & Pick<StoryPack, "texts">, plan: BuildingDef): string[] {
+  const { income, recruits = [], heal, sight, march } = plan;
+  const watch = watchOf(plan);
   return [
     ...(recruits.length > 0
       ? [t("building.recruits", { units: recruits.map((unit) => unitName(story, unit)).join(", ") })]
       : []),
+    ...(watch ? [t("building.militia", { unit: unitName(story, watch) })] : []),
     ...(income ? [t("world.income", { income: amountsText(story, income, true) })] : []),
     ...(heal ? [t("building.heal", { heal })] : []),
     ...(sight ? [t("building.sight", { sight })] : []),

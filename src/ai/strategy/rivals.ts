@@ -2,7 +2,7 @@
 // in sight, and guesses the rest as a person would.
 import { distance, type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { type Rules, unitDef } from "../../core/rules.ts";
-import { militiaOf } from "../../core/world/city.ts";
+import { militiaOf, watchOf } from "../../core/world/city.ts";
 import { treatyOf } from "../../core/world/diplomacy.ts";
 import { armyOf, type Fighter, mightOf, oddsOf } from "../../core/world/might.ts";
 import { marchOf } from "../../core/world/move.ts";
@@ -25,13 +25,13 @@ const fresh = (rules: Rules, units: readonly string[]): Fighter[] =>
 
 /** Everybody who would fight for a foreign city, as far as one can tell. */
 export function guessedDefence(rules: Rules, world: WorldState, city: City): Fighter[] {
-  const units = rules.buildings
-    .filter(({ faction }) => faction === city.faction)
-    .flatMap(({ recruits = [] }) => recruits.slice(0, 1));
+  const plans = rules.buildings.filter(({ faction }) => faction === city.faction);
+  const units = plans.flatMap((plan) => watchOf(plan) ?? []);
+  const [hired] = plans.flatMap(({ recruits = [] }) => recruits);
   const size = MILITIA + Math.floor(world.day / SPAN);
   const militia = fresh(rules, [...units.slice(0, 1), ...units].slice(0, size));
   const host = heroOn(world, city.hex);
-  return [...(host ? armyOf(host) : guessedHost(rules, world, city, units[0])), ...militia];
+  return [...(host ? armyOf(host) : guessedHost(rules, world, city, hired)), ...militia];
 }
 
 /** As long as nobody has seen the hero of a city anywhere else, one has to expect them there. */

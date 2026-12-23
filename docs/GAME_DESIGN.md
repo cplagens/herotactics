@@ -126,7 +126,7 @@ Squads can be dismissed anywhere. **Rest:** whoever wakes up in an own city gets
 The buildings also decide which form a squad can evolve into (as in Disciples).
 
 **Taking a city:** entering its hex means attacking whoever defends it: a hero who stands there, and always the **militia**, one squad for each
-building that offers units, plus one; a city without such a building still has that one. It costs nothing, takes no orders, is gone after the battle and stands there again for the next one. So nobody loses a
+building that offers units, plus one (its first unit, or the one the building names as its watch); a city without such a building still has that one. It costs nothing, takes no orders, is gone after the battle and stands there again for the next one. So nobody loses a
 city to a single scout, and leaving it is still a risk. The winner gets the city with all its buildings and can hire what they offer; what was under construction is lost,
 and nobody hires on the day of the battle.
 
