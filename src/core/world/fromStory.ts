@@ -60,6 +60,12 @@ export function worldGame(rules: Rules, id: string, options: WorldOptions): Game
       squads: squads.map(newSquad),
       reward,
     })),
+    finds: def.finds.map(({ find, column, row }) => ({
+      id: newId(),
+      hex: fromOffset(column, row),
+      find,
+      passing: false,
+    })),
     away: [],
     clash: null,
     purses: Object.fromEntries(starts.map(({ faction }) => [faction, def.purse])),

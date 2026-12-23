@@ -1,6 +1,7 @@
 // The loaded story as the rules see it: without texts and look, so that neither can influence a game.
 import type {
   BuildingDef,
+  FindDef,
   HeroDef,
   SkillDef,
   SpellDef,
@@ -29,6 +30,10 @@ export function heroDefOf(rules: Rules, id: string): HeroDef {
 
 export function findBuilding(rules: Rules, id: string): BuildingDef {
   return find("building", rules.buildings, id);
+}
+
+export function findDef(rules: Rules, id: string): FindDef {
+  return find("find", rules.finds, id);
 }
 
 export function findSkill(rules: Rules, id: string): SkillDef {

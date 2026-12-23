@@ -15,4 +15,26 @@ export const modules = [
     to: { salt: "shallows", sand: "shallows", coral: "shallows", reef: "shallows", silt: "shallows" },
     harm: 15,
   },
+  // Wrecks that the water has laid bare, and whoever went down with them. They get worse with every spring tide
+  {
+    module: "neutralSpawns",
+    count: 6,
+    guarded: 3,
+    finds: ["freighter", "strongbox", "bell", "altar", "castaways"],
+    faction: "drowned",
+    armies: [
+      ["drowned.wader", "drowned.wader", "drowned.netter"],
+      ["drowned.bosun", "drowned.wader", "drowned.netter"],
+      ["drowned.bosun", "drowned.wader", "drowned.wader", "drowned.netter", "drowned.netter"],
+      [
+        "drowned.bosun",
+        "drowned.bosun",
+        "drowned.wader",
+        "drowned.wader",
+        "drowned.netter",
+        "drowned.netter",
+      ],
+    ],
+    reward: { gold: 40 },
+  },
 ] satisfies ModuleDef[];

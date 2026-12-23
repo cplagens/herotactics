@@ -74,7 +74,7 @@ function probe(rules: Rules, state: GameState): void {
   if (active && legalCommands(rules, state, active).length === 0) throw new Error("Nothing can be done");
 }
 
-/** 1 → 2: heroes and squads learn. */
+/** 1 → 2: heroes and squads learn, and there are places to find. */
 function withExperience(state: Json): Json {
   const world = state.world as Json | null;
   if (!world) return state;
@@ -84,6 +84,7 @@ function withExperience(state: Json): Json {
     ...state,
     world: {
       ...world,
+      finds: [],
       heroes: (world.heroes as Json[]).map(hero),
       away: (world.away as Json[]).map((one) => ({ ...one, hero: hero(one.hero as Json) })),
       guards: (world.guards as Json[]).map((guard) => ({ ...guard, squads: squads(guard.squads) })),

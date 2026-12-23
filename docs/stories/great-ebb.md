@@ -101,7 +101,10 @@ Always visible at the edge of the screen, 12 days ahead.
 - Every **12 days** a spring tide floods the lowlands for **2 days**. At first only height 0; the line rises in later cycles.
 - In the game: first on day 12, the line rises to height 1 on day 60 and to height 2 on day 108 (`stories/great-ebb/modules.ts`).
 - Flooded: all low ground becomes shallows. Deepfolk and the Drowned get faster, others crawl and lose 15 % health each morning
-  outside of a city. Dams for cities on low ground: not yet, every city protects. When the water falls, new wrecks lie on the Bed.
+  outside of a city. Dams for cities on low ground: not yet, every city protects. When the water falls, six new wrecks lie on the Bed, at least
+  four hexes from any city. The Drowned hold three of them, in greater strength after each tide. The next tide takes away what is left.
+  That the Drowned walk and go for the strongest faction waits for the rivals (Phase 4).
+- Ten more places to find lie on the map from the start, the same four kinds for both sides (`stories/great-ebb/finds.ts`).
 - From about day 100 the tide reaches height 2: the endgame. That gives a game a foreseeable length.
 
 Planning around it (raid while the ford is dry, trap an army on an island) is the most distinctive thing about the game.

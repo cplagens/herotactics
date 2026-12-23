@@ -1,6 +1,21 @@
-// Cities and outposts: small scenes on one hex. Each has something in the colour of whoever holds it.
+// Cities, outposts and things to find: small scenes on one hex. What can be held shows the colour of its owner.
 import type { FigureDef, Paint, PartDef, Vec } from "../../../../src/story/figure.ts";
-import { BRASS, ball, bone, box, clip, INK, IRON, limb, plate, tube, WOOD } from "./build.ts";
+import {
+  BONE,
+  BRASS,
+  ball,
+  bone,
+  box,
+  clip,
+  INK,
+  IRON,
+  LEATHER,
+  limb,
+  plate,
+  SKIN,
+  tube,
+  WOOD,
+} from "./build.ts";
 
 const WALL = "#e8dcc0";
 const STONE = "#a9a08c";
@@ -10,6 +25,8 @@ const SHELL = "#e6c9b4";
 const CORAL = "#d0705e";
 const PEARL = "#f7f3ea";
 const NACRE = "#8fb6bd";
+const RUST = "#a3583a";
+const SAND = "#d8c08f";
 
 const place = (parts: readonly PartDef[]): FigureDef => ({
   bones: { root: bone([0, 0, 0]), flag: bone([0, 0, 0], "root") },
@@ -127,6 +144,99 @@ const pearlbank = place([
   ...flag([9, 13, 0], 22),
 ]);
 
+// Things to find have no flag: nobody holds them
+
+const rainpool = place([
+  // A bent hull plate that holds the rain
+  tube("root", IRON, [0, 0, 0], [0, 0, 5], [12, 15]),
+  ball("root", WATER, [0, 0, 5], [12.5, 12.5, 1], { front: 6 }),
+  limb("root", IRON, [-12, -8, 0], [-9, -10, 15], [2, 1.4]),
+  limb("root", IRON, [-12, 6, 0], [-11, 9, 11], [2, 1.2]),
+  ball("root", CORAL, [9, 13, 2], [3, 3, 4]),
+]);
+
+const beacon = place([
+  ball("root", STONE, [0, 0, 1], [13, 14, 4]),
+  tube("root", WALL, [0, 0, 3], [0, 0, 14], [6.4, 5.6]),
+  tube("root", ROOF, [0, 0, 14], [0, 0, 20], [5.6, 5.2]),
+  tube("root", WALL, [0, 0, 20], [0, 0, 26], [5.2, 4.8]),
+  tube("root", INK, [0, 0, 26], [0, 0, 28], 6.4),
+  // The lens is whole, the roof is not
+  ball("root", BRASS, [0, 0, 31.5], 3.4),
+  limb("root", IRON, [-4, -4, 28], [-3, -3, 37], 0.8),
+  limb("root", IRON, [-4, 4, 28], [-3, 3, 37], 0.8),
+  ball("root", INK, [6.4, 0, 6], [1, 2, 3.4], { front: 3, bare: true }),
+]);
+
+const castaways = place([
+  // A boat, keel up
+  ball("root", WOOD, [-3, 0, 3], [8, 16, 9]),
+  limb("root", LEATHER, [-3, -15, 8], [-3, 15, 8], 1.4, { front: 4 }),
+  limb("root", WOOD, [-8, 8, 6], [-8, 9, 26], 0.9),
+  plate("root", WALL, [
+    [-8, 9, 26],
+    [-7, 17, 22],
+    [-8, 9, 16],
+  ]),
+  ...[-9, 0, 8].flatMap((y): PartDef[] => [
+    limb("root", LEATHER, [9, y, 0], [9, y, 5], [3, 2.2], { front: 6 }),
+    ball("root", SKIN, [9, y, 8], 2.4, { front: 7 }),
+  ]),
+]);
+
+const bell = place([
+  ball("root", INK, [0, 0, 0.4], [13, 13, 0.8], { front: -8, bare: true }),
+  limb("root", WOOD, [-2, -14, 0], [0, 0, 33], [1.8, 1.2]),
+  limb("root", WOOD, [-2, 14, 0], [0, 0, 33], [1.8, 1.2]),
+  limb("root", WOOD, [-12, 0, 0], [0, 0, 33], [1.8, 1.2]),
+  limb("root", IRON, [0, 0, 33], [0, 0, 22], 0.8, { front: 4 }),
+  tube("root", BRASS, [0, 0, 6], [0, 0, 17], [8.6, 7], { front: 6 }),
+  ball("root", BRASS, [0, 0, 17], [7, 7, 5], { front: 7 }),
+  ball("root", WATER, [7.4, 0, 12], [1.4, 2.8, 2.8], { front: 12 }),
+]);
+
+const freighter = place([
+  // A bow of iron that rises out of the ground
+  box("root", IRON, [-2, -4, 6], [7, 13, 6]),
+  plate("root", RUST, [
+    [5, -17, 0],
+    [5, 9, 0],
+    [5, 19, 17],
+    [5, -17, 12],
+  ]),
+  box("root", WALL, [-3, -10, 16], [4.4, 4.4, 5]),
+  tube("root", RUST, [-3, -2, 11], [-3, -3, 25], [3, 2.8]),
+  tube("root", INK, [-3, -3, 25], [-3, -3.2, 27], 3.1),
+  box("root", WOOD, [1, 6, 15], [2.6, 2.6, 2.6], { front: 4 }),
+  box("root", WOOD, [10, -8, 2], [2.4, 2.4, 2], { front: 6 }),
+  limb("root", IRON, [-1, 14, 12], [-1, 15, 28], [1, 0.7]),
+]);
+
+const strongbox = place([
+  ball("root", SAND, [0, 0, 0.5], [14, 16, 2.4]),
+  box("root", LEATHER, [1, 0, 7], [6.4, 10, 5.4]),
+  tube("root", LEATHER, [1, -10, 12.4], [1, 10, 12.4], 6.4),
+  box("root", IRON, [1, -6, 9], [6.9, 1, 7.6], { front: 3 }),
+  box("root", IRON, [1, 6, 9], [6.9, 1, 7.6], { front: 3 }),
+  box("root", BRASS, [8, 0, 10], [0.8, 2.4, 2.8], { front: 6 }),
+  // Whoever held it last
+  limb("root", BONE, [6, -15, 2], [6, -8, 9], [1.4, 1.1], { front: 8 }),
+  ball("root", BONE, [3, -16, 4], 3.4, { front: 5 }),
+]);
+
+const altar = place([
+  tube("root", STONE, [0, 0, 0], [0, 0, 3], [15, 14]),
+  box("root", STONE, [1, 0, 7], [5, 9, 4]),
+  box("root", NACRE, [1, 0, 11.6], [6, 10, 0.9], { front: 2 }),
+  ball("root", SHELL, [2, -5, 13], [3, 3, 1.4], { front: 4 }),
+  ball("root", SHELL, [2, 5, 13], [3, 3, 1.4], { front: 4 }),
+  ball("root", PEARL, [2, -5, 14.4], 1.7, { front: 6 }),
+  ball("root", PEARL, [2, 5, 14.4], 1.7, { front: 6 }),
+  limb("root", CORAL, [-8, -11, 2], [-8, -4, 32], [2.8, 1.2]),
+  limb("root", CORAL, [-8, 11, 2], [-8, 4, 32], [2.8, 1.2]),
+  ball("root", WATER, [-8, 0, 29], 3.4),
+]);
+
 export const placeFigures: Readonly<Record<string, FigureDef>> = {
   "city.league": cityLeague,
   "city.deepfolk": cityDeepfolk,
@@ -134,4 +244,11 @@ export const placeFigures: Readonly<Record<string, FigureDef>> = {
   "outpost.wreck": wreck,
   "outpost.spring": spring,
   "outpost.pearlbank": pearlbank,
+  "find.rainpool": rainpool,
+  "find.beacon": beacon,
+  "find.castaways": castaways,
+  "find.bell": bell,
+  "find.freighter": freighter,
+  "find.strongbox": strongbox,
+  "find.altar": altar,
 };

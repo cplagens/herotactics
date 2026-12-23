@@ -58,6 +58,13 @@ export function worldEventText(story: Pick<StoryPack, "texts" | "heroes">, event
       return t("world.day", { day: event.day });
     case "groundChanged":
       return storyText(texts, `module.terrainCycle.${event.begins ? "begins" : "ends"}`);
+    case "findsAppeared":
+      return storyText(texts, "module.neutralSpawns.appear");
+    case "findUsed":
+      return t("worldEvent.findUsed", {
+        find: storyText(texts, `find.${event.find}`),
+        choice: storyText(texts, `find.${event.find}.${event.choice}`),
+      });
     case "groundHurt":
       return t("worldEvent.groundHurt", { hero: unitName(story, event.unit) });
     case "supplied":

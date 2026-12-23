@@ -3,8 +3,9 @@
 import { unitLooks, unitPictures } from "./battleLooks.ts";
 import { type Command, isWorldEvent } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
+import { findOf } from "./core/world/finds.ts";
 import { heroPath } from "./core/world/move.ts";
-import { type City, guardOn, type Hero, outpostOn, type WorldState } from "./core/world/state.ts";
+import { type City, guardOn, type Hero, type WorldState } from "./core/world/state.ts";
 import { t } from "./i18n/i18n.ts";
 import { createKeeper, type Game } from "./keeper.ts";
 import { readSetting } from "./platform/settings.ts";
@@ -16,13 +17,14 @@ import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { isSoon } from "./ui/world/calendar.ts";
 import { cityScreen } from "./ui/world/cityScreen.ts";
+import { findScreen } from "./ui/world/findScreen.ts";
 import { heroScreen } from "./ui/world/heroScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import type { WorldInfo } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
 import { showWorld, type WorldPicture, type WorldView } from "./view/game.ts";
 import { type WorldBattle, worldBattle } from "./worldBattle.ts";
-import { coastOf, groundOf, reachToday, wayOf } from "./worldPicture.ts";
+import { coastOf, goalsOf, groundOf, reachToday, wayOf } from "./worldPicture.ts";
 
 export type OpenWorld = {
   readonly element: HTMLElement;
@@ -114,12 +116,25 @@ export function openWorld(
       viewer: faction,
       calendar: coastShown(),
       info,
-      can: { go: go && goKind(go), undo: act && shown.canUndo, act, city: cityState(), hero: heroState() },
+      can: {
+        go: go ? goKind(go) : act && findNow() ? "look" : null,
+        undo: act && shown.canUndo,
+        act,
+        city: cityState(),
+        hero: heroState(),
+      },
     });
     map?.show(picture);
     if (playing) return;
     city.show(worldNow(), faction, open === "city" ? homeNow() : null);
     heroPage.show(worldNow(), open === "hero" ? heroNow() : null);
+    find.show(worldNow(), open === "find" ? heroNow() : null);
+  };
+
+  /** What the hero stands on, as long as the player asks about nothing else. */
+  const findNow = () => {
+    const hero = heroNow();
+    return !chosen && hero && findOf(worldNow(), hero);
   };
 
   const goKind = (command: Command) => {
@@ -164,6 +179,7 @@ export function openWorld(
       ground = groundOf(story, looks, worldNow(), faction, ground);
       const hero = heroNow();
       if (hero && chosen && sameHex(hero.hex, chosen)) chosen = null;
+      if (update.events.some(({ type }) => type === "heroMoved") && findNow()) open = "find";
       if (update.view.state.battle) startBattle(update.view);
       else map ??= openMap();
       if (hero && update.events.length > 0) map?.focus(hero.hex);
@@ -209,24 +225,9 @@ export function openWorld(
     draw();
   };
 
-  /** Places the hero can go to that are not theirs yet, the nearest first. */
-  const goals = (): Hex[] => {
-    const [world, hero] = [worldNow(), heroNow()];
-    if (!hero) return [];
-    const places = world.outposts.filter(({ owner }) => owner !== faction);
-    const alone = world.guards.filter(({ hex }) => !outpostOn(world, hex));
-    return [...places, ...alone]
-      .flatMap(({ hex }) => {
-        const path = heroPath(story, world, hero, hex);
-        return path ? [{ hex, cost: path.cost }] : [];
-      })
-      .sort((a, b) => a.cost - b.cost)
-      .map(({ hex }) => hex);
-  };
-
   const picture = unitPictures(story, looks);
   /** The page that lies over the map. */
-  let open: "city" | "hero" | null = null;
+  let open: "city" | "hero" | "find" | null = null;
   const command = (chosen: Command) => {
     if (!playing) send(chosen);
   };
@@ -236,16 +237,20 @@ export function openWorld(
   const homeNow = (): City | null => worldNow().cities.find((city) => city.faction === faction) ?? null;
   const city = cityScreen(story, picture, command, close);
   const heroPage = heroScreen(story, picture, command, close);
+  const find = findScreen(story, command, close);
 
   const screen = worldScreen(story, id, picture, {
     onGo() {
       if (hurried()) return;
       const { go } = read();
-      if (go) send(go);
+      if (go) return send(go);
+      open = "find";
+      draw();
     },
     onNext() {
       if (hurried()) return;
-      const places = goals();
+      const hero = heroNow();
+      const places = hero ? goalsOf(story, worldNow(), hero) : [];
       const at = places.findIndex((hex) => chosen && sameHex(hex, chosen));
       chosen = places[(at + 1) % places.length] ?? null;
       if (chosen) map?.focus(chosen);
@@ -279,7 +284,7 @@ export function openWorld(
     onTurn: (by) => map?.turn(by),
   });
 
-  screen.element.append(city.element, heroPage.element);
+  screen.element.append(city.element, heroPage.element, find.element);
   const element = el("div", { class: "world-game" }, screen.element);
   return {
     element,

@@ -41,6 +41,7 @@ function worldFor(rules: Rules, world: WorldState, faction: FactionId): WorldSta
     }),
     outposts: world.outposts.filter(({ hex }) => known.has(hexKey(hex))),
     guards: world.guards.filter(({ hex }) => known.has(hexKey(hex))),
+    finds: world.finds.filter(({ hex }) => known.has(hexKey(hex))),
     away: world.away.filter(({ hero }) => hero.faction === faction),
     purses: { [faction]: world.purses[faction] ?? {} },
     explored: { [faction]: world.explored[faction] ?? [] },

@@ -1,7 +1,9 @@
 // Turns and days (GAME_DESIGN §4.1).
 
 import { hexKey } from "../hex.ts";
+import { appearsOn, spawnMorning } from "../modules/neutralSpawns.ts";
 import { cycleOf, harmed, isChanged, levelOn } from "../modules/terrainCycle.ts";
+import type { Rng } from "../rng.ts";
 import type { Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import { cityMorning, rested } from "./city.ts";
@@ -14,10 +16,10 @@ import { cityOn, fieldAt, type Hero, originalFields, type WorldState } from "./s
 
 type Step = { readonly world: WorldState; readonly events: readonly WorldEvent[] };
 
-export function endDay(rules: Rules, world: WorldState): Step {
+export function endDay(rules: Rules, world: WorldState, rng: Rng): Step {
   const next = world.factions[world.factions.indexOf(world.turn) + 1];
   const turn = next ?? (world.factions[0] as FactionId);
-  const later = next ? world : guardsRest(rules, { ...world, day: world.day + 1 });
+  const later = next ? world : spawnMorning(rules, guardsRest(rules, { ...world, day: world.day + 1 }), rng);
   return startTurn(rules, { ...later, turn });
 }
 
@@ -48,7 +50,8 @@ function groundNews(rules: Rules, day: number, faction: FactionId): WorldEvent[]
   const def = cycleOf(rules);
   const [before, now] = def ? [levelOn(def, day - 1), levelOn(def, day)] : [null, null];
   if ((before === null) === (now === null)) return [];
-  return [{ type: "groundChanged", faction, begins: now !== null }];
+  const changed: WorldEvent = { type: "groundChanged", faction, begins: now !== null };
+  return appearsOn(rules, day) ? [changed, { type: "findsAppeared", faction }] : [changed];
 }
 
 /** The same hero if it does them no harm. Cities protect whoever they belong to. */

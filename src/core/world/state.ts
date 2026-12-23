@@ -66,6 +66,16 @@ export type Guard = {
   readonly reward: Amounts;
 };
 
+/** Something to find. Whoever has explored its hex knows of it. */
+export type Find = {
+  readonly id: string;
+  readonly hex: Hex;
+  /** The kind, an id of the story. */
+  readonly find: string;
+  /** Put there by a rule module: it does not stay forever. */
+  readonly passing: boolean;
+};
+
 /** A hero who was routed. `days`: mornings until they are back. */
 export type Away = { readonly hero: Hero; readonly days: number };
 
@@ -81,13 +91,14 @@ export type WorldState = {
   readonly cities: readonly City[];
   readonly outposts: readonly Outpost[];
   readonly guards: readonly Guard[];
+  readonly finds: readonly Find[];
   readonly away: readonly Away[];
   /** Who fights the battle that is running. */
   readonly clash: { readonly hero: HeroId; readonly guard: string } | null;
   readonly purses: Readonly<Record<FactionId, Amounts>>;
   /** What each faction has ever seen. */
   readonly explored: Readonly<Record<FactionId, readonly HexKey[]>>;
-  /** For the next squad or guard: ids are never used twice. */
+  /** For the next squad, guard or find: ids are never used twice. */
   readonly nextId: number;
 };
 
@@ -133,6 +144,10 @@ export function outpostOn(world: WorldState, hex: Hex): Outpost | undefined {
 
 export function guardOn(world: WorldState, hex: Hex): Guard | undefined {
   return world.guards.find((guard) => sameHex(guard.hex, hex));
+}
+
+export function findOn(world: WorldState, hex: Hex): Find | undefined {
+  return world.finds.find((find) => sameHex(find.hex, hex));
 }
 
 export function changeHero(world: WorldState, id: HeroId, change: Partial<Hero>): WorldState {

@@ -5,7 +5,7 @@ import type { Field, FieldMap } from "../map.ts";
 import { type Rules, unitDef } from "../rules.ts";
 
 export const cycleOf = (rules: Rules): TerrainCycleDef | null =>
-  rules.modules.find(({ module }) => module === "terrainCycle") ?? null;
+  rules.modules.find((one) => one.module === "terrainCycle") ?? null;
 
 /** Up to which height the ground is changed on this day, null = nowhere. */
 export function levelOn({ first, every, days, height, rise, most }: TerrainCycleDef, day: number) {

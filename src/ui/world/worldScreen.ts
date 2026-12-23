@@ -33,8 +33,8 @@ export type WorldShown = {
   /** Whether the map shows how far the ground will change. */
   readonly calendar: boolean;
   readonly can: {
-    /** `attack`: guards wait at the end of the way, and the hero gets there today. */
-    readonly go: "walk" | "attack" | null;
+    /** `attack`: guards wait at the end of the way, and the hero gets there today. `look`: they stand on a find. */
+    readonly go: "walk" | "attack" | "look" | null;
     readonly undo: boolean;
     readonly act: boolean;
     readonly city: "useful" | "open" | null;
@@ -108,7 +108,9 @@ export function worldScreen(
       calendar.classList.toggle("urgent", dates?.urgent ?? false);
       calendar.setAttribute("aria-pressed", String(marked));
       info.replaceChildren(...worldInfo(story, world, shown, picture));
-      go.textContent = t(can.go === "attack" ? "world.attack" : "world.go");
+      go.textContent = t(
+        can.go === "attack" ? "world.attack" : can.go === "look" ? "world.look" : "world.go",
+      );
       enable(go, can.go !== null);
       enable(next, can.act);
       enable(undo, can.undo);

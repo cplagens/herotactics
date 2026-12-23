@@ -5,6 +5,7 @@ import { buildings } from "./buildings.ts";
 import { deepfolk, deepfolkHeroes, deepfolkSpells, deepfolkUnits } from "./factions/deepfolk.ts";
 import { drowned, drownedUnits } from "./factions/drowned.ts";
 import { league, leagueHeroes, leagueSpells, leagueUnits } from "./factions/league.ts";
+import { finds } from "./finds.ts";
 import { assets } from "./look/assets.ts";
 import { figures } from "./look/figures/index.ts";
 import { theme } from "./look/theme.ts";
@@ -33,6 +34,7 @@ export default {
   maps: [shoals, shoalsFlooded, ...practiceMaps],
   battles,
   outposts,
+  finds,
   buildings,
   worlds: [threeFords],
   modules,

@@ -20,6 +20,7 @@ export type StoryPack = {
   readonly battles: readonly BattleDef[];
   readonly outposts: readonly OutpostDef[];
   readonly buildings: readonly BuildingDef[];
+  readonly finds: readonly FindDef[];
   readonly worlds: readonly WorldDef[];
   // World rules that this story switches on (ARCHITECTURE §7.2), applied in this order. Each at most once
   readonly modules: readonly ModuleDef[];
@@ -145,6 +146,25 @@ export type OutpostDef = {
   readonly income: Amounts;
 };
 
+// Something to find on the world map (GAME_DESIGN §4.2). A hero who stands there picks one of two or three choices,
+// then it is gone. Texts: "find.<id>", "find.<id>.text", and "find.<id>.<choice>" for the button
+export type FindDef = { readonly id: string; readonly choices: readonly ChoiceDef[] };
+// The player sees all of this before choosing
+export type ChoiceDef = {
+  readonly id: string;
+  readonly cost?: Amounts;
+  readonly give?: Amounts;
+  // Percent of full health for hero and squads. `hurt` never takes the last point
+  readonly heal?: number;
+  readonly hurt?: number;
+  // For hero and squads
+  readonly experience?: number;
+  // How many hexes around are explored
+  readonly reveal?: number;
+  // A squad that comes along: the unit for each faction
+  readonly joins?: Readonly<Record<string, string>>;
+};
+
 // Something a city can have (GAME_DESIGN §4.5). It fills one of its slots for good
 export type BuildingDef = {
   readonly id: string;
@@ -176,6 +196,8 @@ export type WorldDef = MapDef & {
   readonly outposts: readonly { readonly outpost: string; readonly column: number; readonly row: number }[];
   // Whoever wants their hex has to beat them
   readonly guards: readonly WorldGuardDef[];
+  // Where something can be found, also below guards
+  readonly finds: readonly { readonly find: string; readonly column: number; readonly row: number }[];
   // The map for a battle, by the terrain it is fought for
   readonly grounds: Readonly<Record<string, string>>;
 };
@@ -203,7 +225,7 @@ export type WorldStartDef = {
 };
 
 // Needs the text "module.<name>": what this story calls it
-export type ModuleDef = TerrainCycleDef;
+export type ModuleDef = TerrainCycleDef | NeutralSpawnsDef;
 
 // On a calendar everyone knows, low ground changes its terrain for some days and then changes back. Texts for the
 // moments in which it does: "module.terrainCycle.begins" and "module.terrainCycle.ends"
@@ -222,6 +244,24 @@ export type TerrainCycleDef = {
   // Percent of full health lost each morning by whoever stands there outside of an own city, never the last point.
   // Units with own moveCosts for the new terrain are at home there and lose nothing
   readonly harm: number;
+};
+
+// Whenever the terrain cycle ends, something to find lies on the ground it has changed, partly with neutral guards on
+// it. What nobody has fetched is gone when the next cycle begins. Text for the morning: "module.neutralSpawns.appear"
+export type NeutralSpawnsDef = {
+  readonly module: "neutralSpawns";
+  // How many places each time, and how many of them are guarded
+  readonly count: number;
+  readonly guarded: number;
+  // Ids, one of them by chance for each place
+  readonly finds: readonly string[];
+  // A neutral one
+  readonly faction: string;
+  // The first time guards are the first of these, then the second …, at last always the last one. Units by id, the
+  // strongest first
+  readonly armies: readonly (readonly string[])[];
+  // For whoever beats the guards
+  readonly reward?: Amounts;
 };
 
 // A battle that can be chosen on its own: who stands where on which map. Positions as in the rows of the map, from 0.

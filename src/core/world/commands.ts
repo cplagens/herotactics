@@ -21,6 +21,8 @@ export type WorldCommand =
   | { readonly type: "learn"; readonly hero: HeroId; readonly skill: string }
   /** The squad becomes `unit`. */
   | { readonly type: "evolve"; readonly hero: HeroId; readonly squad: SquadId; readonly unit: string }
+  /** The hero stands on something to find and picks one of its choices. */
+  | { readonly type: "choose"; readonly hero: HeroId; readonly choice: string }
   /** Back to the world map, once the battle is decided. */
   | { readonly type: "closeBattle" }
   /** The turn of the faction is over. After the last one a new day begins. */
@@ -69,6 +71,16 @@ export type WorldEvent = { readonly faction: FactionId } & (
   | { readonly type: "dayStarted"; readonly day: number }
   /** By a rule module: from this morning on, or no longer. */
   | { readonly type: "groundChanged"; readonly begins: boolean }
+  /** By a rule module: there is something to find where nothing was before. */
+  | { readonly type: "findsAppeared" }
+  /** `revealed`: whether the player has seen new ground by it. */
+  | {
+      readonly type: "findUsed";
+      readonly hero: HeroId;
+      readonly find: string;
+      readonly choice: string;
+      readonly revealed: boolean;
+    }
   /** The changed ground has cost the hero or their squads health. */
   | { readonly type: "groundHurt"; readonly hero: HeroId; readonly unit: string }
   /** What the day has brought, minus upkeep. */

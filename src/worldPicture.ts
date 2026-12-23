@@ -1,12 +1,19 @@
 // What the world map shows of a game. Belongs to the entry point, like battleLooks.ts: it brings together the rules,
 // the look of the story and the choice of the player.
-import { type Hex, hexKey } from "./core/hex.ts";
+import { type Hex, hexKey, sameHex } from "./core/hex.ts";
 import { changedField, cycleOf, phaseOn } from "./core/modules/terrainCycle.ts";
 import type { FactionId } from "./core/state.ts";
-import { daysOnWay, heroPathsToday } from "./core/world/move.ts";
+import { daysOnWay, heroPath, heroPathsToday } from "./core/world/move.ts";
 import { territoryOf } from "./core/world/regions.ts";
 import { inSight, knownFields } from "./core/world/sight.ts";
-import { type Hero, originalFields, type WorldState, worldFields } from "./core/world/state.ts";
+import {
+  findOn,
+  type Hero,
+  originalFields,
+  outpostOn,
+  type WorldState,
+  worldFields,
+} from "./core/world/state.ts";
 import { storyText } from "./i18n/i18n.ts";
 import type { StoryPack } from "./story/types.ts";
 import type { Piece, WorldPicture } from "./view/game.ts";
@@ -78,6 +85,9 @@ function piecesOf(story: StoryPack, looks: UnitLooks, world: WorldState): Piece[
     ...world.outposts.map(({ hex, outpost, owner }) =>
       place(`outpost.${outpost}`, hex, owner, storyText(story.texts, `outpost.${outpost}`)),
     ),
+    ...world.finds.map(({ hex, find }) =>
+      place(`find.${find}`, hex, null, storyText(story.texts, `find.${find}`)),
+    ),
     ...world.guards.map(({ id, hex, squads, faction }) =>
       army(id, hex, squads[0]?.unit ?? "", faction, squads.length),
     ),
@@ -90,6 +100,22 @@ function piecesOf(story: StoryPack, looks: UnitLooks, world: WorldState): Piece[
 export function colourOf({ look }: StoryPack, faction: FactionId | null) {
   const { factions, colours } = look.theme;
   return (faction !== null && factions[faction]?.colour) || colours.muted;
+}
+
+/** Places the hero can go to that are not theirs yet, the nearest first. */
+export function goalsOf(story: StoryPack, world: WorldState, hero: Hero): Hex[] {
+  const places = [
+    ...world.outposts.filter(({ owner }) => owner !== hero.faction),
+    ...world.finds,
+    ...world.guards.filter(({ hex }) => !outpostOn(world, hex) && !findOn(world, hex)),
+  ];
+  return places
+    .flatMap(({ hex }) => {
+      const path = sameHex(hex, hero.hex) ? null : heroPath(story, world, hero, hex);
+      return path ? [{ hex, cost: path.cost }] : [];
+    })
+    .sort((a, b) => a.cost - b.cost)
+    .map(({ hex }) => hex);
 }
 
 /** Where a hero can still get to today, without the hex they stand on. */

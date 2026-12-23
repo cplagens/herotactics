@@ -1,13 +1,16 @@
 // What the panel beside the world map says: about the hero, or about the hex the player asks about.
 import type { RuleError } from "../../core/commands.ts";
 import type { Hex } from "../../core/hex.ts";
+import { cycleOf, phaseOn } from "../../core/modules/terrainCycle.ts";
 import { unitDef } from "../../core/rules.ts";
 import type { FactionId } from "../../core/state.ts";
 import { marchOf } from "../../core/world/move.ts";
 import {
   type Away,
   cityOn,
+  type Find,
   fieldAt,
+  findOn,
   type Guard,
   guardOn,
   type Hero,
@@ -109,7 +112,7 @@ function hexInfo(
   return [
     ...(guard ? guardInfo(story, guard, picture) : []),
     ...(place ? [el("h2", {}, place.name), el("p", {}, place.text)] : []),
-    ...(place?.income ? [el("p", {}, place.income)] : []),
+    ...(place?.more ? [el("p", {}, place.more)] : []),
     ...(place ? [el("p", {}, name)] : [el("h2", {}, name)]),
     el("ul", { class: "facts" }, ...facts.map((fact) => el("li", {}, fact))),
     ...hexCalendar(story, world, hex).map((text) => el("p", {}, text)),
@@ -128,13 +131,25 @@ function guardInfo(story: StoryPack, { faction, squads, reward }: Guard, picture
   ];
 }
 
+function findInfo(story: StoryPack, world: WorldState, { find, passing }: Find) {
+  const cycle = passing && cycleOf(story);
+  const name = storyText(story.texts, "module.terrainCycle");
+  return {
+    name: storyText(story.texts, `find.${find}`),
+    text: storyText(story.texts, `find.${find}.text`),
+    ...(cycle ? { more: t("world.passing", { days: phaseOn(cycle, world.day).days, name }) } : {}),
+  };
+}
+
 function placeInfo(
   story: StoryPack,
   world: WorldState,
   hex: Hex,
-): { readonly name: string; readonly text: string; readonly income?: string } | null {
+): { readonly name: string; readonly text: string; readonly more?: string } | null {
   const city = cityOn(world, hex);
   if (city) return { name: t("world.city"), text: factionName(story, city.faction) };
+  const find = findOn(world, hex);
+  if (find) return findInfo(story, world, find);
   const outpost = outpostOn(world, hex);
   if (!outpost) return null;
   const { owner } = outpost;
@@ -142,6 +157,6 @@ function placeInfo(
   return {
     name: storyText(story.texts, `outpost.${outpost.outpost}`),
     text: owner ? t("world.owner", { faction: factionName(story, owner) }) : t("world.noOwner"),
-    income: t("world.income", { income: amountsText(story, def?.income ?? {}, true) }),
+    more: t("world.income", { income: amountsText(story, def?.income ?? {}, true) }),
   };
 }

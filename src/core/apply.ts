@@ -21,7 +21,7 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
       return { ok: true, state: { ...state, random, world, battle: null }, events };
     }
     if (state.battle) return { ok: false, reason: "battleRuns" };
-    const result = applyWorld(rules, state.world, command);
+    const result = applyWorld(rules, state.world, command, createRng(state.random));
     if (!result.ok) return result;
     const { world, events } = result;
     const battle = world.clash && clashBattle(rules, world);
@@ -41,6 +41,7 @@ const HARMLESS: ReadonlySet<GameEvent["type"]> = new Set([
   "squadDismissed",
   "skillLearned",
   "squadEvolved",
+  "experienceGained",
 ]);
 
 /**
@@ -48,7 +49,7 @@ const HARMLESS: ReadonlySet<GameEvent["type"]> = new Set([
  * nobody was hurt. Names what is harmless, so that a new event counts as a revelation until someone decides.
  */
 export function revealsNothing(events: readonly GameEvent[]): boolean {
-  return events.every((event) => HARMLESS.has(event.type) || (event.type === "heroMoved" && !event.revealed));
+  return events.every((event) => HARMLESS.has(event.type) || ("revealed" in event && !event.revealed));
 }
 
 /** Whose command the game waits for, null when there is nothing to do. A decided battle waits for whoever began it. */

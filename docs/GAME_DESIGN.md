@@ -66,6 +66,9 @@ With several players, see §4.8.
   the outpost. Entering an outpost takes it. They give income, sight and borders, so
   territory matters as in Civilization without filling every hex.
 - Things to find: treasure with risk, places with choices, resource sites, roads, neutral guards, relics.
+- **Places with choices:** whoever stands on one reads a few sentences and picks one of two or three choices, then the place is gone.
+  Price and effect stand beside each choice before it is made: resources, experience, healing or harm (a percentage, never the last
+  point), new ground, or a squad that joins. One choice is always open, however poor the player is. Walking on without choosing is allowed.
 - **Neutral guards** hold a hex, mostly an outpost. They never move and nobody gets past them: entering their hex starts a battle, and
   whoever wins stands on it and finds the reward. Once seen, their squads and the reward are known. They keep their losses, the rest
   heal 34 % per day.
@@ -82,7 +85,7 @@ Optional world rules that a story switches on and sets up:
 | Module | Effect | In The Great Ebb |
 |---|---|---|
 | **Terrain cycle** | On a visible calendar, certain hexes change their terrain for a while and then change back | Spring tide floods the lowlands |
-| **Neutral spawns** | Neutral armies appear at certain places, optionally drawn to the leader | The Drowned rise from wrecks |
+| **Neutral spawns** | When the terrain cycle ends, places to find lie on the ground it had changed, some under neutral guards; the next cycle takes them away. Later: neutral armies drawn to the leader | Wrecks after the spring tide, some held by the Drowned |
 | **Spreading territory** | A faction's land grows as terrain | Reefgrowth |
 | **Mobile city** | A base can move | Wreckwalkers |
 | **Relic ritual** | Hold several places, then protect a ritual | Tidal Heart |

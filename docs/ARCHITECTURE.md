@@ -237,6 +237,7 @@ stories/great-ebb/
   spells.ts  events.ts
   buildings.ts    what cities can have, with values for the effects of `BuildingDef`
   outposts.ts     kinds of places that can be taken
+  finds.ts        places with choices that are gone afterwards
   skills.ts       what heroes can learn, three paths per faction
   maps/  campaign/  maps of battles, and `worlds`: map, starts and places of a game on the world map
   battles.ts      single battles: map, factions, who stands where; `practice: true` = lesson, with the text `battle.<id>.lesson`
@@ -269,11 +270,11 @@ Behaviour is in the engine as a catalogue; stories choose from it and set values
 | Faction traits | `core/world/traits.ts` | buy squads at once, better trade rates |
 | Rule modules | `core/modules/` | terrain cycle, neutral spawns, spreading territory, mobile city |
 | Victory conditions | `core/world/victory.ts` | domination, ritual, alliance |
-| Event effects | `core/world/effects.ts` | give resource, change attitude, start battle |
+| Effects of choices | `core/world/finds.ts` | give resource, experience, heal, harm, reveal, a squad joins; later change attitude, start battle |
 
 A **rule module** is an entry in `modules` of the pack: its name and values from the story. The order there is the one in which they act, so
 the result stays reproducible. A module that needs memory keeps it in the world state; the terrain cycle needs none, because everything about it
-follows from the day (`worldFields` asks it for the ground of a day, `core/world/day.ts` for the morning). There are no general hooks yet: with two or three modules
+follows from the day; what the neutral spawns put on the map are ordinary finds and guards there (`worldFields` asks it for the ground of a day, `core/world/day.ts` for the morning). There are no general hooks yet: with two or three modules
 their calls are easier to read in place. Through the forecast (`phaseOn`) the AI learns "this hex will be dangerous in 3 days" without knowing whether that means a flood or
 something else.
 
@@ -289,7 +290,7 @@ Figures (`look.figures`, types in `src/story/figure.ts`) are data too: simple so
 `strike`, `fall` and `win`. `src/view/figures/` turns them into a picture for any direction. The engine decides the rest: squads look
 at the nearest enemy, or at their target while they strike; more health makes a bigger figure, more damage a bigger weapon.
 
-Cities and outposts are figures as well (`city.<faction>`, `outpost.<id>`). The ground of the world map is baked into tiles
+Cities and outposts are figures as well (`city.<faction>`, `outpost.<id>`, `find.<id>`). The ground of the world map is baked into tiles
 (`src/view/groundTiles.ts`) and only drawn again where something changes; that is why this map turns in one step.
 
 This lets one story look like an ink-drawn nautical chart and another like a neon space station. Fixed: the arrangement of the controls and the

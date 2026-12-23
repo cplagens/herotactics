@@ -129,6 +129,28 @@ export const threeFords = {
       squads: ["drowned.bosun", "drowned.bosun", "drowned.wader", "drowned.wader", "drowned.netter"],
       reward: { gold: 100, salvage: 10, pearls: 2 },
     })),
+    ...[
+      { column: 20, row: 9 },
+      { column: 17, row: 27 },
+    ].map((place) => ({
+      ...place,
+      faction: "drowned",
+      squads: ["drowned.bosun", "drowned.wader", "drowned.netter"],
+      reward: { gold: 40 },
+    })),
+  ],
+  // The same four for both sides, each about as far from home; two more in the middle, held by the Drowned
+  finds: [
+    { find: "rainpool", column: 6, row: 6 },
+    { find: "rainpool", column: 37, row: 10 },
+    { find: "beacon", column: 12, row: 13 },
+    { find: "beacon", column: 32, row: 19 },
+    { find: "bell", column: 14, row: 22 },
+    { find: "bell", column: 28, row: 17 },
+    { find: "castaways", column: 9, row: 28 },
+    { find: "castaways", column: 33, row: 2 },
+    { find: "altar", column: 20, row: 9 },
+    { find: "freighter", column: 17, row: 27 },
   ],
   // Low, wet ground is fought over under water
   grounds: {

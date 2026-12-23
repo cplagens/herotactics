@@ -1,9 +1,11 @@
 // Commands on the world map: checks and effects.
 import type { RuleError } from "../commands.ts";
+import type { Rng } from "../rng.ts";
 import { type Rules, unitDef } from "../rules.ts";
 import { build, buildRefusal, dismiss, offersOf, plansFor, recruit, recruitRefusal } from "./city.ts";
 import type { WorldCommand, WorldEvent } from "./commands.ts";
 import { endDay } from "./day.ts";
+import { choiceRefusal, choicesOf, choose, findOf } from "./finds.ts";
 import { evolve, evolveRefusal, learn, skillOffers } from "./learning.ts";
 import { heroPathsToday, ownHero, walk } from "./move.ts";
 import type { Hero, WorldState } from "./state.ts";
@@ -19,7 +21,7 @@ const answer = (
 /** `closeBattle` needs the battle: `apply` in core/apply.ts takes care of it. */
 export type MapCommand = Exclude<WorldCommand, { readonly type: "closeBattle" }>;
 
-export function applyWorld(rules: Rules, world: WorldState, command: MapCommand): WorldResult {
+export function applyWorld(rules: Rules, world: WorldState, command: MapCommand, rng: Rng): WorldResult {
   switch (command.type) {
     case "moveHero": {
       const hero = ownHero(world, command.hero);
@@ -41,8 +43,12 @@ export function applyWorld(rules: Rules, world: WorldState, command: MapCommand)
       const hero = ownHero(world, command.hero);
       return answer(hero ? evolve(rules, world, hero, command.squad, command.unit) : "noHero");
     }
+    case "choose": {
+      const hero = ownHero(world, command.hero);
+      return answer(hero ? choose(rules, world, hero, command.choice) : "noHero");
+    }
     case "endDay":
-      return answer(endDay(rules, world));
+      return answer(endDay(rules, world, rng));
   }
 }
 
@@ -73,7 +79,11 @@ export function legalWorldCommands(rules: Rules, world: WorldState): WorldComman
 }
 
 function progressOf(rules: Rules, world: WorldState, hero: Hero): WorldCommand[] {
+  const find = findOf(world, hero);
   return [
+    ...(find ? choicesOf(rules, find) : [])
+      .filter((choice) => !choiceRefusal(world, hero, choice))
+      .map(({ id }): WorldCommand => ({ type: "choose", hero: hero.id, choice: id })),
     ...skillOffers(rules, hero).map(({ id }): WorldCommand => ({ type: "learn", hero: hero.id, skill: id })),
     ...hero.squads.flatMap((squad) =>
       (unitDef(rules, squad.unit).evolves?.to ?? [])

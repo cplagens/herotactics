@@ -173,6 +173,23 @@ export default {
     { id: "workshop", income: { parts: 2 } },
     { id: "vault", income: { credits: 5 } },
   ],
+  finds: [
+    {
+      id: "crate",
+      choices: [
+        { id: "force", give: { parts: 2 }, hurt: 50 },
+        { id: "study", cost: { credits: 5 }, experience: 30, reveal: 4 },
+        { id: "rest", heal: 50 },
+      ],
+    },
+    {
+      id: "pod",
+      choices: [
+        { id: "wake", joins: { amber: "slinger", violet: "welder" } },
+        { id: "strip", give: { credits: 6 } },
+      ],
+    },
+  ],
   buildings: [
     {
       id: "berths",
@@ -237,6 +254,10 @@ export default {
       guards: [
         { faction: "strays", column: 0, row: 5, squads: ["welder", "slinger"], reward: { credits: 15 } },
       ],
+      finds: [
+        { find: "crate", column: 5, row: 5 },
+        { find: "pod", column: 5, row: 1 },
+      ],
       grounds: { deck: "hangar", rubble: "hangar" },
     },
   ],
@@ -275,6 +296,15 @@ export default {
       "world.yard": "The Yard",
       "outpost.workshop": "Workshop",
       "outpost.vault": "Vault",
+      "find.crate": "Sealed crate",
+      "find.crate.text": "Something hums inside.",
+      "find.crate.force": "Force it open",
+      "find.crate.study": "Study the plans",
+      "find.crate.rest": "Sit down for a while",
+      "find.pod": "Rescue pod",
+      "find.pod.text": "The light still blinks.",
+      "find.pod.wake": "Wake them",
+      "find.pod.strip": "Strip it",
       "building.berths": "Berths",
       "building.smelter": "Smelter",
       "building.clinic": "Clinic",
@@ -315,6 +345,15 @@ export default {
       "world.yard": "Der Hof",
       "outpost.workshop": "Werkstatt",
       "outpost.vault": "Tresor",
+      "find.crate": "Versiegelte Kiste",
+      "find.crate.text": "Darin summt etwas.",
+      "find.crate.force": "Aufbrechen",
+      "find.crate.study": "Pläne lesen",
+      "find.crate.rest": "Kurz hinsetzen",
+      "find.pod": "Rettungskapsel",
+      "find.pod.text": "Das Licht blinkt noch.",
+      "find.pod.wake": "Aufwecken",
+      "find.pod.strip": "Ausschlachten",
       "building.berths": "Kojen",
       "building.smelter": "Schmelze",
       "building.clinic": "Klinik",

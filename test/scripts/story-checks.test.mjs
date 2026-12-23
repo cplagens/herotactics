@@ -25,7 +25,39 @@ const cycle = (changes) => (p) => {
   const to = { deck: "rubble" };
   p.modules = [{ module: "terrainCycle", first: 3, every: 5, days: 2, height: 0, to, harm: 20, ...changes }];
 };
+const spawns = (changes) => (p) => {
+  cycle({})(p);
+  const def = { count: 2, guarded: 1, finds: ["crate"], faction: "strays", armies: [["welder"]] };
+  p.modules.push({ module: "neutralSpawns", ...def, ...changes });
+};
 const broken = {
+  "find with one choice": [(p) => p.finds[1].choices.pop(), /find\.pod: 1 choices, allowed: 2–3/],
+  "find only for the rich": [
+    (p) => (p.finds[1].choices[1].cost = { credits: 1 }),
+    /find\.pod: no choice is open to everyone/,
+  ],
+  "choice nobody joins": [
+    (p) => delete p.finds[1].choices[0].joins.violet,
+    /find\.pod\.wake: nobody joins "violet"/,
+  ],
+  "choice without its text": [
+    (p) => delete p.texts.de["find.crate.force"],
+    /texts\/de: "find\.crate\.force" is missing/,
+  ],
+  "find on an outpost": [
+    (p) => Object.assign(p.worlds[0].finds[0], { column: 2, row: 5 }),
+    /crate on 2, 5: something else is there/,
+  ],
+  "spawns without a cycle": [
+    (p) => {
+      spawns({})(p);
+      p.modules.shift();
+    },
+    /module\.neutralSpawns: needs the module terrainCycle/,
+  ],
+  "spawns of unknown finds": [spawns({ finds: ["gem"] }), /neutralSpawns: unknown find "gem"/],
+  "spawns of a faction to play": [spawns({ faction: "amber" }), /"amber" is not a neutral faction/],
+  "more guards than places": [spawns({ guarded: 3 }), /guarded 3 is not an integer from 0 to 2/],
   "skill of nobody": [(p) => (p.skills[0].faction = "strays"), /skill\.plating: no hero of "strays"/],
   "skill without effect": [(p) => delete p.skills[0].shield, /skill\.plating: does nothing/],
   "evolution nobody offers": [

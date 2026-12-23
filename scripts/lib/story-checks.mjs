@@ -33,6 +33,7 @@ export function contentIds(pack) {
     battle: ids(pack.battles),
     building: ids(pack.buildings),
     outpost: ids(pack.outposts),
+    find: ids(pack.finds),
     world: ids(pack.worlds),
   };
 }
@@ -100,6 +101,7 @@ function checkValues(pack) {
     }
   }
   for (const skill of pack.skills) problems.push(...checkSkill(skill, pack));
+  for (const find of pack.finds) problems.push(...checkFind(find, pack));
   for (const building of pack.buildings) problems.push(...checkBuilding(building, pack));
   for (const { id, income } of pack.outposts) {
     problems.push(...checkAmounts(`outpost.${id}: income`, income, resources));
@@ -121,6 +123,7 @@ function checkValues(pack) {
 // The catalogue: checks of the values, and the texts besides "module.<name>"
 const MODULES = {
   terrainCycle: { check: checkCycle, texts: ["begins", "ends"] },
+  neutralSpawns: { check: checkSpawns, texts: ["appear"] },
 };
 
 function checkModules({ modules, ...pack }) {
@@ -129,7 +132,7 @@ function checkModules({ modules, ...pack }) {
     const at = `module.${def.module}`;
     if (!Object.hasOwn(MODULES, def.module)) return [`${at} is not in the catalogue`];
     if (names.indexOf(def.module) !== index) return [`${at} is there twice`];
-    return MODULES[def.module].check(at, def, pack);
+    return MODULES[def.module].check(at, def, pack, names);
   });
 }
 
@@ -160,6 +163,29 @@ function checkCycle(at, { first, every, days, height, rise = 1, most = MAX_HEIGH
   return problems;
 }
 
+function checkSpawns(at, { count, guarded, finds, faction, armies, reward }, pack, modules) {
+  const problems = checkAmounts(`${at}: reward`, reward, pack.resources);
+  if (!modules.includes("terrainCycle")) problems.push(`${at}: needs the module terrainCycle`);
+  if (!Number.isSafeInteger(count) || count < 1)
+    problems.push(`${at}: count ${count} is not a positive integer`);
+  if (!Number.isSafeInteger(guarded) || guarded < 0 || guarded > count)
+    problems.push(`${at}: guarded ${guarded} is not an integer from 0 to ${count}`);
+  if (finds.length === 0) problems.push(`${at}: nothing to find`);
+  for (const id of finds) {
+    if (!pack.finds.some((find) => find.id === id)) problems.push(`${at}: unknown find "${id}"`);
+  }
+  if (!pack.factions.some(({ id, neutral }) => id === faction && neutral))
+    problems.push(`${at}: "${faction}" is not a neutral faction`);
+  if (guarded > 0 && armies.length === 0) problems.push(`${at}: no armies`);
+  for (const [index, army] of armies.entries()) {
+    if (army.length === 0) problems.push(`${at}: army ${index + 1} is empty`);
+    for (const id of army) {
+      if (!pack.units.some((unit) => unit.id === id)) problems.push(`${at}: unknown unit "${id}"`);
+    }
+  }
+  return problems;
+}
+
 const moduleKeys = ({ modules }) =>
   modules.flatMap(({ module }) => [
     `module.${module}`,
@@ -181,6 +207,43 @@ function checkSkill({ id, faction, path, income, ...values }, pack) {
   }
   return problems;
 }
+
+function checkFind({ id, choices }, pack) {
+  const at = `find.${id}`;
+  const problems = [];
+  if (choices.length < 2 || choices.length > 3)
+    problems.push(`${at}: ${choices.length} choices, allowed: 2–3`);
+  if (new Set(choices.map((choice) => choice.id)).size < choices.length)
+    problems.push(`${at}: a choice is there twice`);
+  // Whoever has nothing left must not stand there in vain
+  if (!choices.some(({ cost, joins }) => !cost && !joins))
+    problems.push(`${at}: no choice is open to everyone`);
+  const players = pack.factions.filter(({ neutral }) => !neutral);
+  for (const { id: name, cost, give, joins, ...values } of choices) {
+    const where = `${at}.${name}`;
+    if (!ID.test(name) || name === "text") problems.push(`${where}: not a name for a choice`);
+    problems.push(...checkAmounts(`${where}: cost`, cost, pack.resources));
+    problems.push(...checkAmounts(`${where}: give`, give, pack.resources));
+    if (!give && !joins && !values.heal && !values.experience && !values.reveal)
+      problems.push(`${where}: brings nothing`);
+    for (const [key, value] of Object.entries(values)) {
+      const most = key === "heal" || key === "hurt" ? 100 : Number.MAX_SAFE_INTEGER;
+      if (!Number.isSafeInteger(value) || value < 1 || value > most)
+        problems.push(`${where}: ${key} ${value} is not allowed`);
+    }
+    for (const { id: faction } of joins ? players : []) {
+      if (!pack.units.some((unit) => unit.id === joins[faction]))
+        problems.push(`${where}: nobody joins "${faction}"`);
+    }
+  }
+  return problems;
+}
+
+const findKeys = ({ finds }) =>
+  finds.flatMap(({ id, choices }) => [
+    `find.${id}.text`,
+    ...choices.map((choice) => `find.${id}.${choice.id}`),
+  ]);
 
 const BRANCHES = ["economy", "military", "lore"];
 
@@ -355,16 +418,40 @@ function checkWorld(world, pack) {
     if (def && def.faction !== faction) problems.push(`${at}: "${hero}" does not belong to "${faction}"`);
   }
   problems.push(...checkGuards(world, pack));
+  problems.push(...checkPlaces(world, pack));
   try {
     const controllers = Object.fromEntries(factions.map((faction) => [faction, "ai"]));
     const game = worldGame(pack, world.id, { controllers, difficulty: "normal", seed: 0 }).world;
     // Every fight that can happen needs a map with room for both
+    const spawned = pack.modules
+      .flatMap(({ faction, armies = [] }) => armies.map((army) => ({ faction, army })))
+      .map(({ faction, army }, index) => ({
+        ...{ id: `army ${index + 1}`, faction, hex: game.cities[0].hex, reward: {} },
+        squads: army.map((unit, at) => ({ id: `${unit} ${at}`, unit, health: 1, experience: 0 })),
+      }));
+    game.guards = [...game.guards, ...spawned];
     for (const hero of game.heroes) {
       for (const guard of game.guards)
         clashBattle(pack, { ...game, clash: { hero: hero.id, guard: guard.id } });
     }
   } catch (error) {
     problems.push(`${at}: ${error.message}`);
+  }
+  return problems;
+}
+
+function checkPlaces({ id, legend, rows, starts, outposts, finds }, pack) {
+  const problems = [];
+  const taken = new Set([...starts, ...outposts].map(({ column, row }) => `${column}, ${row}`));
+  for (const { find, column, row } of finds) {
+    const place = `${column}, ${row}`;
+    const at = `world.${id}: ${find} on ${place}`;
+    if (!pack.finds.some((entry) => entry.id === find)) problems.push(`${at}: unknown find`);
+    if (taken.has(place)) problems.push(`${at}: something else is there`);
+    taken.add(place);
+    const terrain = legend[rows[row]?.split(" ")[column]?.[0]];
+    if ((pack.terrain.find((entry) => entry.id === terrain)?.moveCost ?? null) === null)
+      problems.push(`${at}: nobody can get there`);
   }
   return problems;
 }
@@ -399,6 +486,7 @@ function checkTexts(pack) {
     "story.intro",
     ...contentKeys(pack),
     ...moduleKeys(pack),
+    ...findKeys(pack),
     ...lessons,
     ...intros,
   ];
@@ -492,6 +580,7 @@ function checkFigures(pack) {
     ...pack.units.map(({ id }) => `unit.${id}`),
     ...pack.heroes.map(({ id }) => `hero.${id}`),
     ...pack.outposts.map(({ id }) => `outpost.${id}`),
+    ...pack.finds.map(({ id }) => `find.${id}`),
     ...pack.worlds.flatMap(({ starts }) => starts.map(({ faction }) => `city.${faction}`)),
   ];
   for (const [key, { bones, parts, weapon = [], clips }] of Object.entries(pack.look.figures ?? {})) {
