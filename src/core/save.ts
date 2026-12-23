@@ -92,7 +92,7 @@ function withExperience(state: Json): Json {
   };
 }
 
-/** 2 → 3: factions remember places instead of knowing how they are now. */
+/** 2 → 3: factions remember places instead of knowing how they are now, and a battle is about a hex. */
 function withMemory(state: Json): Json {
   const world = state.world as Json | null;
   if (!world) return state;
@@ -115,7 +115,10 @@ function withMemory(state: Json): Json {
   const remembered = Object.fromEntries(
     Object.entries(explored).map(([faction, keys]) => [faction, memoryOf(keys)]),
   );
-  return { ...state, world: { ...world, remembered } };
+  const clash = world.clash as Json | null;
+  const guard = clash && (world.guards as Json[]).find(({ id }) => id === clash.guard);
+  const fought = guard ? { hero: clash.hero, hex: guard.hex, militia: [] } : null;
+  return { ...state, world: { ...world, remembered, clash: fought } };
 }
 
 const isObject = (value: unknown): value is Json =>

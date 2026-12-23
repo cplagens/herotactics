@@ -42,12 +42,15 @@ export type WorldEvent = { readonly faction: FactionId } & (
     }
   /** Comes after the walk that ended or led there. */
   | { readonly type: "outpostTaken"; readonly outpost: string; readonly hex: Hex }
+  /** `from`: whose it was. */
+  | { readonly type: "cityTaken"; readonly from: FactionId; readonly hex: Hex }
   /** The hero stands before the hex they want to enter. */
   | { readonly type: "battleStarted"; readonly hero: HeroId; readonly against: FactionId; readonly hex: Hex }
-  /** `lost`: the units of the squads that are gone. */
+  /** One for each side that somebody plays. `lost`: the units of the squads that are gone. */
   | {
       readonly type: "battleSettled";
-      readonly hero: HeroId;
+      /** Null: only the militia has fought. */
+      readonly hero: HeroId | null;
       readonly won: boolean;
       readonly lost: readonly string[];
       readonly reward: Amounts;
@@ -62,6 +65,7 @@ export type WorldEvent = { readonly faction: FactionId } & (
     }
   | { readonly type: "skillLearned"; readonly hero: HeroId; readonly unit: string; readonly skill: string }
   | { readonly type: "squadEvolved"; readonly hero: HeroId; readonly unit: string; readonly to: string }
+  /** `days`: mornings until they are back in a city. Fewer for whoever has only fled. */
   | { readonly type: "heroRouted"; readonly hero: HeroId; readonly unit: string; readonly days: number }
   | { readonly type: "heroReturned"; readonly hero: HeroId; readonly unit: string }
   | { readonly type: "buildingBegun"; readonly building: string; readonly days: number }

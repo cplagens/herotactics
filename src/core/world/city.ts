@@ -1,10 +1,12 @@
 // Cities (GAME_DESIGN §4.5): one building at a time, one squad a day, and care for whoever rests there.
 import type { BuildingDef } from "../../story/types.ts";
 import type { RuleError } from "../commands.ts";
-import { type Hex, sameHex } from "../hex.ts";
+import { type Hex, hexKey, sameHex } from "../hex.ts";
 import { findBuilding, findSkill, type Rules, unitDef } from "../rules.ts";
+import type { FactionId } from "../state.ts";
 import type { WorldEvent } from "./commands.ts";
 import { canPay, change, minus, purseOf } from "./economy.ts";
+import { discover } from "./sight.ts";
 import { type City, changeHero, cityOn, type Hero, heroOn, type WorldState } from "./state.ts";
 
 export const MAX_SQUADS = 6;
@@ -130,6 +132,25 @@ export function healed<T extends { readonly unit: string; readonly health: numbe
 function changeCity(world: WorldState, hex: Hex, value: Partial<City>): WorldState {
   const cities = world.cities.map((city) => (sameHex(city.hex, hex) ? { ...city, ...value } : city));
   return { ...world, cities };
+}
+
+/** So many squads defend a city at most, those of a hero included: a battlefield is small. */
+export const DEFENDERS = 8;
+
+/**
+ * Who defends a city besides a hero: for each building that offers units a squad of its first one, and one more for the
+ * first building. Gone after the battle, and there again for the next one.
+ */
+export function militiaOf(rules: Rules, city: City, others: number): string[] {
+  const units = buildingsOf(rules, city).flatMap(({ recruits = [] }) => recruits.slice(0, 1));
+  return [...units.slice(0, 1), ...units].slice(0, Math.max(0, DEFENDERS - others));
+}
+
+/** The buildings stand and work for the new owner. What was under construction is lost. */
+export function takeCity(world: WorldState, { hex, faction: before }: City, faction: FactionId): WorldState {
+  // Nobody hires on the day of the battle
+  const taken = changeCity(world, hex, { faction, site: null, recruited: true });
+  return discover(taken, before, new Set([hexKey(hex)]));
 }
 
 /** The hero who could take in new squads. */

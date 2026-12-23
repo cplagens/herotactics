@@ -14,6 +14,8 @@ export type WorldBattle = {
   readonly start: () => void;
   /** Everything that happens in the session, in order: the map may still be busy when the battle has begun. */
   readonly tell: (update: SessionUpdate) => void;
+  /** Once the player has seen enough of the end. A rival who has attacked goes on at once, the screen does not. */
+  readonly left: Promise<void>;
   readonly close: () => void;
 };
 
@@ -35,17 +37,28 @@ export function worldBattle(
     },
   };
   const { battle } = begun.state;
+  let leave = () => {};
+  const left = new Promise<void>((done) => {
+    leave = done;
+  });
   const enemy = Object.values(battle?.sides ?? {}).find((faction) => faction !== begun.viewer) ?? "";
   const screen = openBattle(story, relay, ai, {
-    title: t("worldEvent.battleStarted", { faction: factionName(story, enemy) }),
+    title: t(battle?.sides.attacker === begun.viewer ? "worldEvent.battleStarted" : "worldEvent.attacked", {
+      faction: factionName(story, enemy),
+    }),
     back: leaveLink(story),
     done: t("world.battleEnd"),
-    onDone: () => void session.send({ type: "closeBattle" }).catch(onError),
+    onDone() {
+      leave();
+      // Whoever has begun it ends it (D27)
+      if (battle?.sides.attacker === begun.viewer) session.send({ type: "closeBattle" }).catch(onError);
+    },
     onError,
   });
   let stop = () => {};
   return {
     element: screen.element,
+    left,
     start() {
       stop = screen.start();
     },

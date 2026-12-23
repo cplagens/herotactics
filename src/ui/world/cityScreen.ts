@@ -3,6 +3,7 @@
 import { type Rules, unitDef } from "../../core/rules.ts";
 import type { FactionId } from "../../core/state.ts";
 import {
+  buildingsOf,
   buildRefusal,
   freeSlots,
   guestOf,
@@ -28,7 +29,7 @@ import type { UnitPicture } from "./worldInfo.ts";
 export type CityScreen = {
   readonly element: HTMLDialogElement;
   /** Null closes it. */
-  readonly show: (world: WorldState, faction: FactionId, city: City | null) => void;
+  readonly show: (world: WorldState, faction: FactionId, city: City | null, others: boolean) => void;
 };
 
 const BRANCHES: readonly BuildingDef["branch"][] = ["military", "economy", "lore"];
@@ -38,6 +39,8 @@ export function cityScreen(
   picture: UnitPicture,
   onCommand: OnCommand,
   onClose: () => void,
+  /** To the next city, if there are others. */
+  onNext: () => void,
 ): CityScreen {
   const element = el("dialog", { class: "city-screen", on: { close: onClose } });
   /** Asked once more before it is sent away, because nobody brings it back. */
@@ -118,14 +121,16 @@ export function cityScreen(
       return card(name, facts, actions, picture(unit, hero.faction));
     });
 
-  const show: CityScreen["show"] = (world, faction, city) => {
+  const show: CityScreen["show"] = (world, faction, city, others) => {
     if (!city) {
       leaving = null;
       if (element.open) element.close();
       return;
     }
-    const redraw = () => show(world, faction, city);
-    const plans = plansFor(story, city);
+    const redraw = () => show(world, faction, city, others);
+    // Those of whoever had the city before stand and work, but nobody can build more of them
+    const strange = buildingsOf(story, city).filter((building) => building.faction !== city.faction);
+    const plans = [...strange, ...plansFor(story, city)];
     const hero = guestOf(world, city) ?? world.heroes.find((one) => one.faction === faction);
     fillDialog(
       element,
@@ -133,6 +138,7 @@ export function cityScreen(
         element,
         t("city.title", { faction: storyText(story.texts, `faction.${city.faction}`) }),
         el("ul", { class: "purse" }, ...purseItems(story, world, faction)),
+        ...(others ? [button(t("city.next"), onNext)] : []),
       ),
       group(
         t("city.recruits"),

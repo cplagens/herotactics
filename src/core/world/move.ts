@@ -14,8 +14,9 @@ import {
   type StepCost,
   sameHex,
 } from "../hex.ts";
-import { findBuilding, findSkill, heroDefOf, type Rules } from "../rules.ts";
+import { findBuilding, findSkill, heroDefOf, type Rules, unitDef } from "../rules.ts";
 import type { FactionId } from "../state.ts";
+import { militiaOf, takeCity } from "./city.ts";
 import type { WorldEvent } from "./commands.ts";
 import { knownWorld } from "./known.ts";
 import { explore, inSight, knownFields, remember, strangersInSight } from "./sight.ts";
@@ -36,13 +37,17 @@ function stepCost(rules: Rules, world: WorldState, hero: Hero): StepCost {
   const known = knownFields(rules, world, hero.faction);
   return (from, to) => {
     const field = known.get(hexKey(to));
-    if (!field || heroOn(world, to)) return null;
-    // Guards are the end of every way: whoever wants past them has to beat them
-    if (guardOn(world, from)) return null;
-    // Cities of others cannot be entered: there are no sieges yet
-    if ((cityOn(world, to)?.faction ?? hero.faction) !== hero.faction) return null;
+    if (!field || heroOn(world, to)?.faction === hero.faction) return null;
+    // Enemies are the end of every way: whoever wants past them has to beat them
+    if (isHostile(world, from, hero.faction)) return null;
     return groundCost(rules, hero.unit, known.get(hexKey(from)), field);
   };
+}
+
+/** Whether somebody holds this hex against `faction`: entering it means to attack, or to take an empty city. */
+export function isHostile(world: WorldState, hex: Hex, faction: FactionId): boolean {
+  const holder = guardOn(world, hex) ?? heroOn(world, hex) ?? cityOn(world, hex);
+  return holder !== undefined && holder.faction !== faction;
 }
 
 /** The cheapest way, however many days it takes. */
@@ -111,13 +116,13 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
     const from = fields.get(hexKey(walked.at(-1) ?? hero.hex));
     const to = fields.get(hexKey(step));
     const cost = to ? groundCost(rules, hero.unit, from, to) : null;
-    if (!to || cost === null || cost > moves || heroOn(world, to.hex)) break;
+    if (!to || cost === null || cost > moves || heroOn(world, to.hex)?.faction === faction) break;
     moves -= cost;
-    const guard = guardOn(world, to.hex);
-    if (guard) {
+    const attacked = attack(rules, changeHero(world, hero.id, { moves }), hero, to.hex);
+    if (attacked) {
       // The step is paid for, but they get there only if they win
-      world = { ...changeHero(world, hero.id, { moves }), clash: { hero: hero.id, guard: guard.id } };
-      found.push({ type: "battleStarted", faction, hero: hero.id, against: guard.faction, hex: to.hex });
+      world = attacked.world;
+      found.push(...attacked.events);
       break;
     }
     walked.push(to.hex);
@@ -137,10 +142,36 @@ export function walk(rules: Rules, before: WorldState, hero: Hero, path: readonl
   return { world, events: walked.length > 1 ? [moved, ...found] : found };
 }
 
+/** The battle for a hex, null if nobody defends it. */
+function attack(rules: Rules, world: WorldState, { id, faction }: Hero, hex: Hex): Walk | null {
+  if (!isHostile(world, hex, faction)) return null;
+  const [guard, host, city] = [guardOn(world, hex), heroOn(world, hex), cityOn(world, hex)];
+  const units = city && !guard ? militiaOf(rules, city, host ? host.squads.length + 1 : 0) : [];
+  const against = (guard ?? host ?? city)?.faction ?? "";
+  if (!guard && !host && units.length === 0) return null;
+  const militia = units.map((unit, index) => ({
+    id: `s${world.nextId + index}`,
+    unit,
+    health: unitDef(rules, unit).health,
+    experience: 0,
+  }));
+  return {
+    world: { ...world, nextId: world.nextId + militia.length, clash: { hero: id, hex, militia } },
+    events: [{ type: "battleStarted", faction, hero: id, against, hex }],
+  };
+}
+
 /** The hero arrives on a hex, takes what is there and looks around. */
 export function enter(rules: Rules, before: WorldState, hero: Hero, hex: Hex, moves: number): Walk {
   const { id, faction } = hero;
   const world = changeHero(before, id, { hex, moves });
+  const city = cityOn(world, hex);
+  if (city && city.faction !== faction) {
+    return {
+      world: explore(rules, takeCity(world, city, faction), faction),
+      events: [{ type: "cityTaken", faction, from: city.faction, hex }],
+    };
+  }
   const outpost = outpostOn(world, hex);
   if (!outpost || outpost.owner === faction) return { world: explore(rules, world, faction), events: [] };
   return {
@@ -166,7 +197,7 @@ function pathRefusal(rules: Rules, world: WorldState, hero: Hero, path: readonly
     if (!from) continue;
     if (distance(from, to) !== 1) return "noWay";
     if (!explored.has(hexKey(to))) return "unexplored";
-    if (heroOn(world, to)) return "occupied";
+    if (heroOn(world, to)?.faction === hero.faction) return "occupied";
     if (costOf(from, to) === null) return "noWay";
   }
   return null;

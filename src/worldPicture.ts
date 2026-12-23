@@ -7,6 +7,7 @@ import { daysOnWay, heroPath, heroPathsToday } from "./core/world/move.ts";
 import { territoryOf } from "./core/world/regions.ts";
 import { inSight, knownFields } from "./core/world/sight.ts";
 import {
+  cityOn,
   findOn,
   type Hero,
   type HeroId,
@@ -116,6 +117,9 @@ export function goalsOf(story: StoryPack, world: WorldState, hero: Hero): Hex[] 
     ...world.outposts.filter(({ owner }) => owner !== hero.faction),
     ...world.finds,
     ...world.guards.filter(({ hex }) => !outpostOn(world, hex) && !findOn(world, hex)),
+    ...world.cities.filter(({ faction }) => faction !== hero.faction),
+    // In their city they are already there
+    ...world.heroes.filter(({ faction, hex }) => faction !== hero.faction && !cityOn(world, hex)),
   ];
   return places
     .flatMap(({ hex }) => {

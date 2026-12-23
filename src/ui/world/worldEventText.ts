@@ -11,12 +11,14 @@ export function worldEventText(
   viewer: FactionId,
 ): string | null {
   const { texts } = story;
-  if (event.faction !== viewer) return othersText(story, event);
+  if (event.faction !== viewer) return othersText(story, event, viewer);
   switch (event.type) {
     case "heroMoved":
       return null;
     case "outpostTaken":
       return t("worldEvent.outpostTaken", { outpost: storyText(texts, `outpost.${event.outpost}`) });
+    case "cityTaken":
+      return t("worldEvent.cityTaken", { faction: storyText(texts, `faction.${event.from}`) });
     case "battleStarted":
       return t("worldEvent.battleStarted", { faction: storyText(texts, `faction.${event.against}`) });
     case "battleSettled": {
@@ -81,12 +83,21 @@ export function worldEventText(
 }
 
 /** What others do in sight of the player. */
-function othersText({ texts }: Pick<StoryPack, "texts">, event: WorldEvent): string | null {
+function othersText(
+  { texts }: Pick<StoryPack, "texts">,
+  event: WorldEvent,
+  viewer: FactionId,
+): string | null {
   const faction = storyText(texts, `faction.${event.faction}`);
   switch (event.type) {
     case "outpostTaken":
       return t("worldEvent.outpostLost", { faction, outpost: storyText(texts, `outpost.${event.outpost}`) });
+    case "cityTaken":
+      return event.from === viewer
+        ? t("worldEvent.cityLost", { faction })
+        : t("worldEvent.othersCity", { faction, from: storyText(texts, `faction.${event.from}`) });
     case "battleStarted":
+      if (event.against === viewer) return t("worldEvent.attacked", { faction });
       return t("worldEvent.othersFight", { faction, against: storyText(texts, `faction.${event.against}`) });
     default:
       return null;

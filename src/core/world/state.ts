@@ -85,7 +85,10 @@ export type Memory = {
   readonly finds: readonly Find[];
 };
 
-/** A hero who was routed. `days`: mornings until they are back. */
+/** `militia`: citizens who defend their city together with whoever else stands there. */
+export type Clash = { readonly hero: HeroId; readonly hex: Hex; readonly militia: readonly ArmySquad[] };
+
+/** A hero who was routed or has fled. `days`: mornings until they are back. */
 export type Away = { readonly hero: Hero; readonly days: number };
 
 export type WorldState = {
@@ -102,8 +105,8 @@ export type WorldState = {
   readonly guards: readonly Guard[];
   readonly finds: readonly Find[];
   readonly away: readonly Away[];
-  /** Who fights the battle that is running. */
-  readonly clash: { readonly hero: HeroId; readonly guard: string } | null;
+  /** The battle that is running: who has attacked, and which hex they want to enter. */
+  readonly clash: Clash | null;
   readonly purses: Readonly<Record<FactionId, Amounts>>;
   /** What each faction has ever seen. */
   readonly explored: Readonly<Record<FactionId, readonly HexKey[]>>;
@@ -159,6 +162,26 @@ export function guardOn(world: WorldState, hex: Hex): Guard | undefined {
 
 export function findOn(world: WorldState, hex: Hex): Find | undefined {
   return world.finds.find((find) => sameHex(find.hex, hex));
+}
+
+/** Whoever holds the hex: guards, or a hero, the citizens of a city, or both. */
+type Defence = {
+  readonly faction: FactionId;
+  readonly guard: Guard | null;
+  readonly host: Hero | null;
+  readonly militia: readonly ArmySquad[];
+};
+
+/** The two who fight, null while nobody does. */
+export function clashOf(world: WorldState): { readonly hero: Hero; readonly defence: Defence } | null {
+  const { clash } = world;
+  const hero = clash && findHero(world, clash.hero);
+  if (!clash || !hero) return null;
+  const { hex, militia } = clash;
+  const guard = guardOn(world, hex) ?? null;
+  const host = guard ? null : (heroOn(world, hex) ?? null);
+  const faction = (guard ?? host ?? cityOn(world, hex))?.faction;
+  return faction === undefined ? null : { hero, defence: { faction, guard, host, militia } };
 }
 
 export function changeHero(world: WorldState, id: HeroId, change: Partial<Hero>): WorldState {

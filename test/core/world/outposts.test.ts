@@ -6,7 +6,7 @@ import { viewFor } from "../../../src/core/visibility.ts";
 import { regionsOf, territoryOf } from "../../../src/core/world/regions.ts";
 import { inSight } from "../../../src/core/world/sight.ts";
 import mini from "../../fixtures/stories/mini/story.ts";
-import { act, go, heroOf, hexes, refused, withHero, worldOf, yard } from "../../fixtures/world.ts";
+import { act, go, heroOf, hexes, withHero, worldOf, yard } from "../../fixtures/world.ts";
 
 const workshop = fromOffset(2, 5);
 
@@ -43,12 +43,8 @@ test("every hex belongs to the nearest place within three hexes, and walls to no
   assert.equal(regions.has(hexKey(fromOffset(6, 0))), false);
 });
 
-test("cities of others are closed, and unknown places are not in the view", () => {
+test("unknown places are not in the view", () => {
   const both = yard({ amber: "human", violet: "human" });
-  const near = withHero(both, { hex: fromOffset(9, 3) });
-  const pilot = worldOf(near).heroes.find(({ faction }) => faction === "violet");
-  const empty = withHero(near, { hex: fromOffset(11, 5) }, pilot?.id);
-  assert.equal(refused(empty, { type: "moveHero", hero: "s1", path: hexes([9, 3], [10, 2]) }), "noWay");
   const view = worldOf(viewFor(mini, both, "amber"));
   assert.deepEqual([view.cities.length, view.outposts.map(({ outpost }) => outpost)], [1, ["workshop"]]);
 });

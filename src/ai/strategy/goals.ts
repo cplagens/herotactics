@@ -4,7 +4,7 @@ import { distance, type Hex, hexKey, neighbours, sameHex } from "../../core/hex.
 import { findDef, findSkill, heroDefOf, type Rules, unitDef } from "../../core/rules.ts";
 import { MAX_SQUADS, offersOf } from "../../core/world/city.ts";
 import { canPay, purseOf } from "../../core/world/economy.ts";
-import { heroReach, marchOf } from "../../core/world/move.ts";
+import { heroReach, isHostile, marchOf } from "../../core/world/move.ts";
 import {
   findOn,
   guardOn,
@@ -84,7 +84,8 @@ export function goalsFor(rules: Rules, world: WorldState, hero: Hero): Goal[] {
   if (hurtsTomorrow(rules, world, hero, hero.hex)) {
     // Anywhere else will do, the nearer the better
     for (const { hex, cost } of reached.values()) {
-      if (cost <= hero.moves && !hurtsTomorrow(rules, world, hero, hex)) add(hex, 1, "leave bad ground");
+      if (cost > hero.moves || isHostile(world, hex, hero.faction)) continue;
+      if (!hurtsTomorrow(rules, world, hero, hex)) add(hex, 1, "leave bad ground");
     }
   }
   return goals.sort((a, b) => b.rating - a.rating);
@@ -126,6 +127,9 @@ function frontier(
   );
   const isUnknown = (hex: Hex) => fields.has(hexKey(hex)) && !explored.has(hexKey(hex));
   return [...reached.values()]
-    .filter(({ hex }) => !sameHex(hex, hero.hex) && !guardOn(world, hex) && neighbours(hex).some(isUnknown))
+    .filter(
+      ({ hex }) =>
+        !sameHex(hex, hero.hex) && !isHostile(world, hex, hero.faction) && neighbours(hex).some(isUnknown),
+    )
     .map(({ hex }) => ({ hex, unseen: unknown.filter((field) => distance(field.hex, hex) <= far).length }));
 }

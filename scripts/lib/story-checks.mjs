@@ -3,7 +3,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
+import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
+import { DEFENDERS } from "../../src/core/world/city.ts";
 import { clashBattle } from "../../src/core/world/clash.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
@@ -429,10 +431,21 @@ function checkWorld(world, pack) {
         ...{ id: `army ${index + 1}`, faction, hex: game.cities[0].hex, reward: {} },
         squads: army.map((unit, at) => ({ id: `${unit} ${at}`, unit, health: 1, experience: 0 })),
       }));
-    game.guards = [...game.guards, ...spawned];
+    // Two heroes can meet wherever they can walk, each with a full army and citizens beside them
+    const grounds = new Map([...readMap(world).values()].map((field) => [field.terrain, field.hex]));
+    for (const [terrain, hex] of grounds) {
+      if (pack.terrain.find(({ id }) => id === terrain)?.moveCost === null) continue;
+      const squads = Array.from({ length: DEFENDERS }, (_, at) => ({
+        ...{ id: `crowd ${at}`, health: 1, experience: 0 },
+        unit: pack.units[at % pack.units.length].id,
+      }));
+      spawned.push({ id: `crowd on ${terrain}`, faction: "", hex, reward: {}, squads });
+    }
     for (const hero of game.heroes) {
-      for (const guard of game.guards)
-        clashBattle(pack, { ...game, clash: { hero: hero.id, guard: guard.id } });
+      for (const guard of [...game.guards, ...spawned]) {
+        const clash = { hero: hero.id, hex: guard.hex, militia: [] };
+        clashBattle(pack, { ...game, heroes: [hero], guards: [guard], clash });
+      }
     }
   } catch (error) {
     problems.push(`${at}: ${error.message}`);

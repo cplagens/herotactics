@@ -14,6 +14,7 @@ import {
   type Guard,
   guardOn,
   type Hero,
+  heroOn,
   outpostOn,
   type WorldState,
 } from "../../core/world/state.ts";
@@ -109,8 +110,10 @@ function hexInfo(
   const { name, facts } = describeField(story, field);
   const place = placeInfo(story, world, hex);
   const guard = guardOn(world, hex);
+  const rival = heroOn(world, hex);
   return [
     ...(guard ? guardInfo(story, guard, picture) : []),
+    ...(rival ? rivalInfo(story, rival, picture) : []),
     ...(place ? [el("h2", {}, place.name), el("p", {}, place.text)] : []),
     ...(place?.more ? [el("p", {}, place.more)] : []),
     ...(place ? [el("p", {}, name)] : [el("h2", {}, name)]),
@@ -131,6 +134,13 @@ function guardInfo(story: StoryPack, { faction, squads, reward }: Guard, picture
   ];
 }
 
+function rivalInfo(story: StoryPack, { faction, unit, squads, ...hero }: Hero, picture: UnitPicture): Node[] {
+  return [
+    el("h2", {}, t("world.rival", { hero: unitName(story, unit), faction: factionName(story, faction) })),
+    armyList(story, faction, [{ unit, health: hero.health }, ...squads], picture),
+  ];
+}
+
 function findInfo(story: StoryPack, world: WorldState, { find, passing }: Find) {
   const cycle = passing && cycleOf(story);
   const name = storyText(story.texts, "module.terrainCycle");
@@ -147,7 +157,9 @@ function placeInfo(
   hex: Hex,
 ): { readonly name: string; readonly text: string; readonly more?: string } | null {
   const city = cityOn(world, hex);
-  if (city) return { name: t("world.city"), text: factionName(story, city.faction) };
+  if (city) {
+    return { name: t("world.city"), text: factionName(story, city.faction), more: t("world.cityHint") };
+  }
   const find = findOn(world, hex);
   if (find) return findInfo(story, world, find);
   const outpost = outpostOn(world, hex);

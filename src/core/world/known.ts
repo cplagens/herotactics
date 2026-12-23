@@ -5,14 +5,16 @@ import { hexKey } from "../hex.ts";
 import type { Rules } from "../rules.ts";
 import type { FactionId } from "../state.ts";
 import { inSight, memoryOf } from "./sight.ts";
-import type { WorldState } from "./state.ts";
+import { clashOf, type WorldState } from "./state.ts";
 
 /** Of what is already such a view, the same view comes back. */
 export function knownWorld(rules: Rules, world: WorldState, faction: FactionId): WorldState {
   const seen = inSight(rules, world, faction);
   const memory = memoryOf(world, faction);
+  const clash = clashOf(world);
   return {
     ...world,
+    clash: clash && [clash.hero.faction, clash.defence.faction].includes(faction) ? world.clash : null,
     heroes: world.heroes.filter((hero) => hero.faction === faction || seen.has(hexKey(hero.hex))),
     cities: [
       ...world.cities.filter((city) => city.faction === faction),

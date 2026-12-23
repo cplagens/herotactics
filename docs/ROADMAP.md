@@ -104,7 +104,7 @@ goes on instead of the next one starting.
 
 *A whole game against one to three AI factions that explore, build and attack.*
 
-- [ ] Faction turns one after another, including an attack in the middle of a rival's turn
+- [x] Faction turns one after another, including an attack in the middle of a rival's turn; heroes fight each other, cities change hands
 - [x] World AI: expand and build up
 - [ ] World AI: defend
 - [ ] World AI: attack, retreat, plan with module forecasts

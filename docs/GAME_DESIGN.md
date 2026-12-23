@@ -121,6 +121,11 @@ heal, see further or speed heroes up. **Hiring:** one squad per city and day; it
 Squads can be dismissed anywhere. **Rest:** whoever wakes up in an own city gets back 34 % of their full health.
 The buildings also decide which form a squad can evolve into (as in Disciples).
 
+**Taking a city:** entering its hex means attacking whoever defends it: a hero who stands there, and always the **militia**, one squad for each
+building that offers units, plus one. It costs nothing, takes no orders, is gone after the battle and stands there again for the next one. So nobody loses a
+city to a single scout, and leaving it is still a risk. The winner gets the city with all its buildings and can hire what they offer; what was under construction is lost,
+and nobody hires on the day of the battle.
+
 ### 4.6 Diplomacy
 
 Kept small: war, truce, peace, alliance; plus tribute, trade and passage. Every rival has a visible attitude **with
@@ -167,7 +172,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - A squad at zero health is **routed**, not dead: with a won battle it returns with 1 health and a scar until healed in a city.
   With a lost battle, routed squads are gone, but those who retreated in time are safe.
 - Wounds stay after a battle, for heroes too. A routed hero is back in an own city after 5 days, together with the squads that got away;
-  ransom comes with the rivals. The scar is not in the game yet.
+  the scar is not in the game yet. **Heroes against each other:** entering the hex of a rival attacks them. An attacker who loses but still stands
+  stays where they came from; a defender who loses but still stands flees and is back in an own city after 2 days, with the squads that got away.
 
 ## 6. Battle (tactical level)
 

@@ -62,7 +62,8 @@ test("walls, cliffs, unknown ground and other heroes stop a hero", () => {
     refused(far, { type: "moveHero", hero: FOREMAN, path: hexes([2, 0], [3, 0], [4, 0], [5, 0], [6, 0]) }),
     "unexplored",
   );
-  const crowd = withHero(both(), { hex: fromOffset(9, 2) });
+  const friend = withHero(both(), { faction: "amber" }, "s4");
+  const crowd = withHero(friend, { hex: fromOffset(9, 2) });
   assert.equal(refused(crowd, { type: "moveHero", hero: FOREMAN, path: hexes([9, 2], [10, 2]) }), "occupied");
 });
 

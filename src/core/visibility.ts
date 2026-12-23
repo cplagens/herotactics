@@ -53,8 +53,11 @@ export function eventsFor(
         return path.length > 0 ? [{ ...event, path }] : [];
       }
       case "outpostTaken":
-      case "battleStarted":
         return sees(event.hex) ? [event] : [];
+      case "cityTaken":
+        return event.from === faction || sees(event.hex) ? [event] : [];
+      case "battleStarted":
+        return event.against === faction || sees(event.hex) ? [event] : [];
       default:
         return [];
     }

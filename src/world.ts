@@ -5,7 +5,8 @@ import { type Command, isWorldEvent } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import type { WorldEvent } from "./core/world/commands.ts";
 import { findOf } from "./core/world/finds.ts";
-import { type City, guardOn, type Hero, type HeroId, type WorldState } from "./core/world/state.ts";
+import { isHostile } from "./core/world/move.ts";
+import type { Hero, HeroId, WorldState } from "./core/world/state.ts";
 import { t } from "./i18n/i18n.ts";
 import { createKeeper, type Game } from "./keeper.ts";
 import { readSetting } from "./platform/settings.ts";
@@ -16,15 +17,13 @@ import type { StoryPack } from "./story/types.ts";
 import { unitLetters, unitName } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { isSoon } from "./ui/world/calendar.ts";
-import { cityScreen } from "./ui/world/cityScreen.ts";
-import { findScreen } from "./ui/world/findScreen.ts";
-import { heroScreen } from "./ui/world/heroScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import { factionName } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
 import { showWorld, type WorldView } from "./view/game.ts";
 import { type WorldBattle, worldBattle } from "./worldBattle.ts";
 import { type Reading, readChoice } from "./worldChoice.ts";
+import { worldPages } from "./worldPages.ts";
 import { coastOf, goalsOf, groundOf, withWalker } from "./worldPicture.ts";
 
 type Walked = Extract<WorldEvent, { readonly type: "heroMoved" }>;
@@ -106,9 +105,7 @@ export function openWorld(
     });
     map?.show(picture);
     if (playing) return;
-    city.show(worldNow(), faction, open === "city" ? homeNow() : null);
-    heroPage.show(worldNow(), open === "hero" ? heroNow() : null);
-    find.show(worldNow(), open === "find" ? heroNow() : null);
+    pages.draw();
   };
 
   /** What the hero stands on, as long as the player asks about nothing else. */
@@ -122,11 +119,11 @@ export function openWorld(
     const today = shown.legal.some(
       (legal) => legal.type === "moveHero" && goal && sameHex(legal.path.at(-1) ?? goal, goal),
     );
-    return goal && today && guardOn(worldNow(), goal) ? "attack" : "walk";
+    return goal && today && isHostile(worldNow(), goal, faction) ? "attack" : "walk";
   };
 
   const cityState = () => {
-    if (!homeNow()) return null;
+    if (!pages.home()) return null;
     return shown.legal.some(({ type }) => type === "build" || type === "recruit") ? "useful" : "open";
   };
 
@@ -146,7 +143,10 @@ export function openWorld(
         battle.tell(update);
         continue;
       }
-      if (battle) endBattle();
+      if (battle) {
+        await battle.left;
+        endBattle();
+      }
       const speed = Number(readSetting("speed") ?? "1");
       draw();
       for (const event of update.events) {
@@ -159,7 +159,7 @@ export function openWorld(
       ground = groundOf(story, looks, worldNow(), faction, ground);
       const hero = heroNow();
       if (hero && chosen && sameHex(hero.hex, chosen)) chosen = null;
-      if (update.events.some(({ type }) => type === "heroMoved") && findNow()) open = "find";
+      if (update.events.some(({ type }) => type === "heroMoved") && findNow()) pages.open("find");
       if (update.view.state.battle) startBattle(update.view);
       else map ??= openMap();
       const mine = update.events.some((event) => isWorldEvent(event) && event.faction === faction);
@@ -212,7 +212,7 @@ export function openWorld(
       parent: screen.mapArea,
       theme: story.look.theme,
       picture: read().picture,
-      start: heroNow()?.hex ?? homeNow()?.hex ?? { q: 0, r: 0 },
+      start: heroNow()?.hex ?? pages.home()?.hex ?? { q: 0, r: 0 },
       onTap: pick,
     });
 
@@ -231,25 +231,16 @@ export function openWorld(
   };
 
   const picture = unitPictures(story, looks);
-  /** The page that lies over the map. */
-  let open: "city" | "hero" | "find" | null = null;
-  const command = (chosen: Command) => {
+  const pages = worldPages(story, picture, faction, { world: worldNow, hero: heroNow }, (chosen) => {
     if (!playing) send(chosen);
-  };
-  const close = () => {
-    open = null;
-  };
-  const homeNow = (): City | null => worldNow().cities.find((city) => city.faction === faction) ?? null;
-  const city = cityScreen(story, picture, command, close);
-  const heroPage = heroScreen(story, picture, command, close);
-  const find = findScreen(story, command, close);
+  });
 
   const screen = worldScreen(story, id, picture, {
     onGo() {
       if (hurried()) return;
       const { go } = read();
       if (go) return send(go);
-      open = "find";
+      pages.open("find");
       draw();
     },
     onNext() {
@@ -267,13 +258,14 @@ export function openWorld(
       session.undo().catch(onError);
     },
     onCity() {
-      if (hurried() || !homeNow()) return;
-      open = "city";
+      if (hurried() || !pages.home()) return;
+      // The one the player asks about, or the one the hero is in
+      pages.openCity(chosen, heroNow()?.hex);
       draw();
     },
     onHero() {
       if (hurried() || !heroNow()) return;
-      open = "hero";
+      pages.open("hero");
       draw();
     },
     onCalendar() {
@@ -289,7 +281,7 @@ export function openWorld(
     onTurn: (by) => map?.turn(by),
   });
 
-  screen.element.append(city.element, heroPage.element, find.element);
+  screen.element.append(...pages.elements);
   const element = el("div", { class: "world-game" }, screen.element);
   return {
     element,
