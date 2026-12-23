@@ -71,7 +71,7 @@ goes on instead of the next one starting.
 - [x] Undo a move, until the squad does something else
 - [ ] Wait, defend, retreat; battle report
 - [ ] 6 puzzle-like practice battles that double as a tutorial. Done: flanking, distance, holding a gap. Open: height and cover · push and pull off a cliff · order and area damage
-- [ ] Balance: win rates 45–55 % between the factions
+- [ ] Balance: win rates 45–55 % between the factions. Reached on average; open: 5–8 rounds (now 10–11), and the gap between dry and flooded ground
 
 **Exit:** does the maintainer still want to play another one after 10 battles? Answer GD §10, questions 1 and 2.
 

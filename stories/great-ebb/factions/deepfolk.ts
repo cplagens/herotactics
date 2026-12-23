@@ -126,7 +126,7 @@ export const deepfolkHeroes = [
     speed: 4,
     moveCosts: swimmer,
     initiative: 10,
-    range: 2,
+    range: 3,
     power: 4,
     spells: ["deepfolk.surge", "deepfolk.wellspring"],
   },
