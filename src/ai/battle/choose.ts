@@ -16,7 +16,7 @@ type Plan = { readonly first: BattleCommand; readonly battle: BattleState; reado
 export function chooseBattleCommand(
   rules: Rules,
   battle: BattleState,
-  { budget, mistakes }: Skill,
+  { budget, mistakes, ahead = 1 }: Skill,
   random: RngState,
 ): BattleCommand {
   const distances = distancesOf(rules, battle.board);
@@ -43,13 +43,12 @@ export function chooseBattleCommand(
     return plans;
   };
 
-  /** After the next turn of the enemy, own squads in between included. */
+  /** After the next turns of the enemy, own squads in between included. Everyone plays what looks best at once. */
   const afterReply = (start: BattleState, side: Side): number => {
     let now = start;
-    while (!now.winner) {
-      const enemy = activeSide(now) !== side;
+    for (let left = ahead; left > 0 && !now.winner; ) {
+      if (activeSide(now) !== side) left--;
       now = best(plansOf(now)).battle;
-      if (enemy) break;
     }
     return rate(rules, distances, now, side);
   };

@@ -79,6 +79,15 @@ test("mistakes come from the random numbers: some at a low rate, none at zero, t
   assert.deepEqual(chosen(30), chosen(30));
 });
 
+test("looks as many turns of the enemy ahead as the level says, and stays legal and repeatable", () => {
+  const battle = battleIn(battleOf([at("slinger", 0, 2), at("welder", 0, 0)], [at("welder", 4, 2)]));
+  const choose = () => chooseBattleCommand(rules, battle, { budget: 2000, mistakes: 0, ahead: 3 }, random);
+  const command = choose();
+  assert.ok(applyBattle(rules, battle, command).ok);
+  assert.deepEqual(choose(), command);
+  assert.ok((SKILLS.hardest.ahead ?? 1) > (SKILLS.hard.ahead ?? 1));
+});
+
 test("gives up when it is hopeless, but not in round 1 and never for a person", () => {
   const lost = battleOf([at("welder", 0, 2)], [at("welder", 4, 2)], { a1: { health: 6, acted: true } });
   const second: GameState = {

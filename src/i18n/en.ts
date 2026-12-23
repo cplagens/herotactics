@@ -30,7 +30,7 @@ export const en = {
   "opponentInfo.easy": "The AI thinks only of its own move and often misses chances.",
   "opponentInfo.normal": "The AI considers your reply and sometimes makes mistakes.",
   "opponentInfo.hard": "The AI calculates longer and rarely makes mistakes.",
-  "opponentInfo.hardest": "The AI calculates longest and makes no deliberate mistakes.",
+  "opponentInfo.hardest": "The AI thinks three of your turns ahead and makes no deliberate mistakes.",
   "opponentInfo.human": "You take turns on this device.",
   "battle.back": "← Map",
   "battle.board":

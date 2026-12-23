@@ -31,7 +31,7 @@ export const de = {
   "opponentInfo.easy": "Die KI denkt nur an ihren eigenen Zug und übersieht oft Chancen.",
   "opponentInfo.normal": "Die KI bedenkt deine Antwort und macht manchmal Fehler.",
   "opponentInfo.hard": "Die KI rechnet länger und macht selten Fehler.",
-  "opponentInfo.hardest": "Die KI rechnet am längsten und macht keine absichtlichen Fehler.",
+  "opponentInfo.hardest": "Die KI denkt drei deiner Züge voraus und macht keine absichtlichen Fehler.",
   "opponentInfo.human": "Ihr spielt abwechselnd an diesem Gerät.",
   "battle.back": "← Karte",
   "battle.board":

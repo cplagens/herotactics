@@ -12,13 +12,15 @@ export type Skill = {
   readonly budget: number;
   /** Percent of the commands that are not the best one found. */
   readonly mistakes: number;
+  /** Turns of the enemy that are played through before a plan is rated. Without: only the next one. */
+  readonly ahead?: number;
 };
 
 export const SKILLS: Readonly<Record<Difficulty, Skill>> = {
   easy: { budget: 1, mistakes: 35 },
   normal: { budget: 800, mistakes: 15 },
   hard: { budget: 3000, mistakes: 5 },
-  hardest: { budget: 12000, mistakes: 0 },
+  hardest: { budget: 6000, mistakes: 0, ahead: 3 },
 };
 
 /**

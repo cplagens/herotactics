@@ -196,8 +196,9 @@ Runs in a web worker so the interface never freezes. Limits are counted in **eva
 otherwise a fast computer would play differently from a slow one, and replays would break.
 
 **Battle:** luck is small, so the AI looks ahead with average hits. For each squad it rates every combination of move and action, takes
-the best few and checks the strongest reply to each. The rating covers health, threat and position; objectives follow with
+the best few and checks the strongest reply to each; the highest level plays three turns of the enemy ahead. The rating covers health, threat and position; objectives follow with
 the battles that have one. The way to the enemy weighs more each round, so two careful sides do not wait for each other forever.
+A hopeless battle it leaves (`giveUp.ts`). After a battle `report.ts` looks for the turns that decided it.
 
 **World map**, in three steps per turn:
 
@@ -424,6 +425,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D22 | Figures are solids on joints, computed and drawn on a canvas in the browser; no sprite sheets, no 3D library | Correct from every side, also while the map turns; a few KB per unit; without a graphic artist (§7.3) |
 | D23 | 15 % luck on damage in combat, on trial; the preview names both ends | Battles should stay exciting after many games; small enough that a plan still decides (GAME_DESIGN §6, §10) |
 | D24 | The budgets in §12 are starting values, not limits | A good game that needs more is better than a poor one that needs little |
+| D25 | The order by initiative stays; a turn ends by itself or by tapping the squad, not by choosing squads freely | Decided by the maintainer on 2026-12-23: fewer buttons, same rules (GAME_DESIGN §6) |
 
 ## 16. Open questions for the maintainer
 
