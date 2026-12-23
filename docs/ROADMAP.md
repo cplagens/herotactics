@@ -70,7 +70,7 @@ goes on instead of the next one starting.
 - [x] Values on the tokens (health, armour, range); tapping a squad shows where it can go and strike in its next turn
 - [x] Undo a move, until the squad does something else
 - [ ] Wait, defend, retreat; battle report
-- [ ] 6 puzzle-like practice battles that double as a tutorial
+- [ ] 6 puzzle-like practice battles that double as a tutorial. Done: flanking, distance, holding a gap. Open: height and cover · push and pull off a cliff · order and area damage
 - [ ] Balance: win rates 45–55 % between the factions
 
 **Exit:** does the maintainer still want to play another one after 10 battles? Answer GD §10, questions 1 and 2.

@@ -40,7 +40,19 @@ export const en = {
   "spell.deepfolk.surge": "Surge",
   "spell.deepfolk.wellspring": "Wellspring",
   "map.shoals": "The Shoals",
+  "map.saltpan": "The Salt Pan",
+  "map.causeway": "The Causeway",
+  "map.breach": "The Breach",
   "battle.ford": "Battle for the Ford",
+  "battle.pincers": "Pincers",
+  "battle.pincers.lesson":
+    "An attack hits 25 % harder if another of your squads stands next to the target on a different side. Alone, a squad will not get far here.",
+  "battle.distance": "At Arm's Length",
+  "battle.distance.lesson":
+    "Only a direct neighbour strikes back. Harpooners hit up to three hexes away, and the Deepfolk are slow on dry ground.",
+  "battle.gap": "Hold the Breach",
+  "battle.gap.lesson":
+    "Next to an enemy every move ends, and nobody gets past your squads. Doctors can heal as long as they stay close behind.",
   "difficulty.easy": "Calm water",
   "difficulty.normal": "Breeze",
   "difficulty.hard": "Storm",

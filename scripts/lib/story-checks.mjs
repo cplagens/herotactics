@@ -203,7 +203,8 @@ function checkBattle(battle, pack) {
 
 function checkTexts(pack) {
   const problems = [];
-  const required = ["story.name", "story.intro", ...contentKeys(pack)];
+  const lessons = pack.battles.filter(({ practice }) => practice).map(({ id }) => `battle.${id}.lesson`);
+  const required = ["story.name", "story.intro", ...contentKeys(pack), ...lessons];
   // Own names for the levels: all four or none, a mixture has no order anyone could see
   const levels = DIFFICULTIES.map((id) => `difficulty.${id}`);
   if (Object.values(pack.texts).some((table) => levels.some((key) => key in table))) required.push(...levels);

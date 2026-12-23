@@ -4,7 +4,8 @@ import { storyText, t } from "../i18n/i18n.ts";
 import type { MapDef, StoryPack } from "../story/types.ts";
 import { el } from "./el.ts";
 import { fieldPanel } from "./fieldPanel.ts";
-import { battleHash } from "./route.ts";
+import { practiceBattles } from "./practiceScreen.ts";
+import { battleHash, practiceHash } from "./route.ts";
 import { type Turn, turnButtons } from "./turnButtons.ts";
 
 export type MapScreen = {
@@ -25,13 +26,18 @@ export function mapScreen(story: StoryPack, map: MapDef, onTurn: (by: Turn) => v
       { class: "map-header" },
       el("a", { class: "button", attrs: { href: "#" } }, t("map.back")),
       el("h1", { class: "panel" }, storyText(story.texts, `map.${map.id}`)),
-      ...story.battles.map(({ id }) =>
-        el(
-          "a",
-          { class: "button primary", attrs: { href: battleHash(story.id, id) } },
-          t("map.battle", { name: storyText(story.texts, `battle.${id}`) }),
+      ...(practiceBattles(story).length > 0
+        ? [el("a", { class: "button", attrs: { href: practiceHash(story.id) } }, t("practice.title"))]
+        : []),
+      ...story.battles
+        .filter(({ practice }) => !practice)
+        .map(({ id }) =>
+          el(
+            "a",
+            { class: "button primary", attrs: { href: battleHash(story.id, id) } },
+            t("map.battle", { name: storyText(story.texts, `battle.${id}`) }),
+          ),
         ),
-      ),
     ),
     panel.element,
     turnButtons(onTurn),

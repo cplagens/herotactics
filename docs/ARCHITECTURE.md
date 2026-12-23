@@ -227,7 +227,7 @@ stories/great-ebb/
   factions/       one file per faction: traits, heroes, units, buildings, AI weights
   spells.ts  events.ts
   maps/  campaign/
-  battles.ts      single battles: map, factions, who stands where
+  battles.ts      single battles: map, factions, who stands where; `practice: true` = lesson, with the text `battle.<id>.lesson`
   texts/          en.ts, de.ts: all names and texts of the story
   look/           theme.ts (colours, font, map style, effects), assets.ts (key → file), images, sound
   retired.ts      replacements for removed ids

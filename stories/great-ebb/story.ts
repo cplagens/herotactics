@@ -5,6 +5,7 @@ import { deepfolk, deepfolkHeroes, deepfolkSpells, deepfolkUnits } from "./facti
 import { league, leagueHeroes, leagueSpells, leagueUnits } from "./factions/league.ts";
 import { assets } from "./look/assets.ts";
 import { theme } from "./look/theme.ts";
+import { practiceMaps } from "./maps/practice.ts";
 import { shoals } from "./maps/shoals.ts";
 import { resources } from "./resources.ts";
 import { terrain } from "./terrain.ts";
@@ -21,7 +22,7 @@ export default {
   units: [...leagueUnits, ...deepfolkUnits],
   spells: [...leagueSpells, ...deepfolkSpells],
   heroes: [...leagueHeroes, ...deepfolkHeroes],
-  maps: [shoals],
+  maps: [shoals, ...practiceMaps],
   battles,
   texts: { en, de },
   look: { theme, assets },

@@ -2,8 +2,10 @@
 // they can be shared out among threads.
 import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
 import { SKILLS } from "../../src/ai/battle/skill.ts";
-import { applyBattle } from "../../src/core/battle/apply.ts";
-import { findSquad, startBattle } from "../../src/core/battle/state.ts";
+import { applyBattle, legalBattleCommands } from "../../src/core/battle/apply.ts";
+import { battleGame } from "../../src/core/battle/fromStory.ts";
+import { findSquad, isStanding, startBattle } from "../../src/core/battle/state.ts";
+import { distance } from "../../src/core/hex.ts";
 import { readMap } from "../../src/core/map.ts";
 import { createRng, nextRandom, seedRng } from "../../src/core/rng.ts";
 import { moveCostOf } from "../../src/core/rules.ts";
@@ -17,12 +19,18 @@ export const MAX_ROUNDS = 30;
 const unitsOf = (rules, faction) =>
   rules.units.filter(({ id }) => !id.includes(".") || id.startsWith(`${faction}.`)).map(({ id }) => id);
 
+// Maps made for one lesson would distort the balance
+const openMaps = ({ maps, battles = [] }) => {
+  const lessons = new Set(battles.filter(({ practice }) => practice).map(({ map }) => map));
+  return maps.filter(({ id }) => !lessons.has(id));
+};
+
 // Battle number `index`. Two in a row are the same armies on the same places, only attacker and defender swap:
 // neither the map nor the first turn then favours a faction. With `versus` it is four in a row: the AIs swap as well.
 export function simBattle(rules, { seed, index, squads, versus }) {
   const rng = createRng(seedRng(seed + Math.floor(index / (versus ? 4 : 2)), "sim"));
   const [one, two] = rules.factions.map(({ id }) => id);
-  const map = readMap(rng.pick(rules.maps));
+  const map = readMap(rng.pick(openMaps(rules)));
   const heroes = [one, two].map((faction) => rules.heroes.filter((hero) => hero.faction === faction));
   const armies = new Map(
     [one, two].map((faction, position) => {
@@ -94,6 +102,74 @@ export function playSim(rules, { budget, versus, ...options }) {
     squads: battle.squads.map(({ unit, side }) => ({ unit, won: side === battle.winner })),
     damage,
   };
+}
+
+// Someone who has not learned anything yet: hits whoever is in reach, otherwise runs at the nearest enemy
+export function rashCommand(rules, battle) {
+  const legal = legalBattleCommands(rules, battle);
+  const attack = legal.find(({ type }) => type === "attack");
+  if (attack) return attack;
+  const { side } = findSquad(battle, battle.active);
+  const enemies = battle.squads.filter((squad) => squad.side !== side && isStanding(squad));
+  const gap = (hex) => Math.min(...enemies.map((enemy) => distance(hex, enemy.hex)));
+  let nearest = {
+    hex: findSquad(battle, battle.active).hex,
+    command: { type: "endTurn", squad: battle.active },
+  };
+  for (const command of legal) {
+    if (command.type === "moveSquad" && gap(command.to) < gap(nearest.hex))
+      nearest = { hex: command.to, command };
+  }
+  return nearest.command;
+}
+
+// How the attacker, the side of the player, does in a practice battle against the AI at `level`. `player`: "rash",
+// or a level for someone who plays well.
+export function playPractice(rules, def, { player, level, seed }) {
+  let { battle } = battleGame(rules, def, { controllers: {}, difficulty: level, seed });
+  let random = seedRng(seed, "practice");
+  while (!battle.winner && battle.round <= MAX_ROUNDS) {
+    const own = findSquad(battle, battle.active).side === "attacker";
+    const command =
+      own && player === "rash"
+        ? rashCommand(rules, battle)
+        : chooseBattleCommand(rules, battle, skillOf(own ? player : level), random);
+    random = nextRandom(random);
+    const result = applyBattle(rules, battle, command);
+    if (!result.ok) throw new Error(`a rule was broken: ${result.reason}`);
+    battle = result.battle;
+  }
+  return { won: battle.winner === "attacker", rounds: Math.min(battle.round, MAX_ROUNDS) };
+}
+
+// Every practice battle at two levels, played rashly and well, `battles` times each: independent jobs for the threads
+export function practiceJobs(rules, { battles, seed }) {
+  return rules.battles
+    .filter(({ practice }) => practice)
+    .flatMap(({ id }) =>
+      ["easy", "normal"].flatMap((level) =>
+        ["rash", "hard"].flatMap((player) =>
+          Array.from({ length: battles }, (_, index) => ({ id, level, player, seed: seed + index })),
+        ),
+      ),
+    );
+}
+
+// One line per battle and level: the lesson matters if playing well wins much more often than rushing in
+export function practiceText(jobs, results) {
+  const groups = Map.groupBy(
+    jobs.map((job, index) => ({ ...job, ...results[index] })),
+    ({ id, level }) => `${id.padEnd(16)}${level.padEnd(8)}`,
+  );
+  const lines = [`${"battle".padEnd(16)}${"level".padEnd(8)}  rash  good  rounds (good)`];
+  for (const [name, group] of groups) {
+    const [rash, good] = ["rash", "hard"].map((player) => group.filter((result) => result.player === player));
+    const share = (list) =>
+      `${Math.round((100 * list.filter(({ won }) => won).length) / list.length)} %`.padStart(6);
+    const rounds = good.map((result) => result.rounds).sort((a, b) => a - b);
+    lines.push(`${name}${share(rash)}${share(good)}  ${rounds[Math.floor(rounds.length / 2)]}`);
+  }
+  return lines.join("\n");
 }
 
 // The results as text: few lines, the rest is one line per unit

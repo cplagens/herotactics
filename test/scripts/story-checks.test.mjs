@@ -23,6 +23,10 @@ test("the fixture story has no problems", () => {
 
 const broken = {
   "battle on unknown map": [(p) => (p.battles[0].map = "moon"), /battle\.drill: Unknown map "moon"/],
+  "practice battle without its lesson": [
+    (p) => (p.battles[0].practice = true),
+    /texts\/en: "battle\.drill\.lesson" is missing/,
+  ],
   "battle of unknown faction": [
     (p) => (p.battles[0].attacker.faction = "nobody"),
     /battle\.drill: Unknown faction "nobody"/,

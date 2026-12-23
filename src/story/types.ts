@@ -94,6 +94,9 @@ export type MapDef = {
 export type BattleDef = {
   readonly id: string;
   readonly map: string;
+  // Teaches one thing. Stands in the list of practice battles, in the order of the pack, and needs the text
+  // "battle.<id>.lesson"
+  readonly practice?: boolean;
   readonly attacker: BattleSideDef;
   readonly defender: BattleSideDef;
 };

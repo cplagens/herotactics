@@ -9,7 +9,7 @@ import { BASIC, commandAt, commandsOf, targetHex, wishAt } from "../../src/ui/ba
 import { eventText } from "../../src/ui/battle/eventText.ts";
 import { unitLetters } from "../../src/ui/battle/names.ts";
 import { ownEvents, previewMarks } from "../../src/ui/battle/preview.ts";
-import { battleFrom, battleHash, storyFrom } from "../../src/ui/route.ts";
+import { battleFrom, battleHash, isPractice, practiceHash, storyFrom } from "../../src/ui/route.ts";
 import { at, battleOf, rules } from "../fixtures/battle.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 
@@ -27,6 +27,11 @@ test("the address names story and battle", () => {
   const hash = battleHash("a-b", "c.d");
   assert.deepEqual([storyFrom(hash), battleFrom(hash)], ["a-b", "c.d"]);
   assert.equal(battleFrom("#story=a-b"), null);
+  const list = practiceHash("a-b");
+  assert.deepEqual(
+    [storyFrom(list), battleFrom(list), isPractice(list), isPractice(hash)],
+    ["a-b", null, true, false],
+  );
 });
 
 test("the battle of the story starts as described", () => {

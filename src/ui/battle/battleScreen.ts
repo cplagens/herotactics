@@ -9,7 +9,7 @@ import type { Refusal, SessionView } from "../../session/session.ts";
 import type { BattleDef, StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
 import { describeField } from "../fieldPanel.ts";
-import { storyHash } from "../route.ts";
+import { backLink } from "../practiceScreen.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, BASIC, commandsOf, sameAction } from "./choice.ts";
 import { eventText } from "./eventText.ts";
@@ -112,7 +112,7 @@ export function battleScreen(
     el(
       "header",
       { class: "battle-header" },
-      el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("battle.back")),
+      backLink(story, def),
       el("h1", { class: "visually-hidden" }, storyText(story.texts, `battle.${def.id}`)),
       order.element,
       pace,

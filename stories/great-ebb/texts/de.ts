@@ -40,7 +40,19 @@ export const de = {
   "spell.deepfolk.surge": "Flutwelle",
   "spell.deepfolk.wellspring": "Quell",
   "map.shoals": "Die Untiefen",
+  "map.saltpan": "Die Salzpfanne",
+  "map.causeway": "Der Damm",
+  "map.breach": "Die Bresche",
   "battle.ford": "Kampf um die Furt",
+  "battle.pincers": "In die Zange",
+  "battle.pincers.lesson":
+    "Steht noch einer deiner Trupps auf einer anderen Seite neben dem Ziel, trifft dein Angriff 25 % härter. Ein Trupp allein kommt hier nicht weit.",
+  "battle.distance": "Auf Abstand",
+  "battle.distance.lesson":
+    "Nur wer direkt neben dir steht, schlägt zurück. Harpuniere treffen bis zu drei Felder weit, und auf trockenem Grund ist das Tiefenvolk langsam.",
+  "battle.gap": "Die Bresche halten",
+  "battle.gap.lesson":
+    "Neben einem Gegner endet jede Bewegung, und an deinen Trupps kommt niemand vorbei. Schiffsärzte heilen, solange sie dicht dahinter stehen.",
   "difficulty.easy": "Flaute",
   "difficulty.normal": "Brise",
   "difficulty.hard": "Sturm",

@@ -7,6 +7,7 @@ import { availableParallelism } from "node:os";
 //          --seed    other armies and places. The same seed always gives the same result
 //          --budget  a level (easy, normal, hard, hardest), or rated states per command without mistakes
 //          --versus  the same for the opponent, to compare two AIs. Then use a number of battles divisible by 4
+//          --practice  instead: the practice battles of the story, played rashly and well, each --battles times
 // Example: npm run sim -- --battles 40
 // Output:  win rates (goal 45–55 %), rounds (goal 5–8), one line per unit
 import { join } from "node:path";
@@ -14,20 +15,26 @@ import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { SKILLS } from "../../src/ai/battle/skill.ts";
 import { fail, helpFrom } from "../lib/cli.mjs";
-import { playSim, simText } from "../lib/sim.mjs";
+import { playPractice, playSim, practiceJobs, practiceText, simText } from "../lib/sim.mjs";
 import { fixturesRoot, packDirs, readPack, storiesRoot } from "../lib/stories.mjs";
 
 if (isMainThread) {
   helpFrom(import.meta.url);
   await main().catch((error) => fail(error.message));
 } else {
-  const { dir, options, first, step } = workerData;
+  const { dir, options, jobs, first, step } = workerData;
   const rules = await readPack(dir);
-  for (let index = first; index < options.battles; index += step) {
-    parentPort.postMessage({
-      index,
-      result: playSim(rules, { ...options, index }),
-    });
+  const play = (index) => {
+    if (!jobs) return playSim(rules, { ...options, index });
+    const job = jobs[index];
+    return playPractice(
+      rules,
+      rules.battles.find(({ id }) => id === job.id),
+      job,
+    );
+  };
+  for (let index = first; index < (jobs?.length ?? options.battles); index += step) {
+    parentPort.postMessage({ index, result: play(index) });
   }
 }
 
@@ -40,6 +47,7 @@ async function main() {
       seed: { type: "string", default: "1" },
       budget: { type: "string", default: "normal" },
       versus: { type: "string" },
+      practice: { type: "boolean" },
     },
   });
   const options = {};
@@ -57,14 +65,18 @@ async function main() {
   const dir = dirs.find((candidate) => candidate === join(candidate, "..", values.story));
   if (!dir) throw new Error(`no story "${values.story}"`);
 
+  const rules = await readPack(dir);
+  const jobs = values.practice ? practiceJobs(rules, options) : null;
   const results = [];
-  const step = Math.min(availableParallelism(), options.battles);
+  const step = Math.min(availableParallelism(), jobs?.length ?? options.battles);
   await Promise.all(
     Array.from(
       { length: step },
       (_, first) =>
         new Promise((resolve, reject) => {
-          const worker = new Worker(new URL(import.meta.url), { workerData: { dir, options, first, step } });
+          const worker = new Worker(new URL(import.meta.url), {
+            workerData: { dir, options, jobs, first, step },
+          });
           worker.on("message", ({ index, result }) => {
             results[index] = result;
           });
@@ -73,5 +85,5 @@ async function main() {
         }),
     ),
   );
-  console.log(simText(await readPack(dir), results, options));
+  console.log(jobs ? practiceText(jobs, results) : simText(rules, results, options));
 }

@@ -1,7 +1,7 @@
 // Entry point: wires the layers together and changes between the screens.
 import "./style.css";
 import { openBattle } from "./battle.ts";
-import { chooseLanguage, type language, setLanguage, storyText } from "./i18n/i18n.ts";
+import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
@@ -10,7 +10,8 @@ import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScree
 import { setVars } from "./ui/el.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
-import { battleFrom, storyFrom } from "./ui/route.ts";
+import { practiceScreen } from "./ui/practiceScreen.ts";
+import { battleFrom, isPractice, storyFrom } from "./ui/route.ts";
 import { themeVars } from "./ui/theme.ts";
 import { type TitleScreen, titleScreen } from "./ui/titleScreen.ts";
 import { showMap } from "./view/game.ts";
@@ -77,13 +78,19 @@ function showStory(story: StoryPack): void {
   leaveScreen = view.close;
 }
 
+function showPractice(story: StoryPack): void {
+  show(practiceScreen(story), `${t("practice.title")} – Herotactics`);
+  setVars(app, themeVars(story.look.theme));
+}
+
 const battleTitle = (story: StoryPack, def: BattleDef) =>
   `${storyText(story.texts, `battle.${def.id}`)} – Herotactics`;
 
 function showSetup(story: StoryPack, def: BattleDef): void {
-  const chosen = opponentFrom(readSetting("opponent"));
+  // A lesson starts with the easiest opponent and leaves the remembered one alone
+  const chosen = def.practice ? "easy" : opponentFrom(readSetting("opponent"));
   const screen = setupScreen(story, def, chosen, (opponent) => {
-    writeSetting("opponent", opponent);
+    if (!def.practice) writeSetting("opponent", opponent);
     showBattle(story, def, opponent);
   });
   show(screen, battleTitle(story, def));
@@ -119,6 +126,7 @@ async function openAddress(): Promise<void> {
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
       if (battle) showSetup(story, battle);
+      else if (isPractice(location.hash)) showPractice(story);
       else showStory(story);
     } else {
       showTitle(stories);
