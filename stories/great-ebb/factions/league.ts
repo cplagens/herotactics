@@ -39,7 +39,7 @@ export const leagueUnits = [
   {
     id: "league.whaler",
     health: 30,
-    attack: 11,
+    attack: 10,
     armour: 2,
     speed: 3,
     initiative: 12,
@@ -65,7 +65,7 @@ export const leagueUnits = [
     speed: 2,
     initiative: 7,
     range: 1,
-    abilities: [{ use: "blast", range: 5, radius: 1, attack: 11, reload: 1 }],
+    abilities: [{ use: "blast", range: 5, radius: 1, attack: 10, reload: 1 }],
   },
   // Who is worth the turn? Has to stand close to the front to help
   {
@@ -103,7 +103,7 @@ export const leagueHeroes = [
   {
     id: "league.harbourmaster",
     faction: "league",
-    health: 36,
+    health: 32,
     attack: 11,
     armour: 3,
     speed: 3,

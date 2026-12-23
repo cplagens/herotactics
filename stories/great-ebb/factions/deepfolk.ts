@@ -121,7 +121,7 @@ export const deepfolkHeroes = [
     id: "deepfolk.oracle",
     faction: "deepfolk",
     health: 28,
-    attack: 9,
+    attack: 10,
     armour: 1,
     speed: 4,
     moveCosts: swimmer,
