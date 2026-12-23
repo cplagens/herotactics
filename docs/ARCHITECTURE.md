@@ -194,7 +194,8 @@ Runs in a web worker so the interface never freezes. Limits are counted in **eva
 otherwise a fast computer would play differently from a slow one, and replays would break.
 
 **Battle:** because nothing is random, the AI can look ahead. For each squad it rates every combination of move and action, takes
-the best few and checks the strongest reply to each. The rating covers health, threat, position and objective.
+the best few and checks the strongest reply to each. The rating covers health, threat and position; objectives follow with
+the battles that have one. The way to the enemy weighs more each round, so two careful sides do not wait for each other forever.
 
 **World map**, in three steps per turn:
 

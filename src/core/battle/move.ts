@@ -35,7 +35,7 @@ function occupants(battle: BattleState): Map<HexKey, Squad> {
 }
 
 /** Extra points for one level up. */
-const CLIMB = 1;
+export const CLIMB = 1;
 /** From this difference in height on, up or down, a step is impossible. */
 export const CLIFF = 2;
 

@@ -1,4 +1,5 @@
 // Battles as text: board, order, events, and commands in a short form. For `npm run battle` and its tests.
+import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
 import { apply } from "../../src/core/apply.ts";
 import { turnQueue } from "../../src/core/battle/order.ts";
 import { findSquad, isStanding } from "../../src/core/battle/state.ts";
@@ -32,6 +33,37 @@ export function readStep(rules, battle, step) {
   throw new Error(
     `cannot read step "${step}": use "column,row", "ability@column,row", "spell@column,row", a squad id or "end"`,
   );
+}
+
+// Lets the AI play both sides for `turns` turns: the steps it takes, in the short form
+export function aiSteps(rules, start, turns) {
+  let { battle } = start;
+  const steps = [];
+  for (let ended = 0; ended < turns && !battle.winner; ) {
+    const command = chooseBattleCommand(rules, battle);
+    steps.push(writeStep(rules, battle, command));
+    battle = apply(rules, { ...start, battle }, command).state.battle;
+    if (command.type !== "moveSquad") ended++;
+  }
+  return steps.join(" ");
+}
+
+// The inverse of readStep
+function writeStep(rules, battle, command) {
+  switch (command.type) {
+    case "moveSquad":
+      return place(command.to);
+    case "attack":
+      return command.target;
+    case "useAbility": {
+      const { unit } = findSquad(battle, command.squad);
+      return `${unitDef(rules, unit).abilities[command.ability].use}@${place(command.target)}`;
+    }
+    case "castSpell":
+      return `${command.spell.split(".").at(-1)}@${place(command.target)}`;
+    default:
+      return "end";
+  }
 }
 
 // Runs the steps, at most `turns` turns, and returns the last state and one line per event.

@@ -35,6 +35,8 @@ export type Info =
   | { readonly kind: "hint" }
   /** Events are still being played. "Do it" then skips them. */
   | { readonly kind: "playing" }
+  /** Someone else is thinking about their turn. */
+  | { readonly kind: "waiting" }
   | { readonly kind: "preview"; readonly events: readonly GameEvent[] }
   | { readonly kind: "hex"; readonly hex: Hex; readonly refusal: Refusal | null };
 
@@ -151,6 +153,7 @@ export function battleScreen(
       return [...reason, ...hexInfo(story, battle, shown.hex)];
     }
     if (shown.kind === "playing") return [el("p", { class: "muted" }, t("battle.playing"))];
+    if (shown.kind === "waiting") return [el("p", { class: "muted" }, t("battle.waiting"))];
     return [el("p", { class: "muted" }, actionText(story, battle, action) ?? t("battle.hint"))];
   };
 
@@ -188,7 +191,7 @@ export function battleScreen(
       confirm.textContent = t(playing ? "battle.skip" : "battle.confirm");
       confirm.setAttribute("aria-disabled", String(!playing && shown.kind !== "preview"));
       next.setAttribute("aria-disabled", String(playing || commandsOf(action, view.legal).length === 0));
-      end.setAttribute("aria-disabled", String(playing));
+      end.setAttribute("aria-disabled", String(playing || view.legal.length === 0));
       info.replaceChildren(...infoOf(battle, action, shown));
     },
   };

@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+import { availableParallelism } from "node:os";
+// sim – AI against AI in bulk: win rates, length, damage per unit. Before and after every change of values or AI.
+//
+// Usage:   npm run sim -- [--story great-ebb] [--battles 80] [--squads 4] [--seed 1] [--budget 3000] [--versus 1]
+//          --squads  per side, drawn at random from the units of the faction; plus a hero if both sides have one
+//          --seed    other armies and places. The same seed always gives the same result
+//          --budget  rated states per command, less is faster and weaker
+//          --versus  budget of the opponent, to compare two AIs. Then use a number of battles divisible by 4
+// Example: npm run sim -- --battles 40
+// Output:  win rates (goal 45–55 %), rounds (goal 5–8), one line per unit
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { BUDGET } from "../../src/ai/battle/choose.ts";
+import { fail, helpFrom } from "../lib/cli.mjs";
+import { playSim, simText } from "../lib/sim.mjs";
+import { fixturesRoot, packDirs, readPack, storiesRoot } from "../lib/stories.mjs";
+
+if (isMainThread) {
+  helpFrom(import.meta.url);
+  await main().catch((error) => fail(error.message));
+} else {
+  const { dir, options, first, step } = workerData;
+  const rules = await readPack(dir);
+  for (let index = first; index < options.battles; index += step) {
+    parentPort.postMessage({
+      index,
+      result: playSim(rules, { ...options, index }),
+    });
+  }
+}
+
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      story: { type: "string", default: "great-ebb" },
+      battles: { type: "string", default: "80" },
+      squads: { type: "string", default: "4" },
+      seed: { type: "string", default: "1" },
+      budget: { type: "string", default: String(BUDGET) },
+      versus: { type: "string" },
+    },
+  });
+  const options = {};
+  for (const name of ["battles", "squads", "seed", "budget", "versus"]) {
+    if (values[name] === undefined) continue;
+    options[name] = Number(values[name]);
+    if (!Number.isInteger(options[name]) || options[name] < 1)
+      throw new Error(`--${name} needs a whole number from 1`);
+  }
+  const dirs = [...packDirs(storiesRoot), ...packDirs(fixturesRoot)];
+  const dir = dirs.find((candidate) => candidate === join(candidate, "..", values.story));
+  if (!dir) throw new Error(`no story "${values.story}"`);
+
+  const results = [];
+  const step = Math.min(availableParallelism(), options.battles);
+  await Promise.all(
+    Array.from(
+      { length: step },
+      (_, first) =>
+        new Promise((resolve, reject) => {
+          const worker = new Worker(new URL(import.meta.url), { workerData: { dir, options, first, step } });
+          worker.on("message", ({ index, result }) => {
+            results[index] = result;
+          });
+          worker.on("error", reject);
+          worker.on("exit", resolve);
+        }),
+    ),
+  );
+  console.log(simText(await readPack(dir), results, options));
+}

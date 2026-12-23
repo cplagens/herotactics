@@ -62,8 +62,8 @@ goes on instead of the next one starting.
 - [x] `session` interface with the local session (§5.1); view and interface use nothing else
 - [x] Battle scene: board, tokens, order bar, exact preview; two players on one device until there is an AI
 - [x] `director`: events as animation, speed, skip
-- [ ] Battle AI in a worker (§6); `npm run sim`
-- [ ] Battle difficulty: four levels through search budget and error rate, chosen before a battle (GD §7)
+- [x] Battle AI in a worker (§6); `npm run sim`
+- [ ] Battle difficulty: four levels through search budget and error rate, chosen before a battle (GD §7), as is a second player on the same device
 - [ ] Undo a move, wait, defend, retreat; battle report
 - [ ] 6 puzzle-like practice battles that double as a tutorial
 - [ ] Balance: win rates 45–55 % between the factions

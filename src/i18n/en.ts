@@ -25,6 +25,7 @@ export const en = {
   "battle.next": "Next target",
   "battle.confirm": "Do it",
   "battle.playing": "Tap the board to skip.",
+  "battle.waiting": "The other side is thinking …",
   "battle.skip": "Skip",
   "battle.speed": "Animations: {speed}",
   "battle.speed.0": "» off",

@@ -22,6 +22,6 @@ documentation (`helpFrom`). Output stays small, errors go through `fail()`. Logi
 | `lib/browser.mjs` | `withPage`: drives a headless Chrome, for other scripts | – | ✅ |
 | `build/shot.mjs` | Headless screenshot as a phone, `mini` included; reports page errors. `--tap x,y`, `--run <js>`, `--lang`; `?fixture=` from phase 2 | `npm run shot -- "#story=mini" --width 844` | ✅ |
 | `agent/release-push.mjs` | Push main + tag, wait for the Pages run and the live version | `node scripts/agent/release-push.mjs [--dry-run]` | ✅ |
-| `agent/battle-text.mjs` | Battle from `test/fixtures/battles.ts` as ASCII board + event list, own moves with `--do`; replaces most screenshots; logic in `lib/battle-text.mjs` | `npm run battle -- <fixture> [--turns 3] [--do "2,2 d1 end"]` | ✅ |
-| `agent/sim.mjs` | AI vs. AI in bulk: win rates, length, damage per unit | `npm run sim -- --story great-ebb --battles 200` | 🗓️ 2 |
+| `agent/battle-text.mjs` | Battle from `test/fixtures/battles.ts` as ASCII board + event list, own moves with `--do`, `--ai` lets the AI play; replaces most screenshots; logic in `lib/battle-text.mjs` | `npm run battle -- <fixture> [--turns 3] [--do "2,2 d1 end"]` | ✅ |
+| `agent/sim.mjs` | AI vs. AI in bulk: win rates, length, damage per unit; `--versus` compares two budgets; logic in `lib/sim.mjs` | `npm run sim -- [--story great-ebb] [--battles 80]` | ✅ |
 | `agent/replay.mjs` | Run a replay file, report the first state difference or rule error | `npm run replay -- <file>` | 🗓️ 3 |

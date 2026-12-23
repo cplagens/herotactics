@@ -1,0 +1,86 @@
+// How good a battle looks for one side: health, threat, position (ARCHITECTURE §6). Integers only.
+import { type BattleState, heightAt, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
+import { hexKey } from "../../core/hex.ts";
+import { type Rules, terrainDef } from "../../core/rules.ts";
+import type { Distances } from "./distances.ts";
+
+/** More than everything else together. */
+const VICTORY = 1_000_000;
+/** One point of health. The unit in which all others are measured. */
+const HEALTH = 10;
+/** A shield may never be needed. Counts 1 less every third round, or two sides could hide behind theirs forever. */
+const SHIELD = 7;
+const SHIELD_ROUNDS = 3;
+/** For a squad that still stands, whatever its health: it can act and it blocks. */
+const PRESENCE = 60;
+/** The same, for each point of its attack. */
+const PRESENCE_ATTACK = 6;
+/** One point of spell power. Keeps heroes from casting for a trifle. */
+const POWER = 12;
+/** One point of damage a squad could do with its next turn. Less than damage done: the target may be gone. */
+const THREAT = 4;
+/** Could rout its target. */
+const THREAT_ROUT = 30;
+const HEIGHT = 3;
+/** Percent of cover for one point. */
+const COVER = 6;
+/** One movement point between a squad and the nearest enemy, for each round so far. */
+const APPROACH = 2;
+
+/**
+ * Not the exact opposite for the other side: only the own way to the enemy counts. If both did, going there would
+ * help the enemy as much, and nobody would ever start.
+ */
+export function rate(rules: Rules, distances: Distances, battle: BattleState, side: Side): number {
+  if (battle.winner) return battle.winner === side ? VICTORY - battle.round : battle.round - VICTORY;
+  const standing = battle.squads.filter(isStanding);
+  let rating = 0;
+  for (const squad of standing) {
+    const { threat, way } = outlook(distances, battle, standing, squad);
+    const value = worth(rules, distances, battle, squad) + threat;
+    // Patience ends: otherwise two careful sides could wait for each other forever
+    if (squad.side === side) rating += value - way * APPROACH * battle.round;
+    else rating -= value;
+  }
+  return rating;
+}
+
+function worth(rules: Rules, distances: Distances, battle: BattleState, squad: Squad): number {
+  const { attack } = distances.profile(squad.unit);
+  const field = battle.board[hexKey(squad.hex)];
+  const cover = field ? (terrainDef(rules, field.terrain).cover ?? 0) : 0;
+  const poison = squad.poison ? squad.poison.damage * squad.poison.turns : 0;
+  return (
+    HEALTH * (squad.health - Math.min(squad.health, poison)) +
+    Math.max(1, SHIELD - Math.floor(battle.round / SHIELD_ROUNDS)) * squad.shield +
+    PRESENCE +
+    PRESENCE_ATTACK * attack +
+    POWER * squad.power +
+    HEIGHT * heightAt(battle, squad.hex) +
+    Math.floor(cover / COVER)
+  );
+}
+
+/** What the squad could do with its next turn, and how far it is from the nearest enemy it could hit. */
+function outlook(
+  distances: Distances,
+  battle: BattleState,
+  standing: readonly Squad[],
+  squad: Squad,
+): { threat: number; way: number } {
+  const { attack, speed } = distances.profile(squad.unit);
+  const wayTo = distances.on(battle.board)(squad.unit);
+  const from = distances.numberOf(squad.hex);
+  let threat = 0;
+  let way = Number.MAX_SAFE_INTEGER;
+  for (const target of standing) {
+    if (target.side === squad.side) continue;
+    const cost = wayTo(from, distances.numberOf(target.hex));
+    way = Math.min(way, cost);
+    if (cost > speed) continue;
+    const left = target.health + target.shield;
+    const damage = Math.max(1, attack - distances.profile(target.unit).armour);
+    threat = Math.max(threat, THREAT * Math.min(damage, left) + (damage >= left ? THREAT_ROUT : 0));
+  }
+  return { threat, way };
+}

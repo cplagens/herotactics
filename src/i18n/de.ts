@@ -26,6 +26,7 @@ export const de = {
   "battle.next": "Nächstes Ziel",
   "battle.confirm": "Ausführen",
   "battle.playing": "Tippe auf das Brett zum Überspringen.",
+  "battle.waiting": "Die andere Seite überlegt …",
   "battle.skip": "Überspringen",
   "battle.speed": "Animationen: {speed}",
   "battle.speed.0": "» aus",

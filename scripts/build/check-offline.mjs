@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // check-offline – plays through offline use and an update of the built game in a headless browser: everything is
-// stored, title and every story open without a server, the browser finds the app installable, a new version waits
+// stored, title, every story and a battle against the AI open without a server, the browser finds the app installable, a new version waits
 // for the button on the title screen, old files are removed. Also reports what the Content Security Policy blocks.
 // Needs an installed Chrome, Chromium or Edge (or CHROME_PATH). Works on a copy of dist/ in tmp/.
 //
@@ -71,6 +71,14 @@ try {
     await send("Page.navigate", { url });
     await until(CARDS);
     done("title and stories open offline");
+
+    // Its worker is a file of its own, so the policy and the stored files both have to allow for it. In the first
+    // battle of the first story the AI has the first turn: whatever the log says without a click comes from it
+    const [{ id, path }] = stories;
+    const [battle] = JSON.parse(readFileSync(join(site, "stories", path, "story.json"), "utf8")).battles;
+    await evaluate(`location.hash = "#story=${id}&battle=${battle.id}"`);
+    await until(`document.querySelectorAll(".battle-log li").length > 0`);
+    done("battle opens offline, the AI answers");
 
     online = true;
     appendFileSync(join(site, "index.html"), "<!-- next version -->\n");

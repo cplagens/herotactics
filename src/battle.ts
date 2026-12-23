@@ -5,6 +5,7 @@ import type { Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { localSession } from "./session/local.ts";
+import { workerAi } from "./session/workerAi.ts";
 import type { BattleDef, StoryPack } from "./story/types.ts";
 import { battleScreen, type Info, type Speed } from "./ui/battle/battleScreen.ts";
 import {
@@ -52,13 +53,11 @@ export function openBattle(
   def: BattleDef,
   { onAgain, onError }: { readonly onAgain: () => void; readonly onError: (error: unknown) => void },
 ): OpenBattle {
+  const ai = workerAi(story);
   const session = localSession({
     rules: story,
-    // Until there is an AI, whoever sits here plays both sides
-    state: battleGame(story, def, { [def.attacker.faction]: "human", [def.defender.faction]: "human" }),
-    ai: async () => {
-      throw new Error("There is no AI yet");
-    },
+    state: battleGame(story, def, { [def.attacker.faction]: "human", [def.defender.faction]: "ai" }),
+    ai: ai.choose,
     onError,
   });
   const letters = unitLetters(story);
@@ -101,7 +100,8 @@ export function openBattle(
     const { action, hex, command } = choice;
     const targets = commandsOf(action, shown.legal).flatMap((legal) => targetHex(battle, legal) ?? []);
     const picture = { battle, targets, chosen: hex, preview: null, motion: null };
-    if (battle.winner || !hex) return { info: { kind: "hint" }, picture };
+    if (battle.winner) return { info: { kind: "hint" }, picture };
+    if (!hex) return { info: { kind: shown.active === shown.viewer ? "hint" : "waiting" }, picture };
     if (!command) {
       const wish = wishAt(action, battle, hex);
       const answer = wish && session.preview(wish);
@@ -210,6 +210,7 @@ export function openBattle(
       session.start();
       return () => {
         session.close();
+        ai.close();
         board.close();
       };
     },

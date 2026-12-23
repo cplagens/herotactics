@@ -1,0 +1,163 @@
+// How far a kind of unit has to walk until it can hit a target. Every rating asks this many times: hence hexes as
+// numbers in flat lists, and a memory for each board. Squads in the way are ignored, they will move on.
+import { CLIFF, CLIMB } from "../../core/battle/move.ts";
+import type { BattleState } from "../../core/battle/state.ts";
+import { distance, type Hex, type HexKey, hexKey, neighbours } from "../../core/hex.ts";
+import { moveCostOf, type Rules, unitDef } from "../../core/rules.ts";
+
+type Board = BattleState["board"];
+
+/** What a unit is worth in a fight, its strongest way to deal damage at a distance included. */
+export type Profile = {
+  readonly attack: number;
+  readonly armour: number;
+  readonly speed: number;
+  readonly range: number;
+  /** Closer than this it cannot use that attack. */
+  readonly nearest: number;
+};
+
+/** Movement points until the unit could hit `target`, 0 = from where it stands. Both are numbers of hexes. */
+export type Way = (from: number, target: number) => number;
+
+export type Distances = {
+  readonly profile: (unit: string) => Profile;
+  readonly numberOf: (hex: Hex) => number;
+  readonly on: (board: Board) => (unit: string) => Way;
+};
+
+/** For whoever cannot get there at all. Still less when closer, so that it does not wander about. */
+const NO_WAY = 50;
+const UNKNOWN = 32_767;
+
+/** Hexes and heights stay the same during a battle, only the terrain changes. */
+type Layout = {
+  readonly keys: readonly HexKey[];
+  readonly heights: readonly number[];
+  readonly next: readonly (readonly number[])[];
+  /** From hex to hex as the crow flies, row by row. */
+  readonly away: Uint8Array;
+};
+
+export function createDistances(rules: Rules, start: Board): Distances {
+  const layout = layoutOf(start);
+  const numbers = new Map(layout.keys.map((key, index) => [key, index]));
+  const profile = remember((unit: string) => profileOf(rules, unit));
+
+  // The search changes the same few hexes again and again, each time in a new board
+  const byChange = new Map<string, (unit: string) => Way>();
+  const byBoard = new WeakMap<Board, (unit: string) => Way>();
+  return {
+    profile,
+    numberOf: (hex) => numbers.get(hexKey(hex)) ?? 0,
+    on(board) {
+      const known = byBoard.get(board);
+      if (known) return known;
+      let change = "";
+      for (const key of layout.keys) {
+        if (board[key] !== start[key]) change += `${key}:${board[key]?.terrain} `;
+      }
+      const ways =
+        byChange.get(change) ??
+        remember((unit) => wayOf(layout, costsOf(rules, layout, board, unit), profile(unit)));
+      byChange.set(change, ways);
+      byBoard.set(board, ways);
+      return ways;
+    },
+  };
+}
+
+function remember<T>(make: (key: string) => T): (key: string) => T {
+  const known = new Map<string, T>();
+  return (key) => {
+    let value = known.get(key);
+    if (value === undefined) {
+      value = make(key);
+      known.set(key, value);
+    }
+    return value;
+  };
+}
+
+function layoutOf(board: Board): Layout {
+  const fields = Object.values(board);
+  const keys = fields.map(({ hex }) => hexKey(hex));
+  const numbers = new Map(keys.map((key, index) => [key, index]));
+  const away = new Uint8Array(fields.length ** 2);
+  fields.forEach(({ hex }, row) => {
+    fields.forEach((other, column) => {
+      away[row * fields.length + column] = distance(hex, other.hex);
+    });
+  });
+  return {
+    keys,
+    heights: fields.map(({ height }) => height),
+    next: fields.map(({ hex }) => neighbours(hex).flatMap((other) => numbers.get(hexKey(other)) ?? [])),
+    away,
+  };
+}
+
+function profileOf(rules: Rules, unit: string): Profile {
+  const { armour, speed, attack, range, abilities = [] } = unitDef(rules, unit);
+  const normal = { attack, armour, speed, range, nearest: 1 };
+  for (const ability of abilities) {
+    if (ability.use === "blast" && ability.attack > attack) {
+      return { ...normal, attack: ability.attack, range: ability.range, nearest: ability.radius + 1 };
+    }
+  }
+  return normal;
+}
+
+/** To enter each hex, 0 = impossible. */
+function costsOf(rules: Rules, { keys }: Layout, board: Board, unit: string): number[] {
+  const terrain = remember((id: string) => moveCostOf(rules, unit, id) ?? 0);
+  return keys.map((key) => terrain(board[key]?.terrain ?? ""));
+}
+
+function wayOf(layout: Layout, costs: readonly number[], profile: Profile): Way {
+  const size = costs.length;
+  const tables: Int16Array[] = [];
+  return (from, target) => {
+    let table = tables[target];
+    if (!table) {
+      table = walkBack(layout, costs, profile, target);
+      tables[target] = table;
+    }
+    const cost = table[from] ?? UNKNOWN;
+    return cost === UNKNOWN ? NO_WAY + (layout.away[target * size + from] ?? 0) : cost;
+  };
+}
+
+/** From all hexes where the unit can hit the target, backwards over the whole board. */
+function walkBack(
+  { heights, next, away }: Layout,
+  costs: readonly number[],
+  { range, nearest }: Profile,
+  target: number,
+): Int16Array {
+  const size = costs.length;
+  const best = new Int16Array(size).fill(UNKNOWN);
+  const open: number[] = [];
+  for (let hex = 0; hex < size; hex++) {
+    const far = away[target * size + hex] ?? 0;
+    if (far < nearest || far > range || !costs[hex]) continue;
+    best[hex] = 0;
+    open.push(hex);
+  }
+  // Not in the order of cost, so a hex can come up more than once. On a small board that is faster than sorting
+  for (let at = 0; at < open.length; at++) {
+    const to = open[at] ?? 0;
+    const height = heights[to] ?? 0;
+    const rest = (best[to] ?? 0) + (costs[to] ?? 0);
+    for (const hex of next[to] ?? []) {
+      if (!costs[hex]) continue;
+      const climb = height - (heights[hex] ?? 0);
+      if (Math.abs(climb) >= CLIFF) continue;
+      const total = rest + Math.max(0, climb) * CLIMB;
+      if (total >= (best[hex] ?? 0)) continue;
+      best[hex] = total;
+      open.push(hex);
+    }
+  }
+  return best;
+}
