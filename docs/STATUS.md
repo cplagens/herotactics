@@ -1,7 +1,6 @@
 # Status – Einstieg für jede Session
 Stand: 2026-12-23 · v0.7.0 ist live (https://herotactics.github.io/) · Phase 2: wartet auf das Urteil des Maintainers · Phase 3: Weltkarte spielbar, ohne Rivalen und ohne Spielstände
 Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (Einzelheiten: ROADMAP), das nicht auf den Maintainer wartet.
-
 ## Wo wir stehen
 - **Oberfläche:** `src/ui/` (HTML mit `el()`), Texte über `t()` in `src/i18n/`. `main.ts` wechselt die Bildschirme nach der Adresse: leer = Titelbild, `#story=<id>` = Karte, dazu `&battle=<id>` = Kampf oder `&practice=` = Liste der Übungen (`src/ui/practiceScreen.ts`). Farben: `themeVars()` setzt die CSS-Variablen, Karte: `src/view/`, Start in `game.ts`.
 - **Kampfregeln:** `apply()` und `legalCommands()` in `src/core/apply.ts`, Kampf in `src/core/battle/`: Reihenfolge, Bewegen (Höhe, Klippen, Kontrollzonen in `move.ts`), Angriff (Flanke, Höhe, Deckung in `attack.ts`), Fähigkeiten (`abilities.ts`; Gift, Schild und Nachladen in `effects.ts`), Zauber der Helden (`spells.ts`), Warten und Verteidigen (`apply.ts`: Zug beenden ohne Bewegung = verteidigen), Rückzug (`retreat.ts`), Sieg. **Zufall** (Probe, 15 %, `luck.ts`): nur `apply()` würfelt, `applyBattle()` ohne `luck` rechnet mit dem Mittel (so plant die KI), `foresee()` liefert der Vorschau beide Enden; `battleOf()` in Tests setzt `luck: 0`. Testkämpfe baut `test/fixtures/battle.ts`; benannte in `battles.ts` zeigt `npm run battle -- <name>` als Text, eigene Züge mit `--do`, Fähigkeiten und Zauber als `pull@3,2`. `great-ebb` hat 16 Einheiten der Stufen 1 und 2, vier Linien je Fraktion (`stories/great-ebb/factions/`), dazu je 1 Helden mit 2 Zaubern. Werte sind erste Schätzungen; Testkämpfe `ford`, `gunners` und `heroes`.
@@ -11,18 +10,15 @@ Wird je Session **ersetzt** (≤ 30 Zeilen). „weiter“ = erstes Paket unten (
 - **Weltkarte:** Regeln in `src/core/world/`: `move.ts` (Wege, Gehen), `sight.ts` (Nebel), `regions.ts`, `economy.ts` (Einkommen, Unterhalt), `city.ts` (Bauen, Anwerben, Rasten), `day.ts` (Morgen), `clash.ts` (Kampf beginnen, abrechnen, Rückkehr nach 5 Tagen), `deploy.ts` (Aufstellung). Ein Kampf läuft in derselben Session (`world.clash`) und endet mit dem Befehl `closeBattle` (D27). Anzeige: `src/world.ts` (Ablauf), `src/worldBattle.ts` (Kampf mittendrin), `src/worldPicture.ts`, `src/ui/world/`, `src/view/WorldScene.ts`; Adresse `#story=<id>&world=<id>`. Karte, Wächter und Belohnungen: `stories/great-ebb/maps/threeFords.ts`, Gebäude `buildings.ts`. Tests spielen auf dem Hof von `mini` (`test/fixtures/world.ts`).
 - **Animation:** `src/view/director.ts` spielt die Updates der Session nacheinander ab (Tempo 1×/2×/aus, Überspringen), `beats.ts` macht aus Ereignissen Bilder je Zeitpunkt, `tokens.ts` zeichnet Figur und Werte; was eine Figur tut, steht in `Frame.acts`. Beides ohne Phaser testbar: `test/view/director.test.ts`. `shown` in `src/battle.ts` ist, was der Spieler sieht. **Hilfen:** `reachOf()` in `src/core/battle/reach.ts` (nächster Zug eines Trupps), `adviseBattle()` in `skill.ts` (Knopf „Vorschlag“), Automatik in `src/automatic.ts` (Knopf „Auto“, KI auf der Stufe des Kampfes).
 - **Story-Pakete:** Typen und Laden in `src/story/`, Build in `scripts/lib/stories.mjs`, Prüfung `npm run stories` (Teil von `check`). **Auslieferung:** `src/sw.js` + `src/platform/offline.ts`, Stempel in `scripts/lib/sw.mjs`, CSP in `vite.config.mjs`, Workflows in `.github/`.
-
 ## Nächste Aufgaben
 1. **Spielstände** (ROADMAP Phase 3): IndexedDB, 10 Züge zurück, Export und Import, erste Migration. Am dringendsten: Neu laden oder „Verlassen“ beendet das Spiel auf der Weltkarte. Vorher `GameState` in `src/core/state.ts` durchsehen, danach ist sein Format dauerhaft.
 2. **Gezeiten auf der Weltkarte** (ROADMAP Phase 3, ARCHITECTURE §7.2): Regelmodul `terrainCycle` mit Kalender, Höhe 0 wird geflutet, danach Wracks.
 3. **Kampf-KI greift nicht mehr an:** Steht ihr letzter Trupp neben einem Gegner, der nur verteidigt, wartet sie endlos (gesehen: ein Watender gegen den Hafenmeister, 300 Runden). Als Test in `test/ai/battle.test.ts` festhalten, dann Gewichte in `src/ai/battle/rate.ts`; GAME_DESIGN §6 sieht ab Runde 8 ein schrumpfendes Brett vor. Danach: Erfahrung der Helden und Trupps (ROADMAP Phase 3).
-
 ## Wartet auf den Maintainer
 - **Neu in v0.7.0:** Macht Erkunden, Bauen, Anwerben und Kämpfen zusammen Lust auf den nächsten Tag? Ist klar, was als Nächstes lohnt? Tempo von Einkommen und Bau recht? Sind die Wächter zu leicht (die ersten schafft der Hafenmeister allein, die Furten in der Mitte kosten Trupps)?
 - **Abnahme Phase 2:** Lust auf einen weiteren Kampf nach zehn? Sind 15 % Zufall spannend (`LUCK` in `src/core/battle/luck.ts`)? Übungen 1–6 und Kampfbericht hilfreich?
 - **Entschieden:** Die Wirkung der Gezeiten (Liga trocken rund 66 %, geflutet rund 42 %) bleibt vorerst, Balance später. Messen: `npm run sim`, Proben mit `--set`, **nie mehrere Läufe zugleich**.
 - Thema der zweiten Story (ARCHITECTURE §16), nötig in Phase 5.
-
 ## Hinweise
 - Session: erst alle abonnieren, dann `start()`. `session.view()` kann der Animation voraus sein: in `src/battle.ts` immer `shown` lesen.
 - `onlyEnd()` in `choice.ts` beendet den Zug nur, wenn sonst nichts erlaubt ist: ein neuer Befehl, der nach der Bewegung geht, schaltet das ab.
