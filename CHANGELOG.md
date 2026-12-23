@@ -2,6 +2,17 @@
 
 What changes for players, newest version first.
 
+## 0.15.0 – 2026-12-24
+
+The Salt Order goes out into the world, and for the first time three peoples share one map.
+
+- Three Banners: a new map for every game, drawn from a number like the New Shores, for the Harbour League, the Deepfolk and the Salt Order. One relic lies near each city and two in the middle, so nobody finishes the Tidal Heart without taking one from somebody. Games of three take longer than games of two.
+- Play the Salt Order on the world map, with ten buildings and nine skills of its own. The Abbess leads it from the beginning: she bars five hexes at once and wounds those who shoot across the line. The Stylite can be hired, sees far and pushes enemies back out over it.
+- Second tier for the Salt Order: Monoliths, Ward Drawers, Lye Casters and Bell Wardens. The third tier is still to come, so late in a game the Order has a harder time than the others.
+- The Salt Order has figures now instead of plain tokens: monks with rakes, slings and bells, and statues of salt.
+- Line Drawers strike two hexes far, across their own line.
+- Your saved games from 0.14.0 still work.
+
 ## 0.14.0 – 2026-12-23
 
 A third faction shows up for its first battles, and the keyboard can do everything.
