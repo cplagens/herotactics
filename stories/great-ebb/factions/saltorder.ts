@@ -4,15 +4,16 @@ import type { FactionDef, UnitDef } from "../../../src/story/types.ts";
 // tiers are still to come.
 export const saltorder = { id: "saltorder" } satisfies FactionDef;
 
-// Salt lines decide where the fight takes place. Few squads, slow and expensive, so each has to stand in the right spot.
+// Salt lines decide where the fight takes place. Values measured with `npm run sim -- --tier 1 --sides league,saltorder`:
+// with more armour the Deepfolk have no chance, and with pillars any slower battles against the League do not end.
 export const saltorderUnits = [
-  // A statue that walks. Which gap is worth it? It will not get to another one in time
+  // A statue that walks, and always acts last. Which gap is worth it, before anyone has moved?
   {
     id: "saltorder.pillar",
     health: 34,
     attack: 9,
-    armour: 4,
-    speed: 2,
+    armour: 3,
+    speed: 3,
     initiative: 4,
     range: 1,
     cost: { gold: 70 },
@@ -23,8 +24,8 @@ export const saltorderUnits = [
   {
     id: "saltorder.liner",
     health: 26,
-    attack: 9,
-    armour: 2,
+    attack: 10,
+    armour: 1,
     speed: 3,
     initiative: 9,
     range: 1,
@@ -43,19 +44,19 @@ export const saltorderUnits = [
     range: 3,
     cost: { gold: 70 },
     upkeep: { water: 1 },
-    abilities: [{ use: "changeTerrain", from: ["shallows", "silt"], to: "salt" }],
+    abilities: [{ use: "changeTerrain", from: ["shallows", "silt"], to: "salt", reload: 1 }],
   },
   // Protects before the blow instead of healing after it: who will be hit next?
   {
     id: "saltorder.ringer",
     health: 24,
     attack: 7,
-    armour: 2,
+    armour: 1,
     speed: 3,
     initiative: 12,
     range: 1,
     cost: { gold: 60 },
     upkeep: { water: 1 },
-    abilities: [{ use: "shield", range: 2, amount: 9 }],
+    abilities: [{ use: "shield", range: 2, amount: 9, reload: 1 }],
   },
 ] satisfies UnitDef[];

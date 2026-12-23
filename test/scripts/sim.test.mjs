@@ -7,6 +7,7 @@ import {
   practiceText,
   simBattle,
   simText,
+  tierOf,
   withValues,
 } from "../../scripts/lib/sim.mjs";
 import { rules } from "../fixtures/battle.ts";
@@ -26,6 +27,13 @@ test("two battles in a row: same armies, sides swapped; the next two are differe
   assert.deepEqual(second.sides, { attacker: "violet", defender: "amber" });
   assert.deepEqual(armies(first), armies(second));
   assert.notDeepEqual([armies(third), third.squads], [armies(first), first.squads]);
+});
+
+test("armies of one tier only, and factions chosen by name", () => {
+  assert.deepEqual([tierOf(rules, "slinger"), tierOf(rules, "launcher")], [1, 2]);
+  const { squads } = simBattle(rules, { ...options, squads: 4, index: 0, tier: 2 });
+  assert.ok(squads.filter(({ power }) => power === 0).every(({ unit }) => unit === "launcher"));
+  assert.throws(() => simBattle(rules, { ...options, index: 0, sides: ["amber"] }), /not two factions/);
 });
 
 test("the same battle always gives the same result, and the text sums them up", () => {

@@ -24,9 +24,18 @@ export const sidesOf = (rules, sides) => {
   return factions.slice(0, 2).map(({ id }) => id);
 };
 
+// 1 for whoever nobody becomes, one more for each step from there
+export function tierOf(rules, id) {
+  const before = rules.units.find(({ evolves }) => evolves?.to.includes(id));
+  return before ? tierOf(rules, before.id) + 1 : 1;
+}
+
 // Units of a faction carry its id in front ("harbour.guard"); those without a dot belong to everyone
-const unitsOf = (rules, faction) =>
-  rules.units.filter(({ id }) => !id.includes(".") || id.startsWith(`${faction}.`)).map(({ id }) => id);
+const unitsOf = (rules, faction, tier) =>
+  rules.units
+    .filter(({ id }) => !id.includes(".") || id.startsWith(`${faction}.`))
+    .filter(({ id }) => !tier || tierOf(rules, id) === tier)
+    .map(({ id }) => id);
 
 // Maps made for one lesson would distort the balance
 const openMaps = ({ maps, battles = [] }) => {
@@ -63,14 +72,14 @@ export function withValues(rules, changes) {
 
 // Battle number `index`. Two in a row are the same armies on the same places, only attacker and defender swap:
 // neither the map nor the first turn then favours a faction. With `versus` it is four in a row: the AIs swap as well.
-export function simBattle(rules, { seed, index, squads, versus, map: only, sides }) {
+export function simBattle(rules, { seed, index, squads, versus, map: only, sides, tier }) {
   const rng = createRng(seedRng(seed + Math.floor(index / (versus ? 4 : 2)), "sim"));
   const [one, two] = sidesOf(rules, sides);
   const map = readMap(mapOf(rules, { index, versus, map: only }));
   const heroes = [one, two].map((faction) => rules.heroes.filter((hero) => hero.faction === faction));
   const armies = new Map(
     [one, two].map((faction, position) => {
-      const units = unitsOf(rules, faction);
+      const units = unitsOf(rules, faction, tier);
       const army = Array.from({ length: squads }, () => rng.pick(units));
       // A hero on one side only would measure the hero, not the factions
       if (heroes.every((list) => list.length > 0)) army.push(rng.pick(heroes[position]).id);

@@ -92,10 +92,10 @@ Salt Order, so far four units of tier 1 and two single battles (*The Salt Line* 
 
 | Unit | Role |
 |---|---|
-| **Pillars of Salt** (*Salzsäulen*) | Construct, front: tough and very slow, **push** 1 hex |
+| **Pillars of Salt** (*Salzsäulen*) | Construct, front: tough, but acts last of all, **push** 1 hex |
 | **Line Drawers** (*Linienzieher*) | **Salt line** (barrier): keeps enemies out of 3 hexes for this round and the next, then reloads for 2 turns |
-| **Salt Slingers** (*Salzschleuderer*) | Ranged 3, **dry** shallows and silt into salt |
-| **Bell Ringers** (*Glöckner*) | Support: **shield** before the blow, no healing |
+| **Salt Slingers** (*Salzschleuderer*) | Ranged 3, **dry** shallows and silt into salt, reload for 1 turn |
+| **Bell Ringers** (*Glöckner*) | Support: **shield** before the blow, no healing, reload for 1 turn |
 
 Heroes: one from the beginning, another one for hire (450 gold, 1 pearl). Breath 4, every spell costs 2:
 

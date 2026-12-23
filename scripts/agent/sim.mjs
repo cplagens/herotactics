@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // sim – AI against AI in bulk: win rates, length, damage per unit. Before and after every change of values or AI.
 //
-// Usage:   npm run sim -- [--story great-ebb] [--battles 80] [--squads 4] [--seed 1] [--budget normal] [--versus hard] [--sides league,saltorder] [--map shoals] [--luck 0]
+// Usage:   npm run sim -- [--story great-ebb] [--battles 80] [--squads 4] [--seed 1] [--budget normal] [--versus hard] [--sides league,saltorder] [--tier 1] [--map shoals] [--luck 0]
 //          --squads  per side, drawn at random from the units of the faction; plus a hero if both sides have one
 //          --seed    other armies and places. The same seed always gives the same result
 //          --budget  a level (easy, normal, hard, hardest), or rated states per command without mistakes
 //          --versus  the same for the opponent, to compare two AIs. Then use a number of battles divisible by 4
 //          --sides   two factions, if not the first two of the story
+//          --tier    only units of this one: a faction without higher ones would have no chance otherwise
 //          --map     only this one, for values that matter on one kind of ground: same accuracy, half the time
 //          --set     another value for this run, more than once if needed: --set league.whaler.attack=10,
 //                    --set shallows.moveCost=2
@@ -51,13 +52,14 @@ async function main() {
       versus: { type: "string" },
       map: { type: "string" },
       sides: { type: "string" },
+      tier: { type: "string" },
       luck: { type: "string" },
       set: { type: "string", multiple: true, default: [] },
       practice: { type: "boolean" },
     },
   });
   const options = {};
-  for (const name of ["battles", "squads", "seed", "budget", "versus"]) {
+  for (const name of ["battles", "squads", "seed", "budget", "versus", "tier"]) {
     if (values[name] === undefined) continue;
     if (Object.hasOwn(SKILLS, values[name]) && (name === "budget" || name === "versus")) {
       options[name] = values[name];
