@@ -137,6 +137,23 @@ test("whoever strikes looks at its target, and whoever is routed falls", () => {
   assert.deepEqual([acts(0.9).get("d1")?.clip, acts(1).get("d1")?.time], ["fall", 1]);
 });
 
+test("whoever is pushed into a chasm drops out of sight instead of falling over", () => {
+  const start = battleOf([at("winch", 1, 2)], [at("welder", 2, 2), at("welder", 4, 4)]);
+  const place = hexKey(fromOffset(3, 2));
+  const field = battleIn(start).board[place];
+  assert.ok(field);
+  const board = { ...battleIn(start).board, [place]: { ...field, terrain: "shaft" } };
+  const deep = { ...start, battle: { ...battleIn(start), board } };
+  const { events } = play(deep, { type: "useAbility", squad: "a1", ability: 1, target: fromOffset(2, 2) });
+  const fall = beatsOf(battleIn(deep), events).find((beat) =>
+    beat.events.some(({ type }) => type === "squadFell"),
+  );
+  assert.ok(fall);
+  const height = (time: number) => frameOf(fall, time).squads.get("d1")?.at.height ?? 0;
+  assert.ok(height(1) < height(0.5) && height(0.5) < height(0) && height(1) < -10);
+  assert.notEqual(frameOf(fall, 1).acts.get("d1")?.clip, "fall");
+});
+
 test("whoever gives up raises the white flag and keeps it, and nobody else", () => {
   const start = battleOf([at("welder", 0, 2)], [at("welder", 4, 2), at("medic", 4, 4)]);
   const second = { ...start, battle: { ...battleIn(start), round: 2, active: "d1" } };

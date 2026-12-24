@@ -1,0 +1,37 @@
+// The Arena: only battles, no world map. Factions, reasons and values: docs/stories/arena.md
+import type { StoryPack } from "../../src/story/types.ts";
+import { ladder, maps } from "./arenas.ts";
+import { units } from "./factions/units.ts";
+import { models } from "./look/models.ts";
+import { theme } from "./look/theme.ts";
+import { obstacles, terrain } from "./terrain.ts";
+import { de } from "./texts/de.ts";
+import { en } from "./texts/en.ts";
+
+export default {
+  id: "arena",
+  version: "0.1.0",
+  engine: 1,
+  resources: [
+    { id: "coins", role: "money" },
+    { id: "timber", role: "build" },
+  ],
+  terrain,
+  obstacles,
+  factions: Object.keys(ladder.armies).map((id) => ({ id })),
+  units,
+  spells: [],
+  heroes: [],
+  skills: [],
+  maps,
+  battles: [],
+  ladders: [ladder],
+  outposts: [],
+  finds: [],
+  buildings: [],
+  worlds: [],
+  recipes: [],
+  modules: [],
+  texts: { en, de },
+  look: { theme, assets: {}, models },
+} satisfies StoryPack;

@@ -1,0 +1,113 @@
+// What lies on the ground while somebody chooses: goals, reach, ways, struck hexes, barriers. Built anew with each picture.
+import {
+  BufferGeometry,
+  Color,
+  DoubleSide,
+  Float32BufferAttribute,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  Vector3,
+} from "three";
+import type { Hex } from "../core/hex.ts";
+import type { Colour } from "../story/types.ts";
+import { rimOf } from "../view/hexLayout.ts";
+import { rim, spaceAt } from "./space.ts";
+
+/** Just above the ground, or both would flicker. */
+const LIFT = 0.035;
+
+export class Marks {
+  readonly group = new Group();
+  private readonly heightOf: (hex: Hex) => number;
+  private readonly materials = new Map<string, MeshBasicMaterial>();
+
+  constructor(heightOf: (hex: Hex) => number) {
+    this.heightOf = heightOf;
+  }
+
+  clear(): void {
+    for (const child of this.group.children) if (child instanceof Mesh) child.geometry.dispose();
+    this.group.clear();
+  }
+
+  /** A filled hex. */
+  tile(hex: Hex, colour: Colour, alpha: number, scale = 0.86): void {
+    const corners = this.cornersOf(hex, scale);
+    this.add(
+      [0, 1, 2, 3].flatMap((at) => [corners[0], corners[at + 1], corners[at + 2]]),
+      colour,
+      alpha,
+    );
+  }
+
+  /** Only its edge. `from`, `to`: how far out it begins and ends. */
+  ring(hex: Hex, colour: Colour, alpha = 1, from = 0.78, to = 0.88): void {
+    const [inner, outer] = [this.cornersOf(hex, from, 2), this.cornersOf(hex, to, 2)];
+    this.add(
+      inner.flatMap((corner, at) => {
+        const next = (at + 1) % 6;
+        return [corner, outer[at], outer[next], corner, outer[next], inner[next]];
+      }),
+      colour,
+      alpha,
+    );
+  }
+
+  /** One line around all of them. */
+  border(hexes: readonly Hex[], colour: Colour): void {
+    this.add(
+      rimOf(hexes).flatMap(({ hex, edge }) => {
+        const [inner, outer] = [this.cornersOf(hex, 0.9, 3), this.cornersOf(hex, 0.99, 3)];
+        const next = (edge + 1) % 6;
+        return [inner[edge], outer[edge], outer[next], inner[edge], outer[next], inner[next]];
+      }),
+      colour,
+      0.95,
+    );
+  }
+
+  /** From hex to hex, with a point at the end. */
+  way(hexes: readonly Hex[], colour: Colour): void {
+    const places = hexes.map((hex) => spaceAt(hex, this.heightOf(hex)).setY(this.heightAt(hex) + 4 * LIFT));
+    places.slice(1).forEach((to, index) => {
+      const from = places[index];
+      if (!from) return;
+      const last = index === places.length - 2;
+      const along = to.clone().sub(from).setY(0).normalize();
+      const side = new Vector3(-along.z, 0, along.x);
+      const end = last ? to.clone().addScaledVector(along, -0.55) : to;
+      const at = (place: Vector3, by: number) => place.clone().addScaledVector(side, by);
+      this.add(
+        [at(from, 0.11), at(end, 0.11), at(end, -0.11), at(from, 0.11), at(end, -0.11), at(from, -0.11)],
+        colour,
+        1,
+      );
+      if (last) this.add([at(end, 0.36), to, at(end, -0.36)], colour, 1);
+    });
+  }
+
+  private heightAt(hex: Hex): number {
+    return spaceAt(hex, this.heightOf(hex)).y;
+  }
+
+  private cornersOf(hex: Hex, scale: number, layer = 1): Vector3[] {
+    const middle = spaceAt(hex, this.heightOf(hex));
+    return rim(scale).map(([x, z]) => new Vector3(middle.x + x, middle.y + LIFT * layer, middle.z + z));
+  }
+
+  private add(corners: readonly (Vector3 | undefined)[], colour: Colour, alpha: number): void {
+    const geometry = new BufferGeometry();
+    const places = corners.flatMap((corner) => (corner ? [corner.x, corner.y, corner.z] : [0, 0, 0]));
+    geometry.setAttribute("position", new Float32BufferAttribute(places, 3));
+    const key = `${colour} ${alpha}`;
+    const material =
+      this.materials.get(key) ??
+      new MeshBasicMaterial({
+        ...{ color: new Color(colour), transparent: true, opacity: alpha },
+        ...{ side: DoubleSide, depthWrite: false, toneMapped: false },
+      });
+    this.materials.set(key, material);
+    this.group.add(new Mesh(geometry, material));
+  }
+}

@@ -166,6 +166,20 @@ Then playing together in the LAN (§5.1, GD §4.8):
 
 **Exit:** GD §10, question 5. Have at least 3 people who are not the maintainer finished a game? Do both stories run without story-specific code in `src/`?
 
+## Phase 5b – The Arena: nothing but battles → v0.16
+
+Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playable, but gets nothing new until the battles are fun.
+
+- [x] Obstacles (barrels to kick, walls against shots, crates, pillars) and chasms to push enemies into (GD §6)
+- [x] Battles in three dimensions with free models (D40, D41)
+- [x] Story "The Arena": six factions with five roles in three ranks, seven wide boards
+- [x] Ladder: from one squad to twelve, one joins before each battle, ranks by experience
+- [ ] Sound of battle
+- [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
+- [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
+
+**Exit:** does the maintainer want to play one more battle after each battle?
+
 ## Phase 6 – Story → v0.9
 
 - [ ] Script for events, dialogue and mission goals as data

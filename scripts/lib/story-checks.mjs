@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
+import { foesOf, ladderBattle, recruit, recruitsOf, startLadder } from "../../src/core/ladder.ts";
 import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
 import { DEFENDERS } from "../../src/core/world/city.ts";
@@ -10,6 +11,7 @@ import { clashBattle } from "../../src/core/world/clash.ts";
 import { drawWorld } from "../../src/core/world/draw.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
+import { readKit } from "../../src/view3d/kit.ts";
 
 const ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
 const COLOUR = /^#[0-9a-f]{6}$/;
@@ -36,6 +38,7 @@ export function contentIds(pack) {
     skill: ids(pack.skills),
     map: ids(pack.maps),
     battle: ids(pack.battles),
+    ladder: ids(pack.ladders ?? []),
     building: ids(pack.buildings),
     outpost: ids(pack.outposts),
     find: ids(pack.finds),
@@ -55,12 +58,14 @@ export function checkPack(pack, dir) {
       ),
     ),
     ...pack.battles.flatMap((battle) => checkBattle(battle, pack)),
+    ...(pack.ladders ?? []).flatMap((ladder) => checkLadder(ladder, pack)),
     ...pack.worlds.flatMap((world) => checkWorld(world, pack)),
     ...pack.recipes.flatMap((recipe) => checkRecipe(recipe, pack)),
     ...checkTexts(pack),
     ...checkTheme(pack),
     ...checkAssets(pack, dir),
     ...checkFigures(pack),
+    ...checkModels(pack, dir),
   ];
 }
 
@@ -112,7 +117,9 @@ function checkValues(pack) {
       problems.push(`unit.${id}: evolves with experience ${evolves.experience}, not a positive integer`);
     for (const to of evolves.to) {
       if (!units.some((unit) => unit.id === to)) problems.push(`unit.${id}: evolves to unknown unit "${to}"`);
-      if (!pack.buildings.some(({ recruits = [] }) => recruits.includes(to)))
+      // Where there are only ladders, squads rise by themselves
+      const rises = (pack.ladders ?? []).length > 0 && pack.buildings.length === 0;
+      if (!rises && !pack.buildings.some(({ recruits = [] }) => recruits.includes(to)))
         problems.push(`unit.${id}: no city can have "${to}", so it never evolves`);
     }
   }
@@ -466,6 +473,36 @@ function checkBattle(battle, pack) {
   }
 }
 
+// Plays through it once with every faction, without the battles
+function checkLadder(ladder, pack) {
+  const at = `ladder.${ladder.id}`;
+  const problems = [];
+  const { victory, defeat } = ladder.experience;
+  for (const [name, value] of Object.entries({ victory, defeat })) {
+    if (!Number.isSafeInteger(value) || value < 0) problems.push(`${at}: experience.${name} ${value}`);
+  }
+  for (const faction of Object.keys(ladder.armies)) {
+    if (!pack.factions.some(({ id }) => id === faction)) {
+      problems.push(`${at}: unknown faction "${faction}"`);
+      continue;
+    }
+    try {
+      let state = startLadder(ladder, { faction, difficulty: "normal", seed: 0 });
+      for (const [index] of ladder.steps.entries()) {
+        const [unit] = recruitsOf(ladder, state);
+        if (!unit) throw new Error(`nobody can join before battle ${index + 1}`);
+        state = recruit(ladder, state, unit);
+        if (foesOf(pack, ladder, state).length === 0) throw new Error(`battle ${index + 1} has no enemies`);
+        ladderBattle(pack, ladder, state);
+        state = { ...state, won: state.won + 1 };
+      }
+    } catch (error) {
+      problems.push(`${at}, ${faction}: ${error.message}`);
+    }
+  }
+  return problems;
+}
+
 function checkWorld(world, pack) {
   const at = `world.${world.id}`;
   const problems = [
@@ -607,6 +644,7 @@ function checkTexts(pack) {
   // For the choice before a game
   const maps = [...pack.worlds, ...pack.recipes];
   const sides = new Set(maps.flatMap(({ starts }) => starts.map(({ faction }) => faction)));
+  for (const { armies } of pack.ladders ?? []) for (const faction of Object.keys(armies)) sides.add(faction);
   const intros = [...sides].map((id) => `faction.${id}.intro`);
   const required = [
     "story.name",
@@ -756,6 +794,54 @@ function checkFigures(pack) {
       const rising = times.every((time, index) => time >= 0 && time <= 1 && !(time <= times[index - 1]));
       if (!rising) problem(`the times for "${bone}" do not rise from 0 to 1`);
     }
+  }
+  return problems;
+}
+
+// With models everything that can stand on a board needs one: the view has nothing to show instead
+function checkModels(pack, dir) {
+  const { models } = pack.look;
+  if (!models) return [];
+  const file = join(dir, "look", models.kit);
+  if (extname(file) !== ".bin" || !existsSync(file)) return [`models: look/${models.kit} is missing`];
+  const bytes = readFileSync(file);
+  const kit = readKit(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const problems = [
+    ...sameKeys("models.figures", Object.keys(models.figures), [
+      ...pack.units.map(({ id }) => `unit.${id}`),
+      ...pack.heroes.map(({ id }) => `hero.${id}`),
+    ]),
+    ...sameKeys("models.obstacles", Object.keys(models.obstacles), contentIds(pack).obstacle),
+  ];
+  const checkMoves = (at, moves) => {
+    for (const [name, { clip, hit = 0.5 }] of Object.entries(moves)) {
+      if (!kit.clips.has(clip)) problems.push(`${at}.${name}: unknown clip "${clip}"`);
+      if (!(hit > 0 && hit < 1)) problems.push(`${at}.${name}: hit ${hit} is not between 0 and 1`);
+    }
+  };
+  const checkPaint = (at, paint) => {
+    for (const [from, to] of paint) {
+      if (!COLOUR.test(from) || !(to === "faction" || COLOUR.test(to))) {
+        problems.push(`${at}: "${from}" → "${to}" is not a pair of colours`);
+      }
+    }
+  };
+  checkMoves("models.moves", models.moves);
+  for (const name of ["idle", "move", "strike", "hurt", "fall"]) {
+    if (!models.moves[name]) problems.push(`models.moves: "${name}" is missing`);
+  }
+  for (const [key, { parts, paint = [], extra = [], moves = {} }] of Object.entries(models.figures)) {
+    const at = `models.${key}`;
+    for (const part of parts) if (!kit.parts.has(part)) problems.push(`${at}: unknown part "${part}"`);
+    for (const { bone } of extra) {
+      if (!kit.bones.some(({ name }) => name === bone)) problems.push(`${at}: unknown bone "${bone}"`);
+    }
+    checkPaint(at, paint);
+    checkMoves(at, moves);
+  }
+  for (const [id, { thing, paint = [] }] of Object.entries(models.obstacles)) {
+    if (!kit.things.has(thing)) problems.push(`models.obstacles.${id}: unknown thing "${thing}"`);
+    checkPaint(`models.obstacles.${id}`, paint);
   }
   return problems;
 }

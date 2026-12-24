@@ -182,6 +182,25 @@ export default {
       rows: ["d0 d0 r0 d0 d0", "d0 b0 r1 b0 d0", "d0 d0 d1 d0 d0", "d0 b0 r1 b0 d0", "d0 d0 r0 d0 d0"],
     },
   ],
+  ladders: [
+    {
+      id: "roster",
+      armies: { amber: ["welder", "slinger"], violet: ["medic", "slinger"] },
+      experience: { victory: 20, defeat: 5 },
+      steps: [
+        { map: "hangar", joins: [0], foes: [{ role: 0, rank: 1 }] },
+        { map: "hangar", joins: [0, 1], foes: [{ role: 1, rank: 1 }] },
+        {
+          map: "hangar",
+          joins: [1],
+          foes: [
+            { role: 0, rank: 1 },
+            { role: 1, rank: 1 },
+          ],
+        },
+      ],
+    },
+  ],
   battles: [
     {
       id: "drill",
@@ -384,6 +403,7 @@ export default {
       "building.tower": "Tower",
       "map.hangar": "Hangar",
       "battle.drill": "Drill",
+      "ladder.roster": "Duty roster",
     },
     de: {
       "story.name": "Mini",
@@ -440,6 +460,7 @@ export default {
       "building.tower": "Turm",
       "map.hangar": "Hangar",
       "battle.drill": "Übung",
+      "ladder.roster": "Dienstplan",
     },
   },
   look: { theme, figures, assets: { "faction.amber": "amber.svg" } },

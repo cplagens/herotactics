@@ -7,7 +7,7 @@ import { boardArea } from "./boardArea.ts";
 import { el } from "./el.ts";
 import { fieldPanel } from "./fieldPanel.ts";
 import { practiceBattles } from "./practiceScreen.ts";
-import { battleHash, practiceHash, saveHash, savesHash, worldHash } from "./route.ts";
+import { battleHash, ladderHash, practiceHash, saveHash, savesHash, worldHash } from "./route.ts";
 import { type Turn, turnButtons } from "./turnButtons.ts";
 
 export type MapScreen = {
@@ -43,6 +43,9 @@ export function mapScreen(
         const name = storyText(story.texts, `world.${id}`);
         return link(worldHash(story.id, id), t("map.world", { name }), running ? "" : "primary");
       }),
+      ...(story.ladders ?? []).map(({ id }) =>
+        link(ladderHash(story.id, id), storyText(story.texts, `ladder.${id}`)),
+      ),
       ...(worldsOf(story).length > 0 ? [link(savesHash(story.id), t("saves.title"))] : []),
       ...(practiceBattles(story).length > 0 ? [link(practiceHash(story.id), t("practice.title"))] : []),
       ...story.battles

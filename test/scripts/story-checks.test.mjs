@@ -30,7 +30,25 @@ const spawns = (changes) => (p) => {
   const def = { count: 2, guarded: 1, finds: ["crate"], faction: "strays", armies: [["welder"]] };
   p.modules.push({ module: "neutralSpawns", ...def, ...changes });
 };
+const ladder = (change) => (p) => change(p.ladders[0]);
 const broken = {
+  "ladder on an unknown map": [
+    ladder((l) => (l.steps[1].map = "attic")),
+    /ladder\.roster, amber: Unknown map "attic"/,
+  ],
+  "ladder nobody can join": [
+    ladder((l) => (l.steps[1].joins = [7])),
+    /ladder\.roster, amber: nobody can join before battle 2/,
+  ],
+  "ladder with a rank too high": [
+    ladder((l) => (l.steps[0].foes = [{ role: 1, rank: 2 }])),
+    /"slinger" has no rank 2/,
+  ],
+  "ladder with an unknown army": [
+    ladder((l) => (l.armies.pink = ["welder"])),
+    /ladder\.roster: unknown faction "pink"/,
+  ],
+  "ladder with a loss as reward": [ladder((l) => (l.experience.defeat = -1)), /experience\.defeat -1/],
   "find with one choice": [(p) => p.finds[1].choices.pop(), /find\.pod: 1 choices, allowed: 2–3/],
   "find only for the rich": [
     (p) => (p.finds[1].choices[1].cost = { credits: 1 }),

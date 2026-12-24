@@ -51,7 +51,6 @@ export type Frame = {
     readonly towards: Spot;
     readonly steps: number;
     readonly part: number;
-    readonly lost: boolean;
   } | null;
   /** Middles of blasts, and from 0 to 1 how far they are. */
   readonly bursts: readonly { readonly at: Spot; readonly part: number }[];
@@ -67,7 +66,9 @@ const IMPACT = 0.35;
 const FADE_FROM = 0.8;
 const DEED = 600;
 const PER_STEP = 220;
-const PER_ROLL = 130;
+const PER_ROLL = 170;
+/** Of the time an obstacle takes to roll into a chasm. */
+const FALLS_FROM = 0.5;
 /** Time to fall over. */
 const ROUTED = 600;
 /** Longer than any blow: a battle ends with it, and nobody should miss why. */
@@ -106,7 +107,7 @@ function durationOf(event: BattleEvent): number {
     case "squadShoved":
       return Math.max(DEED, PER_STEP * (event.path.length - 1));
     case "obstacleRolled":
-      return PER_ROLL * (event.path.length - 1);
+      return PER_ROLL * (event.path.length - 1) + (event.lost ? DEED : 0);
     case "areaStruck":
     case "obstacleBurst":
       return 800;
@@ -282,12 +283,13 @@ export function frameOf(beat: Beat, time: number): Frame {
       case "obstacleRolled": {
         const { obstacle, path, lost } = event;
         const [from, goal] = [path[0] as Hex, path.at(-1) as Hex];
-        // Slows down only where nothing stops it
+        const part = lost ? Math.min(1, time / FALLS_FROM) : time;
+        const at = along(path.map(placeOf), part);
         rolling = {
-          ...{ obstacle, from, lost, towards: placeOf(goal), part: time, steps: path.length - 1 },
-          at: along(path.map(placeOf), time),
+          ...{ obstacle, from, towards: placeOf(goal), part, steps: path.length - 1 },
+          at: lost ? sunk(at, (time - FALLS_FROM) / (1 - FALLS_FROM)) : at,
         };
-        acts.set(event.squad, { clip: "strike", time: Math.min(1, IMPACT + time), towards: placeOf(goal) });
+        acts.set(event.squad, { clip: "kick", time: Math.min(1, IMPACT + time), towards: placeOf(goal) });
         break;
       }
       case "obstacleBurst":
@@ -304,6 +306,11 @@ export function frameOf(beat: Beat, time: number): Frame {
       case "squadFell":
       case "poisonHurt":
       case "sideRetreated":
+        if (event.type === "squadFell" && event.deep) {
+          squads.set(event.squad, { at: sunk(centreOf(event.squad), time), alpha: 1 });
+          acts.set(event.squad, { clip: "hurt", time, towards: null });
+          break;
+        }
         if (event.type === "sideRetreated") {
           flag = { side: event.side, part: Math.min(1, time / FLAG_UP) };
         }
@@ -330,6 +337,8 @@ export function frameOf(beat: Beat, time: number): Frame {
         cast(event.squad, hexOf(before, event.target));
         break;
       case "squadRouted": {
+        // Already on its way down
+        if (events.some((other) => other.type === "squadFell" && other.deep)) break;
         const at = squads.get(event.squad)?.at ?? centreOf(event.squad);
         const alpha = 1 - Math.max(0, time - FADE_FROM) / (1 - FADE_FROM);
         // Without health it would no longer be drawn: the entry keeps it on the board until it has faded
@@ -365,6 +374,11 @@ const hexOf = (battle: BattleState, id: SquadId): Hex => findSquad(battle, id)?.
 function between(from: Spot, to: Spot, part: number): Spot {
   const mix = (start: number, end: number) => start + (end - start) * part;
   return { x: mix(from.x, to.x), y: mix(from.y, to.y), height: mix(from.height, to.height) };
+}
+
+/** Falling out of sight. */
+function sunk(spot: Spot, time: number): Spot {
+  return { ...spot, height: spot.height - 16 * Math.max(0, time) ** 2 };
 }
 
 export function along(path: readonly Spot[], time: number): Spot {

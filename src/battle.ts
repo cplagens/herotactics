@@ -6,10 +6,11 @@ import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
-import { isStanding } from "./core/battle/state.ts";
+import { isStanding, type Side } from "./core/battle/state.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { knowsHow, movedByHand } from "./handHint.ts";
+import type { Models } from "./models.ts";
 import { chosenSpeed, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
 import type { Session } from "./session/session.ts";
@@ -76,6 +77,8 @@ export type BattleFrame = {
   /** What the button says once it is decided. */
   readonly done: string;
   readonly onDone: () => void;
+  /** Shows the battle in three dimensions. */
+  readonly models?: Models | null;
   readonly onError: (error: unknown) => void;
 };
 
@@ -84,7 +87,7 @@ export function openBattle(
   story: StoryPack,
   session: Session,
   ai: WorkerAi,
-  { onDone, onError, ...frameOf }: BattleFrame,
+  { onDone, onError, models = null, ...frameOf }: BattleFrame,
 ): OpenBattle {
   const letters = unitLetters(story);
   const looks = unitLooks(story, letters);
@@ -266,7 +269,11 @@ export function openBattle(
     onError,
   });
 
-  const screen = battleScreen(story, frameOf, letters, portraits(story, battleNow().sides, looks), speed, {
+  const { sides } = battleNow();
+  const pictures = models
+    ? (unit: string, side: Side) => models.picture(unit, sides[side])
+    : portraits(story, sides, looks);
+  const screen = battleScreen(story, frameOf, letters, pictures, speed, {
     onAction(action) {
       if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
     },
@@ -333,7 +340,7 @@ export function openBattle(
     start() {
       session.subscribe(history.add);
       session.subscribe(director.add);
-      const board = showBattle({
+      const board = (models?.show ?? showBattle)({
         parent: screen.boardArea,
         theme: story.look.theme,
         picture: read().picture,

@@ -535,6 +535,54 @@ select {
   text-align: right;
 }
 
+.unit-card canvas {
+  width: 84px;
+  height: 84px;
+}
+
+.card-pictures {
+  display: flex;
+  margin: 4px 0 -6px -8px;
+}
+
+.card-pictures canvas {
+  flex: 0 1 60px;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.ladder-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.ladder-progress progress {
+  flex: 1;
+  height: 10px;
+  accent-color: var(--accent);
+}
+
+.foes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.foes li {
+  display: grid;
+  justify-items: center;
+  font-size: 0.85rem;
+}
+
+.foes canvas {
+  width: 72px;
+  height: 72px;
+}
+
 .saves {
   display: grid;
   gap: 8px;

@@ -14,7 +14,7 @@ const BUDGETS = [
   },
   {
     name: "program without stories",
-    limit: 2 * MB,
+    limit: 3 * MB,
     measure: "bytes",
     group: (path) => (isStory(path) ? null : ""),
   },

@@ -1,0 +1,258 @@
+// The figures of all squads: where they stand, where they look and what they do, plus their numbers.
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, type Vector3 } from "three";
+import type { BattleState, Squad, SquadId } from "../core/battle/state.ts";
+import type { Hex } from "../core/hex.ts";
+import type { ClipName } from "../story/figure.ts";
+import type { ModelsLook, MoveDef } from "../story/model.ts";
+import type { Colour, Theme } from "../story/types.ts";
+import type { BattlePicture } from "../view/BattleScene.ts";
+import type { Act } from "../view/beats.ts";
+import { headingTo, headingToNearest, turnTowards } from "../view/figures/facing.ts";
+import { type Point, type Spot, spotOf } from "../view/hexLayout.ts";
+import type { UnitLooks } from "../view/tokens.ts";
+import { Figure } from "./figure.ts";
+import { Geometries } from "./geometries.ts";
+import type { Kit } from "./kit.ts";
+import type { Labels, TagText } from "./labels.ts";
+import { spaceOf } from "./space.ts";
+
+/** When a blow lands in a beat (view/beats.ts). */
+const IMPACT = 0.35;
+/** Of a round of steps for each hex. */
+const STRIDE = 0.45;
+/** Above the ground, where the numbers are. */
+const TAG = 2.75;
+const REPEATS: ReadonlySet<ClipName> = new Set<ClipName>(["idle", "move", "win", "lose"]);
+/** Where a story has nothing for a movement. */
+const INSTEAD: Partial<Record<ClipName, ClipName>> = { shoot: "strike", cast: "strike", kick: "strike" };
+
+type Standing = {
+  readonly figure: Figure;
+  readonly foot: Group;
+  readonly model: string;
+  heading: number | null;
+};
+
+export type SquadsOptions = {
+  readonly kit: Kit;
+  readonly look: ModelsLook;
+  readonly theme: Theme;
+  readonly units: UnitLooks;
+  readonly labels: Labels;
+  readonly heightOf: (hex: Hex) => number;
+  readonly screenOf: (place: Vector3) => Point;
+};
+
+export class Squads {
+  readonly group = new Group();
+  private readonly options: SquadsOptions;
+  private readonly geometries: Geometries;
+  private readonly standing = new Map<SquadId, Standing>();
+  private readonly ghosts = new Map<SquadId, Standing>();
+  private clock = 0;
+
+  constructor(options: SquadsOptions) {
+    this.options = options;
+    this.geometries = new Geometries(options.kit, options.look);
+  }
+
+  draw(picture: BattlePicture, passed: number, still: boolean): void {
+    this.clock += still ? 0 : passed;
+    const { battle, motion, preview } = picture;
+    const health = new Map(preview?.health.map((one) => [one.squad, one]));
+    battle.squads.forEach((squad, index) => {
+      const moving = motion?.squads.get(squad.id);
+      const spot = this.spotNow(picture, squad);
+      if (squad.health <= 0 && !moving) {
+        this.hide(squad.id);
+        return;
+      }
+      const one = this.figureOf(battle, squad, this.standing);
+      const act = motion?.acts.get(squad.id) ?? null;
+      const place = spaceOf(spot);
+      one.figure.body.visible = true;
+      one.figure.body.position.copy(place);
+      one.foot.visible = squad.health > 0 || act?.clip !== "fall";
+      one.foot.position.copy(place).setY(place.y + 0.05);
+      const goal = act?.towards
+        ? headingTo(spot, act.towards)
+        : act?.clip === "move" && motion
+          ? this.wayOf(one, place)
+          : this.nearest(picture, squad, spot, one.heading);
+      if (goal !== null) {
+        one.heading = still || one.heading === null ? goal : turnTowards(one.heading, goal, passed);
+      }
+      one.figure.body.rotation.y = Math.PI / 2 - (one.heading ?? 0);
+      this.act(one, battle, squad, act, index, still ? 0 : passed);
+      const alpha = moving?.alpha ?? 1;
+      one.figure.fade(alpha);
+      const struck = act?.clip === "hurt" ? Math.max(0, 1 - act.time * 3) : 0;
+      one.figure.material.emissive.setRGB(0.9 * struck, 0.35 * struck, 0.25 * struck);
+      const { labels, screenOf } = this.options;
+      const shown = squad.health > 0 && spot.height >= 0;
+      labels.tag(squad.id, shown ? screenOf(place.setY(place.y + TAG)) : null, () =>
+        this.textOf(battle, squad, health.get(squad.id) ?? null, picture.healed),
+      );
+    });
+    this.drawGhosts(picture);
+  }
+
+  private hide(id: SquadId): void {
+    const one = this.standing.get(id);
+    if (one) {
+      one.figure.body.visible = false;
+      one.foot.visible = false;
+    }
+    this.options.labels.tag(id, null, () => {
+      throw new Error("Nobody is there");
+    });
+  }
+
+  /** Where squads would stand after the chosen command. */
+  private drawGhosts({ battle, preview }: BattlePicture): void {
+    for (const { figure, foot } of this.ghosts.values()) {
+      figure.body.visible = false;
+      foot.visible = false;
+    }
+    for (const { squad: id, hexes } of preview?.paths ?? []) {
+      const squad = battle.squads.find((other) => other.id === id);
+      const goal = hexes.at(-1);
+      if (!squad || !goal) continue;
+      const ghost = this.figureOf(battle, squad, this.ghosts);
+      ghost.figure.body.visible = true;
+      ghost.figure.body.position.copy(spaceOf(spotOf(goal, this.options.heightOf(goal))));
+      ghost.figure.body.rotation.y = Math.PI / 2 - (this.standing.get(id)?.heading ?? 0);
+      ghost.figure.fade(0.55);
+      const { name, clip } = this.clipOf(ghost.model, "idle");
+      if (clip) ghost.figure.pose(name.clip, clip, 0, 0);
+    }
+  }
+
+  private act(
+    one: Standing,
+    battle: BattleState,
+    squad: Squad,
+    act: Act | null,
+    index: number,
+    passed: number,
+  ) {
+    const { winner } = battle;
+    const rest = winner ? (winner === squad.side ? "win" : "lose") : "idle";
+    const kind = act?.clip ?? rest;
+    const { name, clip } = this.clipOf(one.model, kind);
+    if (!clip) return;
+    let time: number;
+    if (!act) time = passed === 0 ? 0 : this.clock / 1000 / clip.seconds + index * 0.37;
+    else if (kind === "move") time = act.time * STRIDE;
+    else time = kind === "hurt" || kind === "fall" ? act.time : landing(act.time, name.hit ?? 0.5);
+    one.figure.pose(name.clip, clip, REPEATS.has(kind) ? time - Math.floor(time) : time, passed);
+  }
+
+  private clipOf(model: string, kind: ClipName) {
+    const { look, kit } = this.options;
+    const own = look.figures[model]?.moves ?? {};
+    const other = INSTEAD[kind];
+    const name: MoveDef = own[kind] ??
+      look.moves[kind] ??
+      (other && (own[other] ?? look.moves[other])) ??
+      look.moves.idle ?? { clip: "" };
+    return { name, clip: kit.clips.get(name.clip) };
+  }
+
+  private figureOf(battle: BattleState, squad: Squad, among: Map<SquadId, Standing>): Standing {
+    const model = `unit.${squad.unit}`;
+    const before = among.get(squad.id);
+    if (before?.model === model) return before;
+    const { kit, look, theme } = this.options;
+    const colour = theme.factions[battle.sides[squad.side]]?.colour ?? theme.colours.muted;
+    const def = look.figures[model];
+    if (!def) throw new Error(`There is no model for "${model}"`);
+    const figure = new Figure(kit, this.geometries.of(model, colour), def);
+    const foot = footOf(colour, squad.side === "attacker", theme.colours.text);
+    this.group.add(figure.body, foot);
+    const one = { figure, foot, model, heading: null };
+    among.set(squad.id, one);
+    return one;
+  }
+
+  private spotNow({ motion }: Pick<BattlePicture, "motion">, { id, hex }: Squad): Spot {
+    return motion?.squads.get(id)?.at ?? spotOf(hex, this.options.heightOf(hex));
+  }
+
+  /** Whoever walks looks where it is going. */
+  private readonly places = new WeakMap<Standing, Vector3>();
+  private wayOf(one: Standing, place: Vector3): number | null {
+    const before = this.places.get(one);
+    this.places.set(one, place.clone());
+    if (!before) return null;
+    const [x, z] = [place.x - before.x, place.z - before.z];
+    const far = Math.hypot(x, z);
+    return far < 0.001 || far > 2 ? null : Math.atan2(z, x);
+  }
+
+  private nearest(picture: BattlePicture, squad: Squad, spot: Spot, heading: number | null): number | null {
+    const enemies = picture.battle.squads.filter(({ side, health }) => side !== squad.side && health > 0);
+    return headingToNearest(
+      spot,
+      enemies.map((enemy) => this.spotNow(picture, enemy)),
+      heading,
+    );
+  }
+
+  private textOf(
+    battle: BattleState,
+    squad: Squad,
+    change: NonNullable<BattlePicture["preview"]>["health"][number] | null,
+    healed: readonly Hex[],
+  ): TagText {
+    const { theme, units } = this.options;
+    const most = units.get(squad.unit)?.health ?? squad.health;
+    const signs = [
+      squad.shield > 0 ? `⛨${squad.shield}` : "",
+      squad.poison ? "☠" : "",
+      squad.defending ? "⛊" : "",
+      healed.some(({ q, r }) => q === squad.hex.q && r === squad.hex.r) ? "✚" : "",
+    ];
+    return {
+      side: squad.side,
+      colour: theme.factions[battle.sides[squad.side]]?.colour ?? theme.colours.muted,
+      health: squad.health,
+      full: squad.health / most,
+      after: change && [change.after[0] / most, change.after[1] / most],
+      signs: signs.filter(Boolean).join(" "),
+      forecast: change && changeText(change.before, change.after),
+      active: squad.id === battle.active && !battle.winner,
+    };
+  }
+
+  close(): void {
+    for (const { figure } of [...this.standing.values(), ...this.ghosts.values()]) figure.close();
+    this.geometries.close();
+  }
+}
+
+/** From the time of the beat to that of the clip, so that the blow lands in both at once. */
+function landing(time: number, hit: number): number {
+  return time < IMPACT ? (time / IMPACT) * hit : hit + ((time - IMPACT) / (1 - IMPACT)) * (1 - hit);
+}
+
+/** Round for one side, six corners for the other: not only the colour tells them apart. */
+function footOf(colour: Colour, round: boolean, light: Colour): Group {
+  const foot = new Group();
+  const corners = round ? 36 : 6;
+  const flat = (paint: Colour, alpha: number) =>
+    new MeshBasicMaterial({ color: paint, transparent: true, opacity: alpha, depthWrite: false });
+  foot.add(
+    new Mesh(new CircleGeometry(0.84, corners).rotateX(-Math.PI / 2), flat(colour, 0.45)),
+    new Mesh(new RingGeometry(0.84, 0.98, corners).rotateX(-Math.PI / 2), flat(colour, 1)),
+    new Mesh(new RingGeometry(0.98, 1.03, corners).rotateX(-Math.PI / 2), flat(light, 0.9)),
+  );
+  return foot;
+}
+
+/** "−7–9 ✕?": loses 7 to 9 health and may be routed. */
+export function changeText(before: number, [least, most]: readonly [number, number]): string {
+  if (least > before) return `+${least - before}`;
+  const loss = least === most ? `${before - least}` : `${before - most}–${before - least}`;
+  return `−${loss}${least > 0 ? "" : most > 0 ? " ✕?" : " ✕"}`;
+}

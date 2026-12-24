@@ -20,7 +20,7 @@ const REPEATS: readonly ClipName[] = ["idle", "move", "win", "lose"];
 
 export function clipOf(figure: FigureDef, name: ClipName): ClipDef | undefined {
   const { clips } = figure;
-  return clips[name] ?? (name === "shoot" || name === "cast" ? clips.strike : undefined);
+  return clips[name] ?? (name === "shoot" || name === "cast" || name === "kick" ? clips.strike : undefined);
 }
 
 /** `weapon`: how big the weapon is, 1 = as it was designed. */

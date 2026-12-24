@@ -18,38 +18,44 @@ or {
   `import($src)`
 } where {
   or {
-    // Packages: phaser is the only runtime dependency, and only view may use it (§3)
+    // Packages: only view may use phaser, and only view3d three (§3)
     and { $filename <: r".*/src/(?:core|story|ai|session|ui|i18n|platform)/.*", $src <: package() },
     and { $filename <: r".*/src/[^/]+", $src <: package() },
     and { $filename <: r".*/stories/.*", $src <: package() },
     and { $filename <: r".*/src/view/.*", $src <: package(), $src <: not r".phaser." },
+    and { $filename <: r".*/src/view3d/.*", $src <: package(), $src <: not r".three." },
     // Layers
     and {
       $filename <: r".*/src/core/.*",
-      $src <: r".(?:\.\./)+(?:ai|session|view|ui|i18n|platform|stories)/.*"
+      $src <: r".(?:\.\./)+(?:ai|session|view|view3d|ui|i18n|platform|stories)/.*"
     },
     and {
       $filename <: r".*/src/story/.*",
-      $src <: r".(?:\.\./)+(?:core|ai|session|view|ui|i18n|platform|stories)/.*"
+      $src <: r".(?:\.\./)+(?:core|ai|session|view|view3d|ui|i18n|platform|stories)/.*"
     },
     and {
       $filename <: r".*/src/ai/.*",
-      $src <: r".(?:\.\./)+(?:story|session|view|ui|i18n|platform|stories)/.*"
+      $src <: r".(?:\.\./)+(?:story|session|view|view3d|ui|i18n|platform|stories)/.*"
     },
-    and { $filename <: r".*/src/session/.*", $src <: r".(?:\.\./)+(?:view|ui|i18n|platform|stories)/.*" },
-    and { $filename <: r".*/src/view/.*", $src <: r".(?:\.\./)+(?:ai|ui|platform|stories)/.*" },
-    and { $filename <: r".*/src/ui/.*", $src <: r".(?:\.\./)+(?:ai|view|platform|stories)/.*" },
+    and {
+      $filename <: r".*/src/session/.*",
+      $src <: r".(?:\.\./)+(?:view|view3d|ui|i18n|platform|stories)/.*"
+    },
+    and { $filename <: r".*/src/view/.*", $src <: r".(?:\.\./)+(?:ai|view3d|ui|platform|stories)/.*" },
+    // What does not need Phaser it shares with view
+    and { $filename <: r".*/src/view3d/.*", $src <: r".(?:\.\./)+(?:ai|ui|platform|stories)/.*" },
+    and { $filename <: r".*/src/ui/.*", $src <: r".(?:\.\./)+(?:ai|view|view3d|platform|stories)/.*" },
     and {
       $filename <: r".*/src/i18n/.*",
-      $src <: r".(?:\.\./)+(?:core|story|ai|session|view|ui|platform|stories)/.*"
+      $src <: r".(?:\.\./)+(?:core|story|ai|session|view|view3d|ui|platform|stories)/.*"
     },
     and {
       $filename <: r".*/src/platform/.*",
-      $src <: r".(?:\.\./)+(?:story|ai|session|view|ui|i18n|stories)/.*"
+      $src <: r".(?:\.\./)+(?:story|ai|session|view|view3d|ui|i18n|stories)/.*"
     },
     and {
       $filename <: r".*/stories/.*",
-      $src <: r".(?:\.\./)+src/(?:core|ai|session|view|ui|i18n|platform)/.*"
+      $src <: r".(?:\.\./)+src/(?:core|ai|session|view|view3d|ui|i18n|platform)/.*"
     },
     // Another story: out of the own folder and into a neighbour, from the top level or one folder down
     and { $filename <: r".*/stories/[^/]+/[^/]+", $src <: r".\.\./[^.].*" },
@@ -60,7 +66,11 @@ or {
       $src <: r".(?:\.\./)+story/.*",
       $src <: value_import()
     },
-    and { $filename <: r".*/src/(?:view|ui)/.*", $src <: r".(?:\.\./)+session/.*", $src <: value_import() },
+    and {
+      $filename <: r".*/src/(?:view|view3d|ui)/.*",
+      $src <: r".(?:\.\./)+session/.*",
+      $src <: value_import()
+    },
     and { $filename <: r".*/src/platform/.*", $src <: r".(?:\.\./)+core/.*", $src <: value_import() },
     and { $filename <: r".*/stories/.*", $src <: r".(?:\.\./)+src/story/.*", $src <: value_import() }
   }

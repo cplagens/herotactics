@@ -6,6 +6,8 @@
 //          "?text"  waits until the page shows this text      "=name"  takes a screenshot: tmp/name.png
 //          "@path"  gives this file to the page, as somebody would who imports a save
 //          "^Tab"   presses a key by its name, with the focus where it is: ^ArrowUp, ^Enter, ^Escape, ^q
+//          "*x,y"   taps a place on the screen, "*x,y,x,y" drags from one to the other
+//          "+a=b"   keeps b as the setting a and loads the page anew (src/platform/settings.ts)
 //          "!"      prints the text of what is open on top     "~500"  waits so many milliseconds
 //          [--width 844] [--height 390] [--lang de] [--wait 8: seconds for each step]
 // Example: npm run play -- "#story=mini&world=yard" "Spiel starten" "Nächstes Ziel" "!" =yard
@@ -92,6 +94,23 @@ async function walk({ send, evaluate }, url) {
         selector: "input[type=file]",
       });
       await send("DOM.setFileInputFiles", { nodeId, files: [resolve(step.slice(1))] });
+    } else if (step.startsWith("*")) {
+      const [x, y, ...goal] = step.slice(1).split(",").map(Number);
+      const [toX, toY] = goal.length === 2 ? goal : [x, y];
+      const touch = (type, ...touchPoints) => send("Input.dispatchTouchEvent", { type, touchPoints });
+      await touch("touchStart", { x, y });
+      for (let part = 1; part <= 8 && goal.length === 2; part++) {
+        await touch("touchMove", { x: x + ((toX - x) * part) / 8, y: y + ((toY - y) * part) / 8 });
+        await sleep(30);
+      }
+      await touch("touchEnd");
+      await sleep(200);
+    } else if (step.startsWith("+")) {
+      const [, name, value] = step.match(/^\+(\w+)=(.*)$/s);
+      await evaluate(
+        `localStorage.setItem("herotactics-${name}", ${JSON.stringify(value)}), location.reload()`,
+      );
+      await sleep(300);
     } else if (step.startsWith("^")) {
       await pressKey(send, step.slice(1));
       await sleep(150);

@@ -49,10 +49,11 @@ export type PartDef = PartBase &
 
 /**
  * What a figure can be doing. "strike", "shoot" and "cast" land at 0.35 of their time; "move" takes one round per hex.
- * "win" and "lose" are for whoever still stands at the end. A missing clip: "shoot" and "cast" look like "strike",
+ * "win" and "lose" are for whoever still stands at the end. A missing clip: "shoot", "cast" and "kick" look like "strike",
  * anything else like standing still.
  */
-export type ClipName = "idle" | "move" | "strike" | "shoot" | "cast" | "hurt" | "fall" | "win" | "lose";
+export type ClipName =
+  "idle" | "move" | "strike" | "shoot" | "cast" | "kick" | "hurt" | "fall" | "win" | "lose";
 
 export type Key = {
   /** From 0 to 1. */

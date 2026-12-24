@@ -55,14 +55,16 @@ type Layout = {
 
 export function createDistances(rules: Rules, start: Board): Distances {
   const layout = layoutOf(start);
-  const numbers = new Map(layout.keys.map((key, index) => [key, index]));
+  // Asked for more often than anything else: a sum is much faster than a text
+  const placeOf = ({ q, r }: Hex) => q * 4096 + r;
+  const numbers = new Map(Object.values(start).map(({ hex }, index) => [placeOf(hex), index]));
   const profile = remember((unit: string) => profileOf(rules, unit));
 
   // The search changes the same few hexes again and again, each time in a new board
   const byChange = new Map<string, (unit: string) => Way>();
   type BySide = Map<Side, (unit: string) => Way>;
   const byBoard = new WeakMap<Board, WeakMap<Barriers, WeakMap<Obstacles, BySide>>>();
-  const numberOf = (hex: Hex) => numbers.get(hexKey(hex)) ?? 0;
+  const numberOf = (hex: Hex) => numbers.get(placeOf(hex)) ?? 0;
   const distances: Distances = {
     profile,
     numberOf,

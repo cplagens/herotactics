@@ -213,12 +213,12 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   };
 }
 
-/** The human whose turn it is, otherwise any human. Without humans someone watches the AIs: any faction will do. */
+/** The human whose turn it is, otherwise any human. Without people someone watches the AIs: any faction will do. */
 function firstViewer(state: GameState): FactionId {
   const factions = Object.keys(state.controllers);
-  const humans = factions.filter((faction) => state.controllers[faction] === "human");
+  const people = factions.filter((faction) => state.controllers[faction] === "human");
   const active = activeFaction(state);
-  const viewer = humans.find((faction) => faction === active) ?? humans[0] ?? factions[0];
+  const viewer = people.find((faction) => faction === active) ?? people[0] ?? factions[0];
   if (viewer === undefined) throw new Error("A game without factions");
   return viewer;
 }

@@ -1,6 +1,7 @@
 // What a story pack contains (ARCHITECTURE §7.1). Data only: a pack becomes JSON, so no functions, no undefined.
 // Grows with the rules: victory conditions get their types together with the code using them.
 import type { FigureDef } from "./figure.ts";
+import type { ModelsLook } from "./model.ts";
 
 // Raise it when old packs no longer load. The loader accepts exactly this number.
 export type EngineVersion = 1;
@@ -20,6 +21,8 @@ export type StoryPack = {
   readonly skills: readonly SkillDef[];
   readonly maps: readonly MapDef[];
   readonly battles: readonly BattleDef[];
+  // Series of battles with an army that grows. Missing = none
+  readonly ladders?: readonly LadderDef[];
   readonly outposts: readonly OutpostDef[];
   readonly buildings: readonly BuildingDef[];
   readonly finds: readonly FindDef[];
@@ -371,6 +374,24 @@ export type BattleSideDef = {
   readonly squads: readonly { readonly unit: string; readonly column: number; readonly row: number }[];
 };
 
+// Battles one after the other, each harder than the last, without a world map (GAME_DESIGN §6). The player leads one of
+// the armies and meets the others.
+export type LadderDef = {
+  readonly id: string;
+  // Units of each faction by role: the same position is the same role everywhere
+  readonly armies: Readonly<Record<string, readonly string[]>>;
+  // For each squad that is still standing after a victory, and for everyone after a defeat, so that nobody gets stuck
+  readonly experience: { readonly victory: number; readonly defeat: number };
+  readonly steps: readonly LadderStepDef[];
+};
+export type LadderStepDef = {
+  readonly map: string;
+  // Roles of which one squad joins the player before this battle
+  readonly joins: readonly number[];
+  // rank: 1 = as in `armies`, 2 = what that evolves into, …
+  readonly foes: readonly { readonly role: number; readonly rank: number }[];
+};
+
 // Keys: "story.name", "<kind>.<id>", e.g. "terrain.sand". English is required, it stands in for missing languages.
 export type TextTable = Readonly<Record<string, string>>;
 export type StoryTexts = { readonly en: TextTable; readonly [language: string]: TextTable };
@@ -381,6 +402,8 @@ export type StoryLook = {
   readonly assets: Readonly<Record<string, string>>;
   // By look key, e.g. "unit.archer". Without one the squad is a neutral token.
   readonly figures?: Readonly<Record<string, FigureDef>>;
+  // With them battles are shown in three dimensions. Then every unit and every obstacle needs a model
+  readonly models?: ModelsLook;
 };
 
 // Colours as "#rrggbb": CSS and Phaser both read them

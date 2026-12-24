@@ -65,7 +65,8 @@ try {
     for (const { id } of stories) {
       await send("Page.navigate", { url: "about:blank" });
       await send("Page.navigate", { url: `${url}#story=${encodeURIComponent(id)}` });
-      await until(`Boolean(document.querySelector(".map-area canvas"))`);
+      // The map of the story, or the figures to choose from
+      await until(`Boolean(document.querySelector(".map-area canvas, .setup-screen canvas"))`);
     }
     await send("Page.navigate", { url: "about:blank" });
     await send("Page.navigate", { url });
@@ -73,17 +74,32 @@ try {
     done("title and stories open offline");
 
     // Its worker is a file of its own, so the policy and the stored files both have to allow for it. In the first
-    // battle of the first story the AI has the first turn: whatever the log says without a click comes from it
-    const [{ id, path }] = stories;
-    const [battle] = JSON.parse(readFileSync(join(site, "stories", path, "story.json"), "utf8")).battles;
+    // battle of a story with a world map the AI has the first turn: whatever the log says without a click comes from it
+    const packs = stories.map(({ path }) =>
+      JSON.parse(readFileSync(join(site, "stories", path, "story.json"), "utf8")),
+    );
+    const { id, battles, worlds } = packs.find((pack) => pack.battles.length > 0 && pack.worlds.length > 0);
+    const [battle] = battles;
     await evaluate(`location.hash = "#story=${id}&battle=${battle.id}"`);
     await until(`Boolean(document.querySelector(".setup-screen"))`);
     await evaluate(`document.querySelector(".setup-screen [type=submit]").click()`);
     await until(`document.querySelectorAll(".battle-log li").length > 0`);
     done("battle opens offline, the AI answers");
 
+    // Pick a faction and the first squad, then the battle in three dimensions: its code and models are files too
+    const arena = packs.find(({ ladders = [], look }) => ladders.length > 0 && look.models);
+    if (arena) {
+      await evaluate(`location.hash = "#story=${arena.id}&ladder=${arena.ladders[0].id}"`);
+      await until(`Boolean(document.querySelector(".setup-screen canvas"))`);
+      await evaluate(`document.querySelector(".setup-screen [type=submit]").click()`);
+      await evaluate(`document.querySelector(".unit-card button").click()`);
+      await evaluate(`document.querySelector(".setup-header .primary").click()`);
+      await until(`document.querySelectorAll(".board-area canvas, .board-tag").length === 3`);
+      done("ladder opens offline, in three dimensions");
+    }
+
     // A game on the world map: end a day, reload, and it goes on where it was, also from the start of the story
-    const [world] = JSON.parse(readFileSync(join(site, "stories", path, "story.json"), "utf8")).worlds;
+    const [world] = worlds;
     const DAY = `document.querySelector(".world-day")?.textContent`;
     await evaluate(`location.hash = "#story=${id}&world=${world.id}"`);
     await until(`Boolean(document.querySelector(".setup-screen [type=submit]"))`);

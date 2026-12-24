@@ -14,6 +14,7 @@ local network with one computer as host.
 | Read | About |
 |---|---|
 | [Game design](docs/GAME_DESIGN.md) | Rules for all stories |
+| [The Arena](docs/stories/arena.md) | Nothing but battles: factions, roles, boards |
 | [The Great Ebb](docs/stories/great-ebb.md) | First story: world, factions, units (spoilers) |
 | [Architecture](docs/ARCHITECTURE.md) | Technology and why it was chosen |
 | [Roadmap](docs/ROADMAP.md) | What comes when |

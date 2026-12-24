@@ -4,7 +4,7 @@ import { availableParallelism } from "node:os";
 import { parentPort, Worker, workerData } from "node:worker_threads";
 
 // `url`: the script itself, which calls `workOn` when it is not the main thread. Results come in the order of the jobs
-export async function inThreads(url, data, total) {
+export async function inThreads(url, data, total, threads = availableParallelism()) {
   const results = [];
   const next = new Int32Array(new SharedArrayBuffer(4));
   const one = () =>
@@ -16,7 +16,7 @@ export async function inThreads(url, data, total) {
       worker.on("error", reject);
       worker.on("exit", resolve);
     });
-  await Promise.all(Array.from({ length: Math.min(availableParallelism(), total) }, one));
+  await Promise.all(Array.from({ length: Math.min(threads, total) }, one));
   return results;
 }
 

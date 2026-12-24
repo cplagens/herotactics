@@ -36,7 +36,8 @@ export async function buildStories(dirs, importModule) {
   for (const dir of dirs) {
     const pack = await readPack(dir, importModule);
     const own = new Map([["story.json", Buffer.from(JSON.stringify(pack))]]);
-    for (const file of Object.values(pack.look.assets)) {
+    const { assets, models } = pack.look;
+    for (const file of [...Object.values(assets), ...(models ? [models.kit] : [])]) {
       if (isAbsolute(file) || normalize(file).startsWith(".."))
         throw new Error(`${dir}: ${file} is outside look/`);
       own.set(`look/${file}`, readFileSync(join(dir, "look", file)));

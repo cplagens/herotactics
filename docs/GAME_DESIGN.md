@@ -26,6 +26,7 @@ You choose the story on the title screen; each has its own saves.
 | Story | Content | Status |
 |---|---|---|
 | [The Great Ebb](stories/great-ebb.md) (*Die Große Ebbe*) | The sea has vanished, five peoples race for the seabed | First story, design draft |
+| [The Arena](stories/arena.md) (*Die Arena*) | Six factions, one tournament, nothing but battles | In three dimensions, first version |
 | Second story, deliberately very different | Small: 2 factions, 1 map. Proves that the engine is generic | Phase 5, topic open (ARCHITECTURE §16) |
 
 Each story has its own design document in `docs/stories/<id>.md`.
@@ -287,6 +288,11 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 
 Formula (integers only): `damage = max(1, attack − armour) × modifiers`, modifiers added together as percentages.
 A squad below half health deals 25 % less. Rounded down once at the end, at least 1.
+
+**Ladder (arena):** a story can offer battles without a world map (`ladders`). The player picks a faction and begins with one squad. Before each battle another one
+joins, chosen from two or more; so the army grows to a dozen, and with it what there is to learn. Whoever is still standing after a victory gains
+experience and rises by itself to the next rank: better values, from the second rank on often a new ability, and a richer look. After a defeat everyone
+recovers, learns a little, and the same battle can be tried again: nobody gets stuck, and nobody has to start over. The enemies are the other factions in turn.
 
 ## 7. Challenging, not frustrating
 

@@ -4,6 +4,8 @@ import "./hud.css";
 import { worldsOf } from "./core/rules.ts";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
+import { openCamp, openFight } from "./ladder.ts";
+import { loadModels, type Models } from "./models.ts";
 import { forgetsSaves, offerFile } from "./platform/files.ts";
 import { startMeter } from "./platform/meter.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
@@ -12,14 +14,33 @@ import { readSetting, writeSetting } from "./platform/settings.ts";
 import { TIME_LIMITS, timeLimitFrom } from "./session/turnClock.ts";
 import { openSingle } from "./singleBattle.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
-import type { BattleDef, StoryIndexEntry, StoryPack, WorldDef, WorldRecipeDef } from "./story/types.ts";
+import type {
+  BattleDef,
+  LadderDef,
+  StoryIndexEntry,
+  StoryPack,
+  WorldDef,
+  WorldRecipeDef,
+} from "./story/types.ts";
 import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScreen.ts";
 import { setVars } from "./ui/el.ts";
+import { ladderOnly } from "./ui/ladder/ladderSetup.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
 import { meterPanel } from "./ui/meterPanel.ts";
 import { practiceScreen } from "./ui/practiceScreen.ts";
-import { battleFrom, isPractice, isSaves, saveFrom, saveHash, storyFrom, worldFrom } from "./ui/route.ts";
+import {
+  battleFrom,
+  fightFrom,
+  isPractice,
+  isSaves,
+  ladderFrom,
+  ladderHash,
+  saveFrom,
+  saveHash,
+  storyFrom,
+  worldFrom,
+} from "./ui/route.ts";
 import { type SaveEntry, type SavesNotice, savesScreen } from "./ui/savesScreen.ts";
 import { themeVars } from "./ui/theme.ts";
 import { type TitleScreen, titleScreen } from "./ui/titleScreen.ts";
@@ -110,20 +131,43 @@ const worldTitle = (story: StoryPack, { id }: Pick<WorldDef, "id">) =>
 const battleTitle = (story: StoryPack, def: BattleDef) =>
   `${storyText(story.texts, `battle.${def.id}`)} – Herotactics`;
 
-function showSetup(story: StoryPack, def: BattleDef): void {
+const ladderTitle = (story: StoryPack, { id }: LadderDef) =>
+  `${storyText(story.texts, `ladder.${id}`)} – Herotactics`;
+
+function showLadder(story: StoryPack, def: LadderDef, models: Models | null): void {
+  show(
+    openCamp(story, def, models, () => showLadder(story, def, models)),
+    ladderTitle(story, def),
+  );
+  setVars(app, themeVars(story.look.theme));
+}
+
+function showFight(story: StoryPack, def: LadderDef, models: Models | null): void {
+  const battle = openFight(story, def, models, failed);
+  if (!battle) {
+    location.replace(ladderHash(story.id, def.id));
+    return;
+  }
+  show(battle.element, ladderTitle(story, def));
+  setVars(app, themeVars(story.look.theme));
+  leaveScreen = battle.start();
+}
+
+function showSetup(story: StoryPack, def: BattleDef, models: Models | null): void {
   // A lesson starts with the easiest opponent and leaves the remembered one alone
   const chosen = def.practice ? "easy" : opponentFrom(readSetting("opponent"));
   const screen = setupScreen(story, def, chosen, (opponent) => {
     if (!def.practice) writeSetting("opponent", opponent);
-    showBattle(story, def, opponent);
+    showBattle(story, def, opponent, models);
   });
   show(screen, battleTitle(story, def));
   setVars(app, themeVars(story.look.theme));
 }
 
-function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent): void {
+function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent, models: Models | null): void {
   const battle = openSingle(story, def, opponent, {
-    onAgain: () => showBattle(story, def, opponent),
+    models,
+    onAgain: () => showBattle(story, def, opponent, models),
     onError: failed,
   });
   show(battle.element, battleTitle(story, def));
@@ -234,13 +278,19 @@ async function openAddress(): Promise<void> {
     if (entry) {
       show(loadingScreen());
       const story = await loadStory(readStoryFile, entry);
+      const models = await loadModels(story, entry.path);
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
       const world = worldsOf(story).find(({ id }) => id === worldFrom(location.hash));
+      const ladderOf = (id: string | null) => story.ladders?.find((one) => one.id === id);
+      const fight = ladderOf(fightFrom(location.hash));
+      const ladder = ladderOf(ladderFrom(location.hash)) ?? ladderOnly(story);
       const save = saveFrom(location.hash);
       if (save) await openSave(story, save);
       else if (isSaves(location.hash)) await showSaves(story);
-      else if (battle) showSetup(story, battle);
+      else if (fight) showFight(story, fight, models);
+      else if (battle) showSetup(story, battle, models);
+      else if (ladder) showLadder(story, ladder, models);
       else if (world) showWorldSetup(story, world);
       else if (isPractice(location.hash)) showPractice(story);
       else {

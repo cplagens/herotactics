@@ -68,7 +68,9 @@ the box. In an engine all of that would have to be rebuilt.
 | Biome | Lint and format |
 | `node --test` | Tests, no extra framework |
 
-Runtime dependency: only `phaser`. Any other needs an entry in §15.
+**Battles with models (D40):** a story can bring `look.models`. Then three.js draws the battle (`src/view3d/`) and Phaser only its maps.
+
+Runtime dependencies: `phaser` (only `src/view/`) and `three` (only `src/view3d/`, loaded when a story needs it). Any other needs an entry in §15.
 
 ## 4. Structure
 
@@ -79,12 +81,14 @@ src/
   ai/         strategy/ (world), battle/, worker.ts
   session/    who plays which faction; local or LAN game behind one interface (§5.1)
   view/       Phaser: scenes, sprites, director (plays events as animation)
+  view3d/     three.js: the battlefield of stories with models; shares with view what needs no Phaser
   ui/         HTML: city, diplomacy, menus, HUD; el() helper, no framework
   i18n/       de.ts, en.ts: menus only; story texts are in the pack
   platform/   saves, service worker, audio unlock, file export
   main.ts     wires everything up
   battle.ts   the same for one battle: session, battlefield and panel, and what the player has chosen
   world.ts    the same for a game on the world map
+  ladder.ts   the same for a ladder: camp, battle, and the army between them
   keeper.ts   its saves: writing them during the game, finding one to go on with
   sw.js       offline cache
 host/         LAN relay, a Go program without game rules (§5.1)
@@ -104,6 +108,7 @@ scripts/      see scripts/INDEX.md
 | `ai` | `core` |
 | `session` | `core`, `ai`, types from `story` |
 | `view`, `ui` | `core` (read only), `story`, `i18n`, types from `session` |
+| `view3d` | the same, and from `view` whatever does not import Phaser |
 | `platform` | types from `core` |
 | `host` | nothing from `src/`: Go, standard library only |
 
@@ -273,6 +278,8 @@ Behaviour is in the engine as a catalogue; stories choose from it and set values
 | Abilities | `core/battle/abilities.ts` | pull, push, change terrain, barrier, shield, heal, poison, blast (any of them with reloading), later split |
 | Spells of heroes | `core/battle/spells.ts` | no catalogue of their own: abilities with an id and a price in spell power |
 | Faction traits | `core/world/traits.ts` | buy squads at once, better trade rates |
+| Obstacles in battle | `core/battle/obstacles.ts` | shelter from shots, roll when kicked, blast, break |
+| Ladders | `core/ladder.ts` | battles one after the other with an army that grows, without a world map |
 | Rule modules | `core/modules/` | terrain cycle, neutral spawns, ritual, spreading territory, mobile city |
 | Victory conditions | `core/world/victory.ts` | domination, ritual, alliance |
 | Effects of choices | `core/world/finds.ts` | give resource, experience, heal, harm, reveal, a squad joins; later change attitude, start battle |
@@ -294,6 +301,10 @@ per ability, music and title screen. A missing image is replaced by a neutral to
 Figures (`look.figures`, types in `src/story/figure.ts`) are data too: simple solids on joints, plus clips such as `idle`, `move`,
 `strike`, `fall` and `win`. `src/view/figures/` turns them into a picture for any direction. The engine decides the rest: squads look
 at the nearest enemy, or at their target while they strike; more health makes a bigger figure, more damage a bigger weapon.
+
+**Models** (`look.models`, types in `src/story/model.ts`) are the other way: battles in three dimensions. A model names parts of a kit (`look/kit.bin`: heads,
+limbs, weapons, clips of movement), colours to paint them with, and own additions such as horns. `npm run models` packs the kit from the downloaded packs
+(`docs/ASSETS.md`); textures become one colour per corner, so there is nothing to load but one file. With models every unit and every obstacle needs one.
 
 Cities and outposts are figures as well (`city.<faction>`, `outpost.<id>`, `find.<id>`). The ground of the world map is baked into tiles
 (`src/view/groundTiles.ts`) and only drawn again where something changes; that is why this map turns in one step.
@@ -396,9 +407,9 @@ commit. They exist so that growth is noticed and has a reason.
 
 | What | Starting value |
 |---|---|
-| Code incl. Phaser (gzip) | 700 KB |
+| Code incl. Phaser and three.js (gzip) | 700 KB |
 | Start until title screen, 4G | 3 s |
-| Program for offline play, without stories | 2 MB |
+| Program for offline play, without stories | 3 MB (2 MB until three.js, D40) |
 | One story with images and sound | 15 MB |
 | Frame rate on a mid-range phone | 30 fps, desktop 60 |
 | All AI turns of a round, mid-range phone | 2 s, without display |
@@ -475,6 +486,10 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D37 | What others do out of sight becomes the event `rumour` in `eventsFor()`, without a place; scout reports are made in the morning from the full state | The secret is removed in one place, and no view ever contains it |
 | D38 | A drawn map is stored whole in the state (`WorldState.drawn`), not only its number; `mapOf()` finds the map of both kinds | A later change of the generator or a recipe must not change running games. Costs a few kB per save |
 | D39 | A barrier is an entry of its own in the battle (`BattleState.barriers`: side, last round), not a terrain | It blocks one side only and ends by itself: nobody is walled in for good, and every battle ends |
+| D40 | Battles of a story with `look.models` are drawn by three.js (`src/view3d/`), everything else stays with Phaser. Changes D3 and D22 for battles | Asked for by the maintainer on 2026-12-24: much better graphics. Free models (CC0) exist in three dimensions, and rules, beats and controls did not have to change |
+| D41 | The kit of models is our own small file format (`scripts/lib/kit.mjs`, `src/view3d/kit.ts`) with colours instead of textures | 1.7 MB instead of 30, no loader, no images from blobs in the CSP, and every part can be painted anew |
+| D42 | A ladder keeps only the army between battles, as a setting of the device and not as a save (`src/ladder.ts`); a battle left halfway begins again | One step is short, and there is nothing else to remember |
+| D43 | Ranks of experience are units of their own (`evolves`), in a ladder reached without a city | No new rule: values, abilities, balance and looks of a rank are plain data |
 
 ## 16. Open questions for the maintainer
 

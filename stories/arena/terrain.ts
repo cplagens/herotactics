@@ -1,0 +1,21 @@
+import type { ObstacleDef, TerrainDef } from "../../src/story/types.ts";
+
+// Each kind of ground comes with a slow one that gives a little cover
+export const terrain = [
+  { id: "grass", moveCost: 1 },
+  { id: "mud", moveCost: 2 },
+  { id: "flagstone", moveCost: 1 },
+  { id: "rubble", moveCost: 2, cover: 25 },
+  { id: "ash", moveCost: 1 },
+  { id: "cinders", moveCost: 2 },
+  { id: "sand", moveCost: 1 },
+  { id: "dunes", moveCost: 2, cover: 25 },
+  { id: "abyss", moveCost: null, chasm: true },
+] satisfies TerrainDef[];
+
+export const obstacles = [
+  { id: "barrel", roll: 4, blast: { radius: 1, attack: 14 } },
+  { id: "wall", shelter: 50 },
+  { id: "crates", breaks: true },
+  { id: "pillar", shelter: 25 },
+] satisfies ObstacleDef[];

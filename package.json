@@ -14,6 +14,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "models": "node scripts/build/models.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/build/stamp-sw.mjs",
     "preview": "vite preview",
@@ -29,6 +30,7 @@
     "play": "node scripts/agent/play.mjs",
     "battle": "node scripts/agent/battle-text.mjs",
     "replay": "node scripts/agent/replay.mjs",
+    "ladder": "node scripts/agent/ladder.mjs",
     "sim": "node scripts/agent/sim.mjs",
     "world": "node scripts/agent/world.mjs",
     "test": "node --test \"test/**/*.test.{mjs,ts}\"",
@@ -37,10 +39,12 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@types/node": "26.6.12",
+    "@types/three": "0.188.0",
     "typescript": "7.1.2",
     "vite": "8.4.5"
   },
   "dependencies": {
-    "phaser": "4.3.0"
+    "phaser": "4.3.0",
+    "three": "0.188.0"
   }
 }

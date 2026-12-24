@@ -24,6 +24,20 @@ export function squadFacts(rules: Rules, squad: Squad): string[] {
   return facts;
 }
 
+/** The same for somebody who is not in a battle. */
+export function unitFacts(rules: Rules, unit: string): string[] {
+  const { health, attack, armour, speed, range, initiative } = unitDef(rules, unit);
+  return [
+    t(strikeRange(rules, unit) > 1 ? "squad.ranged" : "squad.melee"),
+    t("ladder.health", { health }),
+    t("squad.attack", { attack }),
+    t("squad.armour", { armour }),
+    t("squad.speed", { speed }),
+    t("squad.range", { range }),
+    t("squad.initiative", { initiative }),
+  ];
+}
+
 /** Everything a unit can do besides its normal attack, by name. */
 export function skillTexts(story: StoryPack, unit: string): string[] {
   const { abilities = [], range } = unitDef(story, unit);
