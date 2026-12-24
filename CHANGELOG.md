@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.16.0 – 2026-12-24
+
+Nothing but battles, and in three dimensions: The Arena.
+
+- The Arena, a new story without a world map. Begin the tournament with a single fighter. Before each of the twelve battles another squad joins you, and you choose which. Your army is remembered on this device.
+- Six factions: humans, orcs, dark elves, demons, dwarves and necromancers, each with a fighter, a shooter, a guard, a caster and a champion.
+- Experience: whoever is still standing after a victory learns from it and rises up to two ranks, with better values, often a new ability, and better armour to show for it. After a defeat everyone recovers and you try again.
+- Battles in three dimensions, with animated figures, shadows and explosions. Turn the field and zoom in as before.
+- Seven wider battlefields with things on them. Kick a powder keg at the enemy, or shoot at it. Stand behind a wall against shooters. Push somebody into the chasm, and they are gone. Crates are in the way until something blows them up.
+- The Great Ebb plays as before and keeps its drawn look. Its world map takes a break: nothing new there for now.
+- Your saved games from 0.15.0 still work.
+
 ## 0.15.0 – 2026-12-24
 
 The Salt Order goes out into the world, and for the first time three peoples share one map.
