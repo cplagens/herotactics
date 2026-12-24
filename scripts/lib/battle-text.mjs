@@ -20,6 +20,9 @@ export function readStep(rules, battle, step) {
   if (step === "wait" || step === "retreat") return { type: step, squad };
   const to = /^(\d+),(\d+)$/.exec(step);
   if (to) return { type: "moveSquad", squad, to: fromOffset(Number(to[1]), Number(to[2])) };
+  // "kick@3,2" = kick or shoot at what stands there
+  const kick = /^kick@(\d+),(\d+)$/.exec(step);
+  if (kick) return { type: "hitObstacle", squad, target: fromOffset(Number(kick[1]), Number(kick[2])) };
   const use = /^([\w-]+)@(\d+),(\d+)$/.exec(step);
   if (use) {
     // -1 = the unit does not have it: the rules refuse that themselves
@@ -61,6 +64,8 @@ function writeStep(rules, battle, command) {
       const { unit } = findSquad(battle, command.squad);
       return `${unitDef(rules, unit).abilities[command.ability].use}@${place(command.target)}`;
     }
+    case "hitObstacle":
+      return `kick@${place(command.target)}`;
     case "castSpell":
       return `${command.spell.split(".").at(-1)}@${place(command.target)}`;
     case "wait":
@@ -103,6 +108,7 @@ export function eventText(event) {
     case "squadShoved":
       return `${event.squad} shoves ${event.target} ${event.path.map(place).join(" > ")}`;
     case "squadFell":
+      if (event.deep) return `${event.squad} falls into the chasm`;
       return `${event.squad} falls: ${lossText(event)}`;
     case "terrainChanged":
       return `${event.squad} changes ${place(event.hex)}: ${event.from} > ${event.to}`;
@@ -118,6 +124,12 @@ export function eventText(event) {
       return `${event.squad} poisons ${event.target}: ${event.damage} for ${event.turns} turns`;
     case "areaStruck":
       return `${event.squad} strikes the area around ${place(event.target)}`;
+    case "obstacleRolled":
+      return `${event.squad} kicks ${event.obstacle} ${event.path.map(place).join(" > ")}${event.lost ? " (lost)" : ""}`;
+    case "obstacleBurst":
+      return `${event.obstacle} on ${place(event.hex)} goes off`;
+    case "obstacleBroken":
+      return `${event.obstacle} on ${place(event.hex)} breaks`;
     case "poisonHurt":
       return `${event.squad} suffers from poison: ${lossText(event)}`;
     case "squadRouted":
@@ -155,9 +167,11 @@ export function battleText(rules, battle) {
     const squad = standing.get(place(hex));
     // Which side keeps the other out: [ the attacker, ] the defender
     const barrier = { attacker: "[", defender: "]" }[battle.barriers[hexKey(hex)]?.side] ?? "";
+    const obstacle = battle.obstacles[hexKey(hex)];
     const mark = squad && squad.id === battle.active && !battle.winner ? "*" : ":";
     rows[row] ??= [];
-    rows[row][column] = `${letters.get(terrain)}${height}${barrier}${squad ? mark + squad.id : ""}`;
+    rows[row][column] =
+      `${letters.get(terrain)}${height}${barrier}${squad ? mark + squad.id : ""}${obstacle ? `#${obstacle.slice(0, 4)}` : ""}`;
     columns = Math.max(columns, column + 1);
   }
   const cells = (list) => Array.from(list, (cell) => (cell ?? "").padEnd(CELL)).join("");
@@ -173,7 +187,7 @@ export function battleText(rules, battle) {
     `round ${battle.round}, ${order}`,
     `    ${cells(Array.from({ length: columns }, (_, column) => String(column)))}`,
     ...board,
-    `    ${[...letters].map(([id, letter]) => `${letter} ${id}`).join(", ")}; digit = height, * = active, [ ] = barrier of attacker, defender`,
+    `    ${[...letters].map(([id, letter]) => `${letter} ${id}`).join(", ")}; digit = height, * = active, [ ] = barrier of attacker, defender, # = obstacle`,
     ...battle.squads.map((squad) => squadText(rules, battle, squad)),
   ]
     .map((line) => line.trimEnd())

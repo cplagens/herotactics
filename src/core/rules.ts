@@ -3,6 +3,7 @@ import type {
   BuildingDef,
   FindDef,
   HeroDef,
+  ObstacleDef,
   SkillDef,
   SpellDef,
   StoryPack,
@@ -66,6 +67,10 @@ export function resourceRole(rules: Rules, id: string): Rules["resources"][numbe
 
 export function terrainDef(rules: Rules, id: string): TerrainDef {
   return find("terrain", rules.terrain, id);
+}
+
+export function obstacleDef(rules: Rules, id: string): ObstacleDef {
+  return find("obstacle", rules.obstacles ?? [], id);
 }
 
 /** Points this unit pays to enter the terrain, null = it cannot. */

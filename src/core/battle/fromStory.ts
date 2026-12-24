@@ -1,7 +1,7 @@
 // A battle as the story describes it, ready to be played.
 import type { BattleDef, BattleSideDef } from "../../story/types.ts";
 import { fromOffset } from "../hex.ts";
-import { readMap } from "../map.ts";
+import { readMap, readObstacles } from "../map.ts";
 import { seedRng } from "../rng.ts";
 import type { Rules } from "../rules.ts";
 import type { Controller, Difficulty, FactionId, GameState } from "../state.ts";
@@ -35,6 +35,7 @@ export function battleGame(
   };
   const battle = startBattle(rules, {
     board: readMap(map),
+    obstacles: readObstacles(map),
     sides: { attacker: side(def.attacker, "a"), defender: side(def.defender, "d") },
   });
   return {

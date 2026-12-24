@@ -24,6 +24,7 @@ export function eventText(
 ): string {
   const name = (id: string) => squadName(story, battle, id);
   const terrain = (id: string) => storyText(story.texts, `terrain.${id}`);
+  const obstacle = (id: string) => storyText(story.texts, `obstacle.${id}`);
   // A shield that took nothing is not worth a word
   const shield = (absorbed: number, range: Span = [absorbed, absorbed]) =>
     range[1] > 0 ? ` ${t("event.absorbed", { absorbed: spanText(range) })}` : "";
@@ -50,6 +51,7 @@ export function eventText(
     case "squadShoved":
       return t("event.squadShoved", { target: name(event.target), steps: event.path.length - 1 });
     case "squadFell": {
+      if (event.deep) return t("event.squadLost", { squad: name(event.squad) });
       const { damage, absorbed, health } = event;
       return t("event.squadFell", { squad: name(event.squad), damage, health }) + shield(absorbed);
     }
@@ -79,6 +81,17 @@ export function eventText(
       });
     case "areaStruck":
       return t("event.areaStruck", { squad: name(event.squad), hexes: event.hexes.length });
+    case "obstacleRolled": {
+      const values = { obstacle: obstacle(event.obstacle), steps: event.path.length - 1 };
+      return t(event.lost ? "event.obstacleLost" : "event.obstacleRolled", values);
+    }
+    case "obstacleBurst":
+      return t("event.obstacleBurst", {
+        obstacle: obstacle(event.obstacle),
+        hexes: event.hexes.length,
+      });
+    case "obstacleBroken":
+      return t("event.obstacleBroken", { obstacle: obstacle(event.obstacle) });
     case "poisonHurt":
       return t("event.poisonHurt", {
         squad: name(event.squad),

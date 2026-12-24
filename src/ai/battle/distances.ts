@@ -14,8 +14,9 @@ import { distance, type Hex, type HexKey, hexKey, neighbours } from "../../core/
 import { moveCostOf, type Rules, unitDef } from "../../core/rules.ts";
 
 type Board = BattleState["board"];
+type Obstacles = BattleState["obstacles"];
 type Barriers = BattleState["barriers"];
-type Ground = Pick<BattleState, "board" | "barriers">;
+type Ground = Pick<BattleState, "board" | "barriers" | "obstacles">;
 
 /** What a unit is worth in a fight, its strongest way to deal damage at a distance included. */
 export type Profile = {
@@ -59,7 +60,8 @@ export function createDistances(rules: Rules, start: Board): Distances {
 
   // The search changes the same few hexes again and again, each time in a new board
   const byChange = new Map<string, (unit: string) => Way>();
-  const byBoard = new WeakMap<Board, WeakMap<Barriers, Map<Side, (unit: string) => Way>>>();
+  type BySide = Map<Side, (unit: string) => Way>;
+  const byBoard = new WeakMap<Board, WeakMap<Barriers, WeakMap<Obstacles, BySide>>>();
   const numberOf = (hex: Hex) => numbers.get(hexKey(hex)) ?? 0;
   const distances: Distances = {
     profile,
@@ -74,14 +76,16 @@ export function createDistances(rules: Rules, start: Board): Distances {
       return ways.length > 0 ? Math.min(...ways) : 0;
     },
     on(ground, side) {
-      const { board, barriers } = ground;
-      const byBarriers = byBoard.get(board) ?? new WeakMap<Barriers, Map<Side, (unit: string) => Way>>();
+      const { board, barriers, obstacles } = ground;
+      const byBarriers = byBoard.get(board) ?? new WeakMap<Barriers, WeakMap<Obstacles, BySide>>();
       byBoard.set(board, byBarriers);
-      const bySide = byBarriers.get(barriers) ?? new Map<Side, (unit: string) => Way>();
-      byBarriers.set(barriers, bySide);
+      const byObstacles = byBarriers.get(barriers) ?? new WeakMap<Obstacles, BySide>();
+      byBarriers.set(barriers, byObstacles);
+      const bySide: BySide = byObstacles.get(obstacles) ?? new Map();
+      byObstacles.set(obstacles, bySide);
       const known = bySide.get(side);
       if (known) return known;
-      const barred = layout.keys.filter((key) => isBarred(ground, side, key));
+      const barred = layout.keys.filter((key) => obstacles[key] || isBarred(ground, side, key));
       let change = barred.join(" ");
       for (const key of layout.keys) {
         if (board[key] !== start[key]) change += ` ${key}:${board[key]?.terrain}`;

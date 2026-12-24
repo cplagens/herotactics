@@ -57,7 +57,7 @@ function stepCost(rules: Rules, battle: BattleState, squad: Squad, occupied: Map
     if (!sameHex(from, squad.hex) && controlled.has(hexKey(from))) return null;
     const key = hexKey(to);
     const field = battle.board[key];
-    if (!field || isBarred(battle, squad.side, key)) return null;
+    if (!field || battle.obstacles[key] || isBarred(battle, squad.side, key)) return null;
     const other = occupied.get(key);
     if (other && other.side !== squad.side) return null;
     return groundCost(rules, squad.unit, battle.board[hexKey(from)], field);

@@ -7,6 +7,7 @@ import { endBarriers } from "./barrier.ts";
 import { startTurn } from "./effects.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
+import { hitObstacle, obstacleTargets } from "./obstacles.ts";
 import { turnQueue } from "./order.ts";
 import { retreat, retreatRefusal } from "./retreat.ts";
 import { castSpell, spellTargets } from "./spells.ts";
@@ -61,6 +62,10 @@ export function applyBattle(
       const result = applyAbility(rules, battle, squad, command.ability, command.target, luck);
       return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
     }
+    case "hitObstacle": {
+      const result = hitObstacle(rules, battle, squad, command.target, luck);
+      return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
+    }
     case "castSpell": {
       const result = castSpell(rules, battle, squad, command.spell, command.target, luck);
       return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
@@ -95,6 +100,9 @@ export function legalBattleCommands(rules: Rules, battle: BattleState): BattleCo
     ...moves.map((to): BattleCommand => ({ type: "moveSquad", squad: squad.id, to })),
     ...attackTargets(rules, battle, squad).map(
       (target): BattleCommand => ({ type: "attack", squad: squad.id, target: target.id }),
+    ),
+    ...obstacleTargets(rules, battle, squad).map(
+      (target): BattleCommand => ({ type: "hitObstacle", squad: squad.id, target }),
     ),
     ...abilityTargets(rules, battle, squad).map(
       (use): BattleCommand => ({ type: "useAbility", squad: squad.id, ...use }),
@@ -153,6 +161,9 @@ function nextTurn(
 
 function winnerOf(battle: BattleState): Side | null {
   const stands = (side: Side) => battle.squads.some((squad) => squad.side === side && isStanding(squad));
-  if (!stands("defender")) return "attacker";
-  return stands("attacker") ? null : "defender";
+  const [attacker, defender] = [stands("attacker"), stands("defender")];
+  // A chain of blasts can take the last ones of both sides: then it is the victory of whoever set it off
+  if (!attacker && !defender) return findSquad(battle, battle.active)?.side ?? "attacker";
+  if (!defender) return "attacker";
+  return attacker ? null : "defender";
 }

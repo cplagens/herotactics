@@ -1,0 +1,148 @@
+// What stands on the board besides squads (GAME_DESIGN §6): kicking and shooting at it, and what goes off then.
+import type { BattleEvent, RuleError } from "../commands.ts";
+import { distance, type Hex, type HexKey, hexKey } from "../hex.ts";
+import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
+import { burstDamageOf } from "./attack.ts";
+import { hurt, routed } from "./effects.ts";
+import { evenLuck, type Luck, withLuck } from "./luck.ts";
+import { type BattleState, heightAt, isStanding, type Squad } from "./state.ts";
+
+type Step = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
+
+/** Hexes of obstacles the squad can do something to from where it stands. */
+export function obstacleTargets(rules: Rules, battle: BattleState, squad: Squad): Hex[] {
+  return (Object.keys(battle.obstacles) as HexKey[])
+    .flatMap((key) => battle.board[key]?.hex ?? [])
+    .filter((hex) => typeof hitObstacle(rules, battle, squad, hex, evenLuck) !== "string");
+}
+
+export function hitObstacle(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+  target: Hex,
+  luck: Luck,
+): Step | RuleError {
+  const id = battle.obstacles[hexKey(target)];
+  if (!id) return "noTarget";
+  // Built anew: the hex comes from a command
+  const hex = { q: target.q, r: target.r };
+  const { roll, blast } = obstacleDef(rules, id);
+  const away = distance(squad.hex, hex);
+  if (away === 1 && roll) return kick(rules, battle, squad, id, hex, roll, luck);
+  if (away > Math.max(1, unitDef(rules, squad.unit).range)) return "outOfRange";
+  if (!blast) return "noEffect";
+  return away <= blast.radius ? "tooClose" : burst(rules, battle, squad, hex, true, luck);
+}
+
+/** Straight away from the squad until its way is over or something is in it. Only against that it goes off. */
+function kick(
+  rules: Rules,
+  before: BattleState,
+  squad: Squad,
+  id: string,
+  start: Hex,
+  roll: number,
+  luck: Luck,
+): Step | RuleError {
+  const step = { q: start.q - squad.hex.q, r: start.r - squad.hex.r };
+  const path: Hex[] = [start];
+  let at = start;
+  let [struck, lost] = [false, false];
+  while (path.length <= roll && !lost) {
+    const next = { q: at.q + step.q, r: at.r + step.r };
+    const key = hexKey(next);
+    const field = before.board[key];
+    if (!field || field.height > heightAt(before, at)) break;
+    struck =
+      before.obstacles[key] !== undefined ||
+      before.squads.some((other) => isStanding(other) && hexKey(other.hex) === key);
+    if (struck) break;
+    const { moveCost, chasm } = terrainDef(rules, field.terrain);
+    if (moveCost === null && !chasm) break;
+    lost = chasm === true;
+    path.push(next);
+    at = next;
+  }
+  const goesOff = struck && obstacleDef(rules, id).blast !== undefined;
+  // Not in front of one's own feet
+  if (path.length === 1) return goesOff ? "tooClose" : "noRoom";
+
+  const { [hexKey(start)]: _, ...others } = before.obstacles;
+  const obstacles = lost ? others : { ...others, [hexKey(at)]: id };
+  const battle = { ...before, obstacles };
+  const rolled: BattleEvent = { type: "obstacleRolled", squad: squad.id, obstacle: id, path, lost };
+  if (!goesOff) return { battle, events: [rolled] };
+  const after = burst(rules, battle, squad, at, false, luck);
+  return { ...after, events: [rolled, ...after.events] };
+}
+
+export function hexesAround(battle: BattleState, center: Hex, radius: number): Hex[] {
+  return Object.values(battle.board)
+    .map(({ hex }) => hex)
+    .filter((hex) => distance(hex, center) <= radius);
+}
+
+type Area = {
+  readonly hexes: readonly Hex[];
+  readonly damage: (target: Squad) => number;
+  /** Only a shot at the obstacle that stands there. */
+  readonly shot?: boolean;
+};
+
+/** The obstacle on this hex goes off. */
+function burst(rules: Rules, battle: BattleState, squad: Squad, hex: Hex, shot: boolean, luck: Luck): Step {
+  return explode(rules, battle, squad, { hexes: [hex], damage: () => 0, shot }, luck);
+}
+
+/**
+ * Whatever `first` reaches: squads are hurt, obstacles break or go off, and those reach further. However many blasts
+ * reach a squad, only the strongest counts. All of it is worked out from the battle before.
+ */
+export function explode(rules: Rules, before: BattleState, squad: Squad, first: Area, luck: Luck): Step {
+  const areas: Area[] = [first];
+  const events: BattleEvent[] = [];
+  const obstacles = { ...before.obstacles };
+  // Grows while it is walked through
+  for (const { hexes, shot = false } of areas) {
+    for (const hex of hexes) {
+      const obstacle = obstacles[hexKey(hex)];
+      if (!obstacle) continue;
+      const { blast, breaks } = obstacleDef(rules, obstacle);
+      if (!blast && !breaks) continue;
+      delete obstacles[hexKey(hex)];
+      if (!blast) {
+        events.push({ type: "obstacleBroken", obstacle, hex });
+        continue;
+      }
+      const reached = hexesAround(before, hex, blast.radius);
+      areas.push({ hexes: reached, damage: (other) => burstDamageOf(rules, before, other, blast.attack) });
+      events.push({ type: "obstacleBurst", squad: squad.id, obstacle, hex, hexes: reached, shot });
+    }
+  }
+  let battle: BattleState = events.length > 0 ? { ...before, obstacles } : before;
+  const strongest = strongestHits(before, areas);
+  for (const other of before.squads) {
+    const damage = strongest.get(other.id);
+    if (!damage) continue;
+    const hit = hurt(battle, other.id, withLuck(before, damage, luck, false));
+    battle = hit.battle;
+    events.push(
+      { type: "squadHit", squad: squad.id, target: other.id, ...hit.loss, counter: false },
+      ...routed(hit.loss.health, other.id),
+    );
+  }
+  return { battle, events };
+}
+
+function strongestHits({ squads }: BattleState, areas: readonly Area[]): Map<string, number> {
+  const strongest = new Map<string, number>();
+  for (const { hexes, damage } of areas) {
+    const reached = new Set(hexes.map(hexKey));
+    for (const other of squads) {
+      if (!isStanding(other) || !reached.has(hexKey(other.hex))) continue;
+      strongest.set(other.id, Math.max(strongest.get(other.id) ?? 0, damage(other)));
+    }
+  }
+  return strongest;
+}

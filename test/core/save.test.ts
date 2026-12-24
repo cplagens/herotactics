@@ -79,6 +79,14 @@ test("a battle of an older save has no barriers yet", () => {
   assert.deepEqual(read.save.state.battle?.barriers, {});
 });
 
+test("a battle of an older save has no obstacles yet", () => {
+  const save = stored(act(yard(), go(yard(), 0, 5)).state) as { state: { battle: Record<string, unknown> } };
+  const { obstacles: _, ...battle } = save.state.battle;
+  const read = readSave(mini, { ...save, saveVersion: 7, state: { ...save.state, battle } });
+  assert.ok(read.ok);
+  assert.deepEqual(read.save.state.battle?.obstacles, {});
+});
+
 test("the newest stored save has the shape of today: a change of it needs a new version", () => {
   const today = shapeOf(old(`v${SAVE_VERSION}`));
   const { state } = old(`v${SAVE_VERSION}`) as Save;

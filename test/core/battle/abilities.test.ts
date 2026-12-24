@@ -82,7 +82,7 @@ test("a fall over a cliff costs 3 health per level, without armour, and ends the
   const { battle, events } = play(start, use("pull", 4, 2));
   assert.deepEqual(events.slice(0, 2), [
     { type: "squadShoved", squad: "a1", target: "d1", path: [fromOffset(4, 2), fromOffset(3, 2)] },
-    { type: "squadFell", squad: "d1", damage: 6, absorbed: 0, health: 14 },
+    { type: "squadFell", squad: "d1", deep: false, damage: 6, absorbed: 0, health: 14 },
   ]);
   assert.deepEqual(findSquad(battle, "d1")?.hex, fromOffset(3, 2));
   assert.equal(after(raised(start, 4, 2, 3), use("pull", 4, 2), "d1").health, 11);
@@ -157,7 +157,7 @@ test("a shield also absorbs a fall", () => {
   const { events } = play(start, end("d1"), use("pull", 4, 2));
   assert.deepEqual(
     events.find(({ type }) => type === "squadFell"),
-    { type: "squadFell", squad: "d2", damage: 2, absorbed: 4, health: 18 },
+    { type: "squadFell", squad: "d2", deep: false, damage: 2, absorbed: 4, health: 18 },
   );
 });
 

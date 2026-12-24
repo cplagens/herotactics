@@ -1,7 +1,7 @@
 // Attack, damage and counterattack (GAME_DESIGN §6). `damageOf` is the formula, luck comes on top (luck.ts).
 import type { BattleEvent } from "../commands.ts";
-import { distance, hexKey } from "../hex.ts";
-import { type Rules, terrainDef, unitDef } from "../rules.ts";
+import { distance, hexKey, line } from "../hex.ts";
+import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { hurt, routed } from "./effects.ts";
 import { type Luck, withLuck } from "./luck.ts";
 import { type BattleState, changeSquad, findSquad, heightAt, isStanding, type Squad } from "./state.ts";
@@ -26,7 +26,8 @@ export function damageOf(rules: Rules, battle: BattleState, squad: Squad, target
   const { attack } = unitDef(rules, squad.unit);
   let position = 0;
   if (isFlanking(battle, squad, target)) position += FLANKING;
-  if (distance(squad.hex, target.hex) > 1) position -= coverOf(rules, battle, target);
+  if (distance(squad.hex, target.hex) > 1)
+    position -= coverOf(rules, battle, target) + shelterOf(rules, battle, squad, target);
   return damageWith(rules, battle, squad, target, attack, position);
 }
 
@@ -39,6 +40,13 @@ export function blastDamageOf(
   attack: number,
 ): number {
   return damageWith(rules, battle, squad, target, attack, -coverOf(rules, battle, target));
+}
+
+/** From something that went off by itself: neither who set it off nor where they stand matters. */
+export function burstDamageOf(rules: Rules, battle: BattleState, target: Squad, attack: number): number {
+  const base = Math.max(1, attack - unitDef(rules, target.unit).armour);
+  const modifiers = (target.defending ? DEFENDING : 0) - coverOf(rules, battle, target);
+  return Math.max(1, Math.floor((base * (100 + modifiers)) / 100));
 }
 
 /** Modifiers are percentages and are added together, then rounded down once. */
@@ -73,6 +81,13 @@ function isFlanking(battle: BattleState, squad: Squad, target: Squad): boolean {
 function coverOf(rules: Rules, battle: BattleState, squad: Squad): number {
   const field = battle.board[hexKey(squad.hex)];
   return field ? (terrainDef(rules, field.terrain).cover ?? 0) : 0;
+}
+
+/** What stands right in front of the target, on the line to the attacker. Only for attacks at a distance. */
+function shelterOf(rules: Rules, battle: BattleState, squad: Squad, target: Squad): number {
+  const front = line(target.hex, squad.hex)[1];
+  const obstacle = front && battle.obstacles[hexKey(front)];
+  return obstacle ? (obstacleDef(rules, obstacle).shelter ?? 0) : 0;
 }
 
 /** The strike and, if the target stands next to the attacker and still can, its answer. */

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { activeFaction, apply, legalCommands } from "../../src/core/apply.ts";
 import type { BattleState } from "../../src/core/battle/state.ts";
 import { type BattleEvent, battleEvents } from "../../src/core/commands.ts";
-import { fromOffset } from "../../src/core/hex.ts";
+import { fromOffset, hexKey } from "../../src/core/hex.ts";
 import { createRng, seedRng } from "../../src/core/rng.ts";
 import type { GameState } from "../../src/core/state.ts";
 import type { SessionUpdate } from "../../src/session/session.ts";
@@ -45,9 +45,10 @@ const duel = () => battleOf([at("welder", 1, 2)], [at("welder", 2, 2)]);
 const attack = { type: "attack", squad: "a1", target: "d1" } as const;
 
 // What the board shows of a battle; the rest does not need to be right before the next view arrives
-const visible = ({ board, barriers, squads, round, active, winner }: BattleState) => ({
+const visible = ({ board, barriers, obstacles, squads, round, active, winner }: BattleState) => ({
   board,
   barriers,
+  obstacles,
   round,
   active,
   winner,
@@ -67,7 +68,9 @@ test("played events end where the rules end, in whole battles with every unit", 
   for (let seed = 0; seed < 120; seed++) {
     const rng = createRng(seedRng(seed, "game"));
     const unit = (offset: number) => units[(seed + offset) % units.length] as string;
-    let state = battleOf([at(unit(0), 0, 2), at(unit(1), 1, 2)], [at(unit(2), 3, 2), at(unit(3), 4, 2)]);
+    const start = battleOf([at(unit(0), 0, 2), at(unit(1), 1, 2)], [at(unit(2), 3, 2), at(unit(3), 4, 2)]);
+    const obstacles = { [hexKey(fromOffset(1, 0))]: "drum", [hexKey(fromOffset(3, 4))]: "drum" };
+    let state = { ...start, battle: { ...battleIn(start), obstacles } } as typeof start;
     for (let step = 0; step < 60 && !battleIn(state).winner; step++) {
       const legal = legalCommands(rules, state, activeFaction(state) ?? "");
       // Moves are most of the list: every other time something else, if there is anything
@@ -92,6 +95,8 @@ test("played events end where the rules end, in whole battles with every unit", 
     "spellCast",
     "barrierRaised",
     "barriersFell",
+    "obstacleRolled",
+    "obstacleBurst",
   ]) {
     assert.ok(seen.has(type), `${type} never happened`);
   }

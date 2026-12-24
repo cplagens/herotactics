@@ -14,6 +14,8 @@ export type BattleCommand =
       readonly ability: number;
       readonly target: Hex;
     }
+  /** Kicks away what stands next to the squad, or shoots at what stands further off. */
+  | { readonly type: "hitObstacle"; readonly squad: SquadId; readonly target: Hex }
   /** `spell` is an id, `target` a hex as with abilities. */
   | {
       readonly type: "castSpell";
@@ -60,6 +62,8 @@ export type BattleEvent =
   | {
       readonly type: "squadFell";
       readonly squad: SquadId;
+      /** Into a chasm: it is lost, whatever health it had. */
+      readonly deep: boolean;
       readonly damage: number;
       readonly absorbed: number;
       readonly health: number;
@@ -108,6 +112,25 @@ export type BattleEvent =
       readonly target: Hex;
       readonly hexes: readonly Hex[];
     }
+  /** Kicked. `path` contains start and goal. `lost`: it fell into a chasm there. */
+  | {
+      readonly type: "obstacleRolled";
+      readonly squad: SquadId;
+      readonly obstacle: string;
+      readonly path: readonly Hex[];
+      readonly lost: boolean;
+    }
+  /** It went off and is gone. Like `areaStruck`, it comes before the hits. `shot`: the squad has aimed at it from afar. */
+  | {
+      readonly type: "obstacleBurst";
+      readonly squad: SquadId;
+      readonly obstacle: string;
+      readonly hex: Hex;
+      readonly hexes: readonly Hex[];
+      readonly shot: boolean;
+    }
+  /** Swept away by a blast. */
+  | { readonly type: "obstacleBroken"; readonly obstacle: string; readonly hex: Hex }
   | {
       readonly type: "poisonHurt";
       readonly squad: SquadId;
@@ -172,6 +195,7 @@ export type RuleError =
   | "noTarget"
   | "outOfRange"
   | "tooClose"
+  | "noRoom"
   | "noAbility"
   | "reloading"
   | "noSpell"

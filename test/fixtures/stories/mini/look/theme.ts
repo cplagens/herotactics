@@ -15,6 +15,7 @@ export const theme = {
     deck: { fill: "#1f2540", line: "#3df0c8", texture: "plates" },
     rubble: { fill: "#3a3350", line: "#8f7bd6", texture: "stones" },
     bulkhead: { fill: "#05060b", line: "#56608a" },
+    shaft: { fill: "#000000", line: "#ff5fa8" },
   },
   factions: {
     amber: { colour: "#ffb020" },

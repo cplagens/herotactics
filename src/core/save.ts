@@ -6,7 +6,7 @@ import type { GameState } from "./state.ts";
 import { viewFor } from "./visibility.ts";
 
 /** Goes up with every change of `GameState` that old saves do not have, together with a step in `MIGRATIONS`. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** The way to a state, for `npm run replay`: `commands` lead from `from` to it. */
 export type Replay = { readonly from: GameState; readonly commands: readonly Command[] };
@@ -32,6 +32,7 @@ const MIGRATIONS: readonly ((state: Json) => Json)[] = [
   withGifts,
   withDrawnMap,
   withBarriers,
+  withObstacles,
 ];
 
 export function toSave(rules: Rules, state: GameState, replay: Replay | null): Save {
@@ -162,6 +163,12 @@ function withDrawnMap(state: Json): Json {
 function withBarriers(state: Json): Json {
   const battle = state.battle as Json | null;
   return battle ? { ...state, battle: { ...battle, barriers: {} } } : state;
+}
+
+/** 7 → 8: things stand on the board of a battle. */
+function withObstacles(state: Json): Json {
+  const battle = state.battle as Json | null;
+  return battle ? { ...state, battle: { ...battle, obstacles: {} } } : state;
 }
 
 const isObject = (value: unknown): value is Json =>

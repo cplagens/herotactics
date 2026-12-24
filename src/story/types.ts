@@ -11,6 +11,8 @@ export type StoryPack = {
   readonly engine: EngineVersion;
   readonly resources: readonly ResourceDef[];
   readonly terrain: readonly TerrainDef[];
+  // What can stand on the board of a battle besides squads. Missing = nothing
+  readonly obstacles?: readonly ObstacleDef[];
   readonly factions: readonly FactionDef[];
   readonly units: readonly UnitDef[];
   readonly spells: readonly SpellDef[];
@@ -39,6 +41,21 @@ export type TerrainDef = {
   readonly id: string;
   readonly moveCost: number | null;
   readonly cover?: number;
+  // Whoever is shoved in here and cannot stand here is lost. Needs moveCost null
+  readonly chasm?: true;
+};
+
+// Nobody can enter its hex, nobody is stopped from attacking across it. Without further values it is only in the way
+export type ObstacleDef = {
+  readonly id: string;
+  // Percent less damage from attacks at a distance for whoever stands right behind it, seen from the attacker
+  readonly shelter?: number;
+  // Whoever stands next to it can kick it away, so many hexes far
+  readonly roll?: number;
+  // Goes off when it rolls against something, when it is shot at, or when another blast reaches it. Hits friend and foe
+  readonly blast?: { readonly radius: number; readonly attack: number };
+  // A blast sweeps it away
+  readonly breaks?: true;
 };
 
 // By resource id, integers
@@ -145,6 +162,12 @@ export type MapDef = {
   readonly id: string;
   readonly legend: Readonly<Record<string, string>>;
   readonly rows: readonly string[];
+  // For battles only. Positions from 0
+  readonly obstacles?: readonly {
+    readonly obstacle: string;
+    readonly column: number;
+    readonly row: number;
+  }[];
 };
 
 // A kind of place on the world map that can be taken by entering it

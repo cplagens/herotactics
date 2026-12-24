@@ -4,11 +4,12 @@ import type { AbilityDef } from "../../story/types.ts";
 import type { BattleEvent, RuleError } from "../commands.ts";
 import { CLIFF } from "../ground.ts";
 import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
-import { moveCostOf, type Rules, unitDef } from "../rules.ts";
+import { moveCostOf, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
 import { barrier } from "./barrier.ts";
 import { hurt, routed } from "./effects.ts";
-import { evenLuck, type Luck, withLuck } from "./luck.ts";
+import { evenLuck, type Luck } from "./luck.ts";
+import { explode, hexesAround } from "./obstacles.ts";
 import { type BattleState, changeSquad, heightAt, isBarred, isStanding, type Squad } from "./state.ts";
 
 /** Health lost per level of a fall. */
@@ -103,7 +104,12 @@ function shove(
   let drop = 0;
   for (const next of shoveLine(squad.hex, target.hex, ability)) {
     const field = before.board[hexKey(next)];
-    if (!field || moveCostOf(rules, target.unit, field.terrain) === null) break;
+    if (!field || before.obstacles[hexKey(next)]) break;
+    if (moveCostOf(rules, target.unit, field.terrain) === null) {
+      if (!terrainDef(rules, field.terrain).chasm) break;
+      path.push(next);
+      return plunge(before, squad, target, path);
+    }
     if (isBarred(before, target.side, hexKey(next))) break;
     if (before.squads.some((other) => isStanding(other) && sameHex(other.hex, next))) break;
     const climb = field.height - heightAt(before, at);
@@ -125,8 +131,22 @@ function shove(
     battle: fall.battle,
     events: [
       ...events,
-      { type: "squadFell", squad: target.id, ...fall.loss },
+      { type: "squadFell", squad: target.id, deep: false, ...fall.loss },
       ...routed(fall.loss.health, target.id),
+    ],
+  };
+}
+
+/** Over the edge: neither health nor shield help. */
+function plunge(before: BattleState, squad: Squad, target: Squad, path: readonly Hex[]): Effect {
+  const hex = path.at(-1) ?? target.hex;
+  const loss = { damage: target.health, absorbed: target.shield, health: 0 };
+  return {
+    battle: changeSquad(before, target.id, { hex, health: 0, shield: 0 }),
+    events: [
+      { type: "squadShoved", squad: squad.id, target: target.id, path },
+      { type: "squadFell", squad: target.id, deep: true, ...loss },
+      ...routed(0, target.id),
     ],
   };
 }
@@ -210,32 +230,24 @@ function poison(
 /** Friend or foe, but only with an enemy among them. All hits count from the battle before the blast. */
 function blast(
   rules: Rules,
-  before: BattleState,
+  battle: BattleState,
   squad: Squad,
   { radius, attack }: Use<"blast">,
   center: Hex,
   luck: Luck,
 ): Effect | RuleError {
-  // Keeps the user alive too, so a blast can never rout the last squads of both sides at once
+  // Keeps the user alive too, unless the blast sets off something else
   if (distance(squad.hex, center) <= radius) return "tooClose";
-  const targets = before.squads.filter((other) => isStanding(other) && distance(other.hex, center) <= radius);
+  const targets = battle.squads.filter((other) => isStanding(other) && distance(other.hex, center) <= radius);
   if (targets.every((other) => other.side === squad.side)) return "noEffect";
 
-  const hexes = Object.values(before.board)
-    .map(({ hex }) => hex)
-    .filter((hex) => distance(hex, center) <= radius);
   // Built anew: the hex comes from a command
   const target = { q: center.q, r: center.r };
-  const events: BattleEvent[] = [{ type: "areaStruck", squad: squad.id, target, hexes }];
-  let battle = before;
-  for (const other of targets) {
-    const damage = withLuck(before, blastDamageOf(rules, before, squad, other, attack), luck, false);
-    const hit = hurt(battle, other.id, damage);
-    battle = hit.battle;
-    events.push(
-      { type: "squadHit", squad: squad.id, target: other.id, ...hit.loss, counter: false },
-      ...routed(hit.loss.health, other.id),
-    );
-  }
-  return { battle, events };
+  const hexes = hexesAround(battle, target, radius);
+  const damage = (other: Squad) => blastDamageOf(rules, battle, squad, other, attack);
+  const after = explode(rules, battle, squad, { hexes, damage }, luck);
+  return {
+    ...after,
+    events: [{ type: "areaStruck", squad: squad.id, target, hexes }, ...after.events],
+  };
 }

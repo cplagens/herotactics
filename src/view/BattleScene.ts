@@ -27,6 +27,7 @@ export type BattlePicture = {
   /** What the squad asked about could do in its next turn. */
   readonly reach: (Reach & { readonly faction: FactionId }) | null;
   readonly preview: {
+    readonly rolls: readonly (readonly Hex[])[];
     readonly paths: readonly { readonly squad: SquadId; readonly hexes: readonly Hex[] }[];
     /** `after`: least and most health it can have left. */
     readonly health: readonly {
@@ -169,6 +170,13 @@ export class BattleScene extends HexScene {
     const { surface, accent, text } = this.theme.colours;
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
     for (const key of Object.keys(battle.barriers) as HexKey[]) this.barrier(marks, battle, key);
+    // Neutral blocks: stories with obstacles bring models, see view3d
+    for (const key of Object.keys(battle.obstacles) as HexKey[]) {
+      const hex = battle.board[key]?.hex;
+      if (!hex) continue;
+      marks.fillStyle(toNumber(text), 1).fillPoints(vectors(this.cornersOf(hex, 0.6)), true);
+      marks.lineStyle(3, toNumber(surface), 1).strokePoints(vectors(this.cornersOf(hex, 0.6)), true, true);
+    }
     marks.fillStyle(toNumber(accent), 0.35);
     for (const hex of preview?.area ?? motion?.area ?? [])
       marks.fillPoints(vectors(this.cornersOf(hex)), true);
@@ -348,6 +356,10 @@ export class BattleScene extends HexScene {
       return;
     }
     const squadOf = (id: SquadId) => battle.squads.find((squad) => squad.id === id);
+    for (const roll of preview.rolls) {
+      const line = vectors(roll.map((hex) => this.centreOf(hex)));
+      lines.lineStyle(3, toNumber(accent), 1).strokePoints(line);
+    }
     for (const { squad: id, hexes } of preview.paths) {
       const line = vectors(hexes.map((hex) => this.centreOf(hex)));
       lines.lineStyle(6, toNumber(surface), 1).strokePoints(line);

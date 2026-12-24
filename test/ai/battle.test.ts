@@ -160,7 +160,7 @@ test("distance: walks around walls, and as far as the range of the attack", () =
   const { board } = battleIn(battleOf([at("welder", 0, 2)], [at("welder", 4, 2)]));
   const distances = createDistances(rules, board);
   const number = (column: number, row: number) => distances.numberOf(fromOffset(column, row));
-  const way = distances.on({ board, barriers: {} }, "attacker");
+  const way = distances.on({ board, barriers: {}, obstacles: {} }, "attacker");
   assert.equal(way("welder")(number(3, 2), number(4, 2)), 0);
   // One level up to column 2, then down again
   assert.equal(way("welder")(number(0, 2), number(4, 2)), 4);
@@ -173,7 +173,10 @@ test("distance: walks around walls, and as far as the range of the attack", () =
     blocked[hexKey(field.hex)] = { ...field, terrain: "bulkhead" };
   }
   assert.ok(
-    distances.on({ board: blocked, barriers: {} }, "attacker")("welder")(number(0, 2), number(4, 2)) >= 50,
+    distances.on({ board: blocked, barriers: {}, obstacles: {} }, "attacker")("welder")(
+      number(0, 2),
+      number(4, 2),
+    ) >= 50,
   );
   assert.equal(way("welder")(number(0, 2), number(4, 2)), 4);
 });

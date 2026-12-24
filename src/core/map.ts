@@ -23,3 +23,12 @@ export function readMap(map: MapDef): FieldMap {
   });
   return fields;
 }
+
+/** What stands on the map, by hex. */
+export function readObstacles({
+  obstacles = [],
+}: Pick<MapDef, "obstacles">): Readonly<Record<HexKey, string>> {
+  return Object.fromEntries(
+    obstacles.map(({ obstacle, column, row }) => [hexKey(fromOffset(column, row)), obstacle]),
+  );
+}

@@ -4,7 +4,7 @@
 import type { BattleState } from "../../core/battle/state.ts";
 import { isStanding } from "../../core/battle/state.ts";
 import type { BattleCommand, Command } from "../../core/commands.ts";
-import { type Hex, sameHex } from "../../core/hex.ts";
+import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { type Rules, spellDef, unitDef } from "../../core/rules.ts";
 
 /** `basic`: move, attack and heal others, no button needed for any of them. */
@@ -36,6 +36,7 @@ export function targetHex(battle: BattleState, command: BattleCommand): Hex | nu
       return battle.squads.find(({ id }) => id === command.target)?.hex ?? null;
     case "useAbility":
     case "castSpell":
+    case "hitObstacle":
       return command.target;
     case "wait":
     case "endTurn":
@@ -97,6 +98,7 @@ export function commandsOf(
   return [
     ...legal.filter((command) => command.type === "attack"),
     ...healsOf(rules, battle, legal),
+    ...legal.filter((command) => command.type === "hitObstacle"),
     ...legal.filter((command) => command.type === "moveSquad"),
   ];
 }
@@ -144,6 +146,7 @@ export function wishAt(rules: Rules, battle: BattleState, action: Action, hex: H
   if (action.kind === "ability") return { type: "useAbility", squad, ability: action.ability, target: hex };
   if (action.kind === "spell") return { type: "castSpell", squad, spell: action.spell, target: hex };
   const other = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
+  if (battle.obstacles[hexKey(hex)]) return { type: "hitObstacle", squad, target: hex };
   if (!other) return { type: "moveSquad", squad, to: hex };
   if (other.side !== active.side) return { type: "attack", squad, target: other.id };
   // Tapping an own squad asks about it, unless it is wounded and a healer is looking at it

@@ -43,6 +43,18 @@ export type Frame = {
   /** Something on its way to a target. */
   readonly shot: Spot | null;
   readonly area: readonly Hex[];
+  /** An obstacle on its way. `part`: from 0 to 1, how much of it is over. */
+  readonly rolling: {
+    readonly obstacle: string;
+    readonly from: Hex;
+    readonly at: Spot;
+    readonly towards: Spot;
+    readonly steps: number;
+    readonly part: number;
+    readonly lost: boolean;
+  } | null;
+  /** Middles of blasts, and from 0 to 1 how far they are. */
+  readonly bursts: readonly { readonly at: Spot; readonly part: number }[];
   readonly labels: readonly Label[];
   /** From 0 to 1 while the labels rise. */
   readonly rise: number;
@@ -55,6 +67,7 @@ const IMPACT = 0.35;
 const FADE_FROM = 0.8;
 const DEED = 600;
 const PER_STEP = 220;
+const PER_ROLL = 130;
 /** Time to fall over. */
 const ROUTED = 600;
 /** Longer than any blow: a battle ends with it, and nobody should miss why. */
@@ -81,7 +94,9 @@ export function beatsOf(start: BattleState, events: readonly BattleEvent[]): Bea
 }
 
 function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
-  return next?.type === "squadRouted" || (lead.type === "areaStruck" && next?.type === "squadHit");
+  if (next?.type === "squadRouted") return true;
+  if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
+  return next?.type === "squadHit" || next?.type === "obstacleBurst" || next?.type === "obstacleBroken";
 }
 
 function durationOf(event: BattleEvent): number {
@@ -90,7 +105,10 @@ function durationOf(event: BattleEvent): number {
       return PER_STEP * Math.max(1, event.path.length - 1);
     case "squadShoved":
       return Math.max(DEED, PER_STEP * (event.path.length - 1));
+    case "obstacleRolled":
+      return PER_ROLL * (event.path.length - 1);
     case "areaStruck":
+    case "obstacleBurst":
       return 800;
     case "sideRetreated":
       return SURRENDER;
@@ -163,6 +181,16 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return changeSquad(battle, event.squad, { health: event.health });
     case "battleEnded":
       return { ...battle, winner: event.winner };
+    case "obstacleRolled": {
+      const { [hexKey(event.path[0] as Hex)]: _, ...others } = battle.obstacles;
+      const goal = hexKey(event.path.at(-1) as Hex);
+      return { ...battle, obstacles: event.lost ? others : { ...others, [goal]: event.obstacle } };
+    }
+    case "obstacleBurst":
+    case "obstacleBroken": {
+      const { [hexKey(event.hex)]: _, ...others } = battle.obstacles;
+      return { ...battle, obstacles: others };
+    }
     case "areaStruck":
     case "squadRouted":
     case "squadWaited":
@@ -203,6 +231,8 @@ export function frameOf(beat: Beat, time: number): Frame {
   let shot: Spot | null = null;
   const area: Hex[] = [];
   let flag: Frame["flag"] = null;
+  let rolling: Frame["rolling"] = null;
+  const bursts: { at: Spot; part: number }[] = [];
 
   /** From the blow to the end of the beat. */
   const since = Math.max(0, (time - IMPACT) / (1 - IMPACT));
@@ -247,9 +277,27 @@ export function frameOf(beat: Beat, time: number): Frame {
       case "areaStruck":
         reach(event.squad, event.target);
         area.push(...event.hexes);
+        if (landed) bursts.push({ at: placeOf(event.target), part: since });
+        break;
+      case "obstacleRolled": {
+        const { obstacle, path, lost } = event;
+        const [from, goal] = [path[0] as Hex, path.at(-1) as Hex];
+        // Slows down only where nothing stops it
+        rolling = {
+          ...{ obstacle, from, lost, towards: placeOf(goal), part: time, steps: path.length - 1 },
+          at: along(path.map(placeOf), time),
+        };
+        acts.set(event.squad, { clip: "strike", time: Math.min(1, IMPACT + time), towards: placeOf(goal) });
+        break;
+      }
+      case "obstacleBurst":
+        if (event.shot) reach(event.squad, event.hex);
+        area.push(...event.hexes);
+        if (landed) bursts.push({ at: placeOf(event.hex), part: since });
         break;
       case "squadHit":
-        if (events[0]?.type !== "areaStruck") reach(event.squad, hexOf(before, event.target));
+        if (events[0]?.type !== "areaStruck" && events[0]?.type !== "obstacleBurst")
+          reach(event.squad, hexOf(before, event.target));
         suffer(event.target);
         if (landed) squads.set(event.target, { at: shaken(centreOf(event.target), time), alpha: 1 });
         break;
@@ -297,6 +345,8 @@ export function frameOf(beat: Beat, time: number): Frame {
     acts,
     shot,
     area,
+    rolling,
+    bursts,
     labels: landed ? labels : [],
     rise: since,
     flag,

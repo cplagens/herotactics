@@ -2,7 +2,7 @@
 import type { Foreseen } from "../../core/battle/foresee.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
-import { spellDef, unitDef } from "../../core/rules.ts";
+import { obstacleDef, spellDef, terrainDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { Refusal } from "../../session/session.ts";
 import type { AbilityDef, StoryPack } from "../../story/types.ts";
@@ -135,20 +135,38 @@ function squadInfo(story: StoryPack, squad: Squad): Node[] {
   ];
 }
 
+function obstacleInfo(story: StoryPack, id: string): Node[] {
+  const { shelter, roll, blast, breaks } = obstacleDef(story, id);
+  const known = [
+    ...(shelter ? [t("obstacle.shelter", { percent: shelter })] : []),
+    ...(roll ? [t("obstacle.roll", { hexes: roll })] : []),
+    ...(blast ? [t("obstacle.blast", blast)] : []),
+    ...(breaks ? [t("obstacle.breaks")] : []),
+  ];
+  return [
+    el("p", {}, el("strong", {}, storyText(story.texts, `obstacle.${id}`))),
+    facts(known.length > 0 ? known : [t("obstacle.blocks")]),
+  ];
+}
+
 function hexInfo(story: StoryPack, battle: BattleState, hex: Hex): Node[] {
   const field = battle.board[hexKey(hex)];
   if (!field) return [];
   const ground = describeField(story, field);
   const squad = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
   const barrier = battle.barriers[hexKey(hex)];
+  const obstacle = battle.obstacles[hexKey(hex)];
+  const deep = terrainDef(story, field.terrain).chasm;
   const side = barrier && storyText(story.texts, `faction.${battle.sides[barrier.side]}`);
   return [
     ...(barrier && side ? [el("p", {}, t("field.barrier", { side, round: barrier.until }))] : []),
     ...(squad ? squadInfo(story, squad) : []),
+    ...(obstacle ? obstacleInfo(story, obstacle) : []),
+    ...(deep ? [el("p", {}, t("field.chasm"))] : []),
     el(
       "div",
       // Beside a squad the ground is a minor matter
-      { class: squad ? MORE : "" },
+      { class: squad || obstacle ? MORE : "" },
       el("p", {}, el("strong", {}, ground.name)),
       facts(ground.facts),
     ),

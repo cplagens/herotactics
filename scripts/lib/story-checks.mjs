@@ -28,6 +28,7 @@ export function contentIds(pack) {
   return {
     resource: ids(pack.resources),
     terrain: ids(pack.terrain),
+    obstacle: ids(pack.obstacles ?? []),
     faction: ids(pack.factions),
     unit: ids(pack.units),
     spell: ids(pack.spells),
@@ -46,7 +47,13 @@ export function checkPack(pack, dir) {
   return [
     ...checkIds(pack, dir),
     ...checkValues(pack),
-    ...pack.maps.flatMap((map) => checkMap(map, new Set(pack.terrain.map((terrain) => terrain.id)))),
+    ...pack.maps.flatMap((map) =>
+      checkMap(
+        map,
+        new Set(pack.terrain.map(({ id }) => id)),
+        new Set((pack.obstacles ?? []).map(({ id }) => id)),
+      ),
+    ),
     ...pack.battles.flatMap((battle) => checkBattle(battle, pack)),
     ...pack.worlds.flatMap((world) => checkWorld(world, pack)),
     ...pack.recipes.flatMap((recipe) => checkRecipe(recipe, pack)),
@@ -87,6 +94,10 @@ function checkValues(pack) {
     if (!Number.isSafeInteger(cover) || cover < 0 || cover > 100)
       problems.push(`terrain.${id}: cover ${cover} is not a percentage from 0 to 100`);
   }
+  for (const { id, moveCost, chasm } of terrain) {
+    if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
+  }
+  for (const obstacle of pack.obstacles ?? []) problems.push(...checkObstacle(obstacle));
   for (const unit of units) {
     problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
     problems.push(...checkAmounts(`unit.${unit.id}: upkeep`, unit.upkeep, resources));
@@ -126,6 +137,18 @@ function checkValues(pack) {
   if (factions.filter(({ neutral }) => !neutral).length < 2) problems.push("fewer than 2 factions to play");
   if (maps.length === 0) problems.push("no map");
   problems.push(...checkModules(pack));
+  return problems;
+}
+
+function checkObstacle({ id, shelter = 0, roll = 1, blast }) {
+  const problems = [];
+  const at = `obstacle.${id}`;
+  if (!Number.isSafeInteger(shelter) || shelter < 0 || shelter > 100)
+    problems.push(`${at}: shelter ${shelter} is not a percentage from 0 to 100`);
+  for (const [name, value] of Object.entries({ roll, ...blast })) {
+    if (!Number.isSafeInteger(value) || value < 1)
+      problems.push(`${at}: ${name} ${value} is not a positive integer`);
+  }
   return problems;
 }
 
@@ -402,7 +425,7 @@ function checkEffect(where, ability, terrain) {
   return problems;
 }
 
-function checkMap(map, terrainIds, at = `map.${map.id}`) {
+function checkMap(map, terrainIds, obstacleIds, at = `map.${map.id}`) {
   const problems = [];
   for (const [letter, terrain] of Object.entries(map.legend)) {
     if (!/^[a-z]$/.test(letter)) problems.push(`${at}: legend "${letter}" is not a single lower case letter`);
@@ -422,6 +445,14 @@ function checkMap(map, terrainIds, at = `map.${map.id}`) {
       }
     }
   });
+  const taken = new Set();
+  for (const { obstacle, column, row } of map.obstacles ?? []) {
+    const place = `${column}, ${row}`;
+    if (!obstacleIds.has(obstacle)) problems.push(`${at}: unknown obstacle "${obstacle}"`);
+    if (!map.rows[row]?.split(" ")[column]) problems.push(`${at}: ${obstacle} on ${place} is beside the map`);
+    if (taken.has(place)) problems.push(`${at}: two obstacles on ${place}`);
+    taken.add(place);
+  }
   return problems;
 }
 
@@ -438,7 +469,7 @@ function checkBattle(battle, pack) {
 function checkWorld(world, pack) {
   const at = `world.${world.id}`;
   const problems = [
-    ...checkMap(world, new Set(pack.terrain.map(({ id }) => id)), at),
+    ...checkMap(world, new Set(pack.terrain.map(({ id }) => id)), new Set(), at),
     ...checkAmounts(`${at}: purse`, world.purse, pack.resources),
   ];
   if (problems.length > 0) return problems;

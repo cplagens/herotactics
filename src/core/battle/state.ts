@@ -38,6 +38,8 @@ export type Squad = {
 export type Barrier = { readonly side: Side; readonly until: number };
 export type Barriers = Readonly<Record<HexKey, Barrier>>;
 
+export type Obstacles = Readonly<Record<HexKey, string>>;
+
 export type BattleState = {
   /** Which faction fights on which side. The rules use sides only, so a faction can also fight itself. */
   readonly sides: Readonly<Record<Side, FactionId>>;
@@ -45,6 +47,8 @@ export type BattleState = {
   readonly board: Readonly<Record<HexKey, Field>>;
   /** Hexes that one side keeps the other out of. */
   readonly barriers: Barriers;
+  /** What stands on the board besides squads: ids of the story. */
+  readonly obstacles: Obstacles;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -69,6 +73,8 @@ export type Placement = {
 };
 export type BattleSetup = {
   readonly board: FieldMap;
+  /** Missing = none. */
+  readonly obstacles?: Obstacles;
   readonly sides: Readonly<
     Record<Side, { readonly faction: FactionId; readonly squads: readonly Placement[] }>
   >;
@@ -90,6 +96,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     reload: (unitDef(rules, squad.unit).abilities ?? []).map(() => 0),
     power: (heroDef(rules, squad.unit)?.power ?? 0) + (squad.power ?? 0),
   });
+  const obstacles = setup.obstacles ?? {};
   const squads: Squad[] = [
     ...attacker.squads.map(place("attacker")),
     ...defender.squads.map(place("defender")),
@@ -98,7 +105,8 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
 
   squads.forEach((squad, index) => {
     const field = setup.board.get(hexKey(squad.hex));
-    if (!field || moveCostOf(rules, squad.unit, field.terrain) === null) {
+    const blocked = obstacles[hexKey(squad.hex)] !== undefined;
+    if (!field || blocked || moveCostOf(rules, squad.unit, field.terrain) === null) {
       throw new Error(`Squad ${squad.id} cannot stand on ${hexKey(squad.hex)}`);
     }
     for (const other of squads.slice(0, index)) {
@@ -112,6 +120,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     sides: { attacker: attacker.faction, defender: defender.faction },
     board: Object.fromEntries(setup.board),
     barriers: {},
+    obstacles,
     squads,
     round: 1,
     active: first.id,

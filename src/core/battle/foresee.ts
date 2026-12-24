@@ -1,5 +1,6 @@
 // What a command would do, as far as anyone can know before the dice fall (GAME_DESIGN §6).
 import type { BattleCommand, BattleEvent, RuleError } from "../commands.ts";
+import { hexKey } from "../hex.ts";
 import type { Rules } from "../rules.ts";
 import type { GameState } from "../state.ts";
 import { applyBattle } from "./apply.ts";
@@ -81,6 +82,9 @@ function keyOf(event: BattleEvent): string {
       return `${event.type} ${event.squad} ${event.target}`;
     case "squadRouted":
       return `${event.type} ${event.squad}`;
+    case "obstacleBurst":
+    case "obstacleBroken":
+      return `${event.type} ${hexKey(event.hex)}`;
     case "battleEnded":
       return `${event.type} ${event.winner}`;
     default:

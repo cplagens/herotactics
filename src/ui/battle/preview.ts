@@ -6,6 +6,8 @@ import type { Hex } from "../../core/hex.ts";
 export type PreviewMarks = {
   /** Ways that squads take, start and goal included. */
   readonly paths: readonly { readonly squad: SquadId; readonly hexes: readonly Hex[] }[];
+  /** Ways that obstacles roll. */
+  readonly rolls: readonly (readonly Hex[])[];
   /** `after` from the least to the most health the squad can have left. */
   readonly health: readonly { readonly squad: SquadId; readonly before: number; readonly after: Span }[];
   /** Hexes that are struck or changed. */
@@ -14,6 +16,7 @@ export type PreviewMarks = {
 
 export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[]): PreviewMarks {
   const paths: { squad: SquadId; hexes: readonly Hex[] }[] = [];
+  const rolls: (readonly Hex[])[] = [];
   const after = new Map<SquadId, Span>();
   const area: Hex[] = [];
   const healthOf = (id: SquadId) => battle.squads.find((squad) => squad.id === id)?.health ?? 0;
@@ -38,10 +41,15 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
       case "sideRetreated":
         after.set(event.squad, [event.health, event.health]);
         break;
+      case "obstacleRolled":
+        rolls.push(event.path);
+        break;
       case "areaStruck":
+      case "obstacleBurst":
       case "barrierRaised":
         area.push(...event.hexes);
         break;
+      case "obstacleBroken":
       case "terrainChanged":
         area.push(event.hex);
         break;
@@ -51,5 +59,5 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
     const left = after.get(id);
     return left === undefined ? [] : [{ squad: id, before, after: left }];
   });
-  return { paths, health, area };
+  return { paths, rolls, health, area };
 }

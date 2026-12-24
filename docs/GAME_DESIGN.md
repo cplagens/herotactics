@@ -258,6 +258,15 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
     Never on a hex where an enemy stands, so nobody is walled in on the spot. A new barrier replaces an old one on the same hex.
   - **Reloading:** a unit's ability can pause for a number of its own turns after each use. It reloads by itself; moving,
     attacking and the other ability stay possible.
+- **Chasms:** whoever is shoved into one and cannot stand there is lost, whatever health and shield they have. Nobody walks in by themselves.
+- **Obstacles** stand on single hexes. They block the way for both sides and stop shoves, attacks reach across. What else they do is up to the story:
+  - **Shelter** (walls): a percentage less damage from attacks at a distance for whoever stands right behind it, seen from the attacker.
+  - **Rolling** (barrels): any squad next to it can kick it instead of attacking. It rolls straight away from the squad over flat ground or
+    downhill, until its way is over or something is in it. Not without at least one free hex in front of it, if it would go off.
+  - **Going off:** when it rolls against a squad or another obstacle, when a shooter aims at it from outside its radius, or when another blast
+    reaches it. Hits friend and foe with its own attack value; armour, cover and defending count. In a chain each squad is hit once, by the strongest blast.
+    If a chain takes the last squads of both sides, whoever set it off has won.
+  - **Breaking** (crates): a blast sweeps it away.
 - **Magic:** heroes have spell power (named by the story), 1–2 spells per battle that matter instead of ten small ones.
   - A spell is an effect from the list above with stronger values. It takes the action of the hero and ends the turn.
   - It costs spell power. That lasts for the whole battle and does not come back during it.
