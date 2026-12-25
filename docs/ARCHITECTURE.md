@@ -367,6 +367,10 @@ Same approach as free-language-learning-app, one size smaller:
 - **Shared origin:** all projects under `herotactics.github.io` share browser storage. All names therefore start with
   `herotactics-`. The service worker sits at the root, so its scope also covers any later project page of the organization.
 
+**Being found:** `index.html` holds description, link preview, facts as JSON-LD and a text for readers without JavaScript; `public/` holds `robots.txt`, `sitemap.xml`,
+`llms.txt` (summary for agents) and `pictures/` (`npm run pictures`). The service worker does not store them (`FOR_OTHERS` in `scripts/lib/sw.mjs`). When something
+visible changes, README, `llms.txt` and the text in `index.html` change with it; `test/scripts/page.test.mjs` finds only dead addresses.
+
 **Prerequisite:** the repository must be public (D10). With GitHub Free, Pages works only for public repositories; private
 ones need at least GitHub Pro, and the site itself is public either way [4].
 
@@ -495,6 +499,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D43 | Ranks of experience are units of their own (`evolves`), in a ladder reached without a city | No new rule: values, abilities, balance and looks of a rank are plain data |
 | D44 | Sounds are data of the story (`look.sounds`, by moment and if wanted by unit), `src/view/cues.ts` says when, `src/platform/sound.ts` plays them with Web Audio. Phaser's sound stays unused | The battle in three dimensions does not load Phaser, and one path serves both views. MP3, because every browser plays it. With animation off battles are silent: there is no time for a sound to belong to |
 | D45 | Victories in ladders are counted per device over all games (setting `victories`) and open further roles (`unlocks`, `rosterOf()`); the army itself never depends on the count | Progress survives a new beginning, and an army that is running stays valid even if the count is lost |
+| D46 | Battles stay with three.js; no Unity, no Godot. The look improves in packages (`docs/LOOK.md`) | Decided by the maintainer on 2026-12-25: runs well on the phone, is fun, figures are easy to tell apart. What a new engine would bring is mostly light and effects (`docs/UNITY.md`) |
 
 ## 16. Open questions for the maintainer
 

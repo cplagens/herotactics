@@ -177,7 +177,14 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Battlefield turns freely, nothing gets dark when zoomed out
 - [x] Sound of battle (D44)
 - [x] Four more roles for each faction, unlocked by victories (`docs/stories/arena.md` §1)
-- [ ] Decide about Unity, a better look in three.js and an Android app (`docs/UNITY.md` §5)
+- [x] Decide about Unity: we stay with three.js (D46)
+- [ ] Look L1: light from the surroundings, contact shadows, switch for the picture (`docs/LOOK.md` §2)
+- [ ] Look L2: metal, grain, a mood for each board
+- [ ] Look L3: particles and halos
+- [ ] Look L4: weight of a blow, camera, livelier figures
+- [ ] Look L5: real glow, on trial
+- [ ] Merge two squads into a greater one, if the maintainer agrees (`docs/stories/arena.md` §6)
+- [ ] Decide about an Android app from the same code (`docs/UNITY.md` §5, step 2)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 
@@ -199,6 +206,16 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [ ] Decide on native packages (§10); macOS first if so
 - [ ] README with pictures, contribution guide, issue templates
 - [ ] Two weeks without new features, bugs only; release v1.0.0
+
+## Reach – getting known (alongside the phases)
+
+First a good first impression, then people. No paid ads, no tracking, no accounts in social networks. Everything visible outside the repository is the maintainer's call.
+
+- [x] R1 Page: description, link preview with a picture, facts for search engines (JSON-LD), text without JavaScript, `robots.txt`, `sitemap.xml`,
+  `llms.txt` for agents, pictures for the install dialog, honest README
+- [ ] R2 Maintainer: description and topics of the repository; Google Search Console and Bing Webmaster Tools (their proof file goes into `public/`)
+- [ ] R3 Game: "Recommend" with `navigator.share`, copying the link as a fallback, in a calm place (title screen, end of a tournament)
+- [ ] R4 After 1.0, maintainer: directories of free and open-source games, itch.io, one Show HN
 
 ## Later (unordered)
 

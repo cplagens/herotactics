@@ -6,6 +6,10 @@ import { repoRoot } from "./cli.mjs";
 
 // The worker itself, and the file that only release-push.mjs asks for
 const NOT_STORED = new Set(["sw.js", "version.json"]);
+// Only for search engines, link previews and the install dialog: nobody needs them offline. The last two prove to
+// Google and Bing whose site this is
+const FOR_OTHERS =
+  /^(?:robots\.txt|sitemap\.xml|llms\.txt|pictures\/.*|google[0-9a-f]+\.html|BingSiteAuth\.xml)$/;
 const STORY_FILE = /^stories\/([^/]+\/[^/]+)\/./;
 
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -29,7 +33,7 @@ export function offlineLists(files) {
   const shell = [];
   const stories = new Map();
   for (const { path, content } of files) {
-    if (NOT_STORED.has(path)) continue;
+    if (NOT_STORED.has(path) || FOR_OTHERS.test(path)) continue;
     const entry = { url: path, integrity: `sha256-${digest(content, "base64")}` };
     const story = STORY_FILE.exec(path)?.[1];
     if (!story) shell.push(entry);

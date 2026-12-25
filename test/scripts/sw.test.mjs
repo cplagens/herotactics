@@ -7,7 +7,12 @@ import { offlineLists, stampWorker } from "../../scripts/lib/sw.mjs";
 
 const source = readFileSync(join(repoRoot, "src/sw.js"), "utf8");
 const files = [
+  { path: "google0123abcd.html", content: "proof" },
   { path: "index.html", content: "page" },
+  { path: "llms.txt", content: "summary" },
+  { path: "pictures/social.jpg", content: "picture" },
+  { path: "robots.txt", content: "all" },
+  { path: "sitemap.xml", content: "address" },
   { path: "stories/a/123/look/z.svg", content: "picture" },
   { path: "stories/a/123/story.json", content: "{}" },
   { path: "stories/a/123/zone.json", content: "{}" },
@@ -16,7 +21,7 @@ const files = [
   { path: "version.json", content: "{}" },
 ];
 
-test("the story index belongs to the program, story.json comes last in its story", () => {
+test("the story index belongs to the program, files for search engines do not, story.json comes last in its story", () => {
   const { shell, stories } = offlineLists(files);
   assert.deepEqual(
     shell.map(({ url }) => url),
@@ -45,7 +50,8 @@ test("the version changes with the content only", () => {
   assert.throws(() => stampWorker("", offlineLists(files), "1.2.3"), /@build:version/);
 });
 
-test("the manifest names only icons that exist", () => {
+test("the manifest names only pictures that exist", () => {
   const manifest = JSON.parse(readFileSync(join(repoRoot, "public/manifest.webmanifest"), "utf8"));
-  for (const { src } of manifest.icons) assert.ok(existsSync(join(repoRoot, "public", src)), src);
+  for (const { src } of [...manifest.icons, ...manifest.screenshots])
+    assert.ok(existsSync(join(repoRoot, "public", src)), src);
 });

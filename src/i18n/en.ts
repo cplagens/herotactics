@@ -1,5 +1,6 @@
 // Menu texts. English is the model: de.ts must have the same keys. Story texts are in the packs.
 export const en = {
+  "title.page": "Herotactics – free turn-based hex battles in the browser",
   "title.tagline": "Turn-based strategy, one engine, many worlds",
   "title.stories": "Choose a story",
   "title.play": "Play",

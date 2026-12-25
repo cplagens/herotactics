@@ -3,6 +3,8 @@ const KB = 1024;
 const MB = 1024 * KB;
 
 const isStory = (path) => /^stories\/[^/]+\//.test(path);
+// For link previews and the install dialog, never stored for offline play (lib/sw.mjs)
+const isPicture = (path) => path.startsWith("pictures/");
 
 // `group` puts a file under a name and adds up per name; null = not in this budget
 const BUDGETS = [
@@ -16,7 +18,7 @@ const BUDGETS = [
     name: "program without stories",
     limit: 3 * MB,
     measure: "bytes",
-    group: (path) => (isStory(path) ? null : ""),
+    group: (path) => (isStory(path) || isPicture(path) ? null : ""),
   },
   {
     name: "story",

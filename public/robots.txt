@@ -1,0 +1,5 @@
+# Everyone is welcome, search engines and AI agents alike. Summary for agents: https://herotactics.github.io/llms.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://herotactics.github.io/sitemap.xml

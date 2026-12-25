@@ -1,15 +1,22 @@
 # Herotactics
 
-A free, turn-based strategy game for the browser, playable offline. Explore a world where rival factions move, build
-and attack by the same rules as you, develop your cities, and win tactical hex battles where the better plan decides.
+**[Play now](https://herotactics.github.io/)** – free, in the browser, on phone and computer. No account, no ads, no tracking.
 
-**One game, many stories:** each story brings its own world, factions, units and look. The first is *The Great Ebb*: the sea has
-vanished, five peoples race for the bare seabed, and the water is coming back.
+![A battle in the Arena: knights on the left, orcs on the right, powder kegs and pillars between them](public/pictures/battle-wide.jpg)
 
-**Alone or together:** every faction is played by a person or by the built-in AI. Planned: taking turns on one device, and playing in the
-local network with one computer as host.
+A turn-based strategy game with tactical hex battles in which the better plan decides. Kick a powder keg at the enemy, push
+somebody into the chasm, stand behind a wall against shooters. After the first visit it also works offline, and you can add it to the home screen.
 
-**Status:** in design, not playable yet. The first milestone is an empty map on the web, the second a complete battle.
+**One game, many stories:** each story brings its own world, factions, units and look.
+
+- **The Arena:** a tournament of twelve battles in 3D. Begin with a single fighter; before each battle another squad joins, and survivors rise in rank. Six
+  factions, nine roles each.
+- **The Great Ebb:** the sea has vanished, and peoples race for the bare seabed. A world map with cities, heroes, treaties and rivals who play by the same rules as you.
+
+**Alone or together:** against the built-in AI on four levels, or taking turns on one device. In English and German.
+
+**Status:** playable and growing. Works today: everything above. Planned until version 1.0: a campaign, playing in the local network, final artwork for The Great Ebb.
+What is new: [changelog](CHANGELOG.md).
 
 | Read | About |
 |---|---|
@@ -18,9 +25,8 @@ local network with one computer as host.
 | [The Great Ebb](docs/stories/great-ebb.md) | First story: world, factions, units (spoilers) |
 | [Architecture](docs/ARCHITECTURE.md) | Technology and why it was chosen |
 | [Roadmap](docs/ROADMAP.md) | What comes when |
+| [Look](docs/LOOK.md) | How the battles in 3D get more beautiful |
 | [AGENTS.md](AGENTS.md) | Rules for contributors and coding agents |
-
-No ads, no account, no tracking.
 
 ## License
 

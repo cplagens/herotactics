@@ -1,6 +1,7 @@
 import type { en } from "./en.ts";
 
 export const de = {
+  "title.page": "Herotactics – kostenlose rundenbasierte Hex-Kämpfe im Browser",
   "title.tagline": "Rundenstrategie: eine Engine, viele Welten",
   "title.stories": "Wähle eine Story",
   "title.play": "Spielen",

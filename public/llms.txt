@@ -1,0 +1,44 @@
+# Herotactics
+
+> A free, open-source, turn-based strategy game that runs in the browser on phones and computers: tactical hex battles
+> in 3D and a world map with AI rivals. Works offline after the first visit. No account, no ads, no tracking.
+
+- Play: https://herotactics.github.io/ (nothing to install; can be added to the home screen)
+- Languages: English, German
+- Needs: a current browser with JavaScript and WebGL
+- Players: one against the AI on four levels, or several taking turns on one device
+- State: playable and growing; version 1.0 is not out yet
+- Price: free. Code under Apache-2.0, own pictures and texts under CC BY 4.0
+
+## Two stories
+
+- The Arena: a tournament of twelve battles, from one against one to twelve against eleven. A squad joins before each
+  battle, survivors gain experience and rise in rank. Six factions: humans, orcs, dark elves, demons, dwarves and
+  necromancers. Kick powder kegs, push enemies into a chasm, take cover behind walls.
+- The Great Ebb: the sea has vanished and peoples race for the bare seabed. World map with cities, heroes, treaties and
+  AI rivals who play by the same rules as you, plus practice battles.
+
+## Direct addresses
+
+- https://herotactics.github.io/#story=arena
+- https://herotactics.github.io/#story=great-ebb
+- https://herotactics.github.io/#story=great-ebb&practice=
+
+## For agents that use a browser
+
+- Menus are ordinary HTML buttons and links with names.
+- The battlefield is a canvas that takes the keyboard once it has the focus (Tab): arrow keys choose a hex, Enter
+  acts, Escape drops the choice, Q and E turn the view, plus and minus zoom.
+- Games are stored only in that browser.
+
+## Documentation
+
+- [README](https://raw.githubusercontent.com/herotactics/herotactics.github.io/main/README.md): overview
+- [Rules](https://raw.githubusercontent.com/herotactics/herotactics.github.io/main/docs/GAME_DESIGN.md): how everything works
+- [The Arena](https://raw.githubusercontent.com/herotactics/herotactics.github.io/main/docs/stories/arena.md): factions, roles, boards
+- [Changelog](https://raw.githubusercontent.com/herotactics/herotactics.github.io/main/CHANGELOG.md): what is new
+
+## Optional
+
+- [Architecture](https://raw.githubusercontent.com/herotactics/herotactics.github.io/main/docs/ARCHITECTURE.md): technology and decisions
+- [AGENTS.md](https://raw.githubusercontent.com/herotactics/herotactics.github.io/main/AGENTS.md): rules for coding agents that work on the game

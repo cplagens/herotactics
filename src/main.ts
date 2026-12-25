@@ -92,7 +92,8 @@ function showTitle(entries: readonly StoryIndexEntry[]): void {
       useMeter(shown);
     },
   });
-  show(screen.element);
+  // Search engines read this one
+  show(screen.element, t("title.page"));
   title = { screen, entries };
   void showOfflineState();
 }

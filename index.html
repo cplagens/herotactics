@@ -3,15 +3,72 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Turn-based strategy for the browser, also offline" />
+    <title>Herotactics – free turn-based hex battles in the browser</title>
+    <!-- Search results, link previews (messengers, forums, mail) and agents. Previews need absolute addresses -->
+    <meta
+      name="description"
+      content="Free turn-based strategy game for phone and computer: tactical hex battles in 3D, a tournament with an army that grows, a world map with AI rivals. Works offline. No account, no ads, no tracking. Open source."
+    />
+    <link rel="canonical" href="https://herotactics.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Herotactics" />
+    <meta property="og:title" content="Herotactics – free turn-based hex battles in the browser" />
+    <meta
+      property="og:description"
+      content="Tactical hex battles in 3D, on phone and computer. Works offline. No account, no ads, no tracking. Open source."
+    />
+    <meta property="og:url" content="https://herotactics.github.io/" />
+    <meta property="og:image" content="https://herotactics.github.io/pictures/social.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Two armies face each other on a field of hexes, with powder kegs and pillars between them" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Data, not code: the Content Security Policy lets it through -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "Herotactics",
+        "url": "https://herotactics.github.io/",
+        "image": "https://herotactics.github.io/pictures/social.jpg",
+        "description": "Free turn-based strategy game for the browser with tactical hex battles and a world map with AI rivals. Works offline.",
+        "genre": ["Turn-based strategy", "Tactical role-playing game"],
+        "playMode": ["SinglePlayer", "MultiPlayer"],
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and WebGL",
+        "inLanguage": ["en", "de"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "sameAs": "https://github.com/herotactics/herotactics.github.io"
+      }
+    </script>
     <meta name="theme-color" content="#1b1f27" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icons/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <title>Herotactics</title>
   </head>
   <body>
     <main id="app"></main>
+    <!-- Also what crawlers and agents without JavaScript see: say what the game is, not only that it does not run -->
+    <noscript>
+      <h1>Herotactics</h1>
+      <p>
+        A free, turn-based strategy game for the browser, on phone and computer. Fight tactical hex battles: kick
+        powder kegs, push enemies into a chasm, use walls as cover. Works offline after the first visit. No account, no
+        ads, no tracking. In English and German.
+      </p>
+      <ul>
+        <li>A tournament of battles in 3D: your army begins with one squad and grows before each battle.</li>
+        <li>A world map with cities, heroes and AI rivals who play by the same rules as you.</li>
+      </ul>
+      <p>
+        The game needs JavaScript. Please turn it on and reload the page. More about it:
+        <a href="https://github.com/herotactics/herotactics.github.io">source code and rules</a>,
+        <a href="https://herotactics.github.io/llms.txt">summary for agents</a>.
+      </p>
+    </noscript>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

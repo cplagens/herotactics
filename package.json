@@ -25,6 +25,7 @@
     "stories": "node scripts/build/check-stories.mjs",
     "size": "node scripts/build/check-size.mjs",
     "icons": "node scripts/build/icons.mjs",
+    "pictures": "node scripts/build/pictures.mjs",
     "offline": "node scripts/build/check-offline.mjs",
     "figures": "node scripts/agent/figures.mjs",
     "shot": "node scripts/build/shot.mjs",

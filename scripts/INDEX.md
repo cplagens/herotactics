@@ -19,6 +19,7 @@ documentation (`helpFrom`). Output stays small, errors go through `fail()`. Logi
 | `build/check-size.mjs` | Size budgets of `dist/` (ARCHITECTURE §12), limits in `lib/size.mjs` | `npm run size`, part of `npm run check` | ✅ |
 | `build/check-offline.mjs` | Offline play, installability, update and Content Security Policy of the built game in a headless browser | `npm run build && npm run offline` | ✅ |
 | `build/icons.mjs` | PNG app icons from `public/icons/logo.svg` | `npm run icons`, after a change of the logo | ✅ |
+| `build/pictures.mjs` | Pictures for link previews, install dialog and README from a real battle | `npm run pictures`, after a change of the look | ✅ |
 | `lib/browser.mjs` | `withPage`: drives a headless Chrome, for other scripts | – | ✅ |
 | `build/shot.mjs` | Headless screenshot as a phone, `mini` included; reports page errors. `--tap x,y`, `--drag x,y,x,y` (`--hold`: without letting go), `--pinch x,y,factor`, `--run <js>`, `--lang`; `?fixture=` from phase 2 | `npm run shot -- "#story=mini" --width 844` | ✅ |
 | `agent/play.mjs` | Goes through the running app by the names of its buttons, or by keys (`^Tab`), `+name=value` sets a setting: whole flows, with texts and screenshots on the way | `npm run play -- "#story=mini&world=yard" "Spiel starten" "!" =yard` | ✅ |
