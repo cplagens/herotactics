@@ -8,7 +8,6 @@ import {
   findLadder,
   type LadderState,
   nextDivision,
-  readLadder,
   recruit,
   recruitsOf,
   refundOf,
@@ -21,6 +20,7 @@ import {
   train,
 } from "../../src/core/ladder.ts";
 import { challenge, challengesOf, foeOf, foesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
+import { readLadder } from "../../src/core/ladderRead.ts";
 import type { LadderDef } from "../../src/story/types.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 

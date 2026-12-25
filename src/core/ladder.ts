@@ -2,8 +2,9 @@
 // decides whether somebody new joins or somebody experienced rises. The battles themselves know nothing of it.
 import type { Amounts, LadderChallengeDef, LadderDef, LadderStepDef } from "../story/types.ts";
 import type { BattleState } from "./battle/state.ts";
+import { putAway } from "./ladderGear.ts";
 import { type Rules, unitDef } from "./rules.ts";
-import { DIFFICULTIES, type Difficulty, type FactionId } from "./state.ts";
+import type { Difficulty, FactionId } from "./state.ts";
 import { canPay, minus, sumOf } from "./world/economy.ts";
 
 export type LadderSquad = {
@@ -31,6 +32,8 @@ export type LadderState = {
   /** For the next battle, by id. */
   readonly challenge: string;
   readonly squads: readonly LadderSquad[];
+  /** What was bought, and which squad carries it. Null: nobody. Missing = nothing. */
+  readonly gear?: Readonly<Record<string, string | null>>;
 };
 
 /** What became of the army in a battle, in the order of the army. */
@@ -218,7 +221,7 @@ export function dismiss(rules: Rules, def: LadderDef, state: LadderState, id: st
   const squad = state.squads.find((one) => one.id === id);
   if (!squad || !canDismiss(def, state)) throw new Error(`"${id}" cannot leave now`);
   return {
-    ...state,
+    ...putAway(state, [id]),
     purse: sumOf(state.purse, refundOf(rules, def, squad)),
     squads: state.squads.filter((one) => one !== squad),
   };
@@ -261,49 +264,4 @@ export function afterBattle(
       squads: after.map(({ squad: { id, unit }, learned, ready }) => ({ id, unit, learned, ready })),
     },
   };
-}
-
-/** From storage: null if it is not (or no longer) a state of this ladder. */
-export function readLadder(rules: Rules, def: LadderDef, stored: unknown): LadderState | null {
-  const state = stored as Partial<LadderState> | null;
-  if (typeof state !== "object" || state === null || state.ladder !== def.id) return null;
-  const { faction, difficulty, seed, won, fought, squads, purse, division } = state;
-  const count = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;
-  if (typeof faction !== "string" || !Object.hasOwn(def.armies, faction)) return null;
-  if (!difficulty || !DIFFICULTIES.includes(difficulty)) return null;
-  if (!count(seed) || seed >= 2 ** 32 || !count(won) || !count(fought)) return null;
-  if (division !== undefined && !(count(division) && (division === 0 || def.division))) return null;
-  const place = division ? { division } : {};
-  if (won > stepsOf(def, place).length) return null;
-  // Before there was a purse, one joined for each battle: up to one for each step, whatever the limit is today
-  if (!Array.isArray(squads) || squads.length > Math.max(def.limit, def.steps.length)) return null;
-  if (purse !== undefined && !isPurse(purse)) return null;
-  const ids = new Set(squads.map((squad: Partial<LadderSquad> | null) => squad?.id));
-  const known = squads.every(
-    (squad: Partial<LadderSquad> | null) =>
-      /^a[1-9][0-9]?$/.test(squad?.id ?? "") &&
-      squad !== null &&
-      rules.units.some(({ id }) => id === squad.unit) &&
-      count(squad.experience) &&
-      (squad.level === undefined || (count(squad.level) && squad.level <= (def.levels?.most ?? 0))),
-  );
-  if (!known || ids.size < squads.length) return null;
-  const next = challengeOf(def, state.challenge).id;
-  const paid = purse ?? firstPurse(def, won, squads.length);
-  return {
-    ...{ ladder: def.id, faction, difficulty, seed, ...place, won, fought },
-    ...{ purse: paid, challenge: next, squads },
-  };
-}
-
-const isPurse = (purse: unknown): purse is Amounts =>
-  typeof purse === "object" &&
-  purse !== null &&
-  !Array.isArray(purse) &&
-  Object.values(purse).every((amount) => Number.isSafeInteger(amount) && Number(amount) >= 0);
-
-/** For an army from before there was a purse. Whoever was still to choose somebody for the next battle can pay for it. */
-function firstPurse(def: LadderDef, won: number, squads: number): Amounts {
-  if (squads > won) return {};
-  return won === 0 ? def.start : (def.steps[won - 1]?.reward ?? {});
 }

@@ -10,7 +10,8 @@ import {
   risesOf,
   shieldOf,
 } from "../../core/ladder.ts";
-import { unitDef } from "../../core/rules.ts";
+import { armedUnit, gearOf } from "../../core/ladderGear.ts";
+import { kindOf, unitDef } from "../../core/rules.ts";
 import { canPay } from "../../core/world/economy.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { Amounts, LadderDef, StoryPack } from "../../story/types.ts";
@@ -35,7 +36,7 @@ export function unitCard(
   return el(
     "div",
     { class: "city-card unit-card" },
-    ...[picture(unit, faction)].flatMap((canvas) => canvas ?? []),
+    ...[picture(kindOf(unit), faction)].flatMap((canvas) => canvas ?? []),
     el(
       "div",
       { class: "city-text" },
@@ -83,9 +84,11 @@ export function squadCard(
   },
 ): HTMLElement {
   const talents = talentsOf(story, squad.unit);
+  const item = gearOf(state, squad.id);
   const facts = [
     experienceText(story, def, squad),
     ...(squad.level ? [levelText(def, squad.level)] : []),
+    ...(item ? [t("squad.carries", { item: storyText(story.texts, `item.${item}`) })] : []),
     ...(talents.length > 0 ? [t("ladder.talents", { talents: talents.join(", ") })] : []),
   ];
   const forms = risesOf(story, squad).map((unit) => {
@@ -112,7 +115,7 @@ export function squadCard(
           ),
         ]
       : [];
-  return unitCard(story, squad.unit, state.faction, picture, {
+  return unitCard(story, armedUnit(state, squad), state.faction, picture, {
     more: facts.map((text) => el("span", {}, text)),
     below: [
       ...rises,
@@ -172,14 +175,14 @@ function experienceText(story: StoryPack, def: LadderDef, squad: LadderSquad): s
   return t("ladder.experience", { experience: squad.experience, needed });
 }
 
-/** Only what changes: "Health +7", "Push: …". */
-function gains(story: StoryPack, from: string, to: string): string[] {
-  const [before, after] = [unitDef(story, from), unitDef(story, to)];
-  const more = (value: "health" | "attack" | "armour" | "speed" | "range" | "initiative") =>
-    after[value] === before[value] ? null : signedText(after[value] - before[value]);
+type Values = Partial<Record<"health" | "attack" | "armour" | "speed" | "range" | "initiative", number>>;
+
+/** Only what is not 0: "Health +7". */
+export function valueTexts(values: Values): string[] {
+  const more = (value: keyof Values) => (values[value] ? signedText(values[value]) : null);
   const [health, attack, armour] = [more("health"), more("attack"), more("armour")];
   const [speed, range, initiative] = [more("speed"), more("range"), more("initiative")];
-  const values = [
+  return [
     ...(health ? [t("ladder.health", { health })] : []),
     ...(attack ? [t("squad.attack", { attack })] : []),
     ...(armour ? [t("squad.armour", { armour })] : []),
@@ -187,6 +190,19 @@ function gains(story: StoryPack, from: string, to: string): string[] {
     ...(range ? [t("ladder.range", { range })] : []),
     ...(initiative ? [t("squad.initiative", { initiative })] : []),
   ];
+}
+
+/** Only what changes: "Health +7", "Push: …". */
+function gains(story: StoryPack, from: string, to: string): string[] {
+  const [before, after] = [unitDef(story, from), unitDef(story, to)];
+  const values = valueTexts({
+    health: after.health - before.health,
+    attack: after.attack - before.attack,
+    armour: after.armour - before.armour,
+    speed: after.speed - before.speed,
+    range: after.range - before.range,
+    initiative: after.initiative - before.initiative,
+  });
   const known = skillTexts(story, from);
   return [values.join(" · "), ...skillTexts(story, to).filter((text) => !known.includes(text))];
 }

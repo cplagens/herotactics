@@ -1,10 +1,13 @@
 // Names of what fights in a battle, in the words of the story.
 import type { BattleState, SquadId } from "../../core/battle/state.ts";
+import { kindOf } from "../../core/rules.ts";
 import { storyText } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 
-export function unitName(story: Pick<StoryPack, "heroes" | "texts">, unit: string): string {
-  const kind = story.heroes.some(({ id }) => id === unit) ? "hero" : "unit";
+/** What it carries is not part of its name. */
+export function unitName(story: Pick<StoryPack, "heroes" | "texts">, id: string): string {
+  const unit = kindOf(id);
+  const kind = story.heroes.some((hero) => hero.id === unit) ? "hero" : "unit";
   return storyText(story.texts, `${kind}.${unit}`);
 }
 

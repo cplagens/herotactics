@@ -9,7 +9,6 @@ import {
   type LadderReport,
   type LadderState,
   nextDivision,
-  readLadder,
   recruit,
   rise,
   rosterOf,
@@ -18,7 +17,9 @@ import {
   train,
 } from "./core/ladder.ts";
 import { challenge, ladderBattle } from "./core/ladderBattle.ts";
+import { buy, give } from "./core/ladderGear.ts";
 import { merge } from "./core/ladderMerge.ts";
+import { readLadder } from "./core/ladderRead.ts";
 import { t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
@@ -116,6 +117,8 @@ export function openCamp(
     onRise: (id, unit) => change(rise(story, state, id, unit)),
     onDismiss: (id) => change(dismiss(story, def, state, id)),
     onMerge: (ids, unit) => change(merge(story, def, state, won, ids, unit)),
+    onBuy: (item) => change(buy(story, def, state, item)),
+    onGive: (item, id) => change(give(story, state, item, id)),
     onTrain: (id) => change(train(story, def, state, id)),
     onGoOn: () => {
       news = null;

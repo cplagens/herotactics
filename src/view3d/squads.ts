@@ -2,6 +2,7 @@
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, type Vector3 } from "three";
 import type { BattleState, Squad, SquadId } from "../core/battle/state.ts";
 import type { Hex } from "../core/hex.ts";
+import { kindOf } from "../core/rules.ts";
 import type { ClipName } from "../story/figure.ts";
 import type { ModelsLook, MoveDef } from "../story/model.ts";
 import type { Colour, Theme } from "../story/types.ts";
@@ -114,7 +115,7 @@ export class Squads {
 
   /** Above the ground, where the numbers of a unit are: a colossus is taller than others. */
   private topOver(unit: string): number {
-    const [, high] = this.options.look.figures[`unit.${unit}`]?.size ?? [1, 1];
+    const [, high] = this.options.look.figures[`unit.${kindOf(unit)}`]?.size ?? [1, 1];
     return TAG * Math.max(1, high * 0.94);
   }
 
@@ -127,7 +128,7 @@ export class Squads {
   reachesOut({ battle, motion }: Pick<BattlePicture, "battle" | "motion">): boolean {
     for (const [id, { clip }] of motion?.acts ?? []) {
       const unit = clip === "shoot" && battle.squads.find((squad) => squad.id === id)?.unit;
-      if (unit) return this.options.look.figures[`unit.${unit}`]?.reach === true;
+      if (unit) return this.options.look.figures[`unit.${kindOf(unit)}`]?.reach === true;
     }
     return false;
   }
@@ -217,7 +218,7 @@ export class Squads {
   }
 
   private figureOf(battle: BattleState, squad: Squad, among: Map<SquadId, Standing>): Standing {
-    const model = `unit.${squad.unit}`;
+    const model = `unit.${kindOf(squad.unit)}`;
     const before = among.get(squad.id);
     if (before?.model === model) return before;
     const { kit, look, theme } = this.options;

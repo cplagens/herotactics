@@ -1,6 +1,7 @@
 // Two squads of a ladder become one (GAME_DESIGN §6): a strong one, and a place in the army is free again.
 import type { LadderDef } from "../story/types.ts";
 import { formerOf, type LadderSquad, type LadderState, openRoles, pay, stepOf } from "./ladder.ts";
+import { putAway } from "./ladderGear.ts";
 import { type Rules, unitDef } from "./rules.ts";
 
 /** What a unit was at the beginning, and its rank today, from 1. */
@@ -68,7 +69,7 @@ export function merge(
   const level = Math.max(...pair.map((squad) => squad.level ?? 0));
   const [first] = pair;
   return {
-    ...state,
+    ...putAway(state, ids),
     purse: pay(state, def.merge.cost, unit),
     squads: state.squads.flatMap((squad) => {
       if (!pair.includes(squad)) return [squad];

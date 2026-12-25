@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findLadder, type LadderState, readLadder, startLadder } from "../../src/core/ladder.ts";
+import { findLadder, type LadderState, startLadder } from "../../src/core/ladder.ts";
 import { merge, mergedForms, mergersOf } from "../../src/core/ladderMerge.ts";
+import { readLadder } from "../../src/core/ladderRead.ts";
 import type { LadderDef } from "../../src/story/types.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 

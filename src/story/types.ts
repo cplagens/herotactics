@@ -25,6 +25,8 @@ export type StoryPack = {
   readonly boards?: readonly BoardDef[];
   readonly battles: readonly BattleDef[];
   // Series of battles with an army that grows. Missing = none
+  // What squads of a ladder can carry
+  readonly items?: readonly ItemDef[];
   readonly ladders?: readonly LadderDef[];
   readonly outposts: readonly OutpostDef[];
   readonly buildings: readonly BuildingDef[];
@@ -108,6 +110,23 @@ export type UnitDef = {
   readonly talent?: string;
   // One or two (GAME_DESIGN §6). Commands name them by position
   readonly abilities?: readonly UnitAbilityDef[];
+};
+
+// Something a squad of a ladder can carry, one piece each. Values are added to those of the unit, negative ones make it
+// weaker. Texts: "item.<id>"
+export type ItemDef = {
+  readonly id: string;
+  readonly cost: Amounts;
+  readonly health?: number;
+  readonly attack?: number;
+  readonly armour?: number;
+  readonly speed?: number;
+  readonly range?: number;
+  readonly initiative?: number;
+  // One more, besides those of the unit
+  readonly ability?: UnitAbilityDef;
+  // Only for whoever attacks from afar anyway
+  readonly far?: true;
 };
 
 // Catalogue in core/battle/abilities.ts. range: 0 = only itself, missing = range of the normal attack
@@ -441,6 +460,8 @@ export type LadderDef = {
   // Roles that can only be recruited after so many victories, counted over all games. They join from battle `from` on
   // (1 = the first), besides the roles of the step. Enemies may have them at any time
   readonly unlocks?: readonly LadderUnlockDef[];
+  // What can be bought for the squads, each piece once, from battle `from` on (1 = the first)
+  readonly gear?: readonly { readonly item: string; readonly from: number }[];
   // What squads on the highest rank go on learning. Missing = nothing
   readonly levels?: LadderLevelsDef;
   // What comes after the last battle, again and again with the same army. Missing = nothing

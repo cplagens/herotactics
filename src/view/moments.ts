@@ -3,6 +3,7 @@
 import { type BattleState, findSquad, type SquadId } from "../core/battle/state.ts";
 import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey } from "../core/hex.ts";
+import { kindOf } from "../core/rules.ts";
 import type { EffectCue } from "../story/effect.ts";
 import { along, type Beat, FALLS_FROM, IMPACT } from "./beats.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
@@ -30,8 +31,12 @@ type Add = (cue: EffectCue, at: number, by: SquadId | null, where: Hex | Spot | 
 export function momentsOf({ events, before, after }: Beat): Moment[] {
   const moments: Moment[] = [];
   const spotAt = (hex: Hex) => spotOf(hex, before.board[hexKey(hex)]?.height ?? 0);
+  const unitOf = (id: SquadId | null) => {
+    const unit = id === null ? null : findSquad(before, id)?.unit;
+    return unit ? kindOf(unit) : null;
+  };
   const add: Add = (cue, at, by, where, other) => {
-    const unit = by === null ? null : (findSquad(before, by)?.unit ?? null);
+    const unit = unitOf(by);
     const spots = where ? ["q" in where ? spotAt(where) : where] : [];
     moments.push({ cue, at, unit, spots, other: other ? spotAt(other) : null });
   };
@@ -47,7 +52,7 @@ export function momentsOf({ events, before, after }: Beat): Moment[] {
     if (event.type === "squadRouted" && gone.has(event.squad)) continue;
     if (event.type === "barrierRaised") {
       const spots = event.hexes.map(spotAt);
-      const unit = findSquad(before, event.squad)?.unit ?? null;
+      const unit = unitOf(event.squad);
       moments.push({ cue: "barrier", at: IMPACT / 2, unit, spots, other: null });
     } else if (event.type === "squadMoved") {
       const steps = event.path.length - 1;

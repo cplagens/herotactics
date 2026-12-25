@@ -21,6 +21,7 @@ import { el } from "../el.ts";
 import { fightHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { gearSection, type OnGear } from "./gearCards.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
 import { mergeSection, type OnMerge } from "./mergeCards.ts";
 import { levelText, priced, squadCard, unitCard } from "./unitCards.ts";
@@ -44,6 +45,8 @@ export function campScreen(
     readonly onTrain: (id: string) => void;
     readonly onDismiss: (id: string) => void;
     readonly onMerge: OnMerge;
+    readonly onBuy: OnGear["onBuy"];
+    readonly onGive: OnGear["onGive"];
     /** On to the next division with the same army. */
     readonly onGoOn: () => void;
     readonly onChallenge: (id: string) => void;
@@ -107,6 +110,7 @@ export function campScreen(
           ),
         ]
       : []),
+    ...gearSection(story, def, state, on),
     ...mergeSection(story, def, state, victories, picture, on.onMerge),
     ...(recruits.length > 0
       ? [

@@ -1,7 +1,7 @@
 // A battle on the screen: connects session, battlefield and panel, and keeps what the player has chosen but not
 // done yet. Belongs to the entry point, because view and ui do not know each other (ARCHITECTURE §4).
 import { createAutomatic } from "./automatic.ts";
-import { portraits, unitLooks } from "./battleLooks.ts";
+import { looksInBattle, portraits, unitLooks } from "./battleLooks.ts";
 import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
 import { harmAt } from "./core/battle/effects.ts";
@@ -94,7 +94,7 @@ export function openBattle(
   { onDone, onError, models = null, place, ...frameOf }: BattleFrame,
 ): OpenBattle {
   const letters = unitLetters(story);
-  const looks = unitLooks(story, letters);
+  const looks = looksInBattle(story, unitLooks(story, letters), session.view().state.battle?.squads ?? []);
   let choice = NOTHING;
   const history = createHistory(session.view());
   let report: readonly ReportEntry[] | null = null;

@@ -13,6 +13,7 @@ import {
 } from "three";
 import { type BattleState, isStanding } from "../core/battle/state.ts";
 import type { Hex, HexKey } from "../core/hex.ts";
+import { kindOf } from "../core/rules.ts";
 import type { EffectCue, EffectsLook, PuffDef, ShotDef } from "../story/effect.ts";
 import { type Beat, type Frame, IMPACT } from "../view/beats.ts";
 import { type Moment, momentsOf } from "../view/moments.ts";
@@ -181,7 +182,7 @@ export class Effects {
     const { events, before } = frame.beat;
     const [lead] = events;
     const by = lead && "squad" in lead && before.squads.find(({ id }) => id === lead.squad)?.unit;
-    const { colour, size, glows } = (by && this.options.look?.shots?.[by]) || BOLT;
+    const { colour, size, glows } = (by && this.options.look?.shots?.[kindOf(by)]) || BOLT;
     // The capsule is 1 wide and 2 long
     shot.scale.set(size[0], size[1] / 2, size[0]);
     shot.material.color.set(colour);

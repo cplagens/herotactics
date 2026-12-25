@@ -1,6 +1,6 @@
 // The boards and the tournament. A board is drawn anew for each battle, the same for both sides; here stands what makes
 // each place what it is. Nothing lies in the three columns where the armies stand, and kegs keep one more away.
-import type { BoardDef, LadderDef } from "../../src/story/types.ts";
+import type { BoardDef, ItemDef, LadderDef } from "../../src/story/types.ts";
 import { armies } from "./factions/units.ts";
 
 export const boards = [
@@ -93,6 +93,16 @@ const foes = (rank: number, ...roles: readonly number[]) => roles.map((role) => 
 
 const gems = (count: number) => ({ gems: count });
 
+/** One piece each. Every one asks who needs it most, and two of them take something as well. */
+export const items = [
+  { id: "blade", cost: gems(2), attack: 3 },
+  { id: "mail", cost: gems(2), armour: 2, initiative: -2 },
+  { id: "boots", cost: gems(2), speed: 1, initiative: 3 },
+  { id: "heartstone", cost: gems(3), health: 12 },
+  { id: "warmask", cost: gems(3), attack: 6, armour: -2 },
+  { id: "lens", cost: gems(3), range: 1, far: true },
+] satisfies ItemDef[];
+
 export const ladder = {
   id: "tournament",
   experience: { victory: 45, defeat: 20 },
@@ -113,6 +123,14 @@ export const ladder = {
     { role: SPECIALIST, wins: 5, from: 4 },
     { role: FAR_SHOOTER, wins: 9, from: 6 },
     { role: COLOSSUS, wins: 14, from: 8 },
+  ],
+  gear: [
+    { item: "blade", from: 3 },
+    { item: "mail", from: 3 },
+    { item: "boots", from: 4 },
+    { item: "heartstone", from: 5 },
+    { item: "warmask", from: 6 },
+    { item: "lens", from: 7 },
   ],
   // Only for whoever is on the third rank: something to spend gems on in the leagues
   levels: { experience: 60, cost: gems(3), shield: 2, most: 5 },

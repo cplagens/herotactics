@@ -3,6 +3,7 @@ import type {
   BuildingDef,
   FindDef,
   HeroDef,
+  ItemDef,
   ObstacleDef,
   SkillDef,
   SpellDef,
@@ -17,7 +18,52 @@ export type Rules = Omit<StoryPack, "texts" | "look">;
 
 /** Units and heroes. An unknown id means a broken pack or save, not an illegal command: hence an exception. */
 export function unitDef(rules: Rules, id: string): UnitDef {
-  return heroDef(rules, id) ?? find("unit", rules.units, id);
+  return heroDef(rules, id) ?? byId(rules.units).get(id) ?? equipped(rules, id);
+}
+
+const CARRIES = "+";
+/** A unit that carries something is one of its own for the rules: "archer+boots". Nothing else has to know of it. */
+export const wearing = (unit: string, item: string | null): string =>
+  item === null ? unit : `${unit}${CARRIES}${item}`;
+/** Without what it carries: for names and pictures. */
+export const kindOf = (unit: string): string => unit.split(CARRIES)[0] ?? unit;
+/** Null: it carries nothing. */
+export const itemOf = (unit: string): string | null => unit.split(CARRIES)[1] ?? null;
+
+export const itemDef = (rules: Rules, id: string): ItemDef => find("item", rules.items ?? [], id);
+
+const armed = new WeakMap<object, Map<string, UnitDef>>();
+function equipped(rules: Rules, id: string): UnitDef {
+  const all = armed.get(rules.units) ?? new Map<string, UnitDef>();
+  armed.set(rules.units, all);
+  const before = all.get(id);
+  if (before) return before;
+  const [unit, item] = [find("unit", rules.units, kindOf(id)), itemOf(id)];
+  if (item === null) throw new Error(`Unknown unit "${id}"`);
+  const {
+    health = 0,
+    attack = 0,
+    armour = 0,
+    speed = 0,
+    range = 0,
+    initiative = 0,
+    ability,
+  } = itemDef(rules, item);
+  const abilities = [...(unit.abilities ?? []), ...(ability ? [ability] : [])];
+  const def: UnitDef = {
+    ...unit,
+    id,
+    health: Math.max(1, unit.health + health),
+    attack: Math.max(1, unit.attack + attack),
+    armour: Math.max(0, unit.armour + armour),
+    speed: Math.max(1, unit.speed + speed),
+    range: unit.range + range,
+    initiative: Math.max(0, unit.initiative + initiative),
+    // Last, because commands name abilities by position
+    ...(abilities.length > 0 && { abilities }),
+  };
+  all.set(id, def);
+  return def;
 }
 
 /** Undefined for an ordinary unit. */

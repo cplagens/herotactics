@@ -17,6 +17,7 @@ from game to game.
 | "Against the odds" | Half as much again. 40 % of the enemies come a rank higher, so there is no such choice before battle 3 |
 | Recruit | Fighter, shooter, guard 3 · caster, skirmisher, specialist 4 · champion, far shooter 5 · colossus 6 |
 | Rise | To the second rank 4, to the third 8 |
+| Equipment (§7) | 2 or 3 |
 | Let go | Half of everything paid for the fighter comes back, levels included. The last fighter stays |
 
 **Experience:** 45 for whoever is still standing after a victory, 20 for everyone after a defeat; the second rank needs 90, the third 150 more. What somebody
@@ -134,7 +135,7 @@ smokes, colossi raise dust, a spark on the barrel says that it can burst. Bubble
 
 ## 5. Ideas
 
-Bosses larger than one hex · traps that somebody sets, and levers · equipment between battles
+Bosses larger than one hex
 
 ## 6. Concept: gems, talents, a team that grows
 
@@ -152,6 +153,7 @@ collecting over many battles would soon be work. **Every victory has to lead to 
 | Team that stays | After the tournament on into the leagues, six battles each, against ever harder enemies | 2 ✅ |
 | Larger talent trees | A third talent on the third rank (§3) | 3 ✅ |
 | Merging | Two of different roles, both at least of the second rank, become a colossus of the third for 3 gems | 3 ✅ |
+| Equipment | One piece each, for whoever needs it most (§7) | 4 ✅ |
 | Perhaps a second currency | | later |
 
 **The catch of step 2, and the answer.** Fixed enemies become too easy, and if they simply grow along, levels mean nothing. So both sides grow, but only the team has a limit:
@@ -175,3 +177,21 @@ to rise: from two *different* roles, never "three of the same", which would be c
 **Built like this** (`merge` in `arenas.ts`, `src/core/ladderMerge.ts`): only once the colossus itself is unlocked and its battle has come, so nothing is given away early.
 The player chooses the last talent. Experience begins anew, the higher level of the two stays. A colossus cannot merge again. Measured on 2026-12-25, league 1, battles 2, 3
 and 5, everything unlocked, both sides "normal", 54 battles each: 43 won without merging, 47 with merging whenever the army is full.
+
+## 7. Equipment
+
+Between the battles the player buys pieces and gives them to fighters (`items` and `ladder.gear` in `arenas.ts`, `src/core/ladderGear.ts`). There is one of each, a fighter
+carries one at most, and all of them can be handed out anew before each battle. So the question is never "more", but "who needs it today?".
+
+| Piece | Gems | From battle | |
+|---|---|---|---|
+| Honed blade | 2 | 3 | Attack +3 |
+| Heavy mail | 2 | 3 | Armour +2, initiative −2 |
+| Feather boots | 2 | 4 | Speed +1, initiative +3 |
+| Heartstone | 3 | 5 | Health +12 |
+| Mask of wrath | 3 | 6 | Attack +6, armour −2 |
+| Falcon glass | 3 | 7 | Range +1, only for shooters |
+
+Measured on 2026-12-25, battles 5, 8 and 11, both sides "normal", 54 battles each: 36 won without equipment, 32 when a third of the purchases go into it as soon as half of the
+army is there, which is no difference at this number. Bought from the beginning it was 29: early on, two gems are missing for one more fighter. So a piece is a choice and not a
+must; it pays for itself once the ten places are taken (`npm run ladder -- --gear`).

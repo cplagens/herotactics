@@ -3,6 +3,7 @@ import type { LadderChallengeDef, LadderDef } from "../story/types.ts";
 import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, usual } from "./ladder.ts";
+import { armedUnit } from "./ladderGear.ts";
 import { type FieldMap, readMap, readObstacles } from "./map.ts";
 import { createRng, seedRng } from "./rng.ts";
 import { type Rules, unitDef } from "./rules.ts";
@@ -110,6 +111,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
   const fresh = (units: readonly { readonly id: string; readonly unit: string }[]) =>
     units.map(({ id, unit }) => ({ id, unit, health: unitDef(rules, unit).health }));
   const foes = foesOf(rules, def, state).map((unit, index) => ({ id: `d${index + 1}`, unit }));
+  const army = state.squads.map(({ id, ...squad }) => ({ id, unit: armedUnit(state, { id, ...squad }) }));
   const levels = new Map(state.squads.map(({ id, level = 0 }) => [id, level]));
   // Nobody can take a level away: it is there again in every battle
   const armed = (squads: readonly Placement[]) =>
@@ -123,7 +125,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
     sides: {
       attacker: {
         faction: state.faction,
-        squads: armed(deploy(rules, free, "attacker", fresh(state.squads))),
+        squads: armed(deploy(rules, free, "attacker", fresh(army))),
       },
       defender: { faction: foe, squads: armed(facing(free, fresh(foes))) },
     },

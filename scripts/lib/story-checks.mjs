@@ -54,6 +54,7 @@ export function contentIds(pack) {
     battle: ids(pack.battles),
     ladder: ids(pack.ladders ?? []),
     challenge: [...new Set((pack.ladders ?? []).flatMap(({ challenges }) => ids(challenges)))],
+    item: ids(pack.items ?? []),
     talent: [...new Set(pack.units.flatMap(({ talent }) => talent ?? []))],
     building: ids(pack.buildings),
     outpost: ids(pack.outposts),
@@ -124,6 +125,15 @@ function checkValues(pack) {
   }
   for (const { id, moveCost, chasm } of terrain) {
     if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
+  }
+  for (const item of pack.items ?? []) {
+    const { id, cost, far, ability, ...values } = item;
+    problems.push(...checkAmounts(`item.${id}: cost`, cost, resources));
+    // The sign keeps unit and item apart in `wearing()`
+    if (id.includes("+")) problems.push(`item.${id}: "+" is not allowed`);
+    if (!ability && Object.keys(values).length === 0) problems.push(`item.${id}: does nothing`);
+    for (const [name, value] of Object.entries(values))
+      if (!Number.isSafeInteger(value) || value === 0) problems.push(`item.${id}: ${name} ${value}`);
   }
   for (const obstacle of pack.obstacles ?? []) problems.push(...checkObstacle(obstacle));
   for (const unit of units) {
@@ -596,6 +606,11 @@ function checkLadder(ladder, pack) {
       problems.push(`${at}: role ${role} joins from battle ${from}, which does not exist`);
     for (const [faction, army] of Object.entries(ladder.armies))
       if (!army[role]) problems.push(`${at}, ${faction}: nobody has role ${role}`);
+  }
+  for (const { item, from } of ladder.gear ?? []) {
+    if (!pack.items?.some(({ id }) => id === item)) problems.push(`${at}: unknown item "${item}"`);
+    if (!(from >= 1 && from <= ladder.steps.length))
+      problems.push(`${at}: item ${item} is for sale from battle ${from}, which does not exist`);
   }
   problems.push(...checkMerge(ladder, pack).map((problem) => `${at}: merge: ${problem}`));
   problems.push(...checkTalents(ladder, pack).map((problem) => `${at}: ${problem}`));

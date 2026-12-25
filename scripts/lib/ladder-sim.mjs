@@ -21,6 +21,7 @@ import {
   train,
 } from "../../src/core/ladder.ts";
 import { challengesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
+import { buy, canCarry, give, waresOf } from "../../src/core/ladderGear.ts";
 import { merge, mergedForms, mergersOf } from "../../src/core/ladderMerge.ts";
 import { terrainDef, unitDef } from "../../src/core/rules.ts";
 import { canPay, sumOf } from "../../src/core/world/economy.ts";
@@ -46,12 +47,25 @@ export const HABITS = ["mixed", "many", "few"];
 /**
  * The army of somebody who has won everything so far. `veteran`: and has unlocked every unit in games before.
  * `dare`: which challenge they always choose. `talent`: which one they always choose, or several with commas between, otherwise it differs.
- * `merging`: whether two become one as soon as the army is full.
+ * `merging`: whether two become one as soon as the army is full. `gearing`: every third time something to carry, once
+ * half of the army is there: before that, one more squad is worth more than any piece.
  */
 export function armyAt(
   rules,
   def,
-  { faction, step, seed, level, division = 0, veteran = false, habit = "mixed", dare = 0, talent, merging },
+  {
+    faction,
+    step,
+    seed,
+    level,
+    division = 0,
+    veteran = false,
+    habit = "mixed",
+    dare = 0,
+    talent,
+    merging,
+    gearing,
+  },
 ) {
   let state = startLadder(def, { faction, difficulty: level, seed });
   for (let fought = 0; ; fought++) {
@@ -59,7 +73,7 @@ export function armyAt(
     // Not every battle has them all
     const offered = challengesOf(rules, def, state);
     const daring = (offered[dare] ?? offered[0]).id;
-    state = spend(rules, def, state, { seed, veteran, habit, talent, merging });
+    state = spend(rules, def, state, { seed, veteran, habit, talent, merging, gearing });
     if (state.won === step && (state.division ?? 0) === division)
       return { ...state, fought, challenge: daring };
     const learned = Math.floor((def.experience.victory * STANDS) / 100);
@@ -79,7 +93,7 @@ function formsOf(rules, first) {
   return forms;
 }
 
-function spend(rules, def, start, { seed, veteran, habit, talent, merging }) {
+function spend(rules, def, start, { seed, veteran, habit, talent, merging, gearing }) {
   let state = start;
   // Somebody in the first tournament has won only what came before in it
   const { division } = state;
@@ -134,13 +148,38 @@ function spend(rules, def, start, { seed, veteran, habit, talent, merging }) {
     }
     return false;
   };
+  const shop = (turn) => {
+    if (!gearing || state.squads.length < def.limit / 2) return false;
+    const wares = waresOf(rules, def, state).filter(({ cost }) => canPay(state.purse, cost));
+    if (wares.length === 0) return false;
+    state = buy(rules, def, state, wares[(shift + turn) % wares.length].id);
+    return true;
+  };
   for (let turn = state.won; ; turn++) {
-    if (unite(turn)) continue;
+    if (unite(turn) || (turn % 3 === 2 && shop(turn))) continue;
     const hiresFirst = habit === "many" || (habit === "mixed" && turn % 2 === 0);
     const done = hiresFirst ? hire(turn) || promote(turn) : promote(turn) || hire(turn);
-    if (!done && !drill()) return state;
+    if (!done && !shop(turn) && !drill()) return handOut(rules, state);
   }
 }
+
+/** Each piece to the strongest who can carry it and has nothing yet. */
+function handOut(rules, start) {
+  const worth = ({ unit }) => unitDef(rules, unit).attack * unitDef(rules, unit).health;
+  let state = start;
+  const free = start.squads.toSorted((a, b) => worth(b) - worth(a));
+  // Those that only some can carry first
+  const items = Object.keys(start.gear ?? {}).toSorted(
+    (a, b) => ableTo(rules, free, a).length - ableTo(rules, free, b).length,
+  );
+  for (const item of items) {
+    const [squad] = ableTo(rules, free, item);
+    if (squad) free.splice(free.indexOf(squad), 1);
+    state = give(rules, state, item, squad?.id ?? null);
+  }
+  return state;
+}
+const ableTo = (rules, squads, item) => squads.filter(({ unit }) => canCarry(rules, item, unit));
 
 export function playStep(rules, def, { player, ...options }) {
   const { faction, step, level } = options;

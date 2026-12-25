@@ -195,9 +195,23 @@ export default {
       ],
     },
   ],
+  items: [
+    {
+      id: "clamp",
+      cost: { credits: 10 },
+      attack: 2,
+      initiative: -50,
+      ability: { use: "pull", distance: 1, range: 2 },
+    },
+    { id: "scope", cost: { credits: 12 }, range: 1, far: true },
+  ],
   ladders: [
     {
       id: "roster",
+      gear: [
+        { item: "clamp", from: 1 },
+        { item: "scope", from: 2 },
+      ],
       armies: { amber: ["welder", "slinger"], violet: ["medic", "slinger"] },
       experience: { victory: 20, defeat: 5 },
       limit: 3,
@@ -427,6 +441,8 @@ export default {
       "map.arcade": "Arcade",
       "map.hangar": "Hangar",
       "battle.drill": "Drill",
+      "item.clamp": "Clamp",
+      "item.scope": "Scope",
       "ladder.roster": "Duty roster",
       "challenge.routine": "Plain",
       "challenge.rough": "Rough",
@@ -489,6 +505,8 @@ export default {
       "map.arcade": "Arkade",
       "map.hangar": "Hangar",
       "battle.drill": "Übung",
+      "item.clamp": "Klemme",
+      "item.scope": "Zielfernrohr",
       "ladder.roster": "Dienstplan",
       "challenge.routine": "Normal",
       "challenge.rough": "Rau",

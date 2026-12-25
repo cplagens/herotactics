@@ -2,7 +2,7 @@
 import { turnQueue } from "../../core/battle/order.ts";
 import type { BattleState, Side, Squad } from "../../core/battle/state.ts";
 import type { Hex } from "../../core/hex.ts";
-import { unitDef } from "../../core/rules.ts";
+import { kindOf, unitDef } from "../../core/rules.ts";
 import { t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
@@ -37,7 +37,7 @@ export function orderBar(
           attrs: { type: "button", "aria-label": name, title: name },
           on: { click: () => onInspect(squad.hex) },
         },
-        portraits(squad.unit, squad.side) ?? el("strong", {}, letters.get(squad.unit) ?? "?"),
+        portraits(kindOf(squad.unit), squad.side) ?? el("strong", {}, letters.get(kindOf(squad.unit)) ?? "?"),
         el("span", {}, String(squad.health)),
       ),
     );
