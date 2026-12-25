@@ -2,6 +2,21 @@
 
 What changes for players, newest version first.
 
+## 0.24.0 – 2026-12-25
+
+The leaders of the factions step into the Arena, and there is more to set, to pull and to carry.
+
+- Bosses: the leader of the enemies comes to battles 6 and 12 of the tournament and to the last one of each league. Nobody can push them into a chasm, and once they are half beaten they get angry. The camp shows beforehand what they can do.
+- Whoever beats a leader gets their seal. Seals buy pieces that nothing else buys: a chain that pulls enemies close, a heart of embers, the crown of the defeated.
+- Equipment: buy blades, boots, masks and more between the battles and hand them out anew each time. There is one of each, so who needs it most?
+- Traps: some fighters learn to set them. The first enemy to step on one is hurt and held there. Push somebody in!
+- Levers: one pull, and spikes come up all over the board, for friend and foe. Each works only once.
+- Keyboard shortcuts on a computer: press ? in a battle to see them all.
+- Figures move more calmly on large screens, and there is a new speed, ½×. If you have chosen a speed before, it stays: change it in the battle menu or with T.
+- Numbers and menus grow with the screen, up to 4K.
+- Whoever gives up waves the white flag again.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.23.0 – 2026-12-25
 
 The ground is part of the fight now, and your team has more ways to grow.
