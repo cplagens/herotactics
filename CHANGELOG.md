@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.22.0 – 2026-12-25
+
+After the tournament comes the league, and battles have fire, smoke and weight.
+
+- Your team stays together: after the last battle of the Arena it goes on into the leagues, six battles each. The enemies get stronger with every one. How far will you get?
+- Fighters on the highest rank go on learning. For gems you train them, and with every level they begin each battle with more shield.
+- Fire, smoke, sparks, poison and healing can now be seen, and magic and torches shine with a halo.
+- Every place of the Arena has its own light, metal shines, and the ground has a grain.
+- Blows have weight: a short standstill, a streak behind the blade, and a close view of the blow that decides the battle.
+- With "Picture: rich" in the battle menu, fire and magic glow.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.21.0 – 2026-12-25
 
 No two battles on the same ground.
