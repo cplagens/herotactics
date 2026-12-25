@@ -2,6 +2,16 @@
 
 What changes for players, newest version first.
 
+## 0.20.0 – 2026-12-25
+
+Gems in the tournament of the Arena: somebody new, or somebody better?
+
+- Victories now bring gems. Between two battles you spend them on new fighters, whom you choose freely, or on letting experienced ones rise.
+- With every new rank a fighter gets one of two talents: craft or might, later plate or haste.
+- From the third battle on you can choose to fight against the odds: some enemies are a rank higher, and you earn half as much again.
+- Your army now has room for ten fighters, and the last battles are shorter.
+- A tournament you have begun goes on, with everybody who is in it.
+
 ## 0.19.0 – 2026-12-25
 
 Tell a friend.
