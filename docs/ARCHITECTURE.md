@@ -39,6 +39,8 @@ and tests would carry over, but the code would have to be rewritten.
 
 **Reconsider if** 3D is wanted, iPhones stay below 30 fps on a large map in Phase 3, or saves get lost despite §8.
 
+3D is wanted since D40: `docs/UNITY.md` weighs a switch to Unity, Godot or an Android app. Not decided yet.
+
 ## 3. Language and engine
 
 **Decision (D2): TypeScript.** It runs in the browser without a detour. Types catch errors before the first run, which
