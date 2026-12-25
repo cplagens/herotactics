@@ -384,7 +384,11 @@ export type LadderDef = {
   // For each squad that is still standing after a victory, and for everyone after a defeat, so that nobody gets stuck
   readonly experience: { readonly victory: number; readonly defeat: number };
   readonly steps: readonly LadderStepDef[];
+  // Roles that can only be recruited after so many victories, counted over all games. They join from battle `from` on
+  // (1 = the first), besides the roles of the step. Enemies may have them at any time
+  readonly unlocks?: readonly LadderUnlockDef[];
 };
+export type LadderUnlockDef = { readonly role: number; readonly wins: number; readonly from: number };
 export type LadderStepDef = {
   readonly map: string;
   // Roles of which one squad joins the player before this battle

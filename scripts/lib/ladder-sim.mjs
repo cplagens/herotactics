@@ -19,12 +19,14 @@ export const ladderJobs = (def, { factions = Object.keys(def.armies), steps, gam
       .flatMap((step) => factions.map((faction) => ({ faction, step, seed: seed + game }))),
   );
 
-/** The army of somebody who has won everything so far. */
-export function armyAt(rules, def, { faction, step, seed, level }) {
+/** The army of somebody who has won everything so far. `veteran`: and has unlocked every unit in games before. */
+export function armyAt(rules, def, { faction, step, seed, level, veteran = false }) {
   let state = startLadder(def, { faction, difficulty: level, seed });
   for (let won = 0; won <= step; won++) {
-    const offers = recruitsOf(def, { ...state, won });
-    state = recruit(def, { ...state, won }, offers[(seed + won) % offers.length]);
+    // Somebody in the first tournament has won only what came before in it
+    const victories = veteran ? Number.POSITIVE_INFINITY : won;
+    const offers = recruitsOf(def, { ...state, won }, victories);
+    state = recruit(def, { ...state, won }, offers[(seed + won) % offers.length], victories);
   }
   const squads = state.squads.map((squad, joined) => {
     let experience = Math.floor(((step - joined) * def.experience.victory * STANDS) / 100);
@@ -39,8 +41,8 @@ export function armyAt(rules, def, { faction, step, seed, level }) {
   return { ...state, won: step, fought: step, squads };
 }
 
-export function playStep(rules, def, { faction, step, seed, level, player }) {
-  let game = ladderBattle(rules, def, armyAt(rules, def, { faction, step, seed, level }));
+export function playStep(rules, def, { faction, step, seed, level, player, veteran }) {
+  let game = ladderBattle(rules, def, armyAt(rules, def, { faction, step, seed, level, veteran }));
   let slowest = 0;
   while (!game.battle.winner && game.battle.round <= MAX_ROUNDS) {
     const { battle } = game;

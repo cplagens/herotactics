@@ -293,6 +293,8 @@ A squad below half health deals 25 % less. Rounded down once at the end, at leas
 joins, chosen from two or more; so the army grows to a dozen, and with it what there is to learn. Whoever is still standing after a victory gains
 experience and rises by itself to the next rank: better values, from the second rank on often a new ability, and a richer look. After a defeat everyone
 recovers, learns a little, and the same battle can be tried again: nobody gets stuck, and nobody has to start over. The enemies are the other factions in turn.
+Victories also count across all games and unlock further units, step by step. They are no stronger than the best of the others, but ask for another way to
+fight: what is unlocked is choice, not an advantage. Outlines in the camp show that more is to come, and when.
 
 ## 7. Challenging, not frustrating
 

@@ -174,7 +174,7 @@ export class Board {
     this.squads.draw(this.picture, this.waited, still);
     this.waited = 0;
     this.things.show(battle, motion);
-    const shake = this.effects.show(motion);
+    const shake = this.effects.show(motion, !this.squads.reachesOut(this.picture));
     if (shake !== 0 || moved) this.eye.place(shake);
     this.labels.float(
       (motion?.labels ?? []).map(({ hex, text }) => {
@@ -190,7 +190,8 @@ export class Board {
     this.arrow.visible = hex !== null;
     if (!hex) return;
     this.arrow.position.copy(this.middleOf(hex));
-    this.arrow.position.y += 3.75 + (still ? 0 : 0.18 * Math.sin(this.clock / 240));
+    this.arrow.position.y +=
+      this.squads.topOf(this.picture) + 1 + (still ? 0 : 0.18 * Math.sin(this.clock / 240));
     this.arrow.rotation.y = still ? 0 : this.clock / 700;
   }
 

@@ -40,9 +40,9 @@ export class Effects {
     this.group.add(this.shot, this.light);
   }
 
-  /** Returns how much the ground trembles. */
-  show(frame: Frame | null): number {
-    this.fly(frame);
+  /** Returns how much the ground trembles. `flies`: whether a shot is something in the air. */
+  show(frame: Frame | null, flies = true): number {
+    this.fly(flies ? frame : null);
     const bursts = frame?.bursts ?? [];
     let shake = 0;
     this.light.intensity = 0;

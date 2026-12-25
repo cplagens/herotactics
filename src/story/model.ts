@@ -18,6 +18,8 @@ export type ModelDef = {
   readonly head?: number;
   // Instead of the usual ones
   readonly moves?: MoveDefs;
+  // Hits from two hexes away with what it holds, such as a spear: nothing flies
+  readonly reach?: boolean;
 };
 
 export type ThingDef = {

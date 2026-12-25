@@ -11,6 +11,19 @@ victories. The other five factions are the enemies in turn, in an order that dif
 
 **Goal for the difficulty:** with two equally good players on both sides, half to three quarters of the battles are won (`npm run ladder -- --player normal`).
 
+**Units to unlock:** four roles are closed at first. What counts are victories in all tournaments on this device, so a new beginning or a lost battle takes
+nothing away. Each also has an earliest battle within a tournament. The enemies lead some of them from battle 6 on, whatever the player has.
+
+| Role | Victories | From battle | The decision it brings |
+|---|---|---|---|
+| Skirmisher | 2 | 3 | Strikes from two hexes, where nobody strikes back: get close and away again |
+| Specialist | 5 | 4 | Has what its faction lacked, for example orcs who heal |
+| Far shooter | 9 | 6 | Range 4 to 5, but whoever reaches it has it: needs guards |
+| Colossus | 14 | 8 | As much health as two others, and slow: where will it be needed in three rounds? |
+
+Measured on 2026-12-25, one fighter of five replaced, AI on both sides, about 60 battles each: champion 75 % won, skirmisher 57, specialist 75, far shooter 78,
+colossus 82.
+
 ## 2. Boards
 
 Nearly all of the ground of a board is the same. What stands on it makes the difference.
@@ -34,7 +47,7 @@ Nearly all of the ground of a board is the same. What stands on it makes the dif
 
 ## 3. Factions
 
-The same five roles everywhere, so that whoever knows one faction knows what to expect of the next.
+The same roles everywhere, five from the beginning and four to unlock, so that whoever knows one faction knows what to expect of the next.
 
 | Faction | Way to fight | Fighter | Shooter | Guard | Caster | Champion |
 |---|---|---|---|---|---|---|
@@ -45,6 +58,17 @@ The same five roles everywhere, so that whoever knows one faction knows what to 
 | Dwarves | Slow, armoured, bombs | Axeman | Bolt marksman | Shieldbearer (barrier) | Runesmith (shield) | Bombardier (blast) |
 | Necromancers | Poison and mending | Skeleton warrior | Bone archer | Tomb guard (push 2) | Caller of the dead (poison) | Reaper |
 
+To unlock (`look/unlocked.ts`):
+
+| Faction | Skirmisher | Specialist | Far shooter | Colossus |
+|---|---|---|---|---|
+| Humans | Lancer | Grenadier (blast) | Archmage | Iron giant |
+| Orcs | Spear hunter (later pulls) | Brewmaster (heal) | Rock hurler | Troll (heals itself) |
+| Dark elves | Knife thrower | Veil weaver (barrier) | Night hunter | Obsidian colossus (pull) |
+| Demons | Lasher (later pulls) | Blood priest (heal) | Warlock | Behemoth (breathes fire) |
+| Dwarves | Hammer thrower | Hook thrower (pull) | Cannoneer | Stone golem |
+| Necromancers | Wraith | Plague bearer (blast) | Lich | Bone giant |
+
 Ranks (`factions/ranks.ts`): health 100 / 122 / 148 %, attack 100 / 115 / 132 %, one more armour in the third. Most kinds gain an ability in the second.
 
 ## 4. Look
@@ -52,6 +76,8 @@ Ranks (`factions/ranks.ts`): health 100 / 122 / 148 %, attack 100 / 115 / 132 %,
 Toy figures on a floating island in the evening. Faction colours: humans blue, orcs green, dark elves violet, demons red, dwarves gold, necromancers
 teal. Put together from free parts (`docs/ASSETS.md`) in `look/models.ts`; higher ranks are larger and carry helmets, capes and better shields.
 
+**Sound** (`look/sounds.ts`): steel by default; orcs and demons growl, bones rattle, dwarves fire guns, wardens clink with chains, colossi stamp.
+
 ## 5. Ideas
 
-Bosses larger than one hex · traps and levers · fire that stays on the ground · equipment between battles · a second ladder without end · own sounds per faction
+Bosses larger than one hex · traps and levers · fire that stays on the ground · equipment between battles · a second ladder without end

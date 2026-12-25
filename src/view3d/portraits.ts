@@ -64,7 +64,9 @@ function createStudio() {
   scene.add(sun, back, new HemisphereLight("#cfe2ff", "#6b5a48", 1.4));
   const camera = new PerspectiveCamera(24, 1, 0.1, 50);
   return (figure: Figure, high: number, whole: boolean): HTMLCanvasElement => {
-    camera.position.set(0, (whole ? 1.5 : 1.75) * high, whole ? 7.6 : 4.2);
+    // From further away if it would not fit
+    const far = Math.max(1, high / 1.2);
+    camera.position.set(0, (whole ? 1.5 : 1.75) * high, (whole ? 7.6 : 4.2) * far);
     camera.lookAt(0, (whole ? 1.12 : 1.62) * high, 0);
     scene.add(figure.body);
     renderer.render(scene, camera);

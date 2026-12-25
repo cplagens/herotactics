@@ -2,7 +2,16 @@
 const PREFIX = "herotactics-";
 
 export type Setting =
-  "language" | "speed" | "opponent" | "rivals" | "clock" | "meter" | "moved" | "ladder" | "sound";
+  | "language"
+  | "speed"
+  | "opponent"
+  | "rivals"
+  | "clock"
+  | "meter"
+  | "moved"
+  | "ladder"
+  | "victories"
+  | "sound";
 
 // Browsers can forbid storage, and then the mere access throws
 export function readSetting(name: Setting): string | null {

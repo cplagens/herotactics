@@ -90,11 +90,31 @@ export class Squads {
       one.figure.material.emissive.setRGB(0.9 * struck, 0.35 * struck, 0.25 * struck);
       const { labels, screenOf } = this.options;
       const shown = squad.health > 0 && spot.height >= 0;
-      labels.tag(squad.id, shown ? screenOf(place.setY(place.y + TAG)) : null, () =>
+      labels.tag(squad.id, shown ? screenOf(place.setY(place.y + this.topOver(squad.unit))) : null, () =>
         this.textOf(battle, squad, health.get(squad.id) ?? null, picture.healed),
       );
     });
     this.drawGhosts(picture);
+  }
+
+  /** Above the ground, where the numbers of a unit are: a colossus is taller than others. */
+  private topOver(unit: string): number {
+    const [, high] = this.options.look.figures[`unit.${unit}`]?.size ?? [1, 1];
+    return TAG * Math.max(1, high * 0.94);
+  }
+
+  topOf({ battle }: Pick<BattlePicture, "battle">): number {
+    const active = battle.squads.find(({ id }) => id === battle.active);
+    return active ? this.topOver(active.unit) : TAG;
+  }
+
+  /** Whether whoever is striking just now does it with something long in the hand. */
+  reachesOut({ battle, motion }: Pick<BattlePicture, "battle" | "motion">): boolean {
+    for (const [id, { clip }] of motion?.acts ?? []) {
+      const unit = clip === "shoot" && battle.squads.find((squad) => squad.id === id)?.unit;
+      if (unit) return this.options.look.figures[`unit.${unit}`]?.reach === true;
+    }
+    return false;
   }
 
   private hide(id: SquadId): void {

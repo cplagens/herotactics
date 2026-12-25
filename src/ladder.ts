@@ -11,6 +11,7 @@ import {
   readLadder,
   recruit,
   recruitsOf,
+  rosterOf,
   startLadder,
   stepOf,
 } from "./core/ladder.ts";
@@ -28,12 +29,43 @@ import { levelFrom } from "./ui/world/worldSetup.ts";
 
 /** Also here, because a browser may forbid storage. */
 let kept: { readonly story: string; readonly state: LadderState | null } | null = null;
-/** Of the last battle, shown until the next one. */
-let news: LadderReport | null = null;
+/** Of the last battle, shown until the next one. `unlocked`: units that it has made available. */
+let news: { readonly report: LadderReport; readonly unlocked: readonly string[] } | null = null;
+/** Battles won in all games, by story and ladder. */
+let victories: Record<string, number> | null = null;
 
 function keep(story: string, state: LadderState | null): void {
   kept = { story, state };
   writeSetting("ladder", JSON.stringify(kept));
+}
+
+function wonSoFar(story: StoryPack, def: LadderDef): number {
+  if (!victories) {
+    victories = {};
+    try {
+      const stored: unknown = JSON.parse(readSetting("victories") ?? "null");
+      for (const [key, won] of Object.entries(stored ?? {}))
+        if (Number.isSafeInteger(won) && won > 0) victories[key] = won;
+    } catch {
+      // Begins anew
+    }
+  }
+  const key = `${story.id}/${def.id}`;
+  // Whoever was in the middle of a game before anybody counted: kept at once, a new game would forget them
+  const won = running(story, def)?.won ?? 0;
+  if (won > (victories[key] ?? 0)) count(key, won);
+  return victories[key] ?? 0;
+}
+
+function count(key: string, won: number): void {
+  victories = { ...victories, [key]: won };
+  writeSetting("victories", JSON.stringify(victories));
+}
+
+function winOne(story: StoryPack, def: LadderDef): number {
+  const now = wonSoFar(story, def) + 1;
+  count(`${story.id}/${def.id}`, now);
+  return now;
 }
 
 function running(story: StoryPack, def: LadderDef): LadderState | null {
@@ -60,22 +92,26 @@ export function openCamp(
   const picture = (unit: string, faction: string) =>
     models ? models.picture(unit, faction, true) : (drawn?.(unit, faction) ?? null);
   const state = running(story, def);
+  const won = wonSoFar(story, def);
   const change = (next: LadderState | null) => {
     keep(story.id, next);
     redraw();
   };
   if (!state) {
     const level = levelFrom(readSetting("opponent"));
-    return ladderSetup(story, def, level, picture, (choice) => {
+    return ladderSetup(story, def, level, won, picture, (choice) => {
       writeSetting("opponent", choice.level);
       news = null;
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
       change(startLadder(def, { faction: choice.faction, difficulty: choice.level, seed }));
     });
   }
-  return campScreen(story, def, state, news, picture, {
-    onRecruit: (unit) => change(recruit(def, state, unit)),
-    onRestart: () => change(null),
+  return campScreen(story, def, state, { news, victories: won }, picture, {
+    onRecruit: (unit) => change(recruit(def, state, unit, won)),
+    onRestart: () => {
+      news = null;
+      change(null);
+    },
   });
 }
 
@@ -87,7 +123,7 @@ export function openFight(
   onError: (error: unknown) => void,
 ): OpenBattle | null {
   const state = running(story, def);
-  if (!state || !stepOf(def, state) || recruitsOf(def, state).length > 0) return null;
+  if (!state || !stepOf(def, state) || recruitsOf(def, state, wonSoFar(story, def)).length > 0) return null;
   const camp = ladderHash(story.id, def.id);
   return playBattle(
     story,
@@ -105,7 +141,10 @@ export function openFight(
     (battle) => {
       // At once: whoever closes the page now has won all the same
       const after = afterBattle(story, def, state, battle);
-      news = after.report;
+      const before = rosterOf(def, state.faction, wonSoFar(story, def)).open;
+      const now = after.report.won ? winOne(story, def) : wonSoFar(story, def);
+      const { open } = rosterOf(def, state.faction, now);
+      news = { report: after.report, unlocked: open.filter((unit) => !before.includes(unit)) };
       keep(story.id, after.state);
     },
   );

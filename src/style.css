@@ -583,6 +583,15 @@ select {
   height: 72px;
 }
 
+/* Outlines of units that are still to come */
+.locked canvas {
+  filter: brightness(0) drop-shadow(0 0 1px var(--accent));
+}
+
+.unlocked .city-card {
+  border: 2px solid var(--accent);
+}
+
 .saves {
   display: grid;
   gap: 8px;

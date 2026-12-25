@@ -106,16 +106,25 @@ export const maps = [
 ] satisfies MapDef[];
 
 const [FIGHTER, SHOOTER, GUARD, CASTER, CHAMPION] = [0, 1, 2, 3, 4];
+// Unlocked by victories. The enemies show them earlier, so that everybody knows what to look forward to
+const [SKIRMISHER, SPECIALIST, FAR_SHOOTER, COLOSSUS] = [5, 6, 7, 8];
 const foes = (rank: number, ...roles: readonly number[]) => roles.map((role) => ({ role, rank }));
 
 export const ladder = {
   id: "tournament",
   experience: { victory: 45, defeat: 20 },
   armies,
+  // The last one only in a second tournament
+  unlocks: [
+    { role: SKIRMISHER, wins: 2, from: 3 },
+    { role: SPECIALIST, wins: 5, from: 4 },
+    { role: FAR_SHOOTER, wins: 9, from: 6 },
+    { role: COLOSSUS, wins: 14, from: 8 },
+  ],
   steps: [
     { map: "yard", joins: [FIGHTER], foes: foes(1, FIGHTER) },
     { map: "brink", joins: [SHOOTER, GUARD], foes: foes(1, FIGHTER, SHOOTER) },
-    { map: "ramparts", joins: [SHOOTER, GUARD], foes: foes(1, FIGHTER, SHOOTER, GUARD) },
+    { map: "ramparts", joins: [SHOOTER, GUARD], foes: foes(1, FIGHTER, FIGHTER, SHOOTER) },
     { map: "brink", joins: [FIGHTER, CASTER], foes: foes(1, FIGHTER, FIGHTER, GUARD, CASTER) },
     {
       map: "bridges",
@@ -125,38 +134,44 @@ export const ladder = {
     {
       map: "powder",
       joins: [GUARD, CHAMPION],
-      foes: [...foes(2, FIGHTER, SHOOTER), ...foes(1, FIGHTER, GUARD, SHOOTER, CASTER)],
+      foes: [...foes(2, FIGHTER, SHOOTER), ...foes(1, SKIRMISHER, GUARD, SHOOTER, CASTER)],
     },
     {
       map: "ramparts",
       joins: [SHOOTER, CASTER, CHAMPION],
-      foes: [...foes(2, FIGHTER, SHOOTER, GUARD), ...foes(1, FIGHTER, SHOOTER, CASTER, CHAMPION)],
+      foes: [...foes(2, FIGHTER, SHOOTER, GUARD), ...foes(1, FIGHTER, SPECIALIST, CASTER, CHAMPION)],
     },
     {
       map: "columns",
       joins: [FIGHTER, GUARD, CHAMPION],
-      foes: [...foes(2, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER), ...foes(1, SHOOTER, GUARD, CHAMPION)],
+      foes: [
+        ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER),
+        ...foes(1, FAR_SHOOTER, GUARD, CHAMPION),
+      ],
     },
     {
       map: "bridges",
       joins: [SHOOTER, CASTER, CHAMPION],
       foes: [
-        ...foes(2, FIGHTER, FIGHTER, SHOOTER, SHOOTER, GUARD, CASTER),
-        ...foes(1, GUARD, CHAMPION, CASTER),
+        ...foes(2, FIGHTER, SHOOTER, GUARD, CASTER),
+        ...foes(1, SKIRMISHER, GUARD, CHAMPION, FAR_SHOOTER, SPECIALIST),
       ],
     },
     {
       map: "powder",
       joins: [FIGHTER, GUARD, CHAMPION],
-      foes: foes(2, FIGHTER, FIGHTER, FIGHTER, SHOOTER, SHOOTER, GUARD, GUARD, CASTER, CASTER, CHAMPION),
+      foes: [
+        ...foes(2, FIGHTER, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION),
+        ...foes(1, GUARD, FAR_SHOOTER, SPECIALIST),
+      ],
     },
     {
       map: "columns",
       joins: [SHOOTER, CASTER, CHAMPION],
       foes: [
         ...foes(3, FIGHTER, GUARD),
-        ...foes(2, FIGHTER, FIGHTER, SHOOTER, SHOOTER, GUARD, CASTER, CHAMPION),
-        ...foes(1, CASTER, CHAMPION),
+        ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, CASTER, CHAMPION),
+        ...foes(1, GUARD, FAR_SHOOTER, SPECIALIST, COLOSSUS),
       ],
     },
     {
@@ -164,8 +179,8 @@ export const ladder = {
       joins: [FIGHTER, SHOOTER, GUARD, CASTER, CHAMPION],
       foes: [
         ...foes(3, FIGHTER, SHOOTER, CHAMPION),
-        ...foes(2, FIGHTER, FIGHTER, SHOOTER, GUARD, GUARD, CASTER, CHAMPION),
-        ...foes(1, SHOOTER, CASTER),
+        ...foes(2, FIGHTER, SKIRMISHER, GUARD, CASTER),
+        ...foes(1, CHAMPION, SHOOTER, FAR_SHOOTER, SPECIALIST, COLOSSUS),
       ],
     },
   ],

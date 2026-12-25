@@ -5,7 +5,7 @@
 // Usage:   npm run figures -- [--story great-ebb] [--only league.dockhand,league.pikeman] [--clip strike] [--scale 2]
 //          [--out tmp/figures.png]
 // Output:  path of the picture. Without --clip: one figure per column, turned by 60° from row to row.
-//          With --clip: one figure per row, the clip from start to end
+//          With --clip: one figure per row, the clip from start to end. A story with models: all ranks next to each other
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -35,7 +35,8 @@ async function sheet({ story, only, clip, scale }) {
   const entry = index.find(({ id }) => id === story);
   if (!entry) throw new Error(`No story ${story}`);
   const pack = await (await fetch(`/stories/${entry.path}/story.json`)).json();
-  const { theme, figures = {} } = pack.look;
+  const { theme, figures = {}, models } = pack.look;
+  if (models) return lineUp(pack, `/stories/${entry.path}/look/`);
   const units = [...pack.units, ...pack.heroes];
   const wanted = Object.entries(figures).filter(
     ([key]) => !only.length || only.some((id) => key.endsWith(id)),
@@ -69,6 +70,28 @@ async function sheet({ story, only, clip, scale }) {
     }
   });
   return sheet.toDataURL("image/png").split(",")[1];
+
+  // Three-dimensional ones as in the menus: one row for each kind, one column for each rank
+  async function lineUp({ units }, folder) {
+    const { painter, readKit } = await import("/src/view3d/open.ts");
+    const kit = readKit(await (await fetch(folder + models.kit)).arrayBuffer());
+    const paint = painter(kit, models);
+    const wanted = units.filter(({ id }) => !only.length || only.some((part) => id.startsWith(part)));
+    if (!wanted.length) throw new Error("No such figure");
+    const [size, columns] = [72 * scale, 9];
+    const sheet = Object.assign(document.createElement("canvas"), {
+      width: size * columns,
+      height: size * Math.ceil(wanted.length / columns),
+    });
+    const target = sheet.getContext("2d");
+    target.fillStyle = theme.colours.surface;
+    target.fillRect(0, 0, sheet.width, sheet.height);
+    wanted.forEach(({ id }, index) => {
+      const picture = paint(id, theme.factions[id.split(".")[0]].colour, true);
+      target.drawImage(picture, (index % columns) * size, Math.floor(index / columns) * size, size, size);
+    });
+    return sheet.toDataURL("image/png").split(",")[1];
+  }
 }
 
 const out = resolve(repoRoot, values.out);

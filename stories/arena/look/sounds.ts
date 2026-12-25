@@ -14,6 +14,10 @@ const gun: SoundDefs = { shoot: takes("gun", 2, 85) };
 const thrown: SoundDefs = { shoot: takes("throw", 1, 90), impact: takes("blade", 3, 80) };
 const fire: SoundDefs = { shoot: takes("fire", 2, 90), impact: takes("impact", 3, 80) };
 const magic: SoundDefs = { shoot: takes("magic", 2, 60) };
+/** From two hexes away with something long: the weapon is swung, nothing flies. */
+const reach: SoundDefs = { shoot: takes("swing", 3, 50), impact: takes("blade", 3, 80) };
+const boulder: SoundDefs = { shoot: takes("throw", 1, 90), impact: takes("push", 2, 90) };
+const heavy: SoundDefs = { strike: takes("push", 2, 110), step: takes("kick", 1, 40) };
 const bones: SoundDefs = { rout: takes("bones", 1, 90) };
 const beast: SoundDefs = { rout: takes("growl", 2, 80) };
 
@@ -41,6 +45,29 @@ const kinds: Readonly<Record<string, SoundDefs>> = {
   "necromancers.boneguard": { ...blunt, ...bones },
   "necromancers.caller": magic,
   "necromancers.reaper": chain,
+  "humans.lancer": reach,
+  "humans.grenadier": { shoot: takes("throw", 1, 90) },
+  "humans.archmage": magic,
+  "humans.goliath": heavy,
+  "orcs.hunter": { ...reach, ...beast },
+  "orcs.brewer": { ...blunt, ...beast },
+  "orcs.hurler": { ...boulder, ...beast },
+  "orcs.troll": { ...heavy, ...beast },
+  "darkelves.knifer": thrown,
+  "darkelves.weaver": magic,
+  "darkelves.obsidian": { ...heavy, ...chain },
+  "demons.lasher": { ...reach, ...chain, ...beast },
+  "demons.bloodpriest": { ...magic, ...beast },
+  "demons.warlock": { ...fire, ...beast },
+  "demons.behemoth": { ...heavy, ...beast, shoot: takes("fire", 2, 100) },
+  "dwarves.hammerer": { ...boulder, ...blunt },
+  "dwarves.hookman": chain,
+  "dwarves.cannoneer": { shoot: takes("gun", 2, 110) },
+  "dwarves.golem": heavy,
+  "necromancers.wraith": magic,
+  "necromancers.plague": { shoot: takes("throw", 1, 90), ...bones },
+  "necromancers.lich": magic,
+  "necromancers.bonegiant": { ...heavy, ...bones },
 };
 
 export const sounds = {

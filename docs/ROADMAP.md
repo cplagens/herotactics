@@ -175,7 +175,9 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Story "The Arena": six factions with five roles in three ranks, seven wide boards
 - [x] Ladder: from one squad to twelve, one joins before each battle, ranks by experience
 - [x] Battlefield turns freely, nothing gets dark when zoomed out
-- [x] Sound of battle (D43)
+- [x] Sound of battle (D44)
+- [x] Four more roles for each faction, unlocked by victories (`docs/stories/arena.md` §1)
+- [ ] Decide about Unity, a better look in three.js and an Android app (`docs/UNITY.md` §5)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

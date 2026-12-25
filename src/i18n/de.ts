@@ -52,6 +52,11 @@ export const de = {
   "ladder.won": "Sieg! Wer am Ende noch stand, hat dazugelernt.",
   "ladder.lost": "Niederlage. Alle erholen sich, haben etwas gelernt und können es noch einmal versuchen.",
   "ladder.rose": "{unit} steigt auf: {to}",
+  "ladder.unlocked": "Neu freigeschaltet!",
+  "ladder.locked": "Kommt noch",
+  "ladder.unlockAt": "ab {wins} Siegen",
+  "ladder.victories": "Siege in allen Turnieren: {count}",
+  "ladder.nextUnlock": "nächste neue Einheit bei {wins}",
   "ladder.finished": "Alle Kämpfe gewonnen!",
   "ladder.finishedInfo":
     "Deine Armee ist unbesiegt. Probiere eine andere Fraktion oder einen stärkeren Gegner.",

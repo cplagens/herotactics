@@ -1,4 +1,5 @@
 // Before a ladder: whom to lead, and how strong the AI is.
+import { rosterOf } from "../../core/ladder.ts";
 import { DIFFICULTIES, type Difficulty, type FactionId } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
@@ -19,18 +20,27 @@ export const ladderBack = (story: StoryPack): HTMLElement =>
     ? el("a", { class: "button", attrs: { href: "#" } }, t("map.back"))
     : el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("battle.back"));
 
+/** How many battles are won, and when the next units come. */
+export function victoriesText(def: LadderDef, victories: number): string {
+  const next = Math.min(...(def.unlocks ?? []).map(({ wins }) => wins).filter((wins) => wins > victories));
+  const won = t("ladder.victories", { count: victories });
+  return Number.isFinite(next) ? `${won} · ${t("ladder.nextUnlock", { wins: next })}` : won;
+}
+
 export function ladderSetup(
   story: StoryPack,
   def: LadderDef,
   chosen: Difficulty,
+  /** Over all games. */
+  victories: number,
   picture: UnitPicture,
   onStart: (choice: LadderChoice) => void,
 ): HTMLElement {
-  const factions = Object.entries(def.armies).map(([faction, units]) => ({
+  const factions = Object.keys(def.armies).map((faction) => ({
     value: faction,
     title: storyText(story.texts, `faction.${faction}`),
     text: storyText(story.texts, `faction.${faction}.intro`),
-    pictures: units.flatMap((unit) => picture(unit, faction) ?? []),
+    pictures: rosterOf(def, faction, victories).open.flatMap((unit) => picture(unit, faction) ?? []),
   }));
   let choice: LadderChoice = { faction: factions[0]?.value ?? "", level: chosen };
   const levels = DIFFICULTIES.map((value) => ({
@@ -57,6 +67,7 @@ export function ladderSetup(
       el("button", { class: "button primary", attrs: { type: "submit" } }, t("ladder.start")),
     ),
     el("p", {}, storyText(story.texts, "story.intro")),
+    ...(victories > 0 ? [el("p", { class: "muted" }, victoriesText(def, victories))] : []),
     choiceCards("faction", t("ladder.faction"), factions, choice.faction, (faction) => {
       choice = { ...choice, faction };
     }),

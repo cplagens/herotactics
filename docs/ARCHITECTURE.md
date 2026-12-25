@@ -492,8 +492,9 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D40 | Battles of a story with `look.models` are drawn by three.js (`src/view3d/`), everything else stays with Phaser. Changes D3 and D22 for battles | Asked for by the maintainer on 2026-12-24: much better graphics. Free models (CC0) exist in three dimensions, and rules, beats and controls did not have to change |
 | D41 | The kit of models is our own small file format (`scripts/lib/kit.mjs`, `src/view3d/kit.ts`) with colours instead of textures | 1.7 MB instead of 30, no loader, no images from blobs in the CSP, and every part can be painted anew |
 | D42 | A ladder keeps only the army between battles, as a setting of the device and not as a save (`src/ladder.ts`); a battle left halfway begins again | One step is short, and there is nothing else to remember |
-| D43 | Sounds are data of the story (`look.sounds`, by moment and if wanted by unit), `src/view/cues.ts` says when, `src/platform/sound.ts` plays them with Web Audio. Phaser's sound stays unused | The battle in three dimensions does not load Phaser, and one path serves both views. MP3, because every browser plays it. With animation off battles are silent: there is no time for a sound to belong to |
 | D43 | Ranks of experience are units of their own (`evolves`), in a ladder reached without a city | No new rule: values, abilities, balance and looks of a rank are plain data |
+| D44 | Sounds are data of the story (`look.sounds`, by moment and if wanted by unit), `src/view/cues.ts` says when, `src/platform/sound.ts` plays them with Web Audio. Phaser's sound stays unused | The battle in three dimensions does not load Phaser, and one path serves both views. MP3, because every browser plays it. With animation off battles are silent: there is no time for a sound to belong to |
+| D45 | Victories in ladders are counted per device over all games (setting `victories`) and open further roles (`unlocks`, `rosterOf()`); the army itself never depends on the count | Progress survives a new beginning, and an army that is running stays valid even if the count is lost |
 
 ## 16. Open questions for the maintainer
 

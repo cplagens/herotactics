@@ -38,7 +38,7 @@ test("every faction of the arena has the same roles in three ranks", async () =>
   const arena = await readPack(join(storiesRoot, "arena"));
   const [tournament] = arena.ladders;
   for (const [faction, army] of Object.entries(tournament.armies)) {
-    assert.equal(army.length, 5, faction);
+    assert.equal(army.length, 9, faction);
     for (const id of army) {
       const ranks = [id, `${id}.2`, `${id}.3`].map((unit) => arena.units.find((one) => one.id === unit));
       assert.ok(ranks.every(Boolean), id);

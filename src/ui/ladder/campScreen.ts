@@ -6,6 +6,7 @@ import {
   type LadderSquad,
   type LadderState,
   recruitsOf,
+  rosterOf,
   stepOf,
 } from "../../core/ladder.ts";
 import { unitDef } from "../../core/rules.ts";
@@ -17,18 +18,25 @@ import { button } from "../button.ts";
 import { el } from "../el.ts";
 import { fightHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
-import { ladderBack } from "./ladderSetup.ts";
+import { ladderBack, victoriesText } from "./ladderSetup.ts";
+
+export type LadderNews = {
+  /** What the last battle has brought. */
+  readonly news: { readonly report: LadderReport; readonly unlocked: readonly string[] } | null;
+  /** Battles won in all games. */
+  readonly victories: number;
+};
 
 export function campScreen(
   story: StoryPack,
   def: LadderDef,
   state: LadderState,
-  report: LadderReport | null,
+  { news, victories }: LadderNews,
   picture: UnitPicture,
   on: { readonly onRecruit: (unit: string) => void; readonly onRestart: () => void },
 ): HTMLElement {
   const step = stepOf(def, state);
-  const recruits = recruitsOf(def, state);
+  const recruits = recruitsOf(def, state, victories);
   const all = def.steps.length;
   const now = Math.min(state.won + 1, all);
   const fight =
@@ -60,7 +68,16 @@ export function campScreen(
       }),
     ),
     ...(step ? [] : [el("p", {}, t("ladder.finishedInfo"))]),
-    ...(report ? [reportOf(story, report)] : []),
+    ...(news ? [reportOf(story, news.report)] : []),
+    ...(news && news.unlocked.length > 0
+      ? [
+          section(
+            t("ladder.unlocked"),
+            news.unlocked.map((unit) => unitCard(story, unit, state.faction, picture, [], [])),
+            "unlocked",
+          ),
+        ]
+      : []),
     ...(recruits.length > 0
       ? [
           section(
@@ -84,12 +101,40 @@ export function campScreen(
           ),
         ]
       : []),
+    ...locked(def, state, victories, picture),
     el("div", {}, restart(state, on.onRestart)),
   );
 }
 
-const section = (title: string, cards: readonly Node[]): HTMLElement =>
-  el("section", {}, el("h2", {}, title), el("div", { class: "city-cards" }, ...cards));
+const section = (title: string, cards: readonly Node[], name = ""): HTMLElement =>
+  el("section", { class: name }, el("h2", {}, title), el("div", { class: "city-cards" }, ...cards));
+
+/** Only outlines: what it is, is a surprise. */
+function locked(
+  def: LadderDef,
+  { faction }: LadderState,
+  victories: number,
+  picture: UnitPicture,
+): HTMLElement[] {
+  const cards = rosterOf(def, faction, victories).locked.map(({ unit, wins }) =>
+    el(
+      "li",
+      {},
+      ...[picture(unit, faction)].flatMap((canvas) => canvas ?? []),
+      el("span", {}, t("ladder.unlockAt", { wins })),
+    ),
+  );
+  if (cards.length === 0) return [];
+  return [
+    el(
+      "section",
+      {},
+      el("h2", {}, t("ladder.locked")),
+      el("p", { class: "muted" }, victoriesText(def, victories)),
+      el("ul", { class: "foes locked" }, ...cards),
+    ),
+  ];
+}
 
 function unitCard(
   story: StoryPack,

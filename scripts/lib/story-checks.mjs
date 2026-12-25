@@ -489,6 +489,16 @@ function checkLadder(ladder, pack) {
   for (const [name, value] of Object.entries({ victory, defeat })) {
     if (!Number.isSafeInteger(value) || value < 0) problems.push(`${at}: experience.${name} ${value}`);
   }
+  for (const { role, wins, from } of ladder.unlocks ?? []) {
+    if (ladder.steps.some(({ joins }) => joins.includes(role)))
+      problems.push(`${at}: role ${role} can be recruited before it is unlocked`);
+    if (!(Number.isSafeInteger(wins) && wins > 0))
+      problems.push(`${at}: role ${role} needs ${wins} victories`);
+    if (!(from >= 1 && from <= ladder.steps.length))
+      problems.push(`${at}: role ${role} joins from battle ${from}, which does not exist`);
+    for (const [faction, army] of Object.entries(ladder.armies))
+      if (!army[role]) problems.push(`${at}, ${faction}: nobody has role ${role}`);
+  }
   for (const faction of Object.keys(ladder.armies)) {
     if (!pack.factions.some(({ id }) => id === faction)) {
       problems.push(`${at}: unknown faction "${faction}"`);
@@ -497,9 +507,9 @@ function checkLadder(ladder, pack) {
     try {
       let state = startLadder(ladder, { faction, difficulty: "normal", seed: 0 });
       for (const [index] of ladder.steps.entries()) {
-        const [unit] = recruitsOf(ladder, state);
+        const [unit] = recruitsOf(ladder, state, 0);
         if (!unit) throw new Error(`nobody can join before battle ${index + 1}`);
-        state = recruit(ladder, state, unit);
+        state = recruit(ladder, state, unit, 0);
         if (foesOf(pack, ladder, state).length === 0) throw new Error(`battle ${index + 1} has no enemies`);
         ladderBattle(pack, ladder, state);
         state = { ...state, won: state.won + 1 };

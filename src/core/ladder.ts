@@ -51,16 +51,35 @@ export function startLadder(
 export const stepOf = (def: LadderDef, { won }: Pick<LadderState, "won">): LadderStepDef | null =>
   def.steps[won] ?? null;
 
-/** Units of which one may join now. None: the battle can begin. */
-export function recruitsOf(def: LadderDef, state: LadderState): readonly string[] {
+/** Units of which one may join now. None: the battle can begin. `victories`: over all games, not only this one. */
+export function recruitsOf(def: LadderDef, state: LadderState, victories: number): readonly string[] {
   // One before each battle
   if (state.squads.length > state.won) return [];
+  const step = stepOf(def, state);
+  if (!step) return [];
   const army = def.armies[state.faction] ?? [];
-  return stepOf(def, state)?.joins.flatMap((role) => army[role] ?? []) ?? [];
+  const more = (def.unlocks ?? []).filter(({ wins, from }) => wins <= victories && from <= state.won + 1);
+  const roles = new Set([...step.joins, ...more.map(({ role }) => role)]);
+  return [...roles].flatMap((role) => army[role] ?? []);
 }
 
-export function recruit(def: LadderDef, state: LadderState, unit: string): LadderState {
-  if (!recruitsOf(def, state).includes(unit)) throw new Error(`"${unit}" cannot join now`);
+/** The army of a faction by what can be recruited after so many victories, and what is still to come. */
+export function rosterOf(
+  def: LadderDef,
+  faction: FactionId,
+  victories: number,
+): { readonly open: readonly string[]; readonly locked: readonly { unit: string; wins: number }[] } {
+  const army = def.armies[faction] ?? [];
+  const winsFor = (role: number) => def.unlocks?.find((unlock) => unlock.role === role)?.wins ?? 0;
+  const all = army.map((unit, role) => ({ unit, wins: winsFor(role) }));
+  return {
+    open: all.filter(({ wins }) => wins <= victories).map(({ unit }) => unit),
+    locked: all.filter(({ wins }) => wins > victories).sort((a, b) => a.wins - b.wins),
+  };
+}
+
+export function recruit(def: LadderDef, state: LadderState, unit: string, victories: number): LadderState {
+  if (!recruitsOf(def, state, victories).includes(unit)) throw new Error(`"${unit}" cannot join now`);
   const squad = { id: `a${state.squads.length + 1}`, unit, experience: 0 };
   return { ...state, squads: [...state.squads, squad] };
 }

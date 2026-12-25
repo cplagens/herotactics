@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // ladder – AI against AI in the battles of a ladder: is each one winnable, how long does it take, how long does the AI think?
 //
-// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--seconds 50] [--seed 1]
+// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--seconds 50] [--seed 1] [--veteran]
 //          --games    of each battle with each faction. The army is what somebody would have who won all battles before
 //          --level    of the enemy, as chosen by a player; --player: how well the other side plays
+//          --veteran  all units are unlocked from the start, otherwise as in the first tournament
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
 // Output:  one line per battle: won, rounds, squads left, slowest command; one line per faction
@@ -38,6 +39,7 @@ async function main() {
       steps: { type: "string" },
       seconds: { type: "string", default: "50" },
       seed: { type: "string", default: "1" },
+      veteran: { type: "boolean", default: false },
     },
   });
   const dir = join(storiesRoot, values.story);
@@ -51,7 +53,7 @@ async function main() {
   });
   const data = {
     ...{ dir, jobs, until: Date.now() + Number(values.seconds) * 1000 },
-    options: { level: values.level, player: values.player },
+    options: { level: values.level, player: values.player, veteran: values.veteran },
   };
   const results = await inThreads(import.meta.url, data, jobs.length, availableParallelism() - 2);
   console.log(ladderText(results));
