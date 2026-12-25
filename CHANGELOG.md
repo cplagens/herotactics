@@ -2,6 +2,13 @@
 
 What changes for players, newest version first.
 
+## 0.19.0 – 2026-12-25
+
+Tell a friend.
+
+- New button "Recommend the game", on the title screen and after a tournament you have won. It opens the share menu of your device, or copies the link where there is none. The game does not learn whom you send it to.
+- Your saved games and your tournament go on.
+
 ## 0.18.0 – 2026-12-25
 
 Better light in the battles of the Arena.
