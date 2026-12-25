@@ -2,6 +2,17 @@
 
 What changes for players, newest version first.
 
+## 0.23.0 – 2026-12-25
+
+The ground is part of the fight now, and your team has more ways to grow.
+
+- Fire stays: where a keg has gone off or a demon has struck, the ground burns until the end of the next round. Whoever ends a turn in it pays with health, friend and foe. A keg kicked into the flames goes off at once.
+- Spikes lie on some boards. Push your enemies in! Crossing them is slow but safe, ending a turn there is not.
+- On the third rank there is a third talent to choose. Mastery makes abilities stronger, whoever chose might can learn the craft after all, and the others shoot further or strike harder.
+- Two experienced fighters of different kinds can merge into one colossus, as soon as you have unlocked it. That frees a place in your team.
+- You can let a fighter go and get half of the gems back.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.22.0 – 2026-12-25
 
 After the tournament comes the league, and battles have fire, smoke and weight.
