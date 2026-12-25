@@ -33,6 +33,10 @@ The plan for the battles in 3D. Decided on 2026-12-25 (D46): the engine stays, t
 - What only adds light turns yellow on a green field. So everything that glows also covers a third of what is behind it.
 - A cloud has to be over when its beat is, or it is cut off: `effects.ts` squeezes it. A blast got 200 ms more for its smoke.
 
+**L2 is built** (`material.ts`, grain in `ground.ts`, lights in `stories/arena/look/moods.ts`, pictures: `npm run effects -- rest --place yard,brink`). Learned on the way:
+- Metal that is all mirror looks nearly black under our small sky: less than half of it mirrors. Without the sky ("plain") it is not metal at all.
+- The kit's greys are cooler than its beards: a narrow test by colour is enough to tell steel from hair.
+
 **Order:** L1 changes the most for the least. L3 and L4 are what one feels in play. L5 last, because it may turn out to be unnecessary.
 
 ## 3. Not planned

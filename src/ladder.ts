@@ -128,7 +128,8 @@ export function openFight(
   onError: (error: unknown) => void,
 ): OpenBattle | null {
   const state = running(story, def);
-  if (!state || !stepOf(def, state) || state.squads.length === 0) return null;
+  const step = state && stepOf(def, state);
+  if (!state || !step || state.squads.length === 0) return null;
   const camp = ladderHash(story.id, def.id);
   return playBattle(
     story,
@@ -141,6 +142,7 @@ export function openFight(
         location.hash = camp;
       },
       models,
+      place: step.map,
       onError,
     },
     (battle) => {

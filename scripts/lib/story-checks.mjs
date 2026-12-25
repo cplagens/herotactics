@@ -955,7 +955,7 @@ function checkModels(pack, dir) {
 
 // Particles are drawn all in one, with an upper limit for a whole battle
 function checkEffects(pack, kit) {
-  const { effects, figures } = pack.look.models;
+  const { effects, figures, moods = {}, metals = [] } = pack.look.models;
   const problems = [];
   for (const [key, { halos = [] }] of Object.entries(figures)) {
     for (const { bone, colour } of halos) {
@@ -963,6 +963,25 @@ function checkEffects(pack, kit) {
         problems.push(`models.${key}: unknown bone "${bone}"`);
       if (!COLOUR.test(colour)) problems.push(`models.${key}: "${colour}" is not a colour`);
     }
+  }
+  const checkPuffs = (at, puffs, widest = 4) => {
+    const many = puffs.reduce((sum, puff) => sum + puff.many, 0);
+    if (many > MAX_PUFFS) problems.push(`${at}: ${many} particles, allowed: ${MAX_PUFFS}`);
+    for (const { many, colours, size, lasts } of puffs) {
+      if (!(many >= 1 && lasts > 0)) problems.push(`${at}: many and lasts are above 0`);
+      if (colours.length === 0 || !colours.every((colour) => COLOUR.test(colour)))
+        problems.push(`${at}: "${colours}" are not colours`);
+      if (!size.every((side) => side >= 0 && side <= widest))
+        problems.push(`${at}: sizes go from 0 to ${widest}`);
+    }
+  };
+  for (const colour of metals) if (!COLOUR.test(colour)) problems.push(`metals: "${colour}" is not a colour`);
+  for (const [id, { background, haze, sun, sky, air = [] }] of Object.entries(moods)) {
+    if (!contentIds(pack).map.includes(id)) problems.push(`moods: "${id}" is no map`);
+    for (const colour of [background, haze, sun.colour, sky.above, sky.side, sky.below])
+      if (!COLOUR.test(colour)) problems.push(`moods.${id}: "${colour}" is not a colour`);
+    if (!(sun.from[1] > 0)) problems.push(`moods.${id}: the sun is below the ground`);
+    checkPuffs(`moods.${id}`, air, 12);
   }
   if (!effects) return problems;
   const { cues, units = {}, shots = {}, poisoned = [], shielded = [], obstacles = {} } = effects;
@@ -977,16 +996,6 @@ function checkEffects(pack, kit) {
     if (!COLOUR.test(colour)) problems.push(`effects.shots.${id}: "${colour}" is not a colour`);
     if (!size.every((side) => side > 0)) problems.push(`effects.shots.${id}: a size is above 0`);
   }
-  const checkPuffs = (at, puffs) => {
-    const many = puffs.reduce((sum, puff) => sum + puff.many, 0);
-    if (many > MAX_PUFFS) problems.push(`${at}: ${many} particles, allowed: ${MAX_PUFFS}`);
-    for (const { many, colours, size, lasts } of puffs) {
-      if (!(many >= 1 && lasts > 0)) problems.push(`${at}: many and lasts are above 0`);
-      if (colours.length === 0 || !colours.every((colour) => COLOUR.test(colour)))
-        problems.push(`${at}: "${colours}" are not colours`);
-      if (!size.every((side) => side >= 0 && side <= 4)) problems.push(`${at}: sizes go from 0 to 4`);
-    }
-  };
   for (const [group, defs] of Object.entries({ cues, ...units })) {
     for (const [cue, puffs] of Object.entries(defs)) {
       if (cue !== "fly" && !SOUND_CUES.includes(cue)) problems.push(`effects.${group}: unknown cue "${cue}"`);

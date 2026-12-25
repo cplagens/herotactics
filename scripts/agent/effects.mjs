@@ -3,8 +3,9 @@
 // each moment.
 //
 // Usage:   npm run effects -- [hit shot barrel …] [--story arena] [--by humans.archmage.3] [--on orcs.brawler]
-//          [--times 0.2,0.36,0.5,0.75] [--terrain grass] [--detail rich|plain] [--zoom 1.4] [--size 380x260] [--out tmp/effects.png]
+//          [--times 0.2,0.36,0.5,0.75] [--terrain grass] [--place powder,yard] [--detail rich|plain] [--zoom 1.4] [--size 380x260] [--out tmp/effects.png]
 // Scenes:  hit block shot blast barrel heal shield poison rout walk rest. Missing: hit shot barrel heal shield poison
+//          With --place: one row for each scene in the light and on the ground of each of these maps
 // Output:  path of the picture
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -22,6 +23,7 @@ const { values, positionals } = parseArgs({
     on: { type: "string" },
     times: { type: "string", default: "0.2,0.36,0.5,0.75" },
     terrain: { type: "string" },
+    place: { type: "string" },
     detail: { type: "string", default: "rich" },
     zoom: { type: "string", default: "1.4" },
     size: { type: "string", default: "380x260" },
@@ -33,10 +35,12 @@ const times = values.times.split(",").map(Number);
 if (!(width > 0 && height > 0) || !times.every((time) => time >= 0 && time <= 1))
   fail("--size is like 380x260, --times are from 0 to 1");
 const scenes = positionals.length ? positionals : ["hit", "shot", "barrel", "heal", "shield", "poison"];
-const wish = { ...values, scenes, times, width, height };
+const places = values.place?.split(",") ?? [null];
+const rows = scenes.flatMap((scene) => places.map((place) => ({ scene, place })));
+const wish = { ...values, rows, times, width, height };
 
 // Runs in the page
-async function sheet({ story, by, on, scenes, times, terrain, detail, zoom, width, height }) {
+async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width, height }) {
   const [{ Board }, { readKit }, { beatsOf, frameOf }, { startBattle }, { fromOffset, hexKey }] =
     await Promise.all(
       ["view3d/Board", "view3d/kit", "view/beats", "core/battle/state", "core/hex"].map(
@@ -62,7 +66,7 @@ async function sheet({ story, by, on, scenes, times, terrain, detail, zoom, widt
   const factionOf = (id) => pack.factions.find(({ id: faction }) => id.startsWith(`${faction}.`)) ?? one;
 
   /** Two against two on a small field. Not by the rules: the events are made up. */
-  const sceneOf = (name) => {
+  const sceneOf = (name, place) => {
     const shot = name === "shot" || name === "blast";
     const attacker = unitOf(by ?? (shot ? far : near)[0].id).id;
     const target = unitOf(on ?? near.find(({ id }) => factionOf(id) !== factionOf(attacker)).id).id;
@@ -70,7 +74,8 @@ async function sheet({ story, by, on, scenes, times, terrain, detail, zoom, widt
     for (let row = 0; row < 4; row++) {
       for (let column = 0; column < 7; column++) {
         const hex = fromOffset(column, row);
-        const ground = terrain ?? pack.terrain[0].id;
+        const map = pack.boards?.find(({ id }) => id === place);
+        const ground = terrain ?? map?.ground ?? pack.terrain[0].id;
         board.set(hexKey(hex), { hex, terrain: ground, height: column === 6 ? 1 : 0 });
       }
     }
@@ -130,11 +135,11 @@ async function sheet({ story, by, on, scenes, times, terrain, detail, zoom, widt
   Object.assign(parent.style, { width: `${width}px`, height: `${height}px` });
   const target = Object.assign(document.createElement("canvas"), {
     width: width * times.length,
-    height: height * scenes.length,
+    height: height * rows.length,
   });
   const pen = target.getContext("2d");
-  scenes.forEach((name, row) => {
-    const { battle, events } = sceneOf(name);
+  rows.forEach(({ scene, place }, row) => {
+    const { battle, events } = sceneOf(scene, place);
     const beat = events && beatsOf(battle, events)[0];
     const none = { targets: [], healed: [], chosen: null, reach: null, preview: null };
     const chasms = new Set(pack.terrain.filter(({ chasm }) => chasm).map(({ id }) => id));
@@ -142,7 +147,7 @@ async function sheet({ story, by, on, scenes, times, terrain, detail, zoom, widt
     const board = new Board(parent, {
       ...{ kit, models, chasms, theme, units: new Map(pack.units.map((unit) => [unit.id, unit])) },
       ...{ picture: { ...none, battle, motion: null }, onTick: nothing, onPoint: nothing },
-      still: () => false,
+      ...{ still: () => false, place },
     });
     board.setDetail(detail);
     board.eye.zoom({ x: width / 2, y: height * 0.45 }, Number(zoom));

@@ -1,0 +1,76 @@
+// The light of each board: time of day, sky and what hangs in the air. Dark enough around the island for the texts, bright
+// enough on it for the colours of the factions.
+import type { PuffDef } from "../../../src/story/effect.ts";
+import type { MoodDef } from "../../../src/story/model.ts";
+import type { boards } from "../arenas.ts";
+
+type Board = (typeof boards)[number]["id"];
+
+const pollen: PuffDef = {
+  ...{ many: 26, colours: ["#fff6c8", "#ffe9a0"], size: [0.16, 0.12], lasts: 9000, glows: true, thick: 60 },
+  ...{ from: [0.9, 0.4], up: 3, turns: 0.05 },
+};
+const mist: PuffDef = {
+  ...{ many: 9, colours: ["#dbe8f8", "#c4d6ee"], size: [5, 8], lasts: 16000, thick: 9 },
+  ...{ from: [1, 0.2], up: 0.5, turns: 0.08 },
+};
+const embers: PuffDef = {
+  ...{ many: 40, colours: ["#ffd080", "#ff7a2a", "#9a2408"], size: [0.2, 0.08], lasts: 5200, glows: true },
+  ...{ from: [1, 0.1], up: 5.5, turns: 0.06 },
+};
+const sand: PuffDef = {
+  ...{ many: 9, colours: ["#ecd3a0", "#d8b878"], size: [3, 5], lasts: 9000, thick: 10 },
+  ...{ from: [1, 0.2], up: 0.6, turns: 0.12 },
+};
+
+export const moods: Readonly<Record<Board, MoodDef>> = {
+  // Before noon on a meadow
+  yard: {
+    ...{ background: "#1c2a40", haze: "#9cc4ff" },
+    sun: { colour: "#fff2d6", from: [-14, 26, 12] },
+    sky: { above: "#bcd6ff", side: "#f3e6cc", below: "#6b6a48" },
+    air: [pollen],
+  },
+  // A cold morning in the mountains
+  brink: {
+    ...{ background: "#1d2c3c", haze: "#b4d8f4" },
+    sun: { colour: "#ffe9dc", from: [18, 20, 14], strength: 92 },
+    sky: { above: "#a8ccf4", side: "#dce8f6", below: "#4a5668", strength: 115 },
+    air: [mist],
+  },
+  // The sun is going down behind the walls
+  ramparts: {
+    ...{ background: "#2a2038", haze: "#ff9a78" },
+    sun: { colour: "#ffc48a", from: [-22, 17, 8], strength: 108 },
+    sky: { above: "#9a9ce0", side: "#ffb48a", below: "#57404a" },
+    air: [{ ...pollen, colours: ["#ffd8a0", "#ffb070"] }],
+  },
+  // Full moon over deep gorges
+  bridges: {
+    ...{ background: "#141d36", haze: "#6f92e8" },
+    sun: { colour: "#d4e2ff", from: [12, 26, 14], strength: 88 },
+    sky: { above: "#7f9cf0", side: "#a8b8ea", below: "#38405e", strength: 125 },
+    air: [{ ...mist, thick: 8, colours: ["#a8bcf0", "#8aa0dc"] }],
+  },
+  // Everything smoulders
+  powder: {
+    ...{ background: "#2a1a1e", haze: "#ff7a48" },
+    sun: { colour: "#ffd2a8", from: [-12, 24, -8], strength: 105 },
+    sky: { above: "#c89a94", side: "#ff9a68", below: "#7a3a28", strength: 120 },
+    air: [embers],
+  },
+  // High noon in the desert
+  columns: {
+    ...{ background: "#2c2a2e", haze: "#ffe0a4" },
+    sun: { colour: "#fff6e2", from: [-6, 30, 9], strength: 100 },
+    sky: { above: "#b8d4f4", side: "#ffeccb", below: "#94744a" },
+    air: [sand],
+  },
+  // The last battle, in the gold of the evening
+  coliseum: {
+    ...{ background: "#2c1f2e", haze: "#ffb45a" },
+    sun: { colour: "#ffd694", from: [20, 19, 10], strength: 108 },
+    sky: { above: "#a8aee8", side: "#ffc88a", below: "#7a5438" },
+    air: [sand, { ...pollen, colours: ["#fff0b8", "#ffc860"] }],
+  },
+};

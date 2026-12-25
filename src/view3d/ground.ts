@@ -119,7 +119,13 @@ export function groundOf(fields: FieldMap, look: Look, isDeep: (terrain: string)
   geometry.setAttribute("uv", new Float32BufferAttribute(lists.uvs, 2));
   const mesh = new Mesh(
     geometry,
-    new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: pattern() }),
+    new MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.92,
+      map: pattern(),
+      bumpMap: grain(),
+      bumpScale: 1.5,
+    }),
   );
   mesh.receiveShadow = true;
   mesh.castShadow = true;
@@ -163,6 +169,55 @@ function pattern(): CanvasTexture {
   drawn.wrapT = RepeatWrapping;
   drawn.anisotropy = 4;
   return drawn;
+}
+
+let rough: CanvasTexture | null = null;
+/** Fine bumps, so that low sun catches the ground: three layers of noise, each twice as fine. */
+function grain(): CanvasTexture {
+  if (rough) return rough;
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const pen = canvas.getContext("2d");
+  if (pen) {
+    const picture = pen.createImageData(size, size);
+    const height = noiseOf(size);
+    for (let at = 0; at < size * size; at++) {
+      const value = 255 * (height[at] ?? 0);
+      picture.data.set([value, value, value, 255], at * 4);
+    }
+    pen.putImageData(picture, 0, 0);
+  }
+  rough = new CanvasTexture(canvas);
+  rough.wrapS = RepeatWrapping;
+  rough.wrapT = RepeatWrapping;
+  rough.repeat.set(2, 2);
+  rough.anisotropy = 4;
+  return rough;
+}
+
+/** Row by row from 0 to 1, fits to itself at the edges. `size`: a power of two. */
+export function noiseOf(size: number): Float32Array {
+  const list = new Float32Array(size * size);
+  const layers = [
+    { cells: size / 16, part: 0.4 },
+    { cells: size / 8, part: 0.35 },
+    { cells: size / 4, part: 0.25 },
+  ];
+  const smooth = (value: number) => value * value * (3 - 2 * value);
+  layers.forEach(({ cells, part }, layer) => {
+    const at = (x: number, y: number) => chance(x % cells, y % cells, 11 + layer);
+    for (let index = 0; index < list.length; index++) {
+      const [x, y] = [((index % size) * cells) / size, (Math.floor(index / size) * cells) / size];
+      const [left, top] = [Math.floor(x), Math.floor(y)];
+      const [dx, dy] = [smooth(x - left), smooth(y - top)];
+      const upper = at(left, top) * (1 - dx) + at(left + 1, top) * dx;
+      const lower = at(left, top + 1) * (1 - dx) + at(left + 1, top + 1) * dx;
+      list[index] = (list[index] ?? 0) + part * (upper * (1 - dy) + lower * dy);
+    }
+  });
+  return list;
 }
 
 /** Tufts and pebbles, by the texture of the terrain. More at the edges: the middle belongs to the figures. */

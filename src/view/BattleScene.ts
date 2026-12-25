@@ -45,6 +45,8 @@ export type BattleSceneOptions = Omit<HexSceneOptions, "fields"> &
   CarryHandlers & {
     readonly picture: BattlePicture;
     readonly units: UnitLooks;
+    /** Id of the map, if it has one: it may have a light of its own. */
+    readonly place?: string | undefined;
     readonly onTap: (hex: Hex | null) => void;
     /** By key: like a tap, but never the second one that does it. */
     readonly onAim: (hex: Hex | null) => void;

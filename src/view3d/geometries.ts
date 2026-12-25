@@ -19,7 +19,7 @@ export class Geometries {
     const key = `${model} ${colour}`;
     const def = this.look.figures[model];
     if (!def) throw new Error(`There is no model for "${model}"`);
-    const geometry = this.known.get(key) ?? figureGeometry(this.kit, def, colour);
+    const geometry = this.known.get(key) ?? figureGeometry(this.kit, def, colour, this.look.metals);
     this.known.set(key, geometry);
     return geometry;
   }

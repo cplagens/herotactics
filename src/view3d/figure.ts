@@ -5,7 +5,6 @@ import {
   Float32BufferAttribute,
   Group,
   Matrix4,
-  MeshStandardMaterial,
   Quaternion,
   Skeleton,
   SkinnedMesh,
@@ -16,6 +15,7 @@ import type { Paint } from "../story/figure.ts";
 import type { ModelDef } from "../story/model.ts";
 import type { Colour } from "../story/types.ts";
 import type { Kit, KitClip, KitMesh } from "./kit.ts";
+import { metalTest, mixedMaterial, setMetal } from "./material.ts";
 import { linear, type Repaint, type Rgb, repainting, rgbOf } from "./paint.ts";
 import { haloOf, type Particle } from "./particles.ts";
 import { solid } from "./shapes.ts";
@@ -28,23 +28,32 @@ const GLOW: Rgb = [255, 255, 119];
 /** How bright a halo is: a hint, not a lamp. */
 const HALO = 0.6;
 
-type Lists = Record<"places" | "normals" | "colours" | "joints" | "weights" | "corners", number[]>;
+type Lists = Record<"places" | "normals" | "colours" | "joints" | "weights" | "corners" | "metal", number[]>;
+type IsMetal = (colour: Rgb) => boolean;
 
 /** All parts in one, so that a whole figure is a single thing to draw. */
-export function figureGeometry(kit: Kit, model: ModelDef, faction: Colour): BufferGeometry {
-  const lists: Lists = { places: [], normals: [], colours: [], joints: [], weights: [], corners: [] };
+export function figureGeometry(
+  kit: Kit,
+  model: ModelDef,
+  faction: Colour,
+  metals: readonly Colour[] = [],
+): BufferGeometry {
+  const isMetal = metalTest(metals);
+  const lists: Lists = {
+    ...{ places: [], normals: [], colours: [], joints: [], weights: [], corners: [], metal: [] },
+  };
   const repaint = repainting(model.paint ?? [], faction);
   for (const name of model.parts) {
     const part = kit.parts.get(name);
     if (!part) throw new Error(`The kit has no part "${name}"`);
-    addMesh(lists, part, repaint);
+    addMesh(lists, part, repaint, isMetal);
   }
   for (const part of model.extra ?? []) {
     const bone = kit.bones.findIndex(({ name }) => name === part.bone);
     const inverse = kit.bones[bone]?.inverse;
     if (!inverse) throw new Error(`The kit has no bone "${part.bone}"`);
     const rest = new Matrix4().fromArray([...inverse]).invert();
-    addSolid(lists, solid(part).applyMatrix4(rest), bone, colourOf(part.paint, faction));
+    addSolid(lists, solid(part).applyMatrix4(rest), bone, colourOf(part.paint, faction), isMetal);
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(lists.places, 3));
@@ -52,6 +61,7 @@ export function figureGeometry(kit: Kit, model: ModelDef, faction: Colour): Buff
   geometry.setAttribute("color", new Float32BufferAttribute(lists.colours, 3));
   geometry.setAttribute("skinIndex", new Uint8BufferAttribute(lists.joints, 4));
   geometry.setAttribute("skinWeight", new Float32BufferAttribute(lists.weights, 4));
+  setMetal(geometry, lists.metal);
   geometry.setIndex(lists.corners);
   return geometry;
 }
@@ -64,7 +74,7 @@ export function lightOf(colour: Rgb): Rgb {
   return [linear(colour[0]) * by, linear(colour[1]) * by, linear(colour[2]) * by];
 }
 
-function addMesh(lists: Lists, part: KitMesh, repaint: Repaint): void {
+function addMesh(lists: Lists, part: KitMesh, repaint: Repaint, isMetal: IsMetal): void {
   const start = lists.places.length / 3;
   for (const value of part.places) lists.places.push(value);
   for (const value of part.normals) lists.normals.push(value);
@@ -73,17 +83,20 @@ function addMesh(lists: Lists, part: KitMesh, repaint: Repaint): void {
   for (let at = 0; at < part.colours.length; at += 3) {
     const [r = 0, g = 0, b = 0] = part.colours.subarray(at, at + 3);
     lists.colours.push(...lightOf(repaint([r, g, b])));
+    lists.metal.push(isMetal([r, g, b]) ? 1 : 0);
   }
   for (const corner of part.index) lists.corners.push(corner + start);
 }
 
-function addSolid(lists: Lists, geometry: BufferGeometry, bone: number, colour: Rgb): void {
+function addSolid(lists: Lists, geometry: BufferGeometry, bone: number, colour: Rgb, isMetal: IsMetal): void {
+  const metal = isMetal(colour) ? 1 : 0;
   const start = lists.places.length / 3;
   const [places, normals] = [geometry.getAttribute("position"), geometry.getAttribute("normal")];
   for (let at = 0; at < places.count; at++) {
     lists.places.push(places.getX(at), places.getY(at), places.getZ(at));
     lists.normals.push(normals.getX(at), normals.getY(at), normals.getZ(at));
     lists.colours.push(...lightOf(colour));
+    lists.metal.push(metal);
     lists.joints.push(bone, 0, 0, 0);
     lists.weights.push(1, 0, 0, 0);
   }
@@ -95,7 +108,7 @@ function addSolid(lists: Lists, geometry: BufferGeometry, bone: number, colour: 
 
 export class Figure {
   readonly body = new Group();
-  readonly material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.05 });
+  readonly material = mixedMaterial();
   private readonly bones: readonly Bone[];
   private readonly halos: readonly { readonly bone: Bone; readonly at: Vector3; readonly halo: Particle }[];
   private clip = "";

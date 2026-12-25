@@ -1,5 +1,5 @@
 // Three-dimensional figures and things of a story, put together from the parts of a kit (`npm run models`, docs/ASSETS.md).
-import type { EffectsLook } from "./effect.ts";
+import type { EffectsLook, PuffDef } from "./effect.ts";
 import type { ClipName, Paint, PartDef, Vec } from "./figure.ts";
 import type { Colour } from "./types.ts";
 
@@ -35,8 +35,21 @@ export type ThingDef = {
   readonly thing: string;
   readonly paint?: readonly (readonly [Colour, Colour])[];
   readonly size?: number | readonly [number, number];
+  // Its metals shine. Missing = all of it is stone or wood
+  readonly shines?: true;
   // Degrees. Missing = differs from hex to hex
   readonly turn?: number;
+};
+
+// The light of a place: where the sun stands, what the sky is like and what hangs in the air
+export type MoodDef = {
+  readonly background: Colour;
+  readonly haze: Colour;
+  // Seen from the middle of the field: [right, up, forward]. strength: percent, missing = 100
+  readonly sun: { readonly colour: Colour; readonly from: Vec; readonly strength?: number };
+  readonly sky: Readonly<Record<"above" | "side" | "below", Colour>> & { readonly strength?: number };
+  // Over the whole field all the time. In `from` 1 is the edge of the field
+  readonly air?: readonly PuffDef[];
 };
 
 export type ModelsLook = {
@@ -47,6 +60,10 @@ export type ModelsLook = {
   readonly figures: Readonly<Record<string, ModelDef>>;
   // By id of the obstacle
   readonly obstacles: Readonly<Record<string, ThingDef>>;
+  // Colours of the kit that are metal, in all their shades
+  readonly metals?: readonly Colour[];
+  // By map id. Missing = a warm afternoon
+  readonly moods?: Readonly<Record<string, MoodDef>>;
   // Fire, smoke and sparks. Without it only shots and blasts are seen
   readonly effects?: EffectsLook;
 };

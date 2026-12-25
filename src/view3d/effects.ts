@@ -41,6 +41,10 @@ export type Scenery = {
 export type EffectsOptions = {
   readonly look: EffectsLook | null;
   readonly heightOf: (hex: Hex) => number;
+  /** What hangs in the air over the whole field, and how far that goes. */
+  readonly air: readonly PuffDef[];
+  readonly middle: Vector3;
+  readonly radius: number;
 };
 
 export class Effects {
@@ -127,7 +131,11 @@ export class Effects {
 
   /** What is there all the time. */
   private linger({ battle, frame, clock }: Scenery): void {
-    const { look, heightOf } = this.options;
+    const { look, heightOf, air, middle, radius } = this.options;
+    for (const def of air) {
+      const [wide, high] = def.from ?? [1, 0];
+      this.addAll(driftAt({ ...def, from: [wide * radius, high] }, clock, {}, this.share), middle);
+    }
     if (!look) return;
     const drift = (defs: readonly PuffDef[] | undefined, place: Vector3, seed: number) => {
       for (const def of defs ?? []) this.addAll(driftAt(def, clock, { seed }, this.share), place);

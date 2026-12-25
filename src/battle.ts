@@ -80,6 +80,8 @@ export type BattleFrame = {
   readonly onDone: () => void;
   /** Shows the battle in three dimensions. */
   readonly models?: Models | null;
+  /** Id of the map. */
+  readonly place?: string | undefined;
   readonly onError: (error: unknown) => void;
 };
 
@@ -88,7 +90,7 @@ export function openBattle(
   story: StoryPack,
   session: Session,
   ai: WorkerAi,
-  { onDone, onError, models = null, ...frameOf }: BattleFrame,
+  { onDone, onError, models = null, place, ...frameOf }: BattleFrame,
 ): OpenBattle {
   const letters = unitLetters(story);
   const looks = unitLooks(story, letters);
@@ -366,7 +368,7 @@ export function openBattle(
       session.subscribe(director.add);
       const options: BattleViewOptions = {
         parent: screen.boardArea,
-        theme: story.look.theme,
+        ...{ theme: story.look.theme, place },
         picture: read().picture,
         units: looks,
         onTap(hex) {

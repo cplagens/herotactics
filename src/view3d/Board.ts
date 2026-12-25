@@ -2,18 +2,20 @@
 // hexes; what a tap means is decided outside.
 import {
   ACESFilmicToneMapping,
+  Box3,
   ConeGeometry,
   type Group,
   Mesh,
   MeshBasicMaterial,
   Scene,
+  Sphere,
   Vector3,
   WebGLRenderer,
 } from "three";
 import type { BattleState } from "../core/battle/state.ts";
 import { type Hex, type HexKey, hexKey, neighbours, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
-import type { ModelsLook } from "../story/model.ts";
+import type { ModelsLook, MoodDef } from "../story/model.ts";
 import type { BattlePicture, BattleSceneOptions } from "../view/BattleScene.ts";
 import { hexOn, type Point } from "../view/hexLayout.ts";
 import { Effects } from "./effects.ts";
@@ -35,6 +37,13 @@ export type BoardOptions = Omit<BattleSceneOptions, "pixelRatio"> & {
   readonly chasms: ReadonlySet<string>;
 };
 
+/** Without one of the story. */
+const AFTERNOON: Omit<MoodDef, "background"> = {
+  haze: "#8fb4ff",
+  sun: { colour: "#fff0d2", from: [-14, 26, 12] },
+  sky: { above: "#bcd6ff", side: "#f3dfc4", below: "#6b5a48" },
+};
+
 /** While nothing is played, every second picture is enough: that spares the battery. */
 const CALM_PICTURE = 30;
 
@@ -51,6 +60,7 @@ export class Board {
   private readonly effects: Effects;
   private readonly arrow: Mesh;
   private readonly light: Light;
+  private readonly mood: MoodDef;
   private detail: Detail = "auto";
   private ground: Group | null = null;
   private map: FieldMap;
@@ -65,6 +75,7 @@ export class Board {
     this.map = fieldsOf(options.picture.battle);
     const { theme, kit, models } = options;
     const { background, highlight } = theme.colours;
+    this.mood = models.moods?.[options.place ?? ""] ?? { background, ...AFTERNOON };
     this.renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
@@ -72,18 +83,22 @@ export class Board {
 
     this.eye = new Eye(options.insets ?? { top: 0, bottom: 0 });
     this.marks = new Marks(this.heightOf);
-    this.things = new Things(kit, models.obstacles, this.heightOf);
+    this.things = new Things(kit, models, this.heightOf);
     this.squads = new Squads({
       ...{ kit, look: models, theme, units: options.units, labels: this.labels },
       ...{ heightOf: this.heightOf, screenOf: (place) => this.eye.screenOf(place) },
     });
-    this.effects = new Effects({ look: models.effects ?? null, heightOf: this.heightOf });
+    const field = new Box3().setFromPoints(this.corners()).getBoundingSphere(new Sphere());
+    this.effects = new Effects({
+      ...{ look: models.effects ?? null, heightOf: this.heightOf },
+      ...{ air: this.mood.air ?? [], middle: field.center.setY(0), radius: field.radius },
+    });
     this.arrow = new Mesh(
       new ConeGeometry(0.3, 0.55, 4).rotateX(Math.PI),
       new MeshBasicMaterial({ color: highlight, toneMapped: false, fog: false }),
     );
     this.scene.add(this.marks.group, this.squads.group, this.things.group, this.effects.group, this.arrow);
-    this.light = new Light(this.renderer, this.scene, this.corners(), background);
+    this.light = new Light(this.renderer, this.scene, this.corners(), this.mood);
     this.setDetail(this.detail);
     this.lay();
     this.resize(parent.clientWidth, parent.clientHeight);
@@ -92,7 +107,9 @@ export class Board {
 
   private lay(): void {
     if (this.ground) this.scene.remove(this.ground);
-    this.ground = groundOf(this.map, this.options.theme, (terrain) => this.options.chasms.has(terrain));
+    const { theme, chasms } = this.options;
+    const colours = { ...theme.colours, background: this.mood.background };
+    this.ground = groundOf(this.map, { ...theme, colours }, (terrain) => chasms.has(terrain));
     this.scene.add(this.ground);
   }
 

@@ -58,6 +58,7 @@ export function openSingle(
   });
   return playBattle(story, state, {
     ...frame,
+    place: def.map,
     title: storyText(story.texts, `battle.${def.id}`),
     back: backLink(story, def),
     done: t("battle.again"),

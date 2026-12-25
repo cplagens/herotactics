@@ -108,6 +108,9 @@ Forms of the same rank look the same.
 Toy figures on a floating island in the evening. Faction colours: humans blue, orcs green, dark elves violet, demons red, dwarves gold, necromancers
 teal. Put together from free parts (`docs/ASSETS.md`) in `look/models.ts`; higher ranks are larger and carry helmets, capes and better shields.
 
+**Light** (`look/moods.ts`): each board has its time of day. Yard: before noon. Brink: cold morning with mist. Ramparts: sunset. Bridges: full moon. Powder: embers.
+Columns: high noon. Coliseum: gold of the evening.
+
 **Effects** (`look/effects.ts`): each kind of magic has its colour: holy gold, spirits green, dark elves violet, demons blood and fire, runes blue, the dead teal. Gunpowder
 smokes, colossi raise dust, a spark on the barrel says that it can burst. Bubbles rise from whoever is poisoned, lights circle whoever has a shield.
 

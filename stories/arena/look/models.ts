@@ -2,6 +2,7 @@
 // our own. Higher ranks are bigger and carry more.
 import type { ModelDef, ModelsLook } from "../../../src/story/model.ts";
 import { effects } from "./effects.ts";
+import { moods } from "./moods.ts";
 import {
   BASH,
   BLUE,
@@ -489,10 +490,13 @@ export const models: ModelsLook = {
   },
   figures: { ...figures, ...unlocked },
   obstacles: {
-    barrel: { thing: "keg", size: 0.8, paint: [["#92513d", "#c0392b"]] },
+    barrel: { thing: "keg", size: 0.8, shines: true, paint: [["#92513d", "#c0392b"]] },
     wall: { thing: "wall_half", size: [0.92, 0.42], turn: 90 },
-    crates: { thing: "crates_stacked", size: 0.7 },
+    crates: { thing: "crates_stacked", size: 0.7, shines: true },
     pillar: { thing: "pillar", size: [0.72, 0.6] },
   },
   effects,
+  moods,
+  // Steel, bright and dark, and what we have painted golden
+  metals: ["#98a4aa", "#737c81", "#d0d8db", GOLD],
 };

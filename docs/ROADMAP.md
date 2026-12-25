@@ -179,7 +179,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Four more roles for each faction, unlocked by victories (`docs/stories/arena.md` §1)
 - [x] Decide about Unity: we stay with three.js (D46)
 - [x] Look L1: light from the surroundings, contact shadows, switch for the picture (`docs/LOOK.md` §2)
-- [ ] Look L2: metal, grain, a mood for each board
+- [x] Look L2: metal, grain, a mood for each board (D50)
 - [x] Look L3: particles and halos (D49)
 - [ ] Look L4: weight of a blow, camera, livelier figures
 - [ ] Look L5: real glow, on trial

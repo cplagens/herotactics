@@ -1,20 +1,13 @@
 // Obstacles on the board, and the one that is rolling.
-import {
-  BufferGeometry,
-  Float32BufferAttribute,
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-  Quaternion,
-  Vector3,
-} from "three";
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, Quaternion, Vector3 } from "three";
 import type { BattleState } from "../core/battle/state.ts";
 import type { Hex } from "../core/hex.ts";
-import type { ThingDef } from "../story/model.ts";
+import type { ModelsLook, ThingDef } from "../story/model.ts";
 import type { Frame } from "../view/beats.ts";
 import { lightOf } from "./figure.ts";
 import type { Kit } from "./kit.ts";
 import { contactOf } from "./light.ts";
+import { metalTest, mixedMaterial, setMetal } from "./material.ts";
 import { chance, repainting } from "./paint.ts";
 import { spaceAt, spaceOf } from "./space.ts";
 
@@ -27,16 +20,18 @@ export class Things {
   readonly group = new Group();
   private readonly kit: Kit;
   private readonly defs: Readonly<Record<string, ThingDef>>;
+  private readonly isMetal: ReturnType<typeof metalTest>;
   private readonly heightOf: (hex: Hex) => number;
-  private readonly material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+  private readonly material = mixedMaterial();
   private readonly shapes = new Map<string, Shape>();
   private shown: BattleState["obstacles"] | null = null;
   private readonly standing = new Map<string, Mesh>();
   private rolling: Mesh | null = null;
 
-  constructor(kit: Kit, defs: Readonly<Record<string, ThingDef>>, heightOf: (hex: Hex) => number) {
+  constructor(kit: Kit, { obstacles, metals = [] }: ModelsLook, heightOf: (hex: Hex) => number) {
     this.kit = kit;
-    this.defs = defs;
+    this.defs = obstacles;
+    this.isMetal = metalTest(metals);
     this.heightOf = heightOf;
   }
 
@@ -106,15 +101,18 @@ export class Things {
     if (!def || !mesh) throw new Error(`There is no model for the obstacle "${id}"`);
     const repaint = repainting(def.paint ?? [], "#888888");
     const colours: number[] = [];
+    const metal: number[] = [];
     for (let at = 0; at < mesh.colours.length; at += 3) {
       const [r = 0, g = 0, b = 0] = mesh.colours.subarray(at, at + 3);
       colours.push(...lightOf(repaint([r, g, b])));
+      metal.push(def.shines && this.isMetal([r, g, b]) ? 1 : 0);
     }
     const [wide, high] = typeof def.size === "number" ? [def.size, def.size] : (def.size ?? [1, 1]);
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new Float32BufferAttribute(mesh.places, 3));
     geometry.setAttribute("normal", new Float32BufferAttribute(mesh.normals, 3));
     geometry.setAttribute("color", new Float32BufferAttribute(colours, 3));
+    setMetal(geometry, metal);
     geometry.setIndex([...mesh.index]);
     geometry.scale(wide, high, wide);
     if (wide !== high) geometry.computeVertexNormals();
