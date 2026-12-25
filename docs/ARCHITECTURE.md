@@ -404,7 +404,9 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
   (`hexKeys.ts`), which only asks about it, Enter is a tap, Escape drops the choice, and a line tells so. Without the focus the arrows move the map.
 - Colours only as CSS variables, passed to Phaser from the same source. Contrast to WCAG AA, checked by `npm run stories`: 4.5 for text, 3 for factions.
   Faction never by colour alone. `prefers-contrast: more` gives muted text full colour and buttons stronger edges.
-- Animation speed 1×/2×/off; `chosenSpeed()` in `settings.ts` starts with "off" for `prefers-reduced-motion`, on the world map too.
+- Animation speed ½×/1×/2×/off; `chosenSpeed()` in `settings.ts` starts with "off" for `prefers-reduced-motion` and with ½× on large screens, where a step crosses many more pixels, on the world map too.
+- Large screens: all sizes in CSS are in `rem`, which grows with the height of the window (`html` in `style.css`); the numbers over 3D figures grow with the figures (`labels.ts`).
+- Shortcuts: a button names its key with `withKey()` (`src/ui/keys.ts`), one listener presses it, and CSS shows the key where there is a mouse. The list opens with "?".
 - Battle also playable by keyboard; events go to an `aria-live` log. The map itself will not be fully usable with a screen reader.
 
 ## 12. Budgets

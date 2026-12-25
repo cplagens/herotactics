@@ -9,7 +9,7 @@
 //          "*x,y"   taps a place on the screen, "*x,y,x,y" drags from one to the other
 //          "+a=b"   keeps b as the setting a and loads the page anew (src/platform/settings.ts)
 //          "!"      prints the text of what is open on top     "~500"  waits so many milliseconds
-//          [--width 844] [--height 390] [--lang de] [--wait 8: seconds for each step]
+//          [--width 844] [--height 390] [--lang de] [--wait 8: seconds for each step] [--mouse: a computer, not a phone]
 // Example: npm run play -- "#story=mini&world=yard" "Spiel starten" "Nächstes Ziel" "!" =yard
 // Output:  one line per step; the step that failed and exit code 1, or errors of the page
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -28,6 +28,7 @@ const { values, positionals } = parseArgs({
     height: { type: "string", default: "390" },
     lang: { type: "string", default: "de" },
     wait: { type: "string", default: "8" },
+    mouse: { type: "boolean", default: false },
   },
 });
 const [address = "", ...steps] = positionals;
@@ -64,7 +65,12 @@ try {
 if (problems.length > 0) fail(problems.join("\n✗ "));
 
 async function walk({ send, evaluate }, url) {
-  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+  await send("Emulation.setDeviceMetricsOverride", {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile: !values.mouse,
+  });
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `localStorage.setItem("herotactics-language", ${JSON.stringify(values.lang)})`,
   });

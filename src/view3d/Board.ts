@@ -139,6 +139,10 @@ export class Board {
     if (width < 1 || height < 1) return;
     this.renderer.setSize(width, height);
     this.eye.resize({ width, height });
+    this.showAll();
+  }
+
+  showAll(): void {
     this.eye.fit(this.corners());
   }
 

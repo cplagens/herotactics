@@ -27,6 +27,7 @@ import type {
 import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScreen.ts";
 import { setVars } from "./ui/el.ts";
 import { keepPlace } from "./ui/keepPlace.ts";
+import { listenForKeys } from "./ui/keys.ts";
 import { ladderOnly } from "./ui/ladder/ladderSetup.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
@@ -54,6 +55,7 @@ import { openWorld } from "./world.ts";
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("index.html has no #app element");
 const app = root;
+listenForKeys();
 
 const readStoryFile: ReadJson = async (path) => {
   const response = await fetch(`./stories/${path}`);

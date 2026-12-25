@@ -160,23 +160,36 @@ function listen(parent: HTMLElement, board: Board, options: BoardOptions): () =>
     else return false;
     return true;
   };
-  on(
+  /** Nobody has to go to the field first: whatever no button needs belongs to it. */
+  const meant = ({ target, key, defaultPrevented }: KeyboardEvent): boolean => {
+    if (defaultPrevented || document.querySelector("dialog[open]")) return false;
+    if (target === parent || target === document.body) return true;
+    return isArrow(key) && target instanceof HTMLButtonElement && !target.closest("details");
+  };
+  window.addEventListener(
     "keydown",
     (event) => {
-      if (event.target !== parent || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (press(event.key)) event.preventDefault();
+      const { key, ctrlKey, metaKey, altKey } = event;
+      if (ctrlKey || metaKey || altKey || !meant(event) || !press(key)) return;
+      event.preventDefault();
+      // After a button was clicked it has the focus, and Enter would press it again
+      if (isArrow(key)) parent.focus({ preventScroll: true });
     },
-    false,
+    { signal: ends.signal },
   );
-  // These work without the focus too
+  // These work wherever the focus is
   window.addEventListener(
     "keydown",
     ({ key, repeat, ctrlKey, metaKey, altKey }) => {
-      if (repeat || ctrlKey || metaKey || altKey) return;
-      if (key === "q" || key === "e") eye.turn(key === "q" ? -1 : 1);
+      if (repeat || ctrlKey || metaKey || altKey || document.querySelector("dialog[open]")) return;
+      const letter = key.toLowerCase();
+      if (letter === "q" || letter === "e") eye.turn(letter === "q" ? -1 : 1);
+      if (letter === "f") board.showAll();
       const { clientWidth, clientHeight } = parent;
       const middle = { x: clientWidth / 2, y: clientHeight / 2 };
-      if (key === "+" || key === "-") eye.zoom(middle, key === "+" ? 1.25 : 0.8);
+      // "=" lies on the key of the plus on English keyboards
+      const nearer = key === "+" || key === "=";
+      if (nearer || key === "-") eye.zoom(middle, nearer ? 1.25 : 0.8);
     },
     { signal: ends.signal },
   );

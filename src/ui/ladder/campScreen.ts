@@ -61,7 +61,10 @@ export function campScreen(
       ? [
           el(
             "a",
-            { class: "button primary", attrs: { href: fightHash(story.id, def.id) } },
+            {
+              class: "button primary",
+              attrs: { href: fightHash(story.id, def.id), "aria-keyshortcuts": "Enter" },
+            },
             t("ladder.fight"),
           ),
         ]

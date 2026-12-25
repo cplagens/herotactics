@@ -12,6 +12,7 @@ import { boardArea } from "../boardArea.ts";
 import { button, enable } from "../button.ts";
 import { el } from "../el.ts";
 import { hudCard } from "../hudCard.ts";
+import { keyList, withKey } from "../keys.ts";
 import { menu } from "../menu.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, commandsOf, sameAction } from "./choice.ts";
@@ -72,24 +73,31 @@ export function battleScreen(
   const order = orderBar(story, letters, portraits, handlers.onInspect);
   const heading = el("h2");
   const card = hudCard(heading);
-  const next = button(t("battle.next"), handlers.onNext, "by-key");
-  const advise = button(t("battle.advise"), handlers.onAdvise);
+  const next = withKey(button(t("battle.next"), handlers.onNext, "by-key"), "N");
+  const advise = withKey(button(t("battle.advise"), handlers.onAdvise), "H");
   const confirm = button(t("battle.confirm"), handlers.onConfirm, "primary by-key");
-  const undo = button(t("battle.undo"), handlers.onUndo);
-  const wait = button(t("battle.wait"), () => handlers.onPlain("wait"));
-  const end = button(t("battle.endTurn"), () => handlers.onPlain("endTurn"));
+  const undo = withKey(button(t("battle.undo"), handlers.onUndo), "Z");
+  const wait = withKey(
+    button(t("battle.wait"), () => handlers.onPlain("wait")),
+    "W",
+  );
+  const end = withKey(
+    button(t("battle.endTurn"), () => handlers.onPlain("endTurn")),
+    "D",
+  );
   const retreat = retreatQuestion(() => {
     extras.close();
     handlers.onPlain("retreat");
   });
-  const done = button(frame.done, handlers.onDone, "primary");
+  const done = withKey(button(frame.done, handlers.onDone, "primary"), "Enter");
   let { speed } = start;
   const pace = button("", () => {
     speed = NEXT_SPEED[speed];
     drawPace();
     handlers.onSpeed(speed);
   });
-  const automatic = button(t("battle.automatic"), handlers.onAutomatic);
+  withKey(pace, "T");
+  const automatic = withKey(button(t("battle.automatic"), handlers.onAutomatic), "A");
   automatic.setAttribute("aria-pressed", "false");
   // The way back must be in sight
   const takeOver = button(t("battle.takeOver"), handlers.onAutomatic, "primary");
@@ -107,6 +115,7 @@ export function battleScreen(
     sound.setAttribute("aria-pressed", String(on));
     handlers.onSound(on);
   });
+  withKey(sound, "M");
   sound.setAttribute("aria-pressed", String(start.sound));
   sound.hidden = start.sound === null;
   let detail = start.detail ?? "auto";
@@ -123,7 +132,8 @@ export function battleScreen(
   const staying = el("div", { class: "menu-items-stay", attrs: { "data-stay": true } }, pace, sound, looks);
   const buttons = el("div", { class: "battle-buttons" }, next, confirm, takeOver, undo, wait, end);
   const element = el("div", { class: "battle-screen" }, ...board.parts);
-  const extras = menu(element, advise, automatic, staying, retreat.element, frame.back);
+  const keys = keyList();
+  const extras = menu(element, advise, automatic, staying, keys.opener, retreat.element, frame.back);
   element.append(
     el(
       "header",
@@ -135,6 +145,7 @@ export function battleScreen(
     // In sight: figures hide each other, so this is needed all the time
     turnButtons(handlers.onTurn),
     el("div", { class: "hud-bottom" }, card.element, buttons),
+    keys.dialog,
   );
 
   let view: SessionView | null = null;
@@ -159,10 +170,11 @@ export function battleScreen(
       }
     }
     for (const { element } of toggles) element.remove();
-    toggles = choices.map(({ action, name }) => {
+    toggles = choices.map(({ action, name }, index) => {
       // Stays usable without a target: the panel then still says what it does
       const quiet = commandsOf(story, battle, action, legal).length === 0 ? "quiet" : "";
-      return { action, element: button(name, () => handlers.onAction(action), quiet) };
+      const toggle = button(name, () => handlers.onAction(action), quiet);
+      return { action, element: withKey(toggle, String(index + 1)) };
     });
     wait.before(...toggles.map((toggle) => toggle.element));
   };
