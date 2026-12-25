@@ -2,7 +2,6 @@
 // Works out no rules: events carry the results, and the next state of the game has the last word (see director.ts).
 import {
   type BattleState,
-  changeSquad,
   findSquad,
   isStanding,
   type Side,

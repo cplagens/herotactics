@@ -186,7 +186,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [ ] Maintainer: keep the glow or take it out again? (`docs/LOOK.md` §2)
 - [x] Gems step 1: recruiting and rising for gems, one of two talents, harder battles for more, 10 fighters at most (`docs/stories/arena.md` §6)
 - [x] A new board for each battle, the same for both sides (`docs/stories/arena.md` §2)
-- [ ] Gems step 2, if the maintainer likes spending them: levels, a team that stays, a league (`docs/stories/arena.md` §6)
+- [x] Gems step 2: levels, a team that stays, leagues without an end (`docs/stories/arena.md` §6, D51)
 - [ ] Gems step 3: larger talent trees, merging, perhaps a second currency (`docs/stories/arena.md` §6)
 - [ ] Decide about an Android app from the same code (`docs/UNITY.md` §5, step 2)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it

@@ -40,6 +40,8 @@ nothing away. Each also has an earliest battle within a tournament. The enemies 
 Measured on 2026-12-25, one fighter of five replaced, AI on both sides, about 60 battles each: champion 75 % won, skirmisher 57, specialist 75, far shooter 78,
 colossus 82.
 
+**After the twelfth battle** the team goes on into the leagues (§6).
+
 ## 2. Boards
 
 Asked for by the maintainer on 2026-12-25: every battle has a new board, fair for both sides. The place of a battle says what can lie there
@@ -132,12 +134,18 @@ collecting over many battles would soon be work. **Every victory has to lead to 
 | Talents | With every rank one of two | 1 ✅ |
 | Gems | Before a battle the player chooses between easier and harder enemies; harder ones bring more | 1 ✅ |
 | Recruiting | Costs the same gems, open choice, nothing is drawn at random. So the question is always: somebody new, or somebody better? | 1 ✅ |
-| Levels | Experience in smaller steps, each with a small gain | 2 |
-| Team that stays | Beyond one tournament, with a league of ever harder enemies | 2 |
+| Levels | On the third rank 60 experience and 3 gems buy a level: shield 2 more at the start of each battle, 5 levels at most | 2 ✅ |
+| Team that stays | After the tournament on into the leagues, six battles each, against ever harder enemies | 2 ✅ |
 | Larger talent trees, merging, perhaps a second currency | | 3 |
 
-**Step 2 only if spending gems is fun.** The catch: so far, what is unlocked is choice and not an advantage. A team that gets stronger for good breaks with that. Fixed
-enemies become too easy, and if they simply grow along, levels mean nothing. That needs the league, and much more work on the balance.
+**The catch of step 2, and the answer.** Fixed enemies become too easy, and if they simply grow along, levels mean nothing. So both sides grow, but only the team has a limit:
+5 levels. The enemies get one level more in each league, and from the second one on a fifth more of them come a rank higher. At first the team pulls ahead, later the
+enemies do. The question is how far it gets. A new tournament still begins with nothing: what is unlocked stays choice, not an advantage.
+
+**Why a level is a shield** and not health or attack: it needs no new rule and no new save format, the AI and the forecast know it already, and everybody sees it (⛨).
+
+Measured on 2026-12-25, both sides "normal", 36 battles for each league (24 for the sixth; about ± 8 points, for the sixth ± 10): league 1 about 70 % won, league 2 69 %, league 3 81 %, league 6
+29 %. `npm run ladder -- --division 2 --player normal`. In the code a league is a `division`, because "league" is a faction of the Great Ebb.
 
 **One currency for now**, so that everything competes for it. A second one is worth it once it comes from another source, for example from bosses. The rules
 already count in any resources of the pack (`purse`, `cost`), so it would be data only.

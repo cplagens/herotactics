@@ -5,17 +5,18 @@ import type { OpenBattle } from "./battle.ts";
 import { unitLooks, unitPictures } from "./battleLooks.ts";
 import {
   afterBattle,
-  challenge,
   type LadderReport,
   type LadderState,
-  ladderBattle,
+  nextDivision,
   readLadder,
   recruit,
   rise,
   rosterOf,
   startLadder,
   stepOf,
+  train,
 } from "./core/ladder.ts";
+import { challenge, ladderBattle } from "./core/ladderBattle.ts";
 import { t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
@@ -24,7 +25,7 @@ import { playBattle } from "./singleBattle.ts";
 import type { LadderDef, StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
-import { campScreen } from "./ui/ladder/campScreen.ts";
+import { battleText, campScreen } from "./ui/ladder/campScreen.ts";
 import { ladderSetup } from "./ui/ladder/ladderSetup.ts";
 import { ladderHash } from "./ui/route.ts";
 import { levelFrom } from "./ui/world/worldSetup.ts";
@@ -111,7 +112,12 @@ export function openCamp(
   return campScreen(story, def, state, { news, victories: won }, picture, {
     onRecruit: (unit) => change(recruit(story, def, state, unit, won)),
     onRise: (id, unit) => change(rise(story, state, id, unit)),
-    onChallenge: (id) => change(challenge(def, state, id)),
+    onTrain: (id) => change(train(story, def, state, id)),
+    onGoOn: () => {
+      news = null;
+      change(nextDivision(def, state));
+    },
+    onChallenge: (id) => change(challenge(story, def, state, id)),
     onRestart: () => {
       news = null;
       change(null);
@@ -135,7 +141,7 @@ export function openFight(
     story,
     ladderBattle(story, def, state),
     {
-      title: t("ladder.battle", { now: state.won + 1, all: def.steps.length }),
+      title: battleText(def, state),
       back: el("a", { class: "button", attrs: { href: camp } }, t("ladder.back")),
       done: t("ladder.done"),
       onDone: () => {

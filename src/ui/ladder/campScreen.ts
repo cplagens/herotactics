@@ -1,8 +1,7 @@
 // Between two battles of a ladder: what the last one has brought, the army, who can join or rise, and whom to meet next.
 import {
-  challengesOf,
-  foeOf,
-  foesOf,
+  canTrain,
+  costOf,
   type LadderReport,
   type LadderState,
   recruitsOf,
@@ -10,7 +9,9 @@ import {
   risesOf,
   rosterOf,
   stepOf,
+  stepsOf,
 } from "../../core/ladder.ts";
+import { challengesOf, foeLevelOf, foeOf, foesOf } from "../../core/ladderBattle.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
@@ -21,7 +22,7 @@ import { fightHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
-import { priced, squadCard, unitCard } from "./unitCards.ts";
+import { levelText, priced, squadCard, unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
   /** What the last battle has brought. */
@@ -39,6 +40,9 @@ export function campScreen(
   on: {
     readonly onRecruit: (unit: string) => void;
     readonly onRise: (id: string, unit: string) => void;
+    readonly onTrain: (id: string) => void;
+    /** On to the next division with the same army. */
+    readonly onGoOn: () => void;
     readonly onChallenge: (id: string) => void;
     readonly onRestart: () => void;
     /** For the end, when everything is won. */
@@ -47,7 +51,7 @@ export function campScreen(
 ): HTMLElement {
   const step = stepOf(def, state);
   const recruits = recruitsOf(def, state, victories);
-  const all = def.steps.length;
+  const all = stepsOf(def, state).length;
   const now = Math.min(state.won + 1, all);
   const fight =
     step && state.squads.length > 0
@@ -72,14 +76,14 @@ export function campScreen(
     el(
       "div",
       { class: "ladder-progress" },
-      el("strong", {}, step ? t("ladder.battle", { now, all }) : t("ladder.finished")),
+      el("strong", {}, step ? battleText(def, state) : t("ladder.finished")),
       el("progress", {
         attrs: { max: all, value: state.won, "aria-label": t("ladder.battle", { now, all }) },
       }),
     ),
-    ...(step ? [] : [el("p", {}, t("ladder.finishedInfo")), on.recommend()]),
-    ...(step ? [el("p", { class: "ladder-purse" }, purseText(story, def, state))] : []),
-    ...(news ? [reportOf(story, news.report, state)] : []),
+    ...(step ? [] : finished(def, state, on)),
+    ...(step || def.division ? [el("p", { class: "ladder-purse" }, purseText(story, def, state))] : []),
+    ...(news ? [reportOf(story, def, news.report, state)] : []),
     ...(news && news.unlocked.length > 0
       ? [
           section(
@@ -93,7 +97,7 @@ export function campScreen(
       ? [
           section(
             t("ladder.army", { count: state.squads.length, limit: def.limit }),
-            state.squads.map((squad) => squadCard(story, state, squad, picture, on.onRise)),
+            state.squads.map((squad) => squadCard(story, def, state, squad, picture, on)),
           ),
         ]
       : []),
@@ -103,7 +107,9 @@ export function campScreen(
             t(state.squads.length === 0 ? "ladder.joinsFirst" : "ladder.joins"),
             recruits.map((unit) => {
               const label = t("ladder.joinLabel", { unit: unitName(story, unit) });
-              const join = priced(story, state, unit, t("ladder.join"), label, () => on.onRecruit(unit));
+              const join = priced(story, state, costOf(story, unit), t("ladder.join"), label, () =>
+                on.onRecruit(unit),
+              );
               return unitCard(story, unit, state.faction, picture, { below: [join] });
             }),
           ),
@@ -113,6 +119,28 @@ export function campScreen(
     ...locked(def, state, victories, picture),
     el("div", {}, restart(state, on.onRestart)),
   );
+}
+
+/** "Battle 3 of 12", in a division with its number. */
+export function battleText(def: LadderDef, state: LadderState): string {
+  const all = stepsOf(def, state).length;
+  const battle = t("ladder.battle", { now: Math.min(state.won + 1, all), all });
+  return state.division ? `${t("ladder.division", { number: state.division })} · ${battle}` : battle;
+}
+
+/** Everything is won: on with the same army, where there is something to go on to. */
+function finished(
+  def: LadderDef,
+  { division = 0 }: LadderState,
+  { onGoOn, recommend }: { readonly onGoOn: () => void; readonly recommend: () => HTMLElement },
+): HTMLElement[] {
+  if (!def.division) return [el("p", {}, t("ladder.finishedInfo")), recommend()];
+  const next = { number: division + 1 };
+  return [
+    el("p", {}, t(division > 0 ? "ladder.divisionWon" : "ladder.divisionOpen", next)),
+    button(t("ladder.goOn", next), onGoOn, "primary"),
+    recommend(),
+  ];
 }
 
 const section = (title: string, cards: readonly Node[], name = ""): HTMLElement =>
@@ -160,7 +188,7 @@ function foes(
   picture: UnitPicture,
   onChallenge: (id: string) => void,
 ): HTMLElement {
-  const challenges = challengesOf(def, state).map(({ id, raised }) => {
+  const challenges = challengesOf(story, def, state).map(({ id, raised }) => {
     const reward = t("ladder.reward", { reward: amountsText(story, rewardOf(def, state, id)) });
     const title = storyText(story.texts, `challenge.${id}`);
     return { value: id, title, text: raised > 0 ? `${t("ladder.raised")} ${reward}` : reward };
@@ -172,6 +200,7 @@ function foes(
     "section",
     {},
     el("h2", {}, t("ladder.foes", { faction: storyText(story.texts, `faction.${faction}`) })),
+    ...(foeLevelOf(def, state) > 0 ? [el("p", {}, levelText(def, foeLevelOf(def, state)))] : []),
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
     ...(challenges.length > 1
       ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, onChallenge)]
@@ -191,7 +220,12 @@ function foes(
   );
 }
 
-function reportOf(story: StoryPack, { won, earned, squads }: LadderReport, state: LadderState): HTMLElement {
+function reportOf(
+  story: StoryPack,
+  def: LadderDef,
+  { won, earned, squads }: LadderReport,
+  state: LadderState,
+): HTMLElement {
   // Not those that have risen since
   const waits = (id: string) =>
     state.squads.some((squad) => squad.id === id && risesOf(story, squad).length > 0);
@@ -200,6 +234,7 @@ function reportOf(story: StoryPack, { won, earned, squads }: LadderReport, state
     ...squads.flatMap(({ id, unit, ready }) =>
       ready && waits(id) ? [t("ladder.canRise", { unit: unitName(story, unit) })] : [],
     ),
+    ...(state.squads.some((squad) => canTrain(story, def, squad)) ? [t("ladder.canTrain")] : []),
   ].filter(Boolean);
   return el(
     "div",

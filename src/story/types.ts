@@ -424,6 +424,24 @@ export type LadderDef = {
   // Roles that can only be recruited after so many victories, counted over all games. They join from battle `from` on
   // (1 = the first), besides the roles of the step. Enemies may have them at any time
   readonly unlocks?: readonly LadderUnlockDef[];
+  // What squads on the highest rank go on learning. Missing = nothing
+  readonly levels?: LadderLevelsDef;
+  // What comes after the last battle, again and again with the same army. Missing = nothing
+  readonly division?: LadderDivisionDef;
+};
+// Each level costs experience and money and brings so much more shield at the beginning of each battle, up to `most`
+export type LadderLevelsDef = {
+  readonly experience: number;
+  readonly cost: Amounts;
+  readonly shield: number;
+  readonly most: number;
+};
+// level: how many levels the enemies are higher with each division, the first one included. They have no upper limit.
+// raised: percent of them that come one rank higher, with each division after the first
+export type LadderDivisionDef = {
+  readonly level: number;
+  readonly raised: number;
+  readonly steps: readonly LadderStepDef[];
 };
 export type LadderUnlockDef = { readonly role: number; readonly wins: number; readonly from: number };
 // raised: percent of the enemies that come one rank higher, the lowest first, rounded down. Where that is nobody, only

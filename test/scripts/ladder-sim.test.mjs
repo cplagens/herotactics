@@ -44,6 +44,18 @@ test("whatever goes first, the purse is spent within the rules", async () => {
   assert.ok(army({ dare: 1 }).purse.gems > army({}).purse.gems);
 });
 
+test("in a division the army of the whole ladder goes on and trains", async () => {
+  const { ladders, ...arena } = await readPack(join(storiesRoot, "arena"));
+  const [tournament] = ladders;
+  const last = tournament.division.steps.length - 1;
+  assert.equal(ladderJobs(tournament, { division: 1, games: 1, seed: 1 }).length, (last + 1) * 6);
+  const options = { faction: "orcs", step: last, seed: 1, level: "normal", division: 2 };
+  const army = armyAt(arena, tournament, options);
+  assert.deepEqual([army.division, army.won], [2, last]);
+  const levels = army.squads.map(({ level = 0 }) => level);
+  assert.ok(Math.max(...levels) > 0 && Math.max(...levels) <= tournament.levels.most);
+});
+
 test("a battle is decided, and the same seed gives the same one", () => {
   const options = { faction: "amber", step: 0, seed: 1, level: "easy", player: "easy" };
   const { slowest: _, ...one } = playStep(mini, ladder, options);

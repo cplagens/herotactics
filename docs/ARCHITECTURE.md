@@ -504,6 +504,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D48 | Boards of a ladder are recipes (`boards`), drawn in pairs turned by half (`core/battle/board.ts`); seed and number of the battle decide, nothing is stored. Only even numbers of rows | Asked for by the maintainer on 2026-12-25: a new board each time, but fair. Symmetry is fair without measuring; `ladder` in the browser keeps its format |
 | D49 | Fire, smoke, sparks and halos are recipes of the story (`look.models.effects`), drawn as one cloud of points (`src/view3d/particles.ts`). When and where comes from `src/view/moments.ts`, which the sounds use too. Every particle follows from its age, nothing is simulated | One thing to draw however much is in the air; skipping, double speed and tests need nothing extra |
 | D50 | Metal is a number at each corner of a geometry (`src/view3d/material.ts`), found by the colours that the story calls metal (`look.models.metals`). The light of a place is data by map (`look.models.moods`), handed to the board as `place` | One material and one thing to draw for each figure as before. No new parts and no textures needed |
+| D51 | A ladder can go on in divisions without an end (`division`), and squads on the highest rank buy `levels`. A level is only a shield that `ladderBattle()` hands to `startBattle()`. In the setting `ladder`, `division` and `level` are optional: missing = 0 | No change of the battle rules, of `SAVE_VERSION` or of older settings; the AI needs nothing new |
 
 ## 16. Open questions for the maintainer
 

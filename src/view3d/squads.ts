@@ -13,7 +13,7 @@ import type { UnitLooks } from "../view/tokens.ts";
 import { Figure } from "./figure.ts";
 import { Geometries } from "./geometries.ts";
 import type { Kit, KitClip } from "./kit.ts";
-import type { Labels, TagText } from "./labels.ts";
+import type { Labels } from "./labels.ts";
 import { contactOf } from "./light.ts";
 import { chance } from "./paint.ts";
 import { spaceOf } from "./space.ts";

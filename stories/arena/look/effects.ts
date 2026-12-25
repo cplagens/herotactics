@@ -214,7 +214,7 @@ export const effects: EffectsLook = {
   ],
   shielded: [
     {
-      ...{ many: 10, colours: ["#e4f2ff", "#6aa4ff"], size: [0.45, 0.35], lasts: 3400, glows: true },
+      ...{ many: 5, colours: ["#e4f2ff", "#6aa4ff"], size: [0.45, 0.35], lasts: 3400, glows: true },
       ...{ thick: 90, from: [0.92, 0.15], ring: true, up: 0.4, turns: 0.5 },
     },
   ],

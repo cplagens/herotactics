@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // ladder – AI against AI in the battles of a ladder: is each one winnable, how long does it take, how long does the AI think?
 //
-// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--boards]
+// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--boards]
 //          --games    of each battle with each faction. The army is what somebody would have who won all battles before
+//          --division  battles of this one, from 1, by somebody who has won everything before. 0 = the ladder itself
 //          --level    of the enemy, as chosen by a player; --player: how well the other side plays
 //          --veteran  all units are unlocked from the start, otherwise as in the first tournament
 //          --habit    what the purse goes to first: many (new squads), few (squads that rise), mixed (in turn)
@@ -15,7 +16,8 @@ import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { isMainThread, workerData } from "node:worker_threads";
-import { ladderBattle } from "../../src/core/ladder.ts";
+import { stepOf } from "../../src/core/ladder.ts";
+import { ladderBattle } from "../../src/core/ladderBattle.ts";
 import { fail, helpFrom } from "../lib/cli.mjs";
 import { armyAt, boardText, HABITS, ladderJobs, ladderText, playStep } from "../lib/ladder-sim.mjs";
 import { readPack, storiesRoot } from "../lib/stories.mjs";
@@ -41,6 +43,7 @@ async function main() {
       player: { type: "string", default: "hard" },
       faction: { type: "string" },
       steps: { type: "string" },
+      division: { type: "string", default: "0" },
       seconds: { type: "string", default: "50" },
       seed: { type: "string", default: "1" },
       veteran: { type: "boolean", default: false },
@@ -57,6 +60,7 @@ async function main() {
   if (!HABITS.includes(values.habit)) throw new Error(`Unknown habit "${values.habit}"`);
   if (!ladders[0].challenges[values.dare]) throw new Error(`There is no challenge ${values.dare}`);
   const jobs = ladderJobs(ladders[0], {
+    division: Number(values.division),
     factions: values.faction?.split(","),
     steps: values.steps?.split(",").map((step) => Number(step) - 1),
     games: Number(values.games),
@@ -70,11 +74,11 @@ async function main() {
     },
   };
   if (values.boards) {
-    for (const { faction, step, seed } of jobs.toSorted((a, b) => a.step - b.step)) {
-      const army = armyAt(rules, ladders[0], { ...data.options, faction, step, seed });
+    for (const { faction, step, seed, division } of jobs.toSorted((a, b) => a.step - b.step)) {
+      const army = armyAt(rules, ladders[0], { ...data.options, faction, step, seed, division });
       const { battle } = ladderBattle(rules, ladders[0], army);
       console.log(
-        `battle ${step + 1}, ${ladders[0].steps[step].map}, seed ${seed}\n${boardText(rules, battle)}\n`,
+        `battle ${step + 1}, ${stepOf(ladders[0], army).map}, seed ${seed}\n${boardText(rules, battle)}\n`,
       );
     }
     return;

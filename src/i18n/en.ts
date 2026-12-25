@@ -72,6 +72,17 @@ export const en = {
   "ladder.nextUnlock": "next new unit at {wins}",
   "ladder.finished": "All battles won!",
   "ladder.finishedInfo": "Your army is undefeated. Try another faction or a stronger enemy.",
+  "ladder.division": "Division {number}",
+  "ladder.divisionOpen":
+    "Tournament won! Your team stays together and goes on through the divisions. The enemies are stronger in each one.",
+  "ladder.divisionWon":
+    "Division won! Stronger enemies wait in division {number}. How far will your team get?",
+  "ladder.goOn": "On to division {number}",
+  "ladder.level.now": "Level {level}: shield {shield} at the start of each battle",
+  "ladder.train": "Train: shield +{shield}",
+  "ladder.trainLabel": "Train {unit}",
+  "ladder.canTrain": "Somebody can train!",
+  "ladder.readyToTrain": "Ready to train",
   "ladder.again": "Start over",
   "ladder.sure": "Really? The army will be lost",
   "setup.start": "Start battle",

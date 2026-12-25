@@ -109,6 +109,67 @@ export const ladder = {
     { role: FAR_SHOOTER, wins: 9, from: 6 },
     { role: COLOSSUS, wins: 14, from: 8 },
   ],
+  // Only for whoever is on the third rank: something to spend gems on in the leagues
+  levels: { experience: 60, cost: gems(3), shield: 2, most: 5 },
+  division: {
+    ...{ level: 1, raised: 20 },
+    steps: [
+      {
+        map: "ramparts",
+        joins: [],
+        reward: gems(11),
+        foes: [
+          ...foes(3, GUARD),
+          ...foes(2, FIGHTER, FIGHTER, SKIRMISHER, SHOOTER, CASTER, SPECIALIST, CHAMPION, GUARD),
+        ],
+      },
+      {
+        map: "brink",
+        joins: [],
+        reward: gems(11),
+        foes: [
+          ...foes(3, FIGHTER, SHOOTER),
+          ...foes(2, FIGHTER, SKIRMISHER, GUARD, CASTER, SPECIALIST, CHAMPION),
+        ],
+      },
+      {
+        map: "powder",
+        joins: [],
+        reward: gems(12),
+        foes: [
+          ...foes(3, FIGHTER, CHAMPION),
+          ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, SPECIALIST, COLOSSUS),
+        ],
+      },
+      {
+        map: "bridges",
+        joins: [],
+        reward: gems(12),
+        foes: [
+          ...foes(3, FIGHTER, SHOOTER, GUARD),
+          ...foes(2, FIGHTER, SKIRMISHER, CASTER, FAR_SHOOTER, SPECIALIST, CHAMPION),
+        ],
+      },
+      {
+        map: "columns",
+        joins: [],
+        reward: gems(13),
+        foes: [
+          ...foes(3, FIGHTER, GUARD, CASTER, CHAMPION),
+          ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, FAR_SHOOTER, SPECIALIST, COLOSSUS),
+        ],
+      },
+      {
+        map: "coliseum",
+        joins: [],
+        reward: gems(15),
+        foes: [
+          ...foes(3, FIGHTER, SHOOTER, CHAMPION),
+          ...foes(2, SKIRMISHER, GUARD, CASTER, FAR_SHOOTER, SPECIALIST, COLOSSUS),
+        ],
+      },
+    ],
+  },
   steps: [
     { map: "yard", joins: [FIGHTER], reward: gems(4), foes: foes(1, FIGHTER) },
     { map: "brink", joins: [SHOOTER, GUARD], reward: gems(5), foes: foes(1, FIGHTER, SHOOTER) },

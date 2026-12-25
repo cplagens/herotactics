@@ -75,6 +75,16 @@ export const de = {
   "ladder.finished": "Alle Kämpfe gewonnen!",
   "ladder.finishedInfo":
     "Deine Armee ist unbesiegt. Probiere eine andere Fraktion oder einen stärkeren Gegner.",
+  "ladder.division": "Liga {number}",
+  "ladder.divisionOpen":
+    "Turnier gewonnen! Dein Team bleibt zusammen und spielt jetzt in der Liga. Die Gegner sind stärker, und mit jeder Liga werden sie noch stärker.",
+  "ladder.divisionWon": "Liga gewonnen! In Liga {number} warten stärkere Gegner. Wie weit kommt dein Team?",
+  "ladder.goOn": "Weiter: Liga {number}",
+  "ladder.level.now": "Stufe {level}: Schild {shield} zu Beginn jedes Kampfs",
+  "ladder.train": "Trainieren: Schild +{shield}",
+  "ladder.trainLabel": "{unit} trainieren",
+  "ladder.canTrain": "Jemand kann trainieren!",
+  "ladder.readyToTrain": "Bereit zum Training",
   "ladder.again": "Neu anfangen",
   "ladder.sure": "Wirklich? Die Armee geht verloren",
   "setup.start": "Kampf beginnen",

@@ -4,16 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import { drawBoard } from "../../src/core/battle/board.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
-import {
-  challenge,
-  challengesOf,
-  costOf,
-  foesOf,
-  ladderBattle,
-  recruit,
-  recruitsOf,
-  startLadder,
-} from "../../src/core/ladder.ts";
+import { costOf, recruit, recruitsOf, startLadder, stepsOf } from "../../src/core/ladder.ts";
+import { challenge, challengesOf, foesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
 import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
 import { DEFENDERS } from "../../src/core/world/city.ts";
@@ -549,8 +541,23 @@ function checkLadder(ladder, pack) {
   }
   if (!(Number.isSafeInteger(ladder.limit) && ladder.limit > 0))
     problems.push(`${at}: limit ${ladder.limit}`);
-  const { start, consolation, challenges, steps } = ladder;
+  const { start, consolation, challenges, steps, levels, division } = ladder;
   const rewards = Object.fromEntries(steps.map(({ reward }, index) => [`battle ${index + 1}`, reward]));
+  for (const [index, { reward }] of (division?.steps ?? []).entries())
+    rewards[`division battle ${index + 1}`] = reward;
+  if (levels) {
+    rewards.levels = levels.cost;
+    for (const name of ["experience", "shield", "most"])
+      if (!(Number.isSafeInteger(levels[name]) && levels[name] > 0))
+        problems.push(`${at}: levels.${name} ${levels[name]}`);
+  }
+  if (division) {
+    if (!levels) problems.push(`${at}: a division needs levels, or nobody could keep up`);
+    if (division.steps.length === 0) problems.push(`${at}: a division without battles`);
+    for (const name of ["level", "raised"])
+      if (!(Number.isSafeInteger(division[name]) && division[name] >= 0))
+        problems.push(`${at}: division.${name} ${division[name]}`);
+  }
   for (const [name, amounts] of Object.entries({ start, consolation, ...rewards }))
     problems.push(...checkAmounts(`${at}: ${name}`, amounts, pack.resources));
   if (challenges.length === 0) problems.push(`${at}: no challenge`);
@@ -581,13 +588,18 @@ function checkLadder(ladder, pack) {
       const first = recruitsOf(ladder, state, 0).find((unit) => canPay(state.purse, costOf(pack, unit)));
       if (!first) throw new Error("nobody can join before battle 1");
       state = recruit(pack, ladder, state, first, 0);
-      for (const [index] of ladder.steps.entries()) {
-        for (const { id } of challengesOf(ladder, state)) {
-          const next = challenge(ladder, state, id);
+      // The first two divisions: in the second one enemies are raised for the first time
+      const divisions = division ? [0, 1, 2] : [0];
+      const all = divisions.flatMap((number) =>
+        stepsOf(ladder, { division: number }).map((_, won) => ({ division: number, won })),
+      );
+      for (const [index, place] of all.entries()) {
+        state = { ...state, ...place };
+        for (const { id } of challengesOf(pack, ladder, state)) {
+          const next = challenge(pack, ladder, state, id);
           if (foesOf(pack, ladder, next).length === 0) throw new Error(`battle ${index + 1} has no enemies`);
           ladderBattle(pack, ladder, next);
         }
-        state = { ...state, won: state.won + 1 };
       }
     } catch (error) {
       problems.push(`${at}, ${faction}: ${error.message}`);

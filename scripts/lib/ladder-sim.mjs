@@ -6,16 +6,21 @@ import { apply } from "../../src/core/apply.ts";
 import { findSquad } from "../../src/core/battle/state.ts";
 import { hexKey, toOffset } from "../../src/core/hex.ts";
 import {
-  challengesOf,
+  canTrain,
   costOf,
-  ladderBattle,
+  neededBy,
+  nextDivision,
   recruit,
   recruitsOf,
   rewardOf,
   rise,
   risesOf,
   startLadder,
+  stepOf,
+  stepsOf,
+  train,
 } from "../../src/core/ladder.ts";
+import { challengesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
 import { terrainDef, unitDef } from "../../src/core/rules.ts";
 import { canPay, sumOf } from "../../src/core/world/economy.ts";
 
@@ -24,11 +29,14 @@ const MAX_ROUNDS = 30;
 const STANDS = 70;
 
 // Long battles first: otherwise one of them is left over at the end and all cores wait for it
-export const ladderJobs = (def, { factions = Object.keys(def.armies), steps, games, seed }) =>
+// `division`: battles of this one instead of the ladder itself
+export const ladderJobs = (def, { division = 0, factions = Object.keys(def.armies), steps, games, seed }) =>
   Array.from({ length: games }, (_, game) => game).flatMap((game) =>
-    (steps ?? def.steps.map((_, step) => step))
+    (steps ?? stepsOf(def, { division }).map((_, step) => step))
       .toSorted((a, b) => b - a)
-      .flatMap((step) => factions.map((faction) => ({ faction, step, seed: seed + game }))),
+      .flatMap((step) =>
+        factions.map((faction) => ({ faction, step, seed: seed + game, ...(division && { division }) })),
+      ),
   );
 
 /** What somebody does first with a full purse: hire, let squads rise, or in turn. */
@@ -41,21 +49,24 @@ export const HABITS = ["mixed", "many", "few"];
 export function armyAt(
   rules,
   def,
-  { faction, step, seed, level, veteran = false, habit = "mixed", dare = 0, talent },
+  { faction, step, seed, level, division = 0, veteran = false, habit = "mixed", dare = 0, talent },
 ) {
   let state = startLadder(def, { faction, difficulty: level, seed });
-  for (let won = 0; ; won++) {
+  for (let fought = 0; ; fought++) {
+    if (!stepOf(def, state)) state = nextDivision(def, state);
     // Not every battle has them all
-    const offered = challengesOf(def, { ...state, won });
+    const offered = challengesOf(rules, def, state);
     const daring = (offered[dare] ?? offered[0]).id;
-    state = spend(rules, def, { ...state, won }, { seed, veteran, habit, talent });
-    if (won === step) return { ...state, fought: step, challenge: daring };
+    state = spend(rules, def, state, { seed, veteran, habit, talent });
+    if (state.won === step && (state.division ?? 0) === division)
+      return { ...state, fought, challenge: daring };
     const learned = Math.floor((def.experience.victory * STANDS) / 100);
     const squads = state.squads.map((squad) => ({
       ...squad,
-      experience: unitDef(rules, squad.unit).evolves ? squad.experience + learned : 0,
+      experience: neededBy(rules, def, squad) === null ? 0 : squad.experience + learned,
     }));
-    state = { ...state, squads, purse: sumOf(state.purse, rewardOf(def, state, daring)) };
+    const purse = sumOf(state.purse, rewardOf(def, state, daring));
+    state = { ...state, won: state.won + 1, squads, purse };
   }
 }
 
@@ -66,13 +77,15 @@ function formsOf(rules, first) {
   return forms;
 }
 
-function spend(rules, def, before, { seed, veteran, habit, talent }) {
-  let state = before;
+function spend(rules, def, start, { seed, veteran, habit, talent }) {
+  let state = start;
   // Somebody in the first tournament has won only what came before in it
-  const victories = veteran ? Number.POSITIVE_INFINITY : state.won;
-  const roles = def.armies[before.faction];
+  const { division } = state;
+  const before = division ? def.steps.length + (division - 1) * def.division.steps.length : 0;
+  const victories = veteran ? Number.POSITIVE_INFINITY : before + state.won;
+  const roles = def.armies[start.faction];
   // The same number would give every faction the same army
-  const shift = seed + Object.keys(def.armies).indexOf(before.faction);
+  const shift = seed + Object.keys(def.armies).indexOf(start.faction);
   const roleOf = (unit) => roles.findIndex((first) => formsOf(rules, first).has(unit));
   const affordable = (unit) => canPay(state.purse, costOf(rules, unit));
   const hire = (turn) => {
@@ -98,10 +111,19 @@ function spend(rules, def, before, { seed, veteran, habit, talent }) {
     }
     return false;
   };
+  // The weakest first, and only once nobody can rise: a rank is worth more than a level
+  const drill = () => {
+    const [squad] = state.squads
+      .filter((one) => canTrain(rules, def, one))
+      .toSorted((a, b) => (a.level ?? 0) - (b.level ?? 0));
+    if (!squad || !canPay(state.purse, def.levels.cost)) return false;
+    state = train(rules, def, state, squad.id);
+    return true;
+  };
   for (let turn = state.won; ; turn++) {
     const hiresFirst = habit === "many" || (habit === "mixed" && turn % 2 === 0);
     const done = hiresFirst ? hire(turn) || promote(turn) : promote(turn) || hire(turn);
-    if (!done) return state;
+    if (!done && !drill()) return state;
   }
 }
 

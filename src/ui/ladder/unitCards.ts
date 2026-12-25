@@ -1,9 +1,17 @@
 // Cards for units and squads in the camp of a ladder: values, talents, and what a squad can become.
-import { costOf, type LadderSquad, type LadderState, risesOf } from "../../core/ladder.ts";
+import {
+  canTrain,
+  costOf,
+  type LadderSquad,
+  type LadderState,
+  neededBy,
+  risesOf,
+  shieldOf,
+} from "../../core/ladder.ts";
 import { unitDef } from "../../core/rules.ts";
 import { canPay } from "../../core/world/economy.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
-import type { StoryPack } from "../../story/types.ts";
+import type { Amounts, LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { skillTexts, unitFacts } from "../battle/squadText.ts";
 import { button, enable } from "../button.ts";
@@ -43,12 +51,11 @@ export function unitCard(
 export function priced(
   story: StoryPack,
   { purse }: LadderState,
-  unit: string,
+  cost: Amounts,
   text: string,
   label: string,
   onPress: () => void,
 ): HTMLElement {
-  const cost = costOf(story, unit);
   const price = amountsText(story, cost);
   const can = canPay(purse, cost);
   const element = button(`${text} · ${price}`, () => can && onPress(), "primary");
@@ -59,14 +66,19 @@ export function priced(
 
 export function squadCard(
   story: StoryPack,
+  def: LadderDef,
   state: LadderState,
   squad: LadderSquad,
   picture: UnitPicture,
-  onRise: (id: string, unit: string) => void,
+  {
+    onRise,
+    onTrain,
+  }: { readonly onRise: (id: string, unit: string) => void; readonly onTrain: (id: string) => void },
 ): HTMLElement {
   const talents = talentsOf(story, squad.unit);
   const facts = [
-    experienceText(story, squad),
+    experienceText(story, def, squad),
+    ...(squad.level ? [levelText(def, squad.level)] : []),
     ...(talents.length > 0 ? [t("ladder.talents", { talents: talents.join(", ") })] : []),
   ];
   const forms = risesOf(story, squad).map((unit) => {
@@ -79,7 +91,7 @@ export function squadCard(
       { class: "talent" },
       el("strong", {}, talentText(story, unit)),
       ...gains(story, squad.unit, unit).map((text) => el("span", {}, text)),
-      priced(story, state, unit, t("ladder.rise"), label, () => onRise(squad.id, unit)),
+      priced(story, state, costOf(story, unit), t("ladder.rise"), label, () => onRise(squad.id, unit)),
     );
   });
   const rises =
@@ -95,8 +107,25 @@ export function squadCard(
       : [];
   return unitCard(story, squad.unit, state.faction, picture, {
     more: facts.map((text) => el("span", {}, text)),
-    below: rises,
+    below: [...rises, ...training(story, def, state, squad, onTrain)],
   });
+}
+
+/** "Level 2: begins each battle with shield 4". */
+export const levelText = (def: LadderDef, level: number): string =>
+  t("ladder.level.now", { level, shield: shieldOf(def, level) });
+
+function training(
+  story: StoryPack,
+  def: LadderDef,
+  state: LadderState,
+  squad: LadderSquad,
+  onTrain: (id: string) => void,
+): HTMLElement[] {
+  if (!def.levels || !canTrain(story, def, squad)) return [];
+  const label = t("ladder.trainLabel", { unit: unitName(story, squad.unit) });
+  const text = t("ladder.train", { shield: def.levels.shield });
+  return [priced(story, state, def.levels.cost, text, label, () => onTrain(squad.id))];
 }
 
 /** A story may leave a squad only one way to rise, which then needs no name. */
@@ -112,11 +141,12 @@ function talentsOf(story: StoryPack, unit: string): string[] {
   return before ? [...talentsOf(story, before.id), ...own] : own;
 }
 
-function experienceText(story: StoryPack, squad: LadderSquad): string {
-  const { evolves } = unitDef(story, squad.unit);
-  if (!evolves) return t("ladder.highest");
+function experienceText(story: StoryPack, def: LadderDef, squad: LadderSquad): string {
+  const needed = neededBy(story, def, squad);
+  if (needed === null) return t("ladder.highest");
+  if (canTrain(story, def, squad)) return t("ladder.readyToTrain");
   if (risesOf(story, squad).length > 0) return t("ladder.ready");
-  return t("ladder.experience", { experience: squad.experience, needed: evolves.experience });
+  return t("ladder.experience", { experience: squad.experience, needed });
 }
 
 /** Only what changes: "Health +7", "Push: …". */
