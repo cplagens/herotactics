@@ -12,11 +12,18 @@ import { drawWorld } from "../../src/core/world/draw.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
 import { readKit } from "../../src/view3d/kit.ts";
+import { soundFiles } from "./stories.mjs";
 
 const ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
 const COLOUR = /^#[0-9a-f]{6}$/;
 const ROLES = ["money", "build", "upkeep", "rare"];
 const ASSET_TYPES = [".svg", ".png", ".webp"];
+// The catalogue in src/story/sound.ts
+const SOUND_CUES = [
+  ...["step", "swing", "strike", "shoot", "impact", "block", "cast", "push", "heal", "shield", "poison"],
+  ...["barrier", "kick", "roll", "burst", "break", "drop", "rout", "retreat", "win", "lose"],
+];
+const MAX_SOUND_BYTES = 32 * 1024;
 const MAX_HEIGHT = 3;
 const MAX_PARTS = 48;
 const MAX_SVG_BYTES = 8 * 1024;
@@ -66,6 +73,7 @@ export function checkPack(pack, dir) {
     ...checkAssets(pack, dir),
     ...checkFigures(pack),
     ...checkModels(pack, dir),
+    ...checkSounds(pack, dir),
   ];
 }
 
@@ -842,6 +850,39 @@ function checkModels(pack, dir) {
   for (const [id, { thing, paint = [] }] of Object.entries(models.obstacles)) {
     if (!kit.things.has(thing)) problems.push(`models.obstacles.${id}: unknown thing "${thing}"`);
     checkPaint(`models.obstacles.${id}`, paint);
+  }
+  return problems;
+}
+
+function checkSounds(pack, dir) {
+  const { sounds } = pack.look;
+  if (!sounds) return [];
+  const problems = [];
+  const units = [...pack.units, ...pack.heroes].map(({ id }) => id);
+  for (const id of Object.keys(sounds.units ?? {})) {
+    if (!units.includes(id)) problems.push(`sounds.units: "${id}" is no unit`);
+  }
+  const groups = { cues: sounds.cues, ...sounds.units };
+  for (const [group, defs] of Object.entries(groups)) {
+    for (const [cue, { files, loud = 100 }] of Object.entries(defs)) {
+      if (!SOUND_CUES.includes(cue)) problems.push(`sounds.${group}: unknown cue "${cue}"`);
+      if (files.length === 0) problems.push(`sounds.${group}.${cue}: no file`);
+      if (!(loud > 0 && loud <= 200)) problems.push(`sounds.${group}.${cue}: loud ${loud} is not 1 to 200`);
+    }
+  }
+  const look = join(dir, "look");
+  const used = soundFiles(sounds);
+  for (const file of used) {
+    const path = join(look, file);
+    if (extname(file) !== ".mp3") problems.push(`sounds: ${file} is not .mp3, which every browser can play`);
+    else if (normalize(file).startsWith("..") || !existsSync(path))
+      problems.push(`sounds: look/${file} is missing`);
+    else if (statSync(path).size > MAX_SOUND_BYTES)
+      problems.push(`look/${file}: ${statSync(path).size} bytes, allowed: ${MAX_SOUND_BYTES}`);
+  }
+  for (const entry of readdirSync(look, { recursive: true })) {
+    if (extname(entry) === ".mp3" && !used.includes(entry.replaceAll("\\", "/")))
+      problems.push(`look/${entry} is not in sounds`);
   }
   return problems;
 }

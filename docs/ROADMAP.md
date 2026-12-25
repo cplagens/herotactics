@@ -174,7 +174,8 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Battles in three dimensions with free models (D40, D41)
 - [x] Story "The Arena": six factions with five roles in three ranks, seven wide boards
 - [x] Ladder: from one squad to twelve, one joins before each battle, ranks by experience
-- [ ] Sound of battle
+- [x] Battlefield turns freely, nothing gets dark when zoomed out
+- [x] Sound of battle (D43)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

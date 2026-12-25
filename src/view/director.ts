@@ -12,6 +12,8 @@ export type DirectorOptions = {
   /** A beat begins: time to tell its events. */
   readonly onEvents: (events: readonly BattleEvent[]) => void;
   readonly onFrame: (frame: Frame) => void;
+  /** A beat that is really played, not left out. */
+  readonly onBeat?: (beat: Beat, speed: Speed) => void;
   /** Everything about this update has been shown, its view is now what the player sees. */
   readonly onShown: (update: SessionUpdate) => void;
 };
@@ -66,6 +68,7 @@ export function createDirector(start: SessionUpdate["view"], options: DirectorOp
         if (hurry || speed === 0 || next.duration === 0) continue;
         beat = next;
         time = 0;
+        options.onBeat?.(next, speed);
         onFrame(frameOf(next, 0));
       }
     } finally {

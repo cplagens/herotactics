@@ -29,6 +29,15 @@ export async function readPack(dir, importModule = importWithNode) {
   return pack;
 }
 
+/** Every file that the sounds of a pack name, once. */
+export const soundFiles = (sounds) => [
+  ...new Set(
+    [sounds?.cues ?? {}, ...Object.values(sounds?.units ?? {})].flatMap((defs) =>
+      Object.values(defs).flatMap(({ files }) => files),
+    ),
+  ),
+];
+
 // Map: path below stories/ → content. The hash covers story.json and all files.
 export async function buildStories(dirs, importModule) {
   const files = new Map();
@@ -36,8 +45,8 @@ export async function buildStories(dirs, importModule) {
   for (const dir of dirs) {
     const pack = await readPack(dir, importModule);
     const own = new Map([["story.json", Buffer.from(JSON.stringify(pack))]]);
-    const { assets, models } = pack.look;
-    for (const file of [...Object.values(assets), ...(models ? [models.kit] : [])]) {
+    const { assets, models, sounds } = pack.look;
+    for (const file of [...Object.values(assets), ...(models ? [models.kit] : []), ...soundFiles(sounds)]) {
       if (isAbsolute(file) || normalize(file).startsWith(".."))
         throw new Error(`${dir}: ${file} is outside look/`);
       own.set(`look/${file}`, readFileSync(join(dir, "look", file)));
@@ -62,7 +71,13 @@ export async function buildStories(dirs, importModule) {
   return files;
 }
 
-const TYPES = { json: "application/json", svg: "image/svg+xml", png: "image/png", webp: "image/webp" };
+const TYPES = {
+  json: "application/json",
+  svg: "image/svg+xml",
+  png: "image/png",
+  webp: "image/webp",
+  mp3: "audio/mpeg",
+};
 
 export function storiesPlugin() {
   return {

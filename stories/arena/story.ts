@@ -3,6 +3,7 @@ import type { StoryPack } from "../../src/story/types.ts";
 import { ladder, maps } from "./arenas.ts";
 import { units } from "./factions/units.ts";
 import { models } from "./look/models.ts";
+import { sounds } from "./look/sounds.ts";
 import { theme } from "./look/theme.ts";
 import { obstacles, terrain } from "./terrain.ts";
 import { de } from "./texts/de.ts";
@@ -33,5 +34,5 @@ export default {
   recipes: [],
   modules: [],
   texts: { en, de },
-  look: { theme, assets: {}, models },
+  look: { theme, assets: {}, models, sounds },
 } satisfies StoryPack;

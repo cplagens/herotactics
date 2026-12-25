@@ -15,6 +15,7 @@
   },
   "scripts": {
     "models": "node scripts/build/models.mjs",
+    "sounds": "node scripts/build/sounds.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/build/stamp-sw.mjs",
     "preview": "vite preview",

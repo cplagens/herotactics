@@ -15,6 +15,7 @@ import { chosenSpeed, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
 import type { Session } from "./session/session.ts";
 import type { WorkerAi } from "./session/workerAi.ts";
+import { openSounds } from "./sounds.ts";
 import type { StoryPack } from "./story/types.ts";
 import { battleScreen } from "./ui/battle/battleScreen.ts";
 import {
@@ -96,6 +97,7 @@ export function openBattle(
   let report: readonly ReportEntry[] | null = null;
   let draw = (_picture: BattlePicture) => {};
   let turn = (_steps: number) => {};
+  const sounds = openSounds(story);
 
   // What the player sees. The session can be ahead of it while events are played.
   let shown = session.view();
@@ -104,6 +106,7 @@ export function openBattle(
   const director = createDirector(shown, {
     speed,
     onEvents: (events) => screen.tell(battleNow(), events),
+    onBeat: (beat, pace) => sounds?.beat(beat, pace),
     onFrame(next) {
       const begins = frame === null;
       frame = next;
@@ -132,6 +135,8 @@ export function openBattle(
 
   const lookBack = () => {
     const { state, viewer } = shown;
+    const { winner, sides } = state.battle ?? {};
+    if (winner) sounds?.play(sides?.[winner] === viewer ? "win" : "lose");
     const side = state.battle?.sides.attacker === viewer ? "attacker" : "defender";
     const turns = history.turns();
     ai.report(turns, side).then((points) => {
@@ -257,8 +262,13 @@ export function openBattle(
    */
   const skipped = () => {
     if (!director.playing()) return automatic.has(shown.viewer);
-    director.skip();
+    skip();
     return true;
+  };
+
+  const skip = () => {
+    sounds?.hush();
+    director.skip();
   };
 
   const automatic = createAutomatic({
@@ -273,67 +283,76 @@ export function openBattle(
   const pictures = models
     ? (unit: string, side: Side) => models.picture(unit, sides[side])
     : portraits(story, sides, looks);
-  const screen = battleScreen(story, frameOf, letters, pictures, speed, {
-    onAction(action) {
-      if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
+  const screen = battleScreen(
+    story,
+    frameOf,
+    letters,
+    pictures,
+    { speed, sound: sounds?.on() ?? null },
+    {
+      onAction(action) {
+        if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
+      },
+      onInspect(hex) {
+        if (!skipped()) choose({ ...NOTHING, action: choice.action, hex });
+      },
+      onNext() {
+        if (skipped()) return;
+        const battle = battleNow();
+        const commands = commandsOf(story, battle, choice.action, shown.legal);
+        const at = choice.command ? commands.findIndex((command) => sameTarget(command, choice.hex)) : -1;
+        const command = commands[(at + 1) % commands.length];
+        if (command) {
+          choose({ ...NOTHING, action: choice.action, command, hex: targetHex(battle, command) });
+        }
+        function sameTarget(candidate: BattleCommand, hex: Hex | null): boolean {
+          const target = targetHex(battle, candidate);
+          return target !== null && hex !== null && sameHex(target, hex);
+        }
+      },
+      onAdvise() {
+        if (skipped() || shown.legal.length === 0 || choice.advice === "advising") return;
+        const asked = shown;
+        choose({ ...NOTHING, advice: "advising" });
+        ai.advise(asked.state).then((commands) => {
+          // The player may have gone on meanwhile
+          if (shown === asked && !director.playing()) suggest(commands);
+        }, onError);
+      },
+      onConfirm() {
+        if (!skipped() && choice.command) send(choice.command);
+      },
+      onUndo() {
+        if (skipped() || !shown.canUndo) return;
+        choose(NOTHING);
+        session.undo().catch(onError);
+      },
+      onPlain(wanted) {
+        if (skipped()) return;
+        const command = shown.legal.find(({ type }) => type === wanted);
+        if (command) send(command);
+      },
+      onDone,
+      onAutomatic() {
+        const { viewer } = shown;
+        automatic.toggle(viewer);
+        screen.setAutomatic(automatic.has(viewer));
+        // An animation goes on, and what follows it looks at the change by itself
+        if (director.playing()) return;
+        choose(NOTHING);
+        automatic.go();
+      },
+      onSpeed(next) {
+        writeSetting("speed", String(next));
+        speed = next;
+        if (speed === 0) sounds?.hush();
+        director.setSpeed(next);
+      },
+      onSound: (on) => sounds?.turn(on),
+      // Only another view of the same moment: neither skips an animation nor drops a choice
+      onTurn: (by) => turn(by),
     },
-    onInspect(hex) {
-      if (!skipped()) choose({ ...NOTHING, action: choice.action, hex });
-    },
-    onNext() {
-      if (skipped()) return;
-      const battle = battleNow();
-      const commands = commandsOf(story, battle, choice.action, shown.legal);
-      const at = choice.command ? commands.findIndex((command) => sameTarget(command, choice.hex)) : -1;
-      const command = commands[(at + 1) % commands.length];
-      if (command) {
-        choose({ ...NOTHING, action: choice.action, command, hex: targetHex(battle, command) });
-      }
-      function sameTarget(candidate: BattleCommand, hex: Hex | null): boolean {
-        const target = targetHex(battle, candidate);
-        return target !== null && hex !== null && sameHex(target, hex);
-      }
-    },
-    onAdvise() {
-      if (skipped() || shown.legal.length === 0 || choice.advice === "advising") return;
-      const asked = shown;
-      choose({ ...NOTHING, advice: "advising" });
-      ai.advise(asked.state).then((commands) => {
-        // The player may have gone on meanwhile
-        if (shown === asked && !director.playing()) suggest(commands);
-      }, onError);
-    },
-    onConfirm() {
-      if (!skipped() && choice.command) send(choice.command);
-    },
-    onUndo() {
-      if (skipped() || !shown.canUndo) return;
-      choose(NOTHING);
-      session.undo().catch(onError);
-    },
-    onPlain(wanted) {
-      if (skipped()) return;
-      const command = shown.legal.find(({ type }) => type === wanted);
-      if (command) send(command);
-    },
-    onDone,
-    onAutomatic() {
-      const { viewer } = shown;
-      automatic.toggle(viewer);
-      screen.setAutomatic(automatic.has(viewer));
-      // An animation goes on, and what follows it looks at the change by itself
-      if (director.playing()) return;
-      choose(NOTHING);
-      automatic.go();
-    },
-    onSpeed(next) {
-      writeSetting("speed", String(next));
-      speed = next;
-      director.setSpeed(next);
-    },
-    // Only another view of the same moment: neither skips an animation nor drops a choice
-    onTurn: (by) => turn(by),
-  });
+  );
 
   return {
     element: screen.element,
@@ -386,6 +405,7 @@ export function openBattle(
       // A saved battle goes on where it was left
       goOn();
       return () => {
+        sounds?.hush();
         board.close();
       };
     },

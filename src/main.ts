@@ -13,6 +13,7 @@ import { saves } from "./platform/saves.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { TIME_LIMITS, timeLimitFrom } from "./session/turnClock.ts";
 import { openSingle } from "./singleBattle.ts";
+import { knowSounds } from "./sounds.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
 import type {
   BattleDef,
@@ -280,6 +281,7 @@ async function openAddress(): Promise<void> {
       show(loadingScreen());
       const story = await loadStory(readStoryFile, entry);
       const models = await loadModels(story, entry.path);
+      knowSounds(story, entry.path);
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
       const world = worldsOf(story).find(({ id }) => id === worldFrom(location.hash));

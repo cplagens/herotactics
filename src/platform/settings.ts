@@ -1,7 +1,8 @@
 // Small settings in localStorage. Losing them is harmless; saves will not be kept here (ARCHITECTURE §8).
 const PREFIX = "herotactics-";
 
-export type Setting = "language" | "speed" | "opponent" | "rivals" | "clock" | "meter" | "moved" | "ladder";
+export type Setting =
+  "language" | "speed" | "opponent" | "rivals" | "clock" | "meter" | "moved" | "ladder" | "sound";
 
 // Browsers can forbid storage, and then the mere access throws
 export function readSetting(name: Setting): string | null {

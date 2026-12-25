@@ -62,13 +62,13 @@ export type Frame = {
 };
 
 /** When a blow lands: only then health and terrain change. */
-const IMPACT = 0.35;
+export const IMPACT = 0.35;
 const FADE_FROM = 0.8;
 const DEED = 600;
 const PER_STEP = 220;
 const PER_ROLL = 170;
 /** Of the time an obstacle takes to roll into a chasm. */
-const FALLS_FROM = 0.5;
+export const FALLS_FROM = 0.5;
 /** Time to fall over. */
 const ROUTED = 600;
 /** Longer than any blow: a battle ends with it, and nobody should miss why. */

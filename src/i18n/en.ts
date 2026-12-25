@@ -98,6 +98,7 @@ export const en = {
   "battle.playing": "Tap the board to skip.",
   "battle.waiting": "The other side is thinking …",
   "battle.skip": "Skip",
+  "battle.sound": "Sound",
   "battle.automatic": "Auto",
   "battle.automaticOn": "The AI plays your side.",
   "battle.takeOver": "Take over",

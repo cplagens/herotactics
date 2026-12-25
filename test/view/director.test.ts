@@ -32,13 +32,15 @@ function stage(start: GameState, speed: Speed = 1) {
   const told: BattleEvent["type"][] = [];
   const shown: SessionUpdate[] = [];
   const frames: Frame[] = [];
+  const heard: BattleEvent["type"][] = [];
   const director = createDirector(viewOf(start), {
     speed,
     onEvents: (events) => told.push(...events.map(({ type }) => type)),
     onFrame: (frame) => frames.push(frame),
+    onBeat: ({ events }) => heard.push(...events.map(({ type }) => type)),
     onShown: (update) => shown.push(update),
   });
-  return { director, told, shown, frames };
+  return { director, told, shown, frames, heard };
 }
 
 const duel = () => battleOf([at("welder", 1, 2)], [at("welder", 2, 2)]);
@@ -232,4 +234,19 @@ test("switching animations off in the middle shows the end at once", () => {
   director.add({ events, view: viewOf(state) });
   director.setSpeed(0);
   assert.deepEqual([shown.length, director.playing()], [1, false]);
+});
+
+test("only what is really played is heard", () => {
+  const start = duel();
+  const result = apply(rules, start, attack);
+  assert.ok(result.ok);
+  const update = { view: viewOf(result.state), events: result.events };
+  const loud = stage(start);
+  loud.director.add(update);
+  assert.deepEqual(loud.heard, ["squadHit"]);
+  loud.director.skip();
+  assert.deepEqual(loud.heard, ["squadHit"]);
+  const quiet = stage(start, 0);
+  quiet.director.add(update);
+  assert.deepEqual(quiet.heard, []);
 });
