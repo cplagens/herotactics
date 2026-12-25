@@ -2,6 +2,14 @@
 
 What changes for players, newest version first.
 
+## 0.17.1 – 2026-12-25
+
+Easier to find and to share. The game itself plays as before.
+
+- A link to the game now shows a picture and a short description in messengers and forums.
+- When you install the game, the browser can show you what it looks like.
+- Your saved games and your tournament go on.
+
 ## 0.17.0 – 2026-12-25
 
 The Arena can be heard, turned around, and has much more to discover.
