@@ -34,13 +34,15 @@ test("a story without story.json is an error", () => {
 });
 
 test("the version changes with the content only", () => {
-  const stamp = (list) => stampWorker(source, offlineLists(list));
+  const stamp = (list, release = "1.2.3") => stampWorker(source, offlineLists(list), release);
   const { version, source: stamped } = stamp(files);
   assert.equal(stamp(files).version, version);
   assert.ok(stamped.includes(`const VERSION = "${version}";`));
+  assert.ok(stamped.includes('const RELEASE = "1.2.3";'));
+  assert.notEqual(stamp(files, "1.2.4").version, version);
   const other = files.map((file) => (file.path === "index.html" ? { ...file, content: "new" } : file));
   assert.notEqual(stamp(other).version, version);
-  assert.throws(() => stampWorker("", offlineLists(files)), /@build:version/);
+  assert.throws(() => stampWorker("", offlineLists(files), "1.2.3"), /@build:version/);
 });
 
 test("the manifest names only icons that exist", () => {

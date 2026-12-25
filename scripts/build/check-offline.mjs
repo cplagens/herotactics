@@ -128,10 +128,11 @@ try {
 
     online = true;
     appendFileSync(join(site, "index.html"), "<!-- next version -->\n");
-    const { version } = stampDist(site);
+    const { version } = stampDist(site, "99.0.0");
     await send("Page.navigate", { url: "about:blank" });
     await send("Page.navigate", { url });
     await until(`Boolean(document.querySelector(".update button"))`);
+    await until(`document.querySelector(".update p").textContent.includes("99.0.0")`);
     await evaluate(`window.old = true; document.querySelector(".update button").click()`);
     await until(`!window.old && ${CARDS} && ${STORED}`);
     const after = await evaluate("caches.keys()");
@@ -139,7 +140,7 @@ try {
       name.startsWith("herotactics-shell-") ? `herotactics-shell-${version}` : name,
     );
     if (after.sort().join() !== expected.sort().join()) throw new Error(`Caches after the update: ${after}`);
-    done("update on request, old files removed, stories kept");
+    done("update on request with its number, old files removed, stories kept");
   });
 } catch (error) {
   problems.push(error.message);

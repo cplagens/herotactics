@@ -47,10 +47,10 @@ export function offlineLists(files) {
 }
 
 // The version changes exactly when a stored file or the worker does: a rebuild never looks like an update
-export function stampWorker(source, { shell, stories }) {
-  const version = digest(JSON.stringify([source, shell, stories]), "hex").slice(0, 12);
+export function stampWorker(source, { shell, stories }, release) {
+  const version = digest(JSON.stringify([source, shell, stories, release]), "hex").slice(0, 12);
   let result = source;
-  for (const [marker, value] of Object.entries({ version, shell, stories })) {
+  for (const [marker, value] of Object.entries({ version, release, shell, stories })) {
     const line = new RegExp(`^(const [A-Z]+ = ).*(; // @build:${marker})$`, "gm");
     const count = [...source.matchAll(line)].length;
     if (count !== 1) throw new Error(`sw.js needs one line "// @build:${marker}", found ${count}`);
@@ -59,10 +59,10 @@ export function stampWorker(source, { shell, stories }) {
   return { version, source: result };
 }
 
-export function stampDist(dist) {
+export function stampDist(dist, release) {
   const files = listFiles(dist).map((path) => ({ path, content: readFileSync(join(dist, path)) }));
   const lists = offlineLists(files);
-  const { version, source } = stampWorker(readFileSync(join(repoRoot, "src/sw.js"), "utf8"), lists);
+  const { version, source } = stampWorker(readFileSync(join(repoRoot, "src/sw.js"), "utf8"), lists, release);
   writeFileSync(join(dist, "sw.js"), source);
   return { version, files: lists.shell.length, stories: lists.stories.length };
 }

@@ -84,6 +84,7 @@ function showTitle(entries: readonly StoryIndexEntry[]): void {
     stories: entries,
     onLanguage,
     onUpdate: () => offline?.update(),
+    release: import.meta.env.RELEASE,
     meter: readSetting("meter") === "1",
     onMeter(shown) {
       writeSetting("meter", shown ? "1" : "0");
@@ -100,7 +101,7 @@ async function showOfflineState(): Promise<void> {
   if (!title || !offline) return;
   if (offline.outdated()) return location.reload();
   const { screen, entries } = title;
-  if (offline.updateWaits()) screen.showUpdate();
+  screen.showUpdate(offline.next());
   for (const { id, path } of entries) {
     if (await offline.hasStory(path)) screen.showOffline(id);
   }
@@ -270,7 +271,7 @@ async function openAddress(): Promise<void> {
   const mine = ++visit;
   app.setAttribute("aria-busy", "true");
   try {
-    if (!stories) show(loadingScreen());
+    if (!stories) show(loadingScreen(import.meta.env.RELEASE));
     stories ??= await loadStoryIndex(readStoryFile);
     if (mine !== visit) return;
     const wanted = storyFrom(location.hash);

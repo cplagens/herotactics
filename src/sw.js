@@ -4,6 +4,8 @@
 // Classic script without imports, copied as it is; the build fills in the marked lines (scripts/lib/sw.mjs).
 
 const VERSION = "dev"; // @build:version
+// What people call it, such as "0.17.0"
+const RELEASE = "dev"; // @build:release
 // The program: [{ url, integrity }], relative to the scope
 const SHELL = []; // @build:shell
 // [{ path: "<id>/<hash>", files: [{ url, integrity }] }], story.json last in each
@@ -70,5 +72,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.origin === self.location.origin && event.data === "take-over") self.skipWaiting();
+  if (event.origin !== self.location.origin) return;
+  if (event.data === "take-over") self.skipWaiting();
+  if (event.data === "which-release") event.ports[0]?.postMessage(RELEASE);
 });

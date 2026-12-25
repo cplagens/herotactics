@@ -4,8 +4,8 @@
 export type Offline = {
   /** True once the program and everything of this story are stored. `path` as in the story index. */
   readonly hasStory: (path: string) => Promise<boolean>;
-  /** A new version is loaded and waits. */
-  readonly updateWaits: () => boolean;
+  /** A new version that is being loaded, or is complete and waits. `release`: null until it has said its number. */
+  readonly next: () => { readonly ready: boolean; readonly release: string | null } | null;
   /** Changes to the waiting version and reloads the page. */
   readonly update: () => void;
   /** Another tab changed the version: this page is older than the stored files. */
@@ -19,6 +19,7 @@ export function startOffline(onChange: () => void): Offline {
   let controlled = Boolean(worker?.controller);
   let asked = false;
   let outdated = false;
+  const releases = new WeakMap<ServiceWorker, string>();
 
   worker?.addEventListener("controllerchange", () => {
     if (asked) return location.reload();
@@ -28,12 +29,28 @@ export function startOffline(onChange: () => void): Offline {
     onChange();
   });
 
-  const watch = (next: ServiceWorker | null) => next?.addEventListener("statechange", onChange);
+  /** The worker itself knows best: the number on the server may already belong to a later version. */
+  const ask = (next: ServiceWorker) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = ({ data }: MessageEvent<unknown>) => {
+      port1.close();
+      if (typeof data !== "string") return;
+      releases.set(next, data);
+      onChange();
+    };
+    next.postMessage("which-release", [port2]);
+  };
+  const watch = (next: ServiceWorker | null) => {
+    if (!next) return;
+    next.addEventListener("statechange", onChange);
+    ask(next);
+  };
 
   worker?.register("./sw.js").then(
     (found) => {
       registration = found;
       watch(found.installing);
+      watch(found.waiting);
       found.addEventListener("updatefound", () => watch(found.installing));
       onChange();
     },
@@ -52,7 +69,13 @@ export function startOffline(onChange: () => void): Offline {
         return false;
       }
     },
-    updateWaits: () => Boolean(registration?.active && registration.waiting),
+    next() {
+      // The first one ever is no update
+      if (!registration?.active) return null;
+      const { waiting, installing } = registration;
+      const next = waiting ?? installing;
+      return next && { ready: next === waiting, release: releases.get(next) ?? null };
+    },
     update() {
       asked = true;
       registration?.waiting?.postMessage("take-over");

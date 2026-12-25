@@ -13,5 +13,5 @@ const dist = join(repoRoot, "dist");
 if (!existsSync(join(dist, "index.html"))) fail("dist/ is missing: npm run build");
 const { version } = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
 writeFileSync(join(dist, "version.json"), JSON.stringify({ version }));
-const stamped = stampDist(dist);
+const stamped = stampDist(dist, version);
 console.log(`✓ dist/sw.js ${stamped.version}: ${stamped.files} program files, ${stamped.stories} stories`);

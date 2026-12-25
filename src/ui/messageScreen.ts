@@ -2,8 +2,14 @@
 import { t } from "../i18n/i18n.ts";
 import { el } from "./el.ts";
 
-export const loadingScreen = (): HTMLElement =>
-  el("div", { class: "message-screen", attrs: { role: "status" } }, el("p", {}, t("loading.story")));
+/** `release`: the version, while the program itself is starting. */
+export const loadingScreen = (release: string | null = null): HTMLElement =>
+  el(
+    "div",
+    { class: "message-screen", attrs: { role: "status" } },
+    el("p", {}, t("loading.story")),
+    ...(release ? [el("p", { class: "muted" }, t("title.version", { version: release }))] : []),
+  );
 
 export const errorScreen = (onRetry: () => void): HTMLElement =>
   el(

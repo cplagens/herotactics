@@ -9,6 +9,8 @@ export type TitleOptions = {
   readonly stories: readonly StoryIndexEntry[];
   readonly onLanguage: (language: Language) => void;
   readonly onUpdate: () => void;
+  /** The version that is running. */
+  readonly release: string;
   /** Whether readings lie over the screen. */
   readonly meter: boolean;
   readonly onMeter: (shown: boolean) => void;
@@ -17,12 +19,29 @@ export type TitleOptions = {
 export type TitleScreen = {
   readonly element: HTMLElement;
   readonly showOffline: (storyId: string) => void;
-  readonly showUpdate: () => void;
+  /** Null: there is none. */
+  readonly showUpdate: (next: NextVersion | null) => void;
 };
 
-export function titleScreen({ stories, onLanguage, onUpdate, meter, onMeter }: TitleOptions): TitleScreen {
+/** `ready`: complete, otherwise still loading. */
+type NextVersion = { readonly ready: boolean; readonly release: string | null };
+
+export function titleScreen({
+  stories,
+  onLanguage,
+  onUpdate,
+  release,
+  meter,
+  onMeter,
+}: TitleOptions): TitleScreen {
   // Empty at first: a live region announces only what appears in it later
   const update = el("div", { class: "update", attrs: { role: "status" } });
+  const news = el("p");
+  const change = el(
+    "button",
+    { class: "button", attrs: { type: "button" }, on: { click: onUpdate } },
+    t("title.updateNow"),
+  );
   const cards = new Map(stories.map((story) => [story.id, storyCard(story)]));
   const element = el(
     "div",
@@ -37,20 +56,20 @@ export function titleScreen({ stories, onLanguage, onUpdate, meter, onMeter }: T
     el("h2", {}, t("title.stories")),
     el("ul", { class: "stories" }, ...[...cards.values()].map((card) => el("li", {}, card.element))),
     meterChoice(meter, onMeter),
+    el("p", { class: "muted" }, t("title.version", { version: release })),
   );
   return {
     element,
     showOffline: (storyId) => cards.get(storyId)?.showOffline(),
-    showUpdate() {
-      if (update.hasChildNodes()) return;
-      update.append(
-        el("p", {}, t("title.update")),
-        el(
-          "button",
-          { class: "button", attrs: { type: "button" }, on: { click: onUpdate } },
-          t("title.updateNow"),
-        ),
-      );
+    showUpdate(next) {
+      if (!next) return update.replaceChildren();
+      const version = next.release;
+      const text = version
+        ? t(next.ready ? "title.updateTo" : "title.loadingVersion", { version })
+        : t(next.ready ? "title.update" : "title.loadingUpdate");
+      if (news.textContent !== text) news.textContent = text;
+      if (!news.isConnected) update.append(news);
+      if (next.ready && !change.isConnected) update.append(change);
     },
   };
 }
