@@ -49,6 +49,9 @@ export type TerrainDef = {
   readonly cover?: number;
   // Whoever is shoved in here and cannot stand here is lost. Needs moveCost null
   readonly chasm?: true;
+  // Health that it costs whoever ends a turn here or is shoved here. A shield helps against it, armour does not. Whoever
+  // only passes through is careful. Not with moveCost null
+  readonly harm?: number;
 };
 
 // Nobody can enter its hex, nobody is stopped from attacking across it. Without further values it is only in the way
@@ -497,7 +500,8 @@ export type ThemeBasics = {
   >;
 };
 // What the ground is made of. Catalogue in view/textures.ts, the names also in scripts/lib/story-checks.mjs. Waves move
-export type GroundTexture = "ripples" | "waves" | "cracks" | "plates" | "branches" | "stones" | "reeds";
+export type GroundTexture =
+  "ripples" | "waves" | "cracks" | "plates" | "branches" | "stones" | "reeds" | "barbs";
 export type TerrainLook = {
   readonly fill: Colour;
   // Edges, contour lines and the dark strokes of the texture

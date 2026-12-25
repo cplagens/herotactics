@@ -20,6 +20,7 @@ export const theme = {
     cinders: { fill: "#5a4548", line: "#2d2025" },
     sand: { fill: "#d8b878", line: "#8b6a3e" },
     dunes: { fill: "#c59c5c", line: "#7c5a32", texture: "reeds" },
+    spikes: { fill: "#5b4a42", line: "#d3d8de", texture: "barbs" },
     abyss: { fill: "#0c111c", line: "#05070c" },
   },
   factions: {

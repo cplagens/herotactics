@@ -117,6 +117,11 @@ function checkValues(pack) {
     if (!Number.isSafeInteger(cover) || cover < 0 || cover > 100)
       problems.push(`terrain.${id}: cover ${cover} is not a percentage from 0 to 100`);
   }
+  for (const { id, moveCost, harm } of terrain) {
+    if (harm === undefined) continue;
+    if (!(Number.isSafeInteger(harm) && harm > 0)) problems.push(`terrain.${id}: harm ${harm}`);
+    if (moveCost === null) problems.push(`terrain.${id}: nobody can stand here, so nobody comes to harm`);
+  }
   for (const { id, moveCost, chasm } of terrain) {
     if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
   }
@@ -810,7 +815,7 @@ function checkTexts(pack) {
 }
 
 // GroundTexture in src/story/types.ts
-const TEXTURES = ["ripples", "waves", "cracks", "plates", "branches", "stones", "reeds"];
+const TEXTURES = ["ripples", "waves", "cracks", "plates", "branches", "stones", "reeds", "barbs"];
 
 function checkTheme(pack) {
   const { colours, terrain, factions } = pack.look.theme;

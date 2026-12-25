@@ -4,7 +4,7 @@ import type { Rules } from "../rules.ts";
 import { abilityTargets, applyAbility } from "./abilities.ts";
 import { attackTargets, canReach, strike } from "./attack.ts";
 import { endBarriers } from "./barrier.ts";
-import { startTurn } from "./effects.ts";
+import { hurtByGround, startTurn } from "./effects.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { hitObstacle, obstacleTargets } from "./obstacles.ts";
@@ -129,8 +129,11 @@ function nextTurn(
   soFar: readonly BattleEvent[],
   ending: Partial<Squad> = { acted: true },
 ): BattleResult {
-  const events = [...soFar];
   let battle: BattleState = { ...changeSquad(before, before.active, ending), moved: false };
+  // Whoever waits is not done yet and may still get away
+  const rested = ending.acted ? hurtByGround(rules, battle, battle.active) : { battle, events: [] };
+  battle = rested.battle;
+  const events = [...soFar, ...rested.events];
 
   // More than once only if poison routs the squad whose turn begins
   for (;;) {

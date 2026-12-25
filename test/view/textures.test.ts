@@ -12,7 +12,7 @@ const field = (column: number, row: number, terrain: string): Field => ({
   height: 0,
 });
 const mapOf = (...fields: Field[]): FieldMap => new Map(fields.map((one) => [hexKey(one.hex), one]));
-const ALL: GroundTexture[] = ["ripples", "waves", "cracks", "plates", "branches", "stones", "reeds"];
+const ALL: GroundTexture[] = ["ripples", "waves", "cracks", "plates", "branches", "stones", "reeds", "barbs"];
 
 test("every texture stays on its hex and looks the same each time", () => {
   const lone = field(1, 1, "sea");

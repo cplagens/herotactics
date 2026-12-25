@@ -4,6 +4,7 @@ import { createAutomatic } from "./automatic.ts";
 import { portraits, unitLooks } from "./battleLooks.ts";
 import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
+import { harmAt } from "./core/battle/effects.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
 import { isStanding, type Side } from "./core/battle/state.ts";
@@ -202,6 +203,7 @@ export function openBattle(
         followUp,
         target: asked ? squad : null,
         ends,
+        harm: command.type === "moveSquad" ? harmAt(story, battle, command.to) : 0,
         by: carried ? "drop" : passing ? "click" : "tap",
       },
       picture: { ...picture, preview: previewMarks(battle, events) },

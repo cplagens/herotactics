@@ -16,6 +16,7 @@ export const theme = {
     rubble: { fill: "#3a3350", line: "#8f7bd6", texture: "stones" },
     bulkhead: { fill: "#05060b", line: "#56608a" },
     shaft: { fill: "#000000", line: "#ff5fa8" },
+    wires: { fill: "#2a2440", line: "#f2e14b", texture: "barbs" },
   },
   factions: {
     amber: { colour: "#ffb020" },

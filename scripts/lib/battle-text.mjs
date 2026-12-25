@@ -130,6 +130,8 @@ export function eventText(event) {
       return `${event.obstacle} on ${place(event.hex)} goes off`;
     case "obstacleBroken":
       return `${event.obstacle} on ${place(event.hex)} breaks`;
+    case "squadHarmed":
+      return `${event.squad} is hurt by ${event.terrain}: ${lossText(event)}`;
     case "poisonHurt":
       return `${event.squad} suffers from poison: ${lossText(event)}`;
     case "squadRouted":

@@ -7,7 +7,7 @@ import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
 import { moveCostOf, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
 import { barrier } from "./barrier.ts";
-import { hurt, routed } from "./effects.ts";
+import { hurt, hurtByGround, routed } from "./effects.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { explode, hexesAround } from "./obstacles.ts";
 import { type BattleState, changeSquad, heightAt, isBarred, isStanding, type Squad } from "./state.ts";
@@ -125,16 +125,15 @@ function shove(
 
   const battle = changeSquad(before, target.id, { hex: at });
   const events: BattleEvent[] = [{ type: "squadShoved", squad: squad.id, target: target.id, path }];
-  if (drop === 0) return { battle, events };
-  const fall = hurt(battle, target.id, drop * FALL_DAMAGE);
-  return {
-    battle: fall.battle,
-    events: [
-      ...events,
+  const fall = drop > 0 ? hurt(battle, target.id, drop * FALL_DAMAGE) : null;
+  if (fall) {
+    events.push(
       { type: "squadFell", squad: target.id, deep: false, ...fall.loss },
       ...routed(fall.loss.health, target.id),
-    ],
-  };
+    );
+  }
+  const landed = hurtByGround(rules, fall?.battle ?? battle, target.id);
+  return { battle: landed.battle, events: [...events, ...landed.events] };
 }
 
 /** Over the edge: neither health nor shield help. */

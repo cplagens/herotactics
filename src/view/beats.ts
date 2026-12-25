@@ -248,6 +248,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         if (landed) squads.set(event.target, { at: shaken(centreOf(event.target), time), alpha: 1 });
         break;
       case "squadFell":
+      case "squadHarmed":
       case "poisonHurt":
       case "sideRetreated":
         if (event.type === "squadFell" && event.deep) {

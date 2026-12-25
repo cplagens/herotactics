@@ -10,6 +10,8 @@ export const terrain = [
   { id: "cinders", moveCost: 2 },
   { id: "sand", moveCost: 1 },
   { id: "dunes", moveCost: 2, cover: 25 },
+  // Slow, because whoever crosses it on foot takes care where to step
+  { id: "spikes", moveCost: 2, harm: 8 },
   { id: "abyss", moveCost: null, chasm: true },
 ] satisfies TerrainDef[];
 

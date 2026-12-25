@@ -220,18 +220,26 @@ export function noiseOf(size: number): Float32Array {
   return list;
 }
 
-/** Tufts and pebbles, by the texture of the terrain. More at the edges: the middle belongs to the figures. */
+/** Tufts, pebbles and barbs, by the texture of the terrain. More at the edges: the middle belongs to the figures. */
 function growth(fields: readonly Field[], { terrain }: Look): InstancedMesh[] {
   const kinds = [
     {
       texture: "reeds",
       many: 11,
       geometry: new ConeGeometry(0.035, 0.32, 3).translate(0, 0.14, 0),
-      tall: true,
+      ...{ tall: true, lean: 0.5, near: 0.5, bright: 0.15 },
     },
-    { texture: "stones", many: 5, geometry: new DodecahedronGeometry(0.11), tall: false },
+    {
+      ...{ texture: "stones", many: 5, geometry: new DodecahedronGeometry(0.11) },
+      ...{ tall: false, lean: 3, near: 0.5, bright: 0.15 },
+    },
+    // Everywhere on the hex and standing straight: nobody shall take it for grass
+    {
+      ...{ texture: "barbs", many: 14, geometry: new ConeGeometry(0.085, 0.62, 5).translate(0, 0.27, 0) },
+      ...{ tall: false, lean: 0.25, near: 0.12, bright: 0.65 },
+    },
   ] as const;
-  return kinds.flatMap(({ texture, many, geometry, tall }) => {
+  return kinds.flatMap(({ texture, many, geometry, tall, lean, near, bright }) => {
     const places = fields.filter((field) => terrain[field.terrain]?.texture === texture);
     if (places.length === 0) return [];
     const mesh = new InstancedMesh(
@@ -244,16 +252,15 @@ function growth(fields: readonly Field[], { terrain }: Look): InstancedMesh[] {
       const { fill = "#888888", line = "#444444" } = terrain[id] ?? {};
       for (let one = 0; one < many; one++) {
         const luck = (salt: number) => chance(hex.q * 7 + one, hex.r * 13 - one, salt);
-        const [angle, away] = [luck(1) * 2 * Math.PI, RADIUS * (0.5 + 0.32 * luck(2))];
+        const [angle, away] = [luck(1) * 2 * Math.PI, RADIUS * (near + (0.82 - near) * luck(2))];
         const spot = spaceAt(hex, height).add(new Vector3(Math.cos(angle) * away, 0, Math.sin(angle) * away));
-        const lean = tall ? 0.5 : 3;
         const turn = new Quaternion().setFromAxisAngle(
           new Vector3(luck(3) - 0.5, luck(4) - 0.5, luck(5) - 0.5).normalize(),
           lean * luck(6),
         );
         const size = 0.6 + 0.8 * luck(7);
         mesh.setMatrixAt(index, new Matrix4().compose(spot, turn, new Vector3(size, size, size)));
-        const [r, g, b] = mix(rgbOf(fill), rgbOf(line), 0.15 + 0.5 * luck(8));
+        const [r, g, b] = mix(rgbOf(fill), rgbOf(line), bright + 0.5 * luck(8));
         mesh.setColorAt(index, new Color(linear(r), linear(g), linear(b)));
         index++;
       }

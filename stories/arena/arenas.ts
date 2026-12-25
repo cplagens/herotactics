@@ -34,6 +34,7 @@ export const boards = [
       { obstacle: "pillar", count: [1, 1], columns: [5, 6] },
       { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
       { terrain: "mud", count: [0, 1], size: [2, 4], columns: [4, 6] },
+      { terrain: "spikes", count: [1, 2], size: [1, 2], columns: [4, 6] },
     ],
   },
   // A chasm across the way, and a few places to cross it
@@ -67,6 +68,7 @@ export const boards = [
       { obstacle: "pillar", count: [4, 5], columns: [4, 7] },
       { obstacle: "barrel", count: [1, 1], columns: [5, 7] },
       { terrain: "dunes", count: [1, 2], size: [2, 4], columns: [5, 7] },
+      { terrain: "spikes", count: [2, 2], size: [1, 3], columns: [4, 7] },
     ],
   },
   // Everything at once
@@ -79,6 +81,7 @@ export const boards = [
       { obstacle: "pillar", count: [1, 2], columns: [4, 6] },
       { obstacle: "barrel", count: [2, 2], columns: [5, 7] },
       { terrain: "dunes", count: [1, 1], size: [2, 3], columns: [5, 7] },
+      { terrain: "spikes", count: [1, 2], size: [2, 2], columns: [5, 8] },
     ],
   },
 ] satisfies BoardDef[];

@@ -61,6 +61,8 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | Field of pillars | 16 × 10 | Long ways, slow ground that gives cover |
 | Coliseum | 17 × 10 | Everything at once |
 
+**Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
+
 Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 battles), on the fixed boards before 73 % (132). The first battle 56 %, before 83 %
 (120 each): on the fixed practice yard the player had the better place.
 

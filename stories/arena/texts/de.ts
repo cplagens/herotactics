@@ -15,6 +15,7 @@ export const de = {
   "terrain.cinders": "Glut",
   "terrain.sand": "Sand",
   "terrain.dunes": "Dünen",
+  "terrain.spikes": "Stacheln",
   "terrain.abyss": "Abgrund",
   "obstacle.barrel": "Pulverfass",
   "obstacle.wall": "Mauer",

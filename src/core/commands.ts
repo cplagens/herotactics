@@ -137,6 +137,15 @@ export type BattleEvent =
       readonly damage: number;
       readonly health: number;
     }
+  /** By the ground it was shoved to or has ended its turn on. */
+  | {
+      readonly type: "squadHarmed";
+      readonly squad: SquadId;
+      readonly terrain: string;
+      readonly damage: number;
+      readonly absorbed: number;
+      readonly health: number;
+    }
   | { readonly type: "squadRouted"; readonly squad: SquadId }
   | { readonly type: "squadWaited"; readonly squad: SquadId }
   | { readonly type: "squadDefended"; readonly squad: SquadId }

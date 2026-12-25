@@ -33,6 +33,12 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
         after.set(event.target, [least, certain ? most : healthOf(event.target)]);
         break;
       }
+      case "squadHarmed": {
+        const [least, most] = span?.health ?? [event.health, event.health];
+        const best = after.get(event.squad)?.[1] ?? healthOf(event.squad);
+        after.set(event.squad, [least, certain ? most : best]);
+        break;
+      }
       case "squadHealed":
         after.set(event.target, [event.health, event.health]);
         break;

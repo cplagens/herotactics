@@ -1,5 +1,7 @@
 // What happens to the health of a squad outside of the attack formula: losing it, shields, poison (GAME_DESIGN §6).
 import type { BattleEvent } from "../commands.ts";
+import { type Hex, hexKey } from "../hex.ts";
+import { type Rules, terrainDef } from "../rules.ts";
 import { type BattleState, changeSquad, findSquad, type SquadId } from "./state.ts";
 
 export type Loss = { readonly damage: number; readonly absorbed: number; readonly health: number };
@@ -19,6 +21,32 @@ export function hurt(battle: BattleState, id: SquadId, amount: number): { battle
 
 export function routed(health: number, squad: SquadId): BattleEvent[] {
   return health === 0 ? [{ type: "squadRouted", squad }] : [];
+}
+
+/** Health that it costs to come to rest on this hex. */
+export function harmAt(rules: Rules, battle: BattleState, hex: Hex): number {
+  const field = battle.board[hexKey(hex)];
+  return field ? (terrainDef(rules, field.terrain).harm ?? 0) : 0;
+}
+
+/** What the ground does to a squad that comes to rest on it. */
+export function hurtByGround(
+  rules: Rules,
+  battle: BattleState,
+  id: SquadId,
+): { battle: BattleState; events: BattleEvent[] } {
+  const squad = findSquad(battle, id);
+  const field = squad && squad.health > 0 ? battle.board[hexKey(squad.hex)] : undefined;
+  const harm = squad ? harmAt(rules, battle, squad.hex) : 0;
+  if (!field || harm === 0) return { battle, events: [] };
+  const hit = hurt(battle, id, harm);
+  return {
+    battle: hit.battle,
+    events: [
+      { type: "squadHarmed", squad: id, terrain: field.terrain, ...hit.loss },
+      ...routed(hit.loss.health, id),
+    ],
+  };
 }
 
 /**

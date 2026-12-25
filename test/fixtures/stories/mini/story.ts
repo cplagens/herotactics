@@ -17,6 +17,7 @@ export default {
     { id: "rubble", moveCost: 2, cover: 25 },
     { id: "bulkhead", moveCost: null },
     { id: "shaft", moveCost: null, chasm: true },
+    { id: "wires", moveCost: 1, harm: 4 },
   ],
   // One for each value of the catalogue
   obstacles: [
@@ -376,6 +377,7 @@ export default {
       "terrain.rubble": "Rubble",
       "terrain.bulkhead": "Bulkhead",
       "terrain.shaft": "Shaft",
+      "terrain.wires": "Live wires",
       "obstacle.drum": "Fuel drum",
       "obstacle.slab": "Armour plate",
       "obstacle.locker": "Box",
@@ -436,6 +438,7 @@ export default {
       "terrain.rubble": "Trümmer",
       "terrain.bulkhead": "Schott",
       "terrain.shaft": "Schacht",
+      "terrain.wires": "Blanke Kabel",
       "obstacle.drum": "Treibstofffass",
       "obstacle.slab": "Panzerplatte",
       "obstacle.locker": "Kiste",

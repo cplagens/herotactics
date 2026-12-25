@@ -60,6 +60,7 @@ export function strokesOf(texture: GroundTexture, field: Field, fields: FieldMap
     case "stones":
       return scattered(field.hex, 6).map((spot, index) => stone(field, spot, index));
     case "reeds":
+    case "barbs":
       return [
         ...rowsOn(field, fields, { spacing: 10, step: 6, gaps: 0.65 }).map(({ row, xs }) => ({
           points: xs.map((x) => ({ x, y: row * 10 + Math.sin(x * 0.2 + row), height: field.height })),

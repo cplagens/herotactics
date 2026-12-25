@@ -80,6 +80,7 @@ function keyOf(event: BattleEvent): string {
   switch (event.type) {
     case "squadHit":
       return `${event.type} ${event.squad} ${event.target}`;
+    case "squadHarmed":
     case "squadRouted":
       return `${event.type} ${event.squad}`;
     case "obstacleBurst":
@@ -93,7 +94,7 @@ function keyOf(event: BattleEvent): string {
 }
 
 function spanOf(forms: readonly BattleEvent[]): Foreseen["span"] {
-  const hits = forms.filter((event) => event.type === "squadHit");
+  const hits = forms.filter((event) => event.type === "squadHit" || event.type === "squadHarmed");
   if (hits.length === 0) return null;
   const span = (values: readonly number[]): Span => [Math.min(...values), Math.max(...values)];
   return {

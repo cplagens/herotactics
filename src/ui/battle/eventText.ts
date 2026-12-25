@@ -92,6 +92,13 @@ export function eventText(
       });
     case "obstacleBroken":
       return t("event.obstacleBroken", { obstacle: obstacle(event.obstacle) });
+    case "squadHarmed":
+      return t("event.squadHarmed", {
+        squad: name(event.squad),
+        terrain: storyText(story.texts, `terrain.${event.terrain}`),
+        damage: event.damage,
+        health: event.health,
+      });
     case "poisonHurt":
       return t("event.poisonHurt", {
         squad: name(event.squad),

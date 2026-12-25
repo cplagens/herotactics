@@ -103,6 +103,9 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       if (event.deep) add("drop", 0, event.squad, hexOf(event.squad));
       else add("strike", IMPACT, null, hexOf(event.squad));
       return;
+    case "squadHarmed":
+      add("strike", IMPACT, null, hexOf(event.squad));
+      return;
     case "squadRouted":
       add("rout", GROUND, event.squad, hexOf(event.squad, after));
       return;

@@ -15,6 +15,7 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
     case "squadHit":
       return lose(battle, event.target, event);
     case "squadFell":
+    case "squadHarmed":
       return lose(battle, event.squad, event);
     case "poisonHurt": {
       const poison = findSquad(battle, event.squad)?.poison;
@@ -93,7 +94,12 @@ export function labelsOf(battle: BattleState, events: readonly BattleEvent[]): L
   };
   return events.flatMap((event) => {
     if (event.type === "squadHit") return label(event.target, `−${event.damage}`);
-    if (event.type === "squadFell" || event.type === "poisonHurt" || event.type === "sideRetreated") {
+    if (
+      event.type === "squadFell" ||
+      event.type === "squadHarmed" ||
+      event.type === "poisonHurt" ||
+      event.type === "sideRetreated"
+    ) {
       return label(event.squad, `−${event.damage}`);
     }
     return event.type === "squadHealed" ? label(event.target, `+${event.amount}`) : [];
