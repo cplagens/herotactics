@@ -21,6 +21,7 @@ import {
   type Side,
   type Squad,
 } from "./state.ts";
+import { springTrap } from "./trap.ts";
 
 type BattleResult =
   | { readonly ok: true; readonly battle: BattleState; readonly events: readonly BattleEvent[] }
@@ -46,11 +47,13 @@ export function applyBattle(
       if (!path) return illegal("unreachable");
       // The hex from the path, not from the command: commands may come from another device
       const hex = path.hexes.at(-1) ?? squad.hex;
-      return {
-        ok: true,
-        battle: { ...changeSquad(battle, squad.id, { hex }), moved: true },
-        events: [{ type: "squadMoved", squad: squad.id, path: path.hexes }],
-      };
+      const caught = springTrap({ ...changeSquad(battle, squad.id, { hex }), moved: true }, squad.id);
+      const events: BattleEvent[] = [
+        { type: "squadMoved", squad: squad.id, path: path.hexes },
+        ...caught.events,
+      ];
+      const stands = findSquad(caught.battle, squad.id)?.health;
+      return stands ? { ok: true, battle: caught.battle, events } : nextTurn(rules, caught.battle, events);
     }
     case "attack": {
       const target = findSquad(battle, command.target);

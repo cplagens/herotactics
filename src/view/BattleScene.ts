@@ -178,6 +178,20 @@ export class BattleScene extends HexScene {
       if (hex) marks.fillStyle(toNumber(FIRE), 0.55).fillPoints(vectors(this.cornersOf(hex, 0.8)), true);
     }
     for (const key of Object.keys(battle.barriers) as HexKey[]) this.barrier(marks, battle, key);
+    for (const [key, { side }] of Object.entries(battle.traps)) {
+      const hex = battle.board[key as HexKey]?.hex;
+      const colour = this.theme.factions[battle.sides[side]]?.colour ?? text;
+      if (!hex) continue;
+      const rim = vectors(this.cornersOf(hex, 0.5));
+      marks.fillStyle(toNumber(surface), 0.8).fillPoints(rim, true);
+      marks.lineStyle(4, toNumber(colour), 1).strokePoints(rim, true, true);
+      marks.lineStyle(3, toNumber(colour), 1);
+      const teeth = this.cornersOf(hex, 0.18);
+      rim.forEach((corner, at) => {
+        const tip = teeth[at];
+        if (tip) marks.strokePoints(vectors([corner, tip]));
+      });
+    }
     // Neutral blocks: stories with obstacles bring models, see view3d
     for (const key of Object.keys(battle.obstacles) as HexKey[]) {
       const hex = battle.board[key]?.hex;

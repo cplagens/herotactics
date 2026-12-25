@@ -151,6 +151,8 @@ export type AbilityDef = { readonly range?: number } & (
   // Enemies cannot enter the target and `spread` hexes to each side of it, in an arc around the user, until `rounds`
   // more rounds are over. Not where one of them stands
   | { readonly use: "barrier"; readonly spread: number; readonly rounds: number }
+  // Lies on free ground until an enemy comes onto it: that costs so much health, and they get no further
+  | { readonly use: "trap"; readonly harm: number }
 );
 
 // reload: own turns the ability pauses after each use, missing = none. Spells have their price instead

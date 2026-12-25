@@ -433,6 +433,7 @@ const ABILITIES = {
   poison: ["amount", "turns"],
   blast: ["radius", "attack"],
   barrier: ["rounds"],
+  trap: ["harm"],
 };
 const MAX_ABILITIES = 2;
 

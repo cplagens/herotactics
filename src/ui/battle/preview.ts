@@ -33,7 +33,8 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
         after.set(event.target, [least, certain ? most : healthOf(event.target)]);
         break;
       }
-      case "squadHarmed": {
+      case "squadHarmed":
+      case "trapSprung": {
         const [least, most] = span?.health ?? [event.health, event.health];
         const best = after.get(event.squad)?.[1] ?? healthOf(event.squad);
         after.set(event.squad, [least, certain ? most : best]);
@@ -57,6 +58,7 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
         break;
       case "obstacleBroken":
       case "terrainChanged":
+      case "trapSet":
         area.push(event.hex);
         break;
     }

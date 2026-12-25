@@ -44,6 +44,7 @@ export function adviseBattle(rules: Rules, view: PlayerView): BattleCommand[] {
   if (first.type !== "moveSquad") return [first];
   const moved = applyBattle(rules, view.battle, first);
   if (!moved.ok) throw new Error(`A legal command was refused: ${moved.reason}`);
+  if (moved.battle.active !== first.squad || moved.battle.winner) return [first];
   return [first, chooseBattleCommand(rules, moved.battle, SKILLS.hardest, view.random)];
 }
 

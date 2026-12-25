@@ -80,6 +80,14 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       const left = Object.entries(battle.fires).filter(([key]) => !gone.has(key));
       return { ...battle, fires: Object.fromEntries(left) };
     }
+    case "trapSet": {
+      const { side, harm } = event;
+      return { ...battle, traps: { ...battle.traps, [hexKey(event.hex)]: { side, harm } } };
+    }
+    case "trapSprung": {
+      const { [hexKey(event.hex)]: _, ...traps } = battle.traps;
+      return lose({ ...battle, traps }, event.squad, event);
+    }
     case "areaStruck":
     case "squadRouted":
     case "squadWaited":
@@ -105,6 +113,7 @@ export function labelsOf(battle: BattleState, events: readonly BattleEvent[]): L
     if (
       event.type === "squadFell" ||
       event.type === "squadHarmed" ||
+      event.type === "trapSprung" ||
       event.type === "poisonHurt" ||
       event.type === "sideRetreated"
     ) {

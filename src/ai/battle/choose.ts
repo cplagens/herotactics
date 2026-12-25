@@ -47,6 +47,12 @@ export function chooseBattleCommand(
         continue;
       }
       const moved = applied(rules, before, first);
+      // Routed by a trap on the way: there is no action to look for
+      if (moved.winner || moved.active !== before.active) {
+        rated++;
+        plans.push({ first, battle: moved, rating: rate(rules, distances, moved, side) });
+        continue;
+      }
       for (const action of legalBattleCommands(rules, moved)) add(first, moved, action);
     }
     return plans;

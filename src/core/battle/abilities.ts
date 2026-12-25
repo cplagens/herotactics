@@ -11,6 +11,7 @@ import { hurt, hurtByGround, routed } from "./effects.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { explode, hexesAround } from "./obstacles.ts";
 import { type BattleState, changeSquad, heightAt, isBarred, isStanding, type Squad } from "./state.ts";
+import { isTrapped, setTrap, springTrap } from "./trap.ts";
 
 /** Health lost per level of a fall. */
 const FALL_DAMAGE = 3;
@@ -52,6 +53,7 @@ export function applyEffect(
 
   if (ability.use === "changeTerrain") return changeTerrain(rules, battle, squad, ability, hex);
   if (ability.use === "barrier") return barrier(battle, squad, ability, hex);
+  if (ability.use === "trap") return setTrap(rules, battle, squad, ability, hex);
   if (ability.use === "blast") return blast(rules, battle, squad, ability, hex, luck);
   const target = battle.squads.find((other) => isStanding(other) && sameHex(other.hex, hex));
   if (!target) return "noTarget";
@@ -91,7 +93,7 @@ export function hexesInRange(rules: Rules, battle: BattleState, squad: Squad, ab
     .filter((hex) => distance(squad.hex, hex) <= range);
 }
 
-/** Moves the target along the line between the two until something is in the way. A fall ends it. */
+/** Moves the target along the line between the two until something is in the way. A fall or a trap ends it. */
 function shove(
   rules: Rules,
   before: BattleState,
@@ -120,6 +122,7 @@ function shove(
       drop = -climb;
       break;
     }
+    if (isTrapped(before, target.side, hexKey(next))) break;
   }
   if (path.length === 1) return "noEffect";
 
@@ -132,8 +135,9 @@ function shove(
       ...routed(fall.loss.health, target.id),
     );
   }
-  const landed = hurtByGround(rules, fall?.battle ?? battle, target.id);
-  return { battle: landed.battle, events: [...events, ...landed.events] };
+  const caught = springTrap(fall?.battle ?? battle, target.id);
+  const landed = hurtByGround(rules, caught.battle, target.id);
+  return { battle: landed.battle, events: [...events, ...caught.events, ...landed.events] };
 }
 
 /** Over the edge: neither health nor shield help. */

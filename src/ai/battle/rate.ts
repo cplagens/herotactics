@@ -1,6 +1,6 @@
 // How good a battle looks for one side: health, threat, position (ARCHITECTURE §6). Integers only.
 import { type BattleState, heightAt, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
-import { hexKey } from "../../core/hex.ts";
+import { distance, type HexKey, hexKey } from "../../core/hex.ts";
 import { type Rules, terrainDef } from "../../core/rules.ts";
 import type { Distances } from "./distances.ts";
 
@@ -26,6 +26,9 @@ const RELOAD = 1;
 const HEIGHT = 3;
 /** Percent of cover for one point. */
 const COVER = 6;
+/** One point of harm of a trap that an enemy is close to. Less than a blow: they can go around it. */
+const TRAP = 3;
+const TRAP_NEAR = 4;
 /** One movement point between a squad and the nearest enemy, for each round so far. */
 const APPROACH = 2;
 
@@ -43,6 +46,11 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
     // Patience ends: otherwise two careful sides could wait for each other forever
     if (squad.side === side) rating += value - way * APPROACH * battle.round;
     else rating -= value;
+  }
+  for (const [key, trap] of Object.entries(battle.traps)) {
+    const hex = battle.board[key as HexKey]?.hex;
+    const near = ({ side: of, hex: at }: Squad) => of !== trap.side && hex && distance(at, hex) <= TRAP_NEAR;
+    if (standing.some(near)) rating += (trap.side === side ? TRAP : -TRAP) * trap.harm;
   }
   return rating;
 }

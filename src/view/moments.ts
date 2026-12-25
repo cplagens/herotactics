@@ -109,6 +109,7 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       else add("strike", IMPACT, null, hexOf(event.squad));
       return;
     case "squadHarmed":
+    case "trapSprung":
       add("strike", IMPACT, null, hexOf(event.squad));
       return;
     case "squadRouted":
@@ -116,6 +117,7 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       return;
     case "spellCast":
     case "terrainChanged":
+    case "trapSet":
       add("cast", 0, event.squad, hexOf(event.squad));
       return;
     case "squadHealed":

@@ -191,6 +191,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Gems step 3a: a third talent on the third rank (`docs/stories/arena.md` §3)
 - [x] Gems step 3b: two fighters merge into a colossus (`docs/stories/arena.md` §6)
 - [x] Equipment between the battles (`docs/stories/arena.md` §7, D53)
+- [x] Traps that somebody sets (GD §6, D54)
 - [ ] Perhaps a second currency, once there is another source for it, for example bosses (`docs/stories/arena.md` §6)
 - [ ] Decide about an Android app from the same code (`docs/UNITY.md` §5, step 2)
 - [x] Ground that hurts: spikes to push enemies into (GD §6)

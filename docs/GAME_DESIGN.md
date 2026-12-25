@@ -257,6 +257,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   - **Barrier:** keeps the other side out of a few hexes until the end of a given round. They lie in an arc around the user: the
     target and its neighbours to both sides. Own squads pass and may stand there, attacks reach across, shoves of the enemy stop there.
     Never on a hex where an enemy stands, so nobody is walled in on the spot. A new barrier replaces an old one on the same hex.
+  - **Trap:** lies on a free hex until an enemy comes onto it. That costs them health, past the armour but not past a shield, and they are held there: nobody walks across
+    the trap of an enemy, and a shove ends in it. Then it is gone. Both sides see all traps, the own side passes. So a trap bars a way, and it is a place to shove somebody to.
   - **Reloading:** a unit's ability can pause for a number of its own turns after each use. It reloads by itself; moving,
     attacking and the other ability stay possible.
 - **Ground that hurts** (`harm`): costs health, past the armour but not past a shield. It counts for whoever comes to rest there: shoved onto it, at once; and at the

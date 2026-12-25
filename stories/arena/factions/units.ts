@@ -32,6 +32,7 @@ const humans = [
   ranks({
     ...{ id: "humans.grenadier", health: 24, attack: 8, armour: 1, speed: 3, initiative: 6, range: 2 },
     ability: { use: "blast", range: 3, radius: 1, attack: 9, reload: 2 },
+    later: { use: "trap", range: 1, harm: 8, reload: 2 },
   }),
   // Far away, and lost as soon as somebody gets there
   ranks({
@@ -55,6 +56,7 @@ const orcs = [
   ranks({
     ...{ id: "orcs.basher", health: 42, attack: 9, armour: 2, speed: 3, initiative: 5, range: 1 },
     ability: { use: "push", range: 1, distance: 3, reload: 2 },
+    later: { use: "trap", range: 1, harm: 10, reload: 2 },
   }),
   ranks({
     ...{ id: "orcs.shaman", health: 20, attack: 7, armour: 1, speed: 3, initiative: 8, range: 3 },
@@ -94,6 +96,7 @@ const darkelves = [
   ranks({
     ...{ id: "darkelves.warden", health: 33, attack: 9, armour: 3, speed: 3, initiative: 8, range: 1 },
     ability: { use: "pull", range: 3, distance: 2, reload: 1 },
+    later: { use: "trap", range: 1, harm: 10, reload: 2 },
   }),
   ranks({
     ...{ id: "darkelves.witch", health: 21, attack: 9, armour: 1, speed: 3, initiative: 10, range: 3 },
@@ -179,6 +182,7 @@ const dwarves = [
   ranks({
     ...{ id: "dwarves.bombardier", health: 25, attack: 9, armour: 1, speed: 3, initiative: 5, range: 1 },
     ability: { use: "blast", range: 4, radius: 1, attack: 10, reload: 2 },
+    later: { use: "trap", range: 1, harm: 12, reload: 2 },
   }),
   ranks({
     ...{ id: "dwarves.hammerer", health: 28, attack: 10, armour: 2, speed: 3, initiative: 8, range: 2 },
@@ -209,6 +213,7 @@ const necromancers = [
   ranks({
     ...{ id: "necromancers.boneguard", health: 36, attack: 9, armour: 4, speed: 3, initiative: 5, range: 1 },
     ability: { use: "push", range: 1, distance: 2, reload: 1 },
+    later: { use: "trap", range: 1, harm: 8, reload: 2 },
   }),
   ranks({
     ...{ id: "necromancers.caller", health: 21, attack: 8, armour: 1, speed: 3, initiative: 8, range: 3 },

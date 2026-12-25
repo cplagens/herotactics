@@ -53,6 +53,7 @@ function mastered({ reload = 0, ...ability }: UnitAbilityDef): UnitAbilityDef {
   const better = {
     ...ability,
     ...("amount" in ability && { amount: more(ability.amount) }),
+    ...("harm" in ability && { harm: more(ability.harm) }),
     ...("attack" in ability && { attack: more(ability.attack) }),
     ...("distance" in ability && { distance: ability.distance + 1 }),
   } as UnitAbilityDef;

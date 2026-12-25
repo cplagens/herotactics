@@ -156,6 +156,22 @@ export type BattleEvent =
       readonly absorbed: number;
       readonly health: number;
     }
+  | {
+      readonly type: "trapSet";
+      readonly squad: SquadId;
+      readonly side: Side;
+      readonly hex: Hex;
+      readonly harm: number;
+    }
+  /** `squad` was caught in it, and it is gone. */
+  | {
+      readonly type: "trapSprung";
+      readonly squad: SquadId;
+      readonly hex: Hex;
+      readonly damage: number;
+      readonly absorbed: number;
+      readonly health: number;
+    }
   | { readonly type: "squadRouted"; readonly squad: SquadId }
   | { readonly type: "squadWaited"; readonly squad: SquadId }
   | { readonly type: "squadDefended"; readonly squad: SquadId }

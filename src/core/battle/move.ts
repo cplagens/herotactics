@@ -14,6 +14,7 @@ import {
 } from "../hex.ts";
 import { type Rules, unitDef } from "../rules.ts";
 import { type BattleState, isBarred, isStanding, type Squad } from "./state.ts";
+import { isTrapped } from "./trap.ts";
 
 /** Hexes where the squad can end its move, without the one it stands on. */
 export function moveTargets(rules: Rules, battle: BattleState, squad: Squad): Hex[] {
@@ -48,13 +49,14 @@ function occupants(battle: BattleState): Map<HexKey, Squad> {
   return new Map(battle.squads.filter(isStanding).map((squad) => [hexKey(squad.hex), squad]));
 }
 
-/** Own squads let each other through, enemies block and stop whoever comes next to them. */
+/** Own squads let each other through, enemies block and stop whoever comes next to them, or into a trap of theirs. */
 function stepCost(rules: Rules, battle: BattleState, squad: Squad, occupied: Map<HexKey, Squad>): StepCost {
   const enemies = battle.squads.filter((other) => other.side !== squad.side && isStanding(other));
   const controlled = new Set(enemies.flatMap(({ hex }) => neighbours(hex).map(hexKey)));
   return (from, to) => {
     // The start is exempt: leaving a zone of control is free
-    if (!sameHex(from, squad.hex) && controlled.has(hexKey(from))) return null;
+    const held = controlled.has(hexKey(from)) || isTrapped(battle, squad.side, hexKey(from));
+    if (!sameHex(from, squad.hex) && held) return null;
     const key = hexKey(to);
     const field = battle.board[key];
     if (!field || battle.obstacles[key] || isBarred(battle, squad.side, key)) return null;

@@ -102,6 +102,10 @@ To unlock (`look/unlocked.ts`):
 | Dwarves | Hammer thrower | Hook thrower (pull) | Cannoneer | Stone golem |
 | Necromancers | Wraith | Plague bearer (blast) | Lich | Bone giant |
 
+**Traps:** from the second rank on (talent "Craft"), five kinds who shove, pull or throw bombs learn to set one beside themselves, ready again after two turns: grenadier and tomb
+guard 8 harm, battering ram and chain warden 10, bombardier 12. The demons have none, fire is their way. What to try: pull or push somebody into it, or bar a bridge.
+Measured on 2026-12-25, battle 7, AI on both sides, 32 battles: 47 traps set, 8 stepped into. Most of them bar a way.
+
 **Ranks and talents** (`factions/ranks.ts`), in percent of the first rank. Enemies always have the first talent of each rank.
 
 | Rank | Talent | Health | Attack | Besides |

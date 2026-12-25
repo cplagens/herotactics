@@ -256,6 +256,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         break;
       case "squadFell":
       case "squadHarmed":
+      case "trapSprung":
       case "poisonHurt":
       case "sideRetreated":
         if (event.type === "squadFell" && event.deep) {
@@ -274,6 +275,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         cast(event.squad, event.target);
         break;
       case "terrainChanged":
+      case "trapSet":
         area.push(event.hex);
         cast(event.squad, event.hex);
         break;

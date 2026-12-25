@@ -16,6 +16,8 @@ import { FIRE } from "../view/fire.ts";
 import { rimOf } from "../view/hexLayout.ts";
 import { rim, spaceAt } from "./space.ts";
 
+/** Seen on every ground. Whose trap it is says the ring around it. */
+const STEEL: Colour = "#e6e0d2";
 /** Just above the ground, or both would flicker. */
 const LIFT = 0.035;
 
@@ -53,6 +55,21 @@ export class Marks {
       }),
       colour,
       alpha,
+    );
+  }
+
+  /** A trap: teeth around the middle, pointing at each other. */
+  teeth(hex: Hex, colour: Colour): void {
+    this.tile(hex, "#1b1410", 0.85, 0.7);
+    this.ring(hex, colour, 1, 0.68, 0.82);
+    const [outer, inner] = [this.cornersOf(hex, 0.66, 3), this.cornersOf(hex, 0.22, 8)];
+    this.add(
+      outer.flatMap((corner, at) => {
+        const next = outer[(at + 1) % 6];
+        return next ? [corner, next, inner[at]?.clone().lerp(inner[(at + 1) % 6] ?? corner, 0.5)] : [];
+      }),
+      STEEL,
+      1,
     );
   }
 
@@ -132,6 +149,10 @@ export function markPicture(
   for (const [key, { side }] of Object.entries(battle.barriers)) {
     const hex = battle.board[key as HexKey]?.hex;
     if (hex) marks.ring(hex, factionColour(battle.sides[side]), 0.9, 0.55, 0.9);
+  }
+  for (const [key, { side }] of Object.entries(battle.traps)) {
+    const hex = battle.board[key as HexKey]?.hex;
+    if (hex) marks.teeth(hex, factionColour(battle.sides[side]));
   }
   const taken = new Set([
     ...battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)),

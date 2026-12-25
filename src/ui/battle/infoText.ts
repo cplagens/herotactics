@@ -1,7 +1,7 @@
 // What the panel beside the board explains: the preview, a hex with its squad, or what to do next.
 import { harmAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
-import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
+import { type BattleState, findSquad, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { obstacleDef, spellDef, terrainDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -167,11 +167,14 @@ function hexInfo(story: StoryPack, battle: BattleState, hex: Hex): Node[] {
   const barrier = battle.barriers[hexKey(hex)];
   const obstacle = battle.obstacles[hexKey(hex)];
   const fire = battle.fires[hexKey(hex)];
+  const trap = battle.traps[hexKey(hex)];
   const { chasm: deep, harm } = terrainDef(story, field.terrain);
-  const side = barrier && storyText(story.texts, `faction.${battle.sides[barrier.side]}`);
+  const nameOf = (side: Side) => storyText(story.texts, `faction.${battle.sides[side]}`);
+  const side = barrier && nameOf(barrier.side);
   return [
     ...(barrier && side ? [el("p", {}, t("field.barrier", { side, round: barrier.until }))] : []),
     ...(fire ? [el("p", {}, t("field.fire", { harm: fire.harm, round: fire.until }))] : []),
+    ...(trap ? [el("p", {}, t("field.trap", { side: nameOf(trap.side), harm: trap.harm }))] : []),
     ...(squad ? squadInfo(story, squad) : []),
     ...(obstacle ? obstacleInfo(story, obstacle) : []),
     ...(deep ? [el("p", {}, t("field.chasm"))] : []),

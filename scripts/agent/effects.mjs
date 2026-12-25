@@ -4,7 +4,7 @@
 //
 // Usage:   npm run effects -- [hit shot barrel …] [--story arena] [--by humans.archmage.3] [--on orcs.brawler]
 //          [--times 0.2,0.36,0.5,0.75] [--terrain grass] [--place powder,yard] [--detail rich|plain] [--zoom 1.4] [--size 380x260] [--out tmp/effects.png]
-// Scenes:  hit block shot blast barrel heal shield poison rout walk surrender rest fire. Missing: hit shot barrel heal shield poison
+// Scenes:  hit block shot blast barrel heal shield poison rout walk surrender rest fire trap. Missing: hit shot barrel heal shield poison
 //          With --place: one row for each scene in the light and on the ground of each of these maps
 // Output:  path of the picture
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -123,6 +123,7 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
         { type: "sideRetreated", side: "defender", squad: "d1", damage: 6, health: 9 },
         { type: "battleEnded", winner: "attacker" },
       ],
+      trap: [{ type: "trapSprung", squad: "d1", hex: goal, damage: 10, absorbed: 0, health: 5 }],
       rest: null,
       fire: null,
     };
@@ -137,7 +138,13 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
     const fires = Object.fromEntries(
       name === "fire" ? around.map((hex) => [hexKey(hex), { harm: 1, until: 9 }]) : [],
     );
-    return { battle: { ...battle, squads, obstacles, fires }, events: events[name] };
+    // One below d1, one that nobody has found yet
+    const traps = Object.fromEntries(
+      name === "trap"
+        ? [goal, fromOffset(3, 1)].map((hex) => [hexKey(hex), { side: "attacker", harm: 1 }])
+        : [],
+    );
+    return { battle: { ...battle, squads, obstacles, fires, traps }, events: events[name] };
   };
 
   const parent = document.body.appendChild(document.createElement("div"));

@@ -86,8 +86,8 @@ test("on the third rank everybody has a third talent that fits what they can do"
   assert.deepEqual(options("humans.guard.2"), ["bulwark", "haste", "mastery"]);
   // One further, and sooner again
   assert.deepEqual(unit("humans.guard.3.mastery").abilities, [{ use: "push", range: 1, distance: 3 }]);
-  assert.deepEqual(unit("orcs.basher.3.mastery").abilities, [
-    { use: "push", range: 1, distance: 4, reload: 1 },
+  assert.deepEqual(unit("darkelves.obsidian.3.mastery").abilities, [
+    { use: "pull", range: 3, distance: 3, reload: 1 },
   ]);
   // Whoever chose might before learns now what the others know
   assert.deepEqual(options("humans.priest.2.brawn"), ["bulwark", "haste", "arts"]);

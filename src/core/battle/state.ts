@@ -42,6 +42,10 @@ export type Barriers = Readonly<Record<HexKey, Barrier>>;
 export type Fire = { readonly harm: number; readonly until: number };
 export type Fires = Readonly<Record<HexKey, Fire>>;
 
+/** Set by one side, for the other. */
+export type Trap = { readonly side: Side; readonly harm: number };
+export type Traps = Readonly<Record<HexKey, Trap>>;
+
 export type Obstacles = Readonly<Record<HexKey, string>>;
 
 export type BattleState = {
@@ -55,6 +59,7 @@ export type BattleState = {
   readonly obstacles: Obstacles;
   /** Hexes that burn: they hurt both sides. */
   readonly fires: Fires;
+  readonly traps: Traps;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -128,6 +133,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     barriers: {},
     obstacles,
     fires: {},
+    traps: {},
     squads,
     round: 1,
     active: first.id,
