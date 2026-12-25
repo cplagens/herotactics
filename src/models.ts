@@ -1,9 +1,10 @@
 // The models of a story, if it has any: loaded together with the code that draws them. Belongs to the entry point.
 import type { StoryPack } from "./story/types.ts";
-import type { BattleView, BattleViewOptions } from "./view/game.ts";
+import type { BattleViewOptions } from "./view/game.ts";
+import type { BattleView3d } from "./view3d/open.ts";
 
 export type Models = {
-  readonly show: (options: BattleViewOptions) => BattleView;
+  readonly show: (options: BattleViewOptions) => BattleView3d;
   /** `whole`: from head to foot instead of the face. */
   readonly picture: (unit: string, faction: string, whole?: boolean) => HTMLCanvasElement | null;
 };

@@ -2,17 +2,11 @@
 // hexes; what a tap means is decided outside.
 import {
   ACESFilmicToneMapping,
-  CanvasTexture,
-  Color,
   ConeGeometry,
-  DirectionalLight,
   type Group,
-  HemisphereLight,
   Mesh,
   MeshBasicMaterial,
-  PCFSoftShadowMap,
   Scene,
-  SRGBColorSpace,
   Vector3,
   WebGLRenderer,
 } from "three";
@@ -27,7 +21,9 @@ import { Eye } from "./eye.ts";
 import { groundOf } from "./ground.ts";
 import type { Kit } from "./kit.ts";
 import { Labels } from "./labels.ts";
+import { Light } from "./light.ts";
 import { Marks } from "./marks.ts";
+import { type Detail, pace, qualityOf } from "./quality.ts";
 import { rim, STEP, spaceAt, groundOf as underneath } from "./space.ts";
 import { Squads } from "./squads.ts";
 import { Things } from "./things.ts";
@@ -39,8 +35,6 @@ export type BoardOptions = Omit<BattleSceneOptions, "pixelRatio"> & {
   readonly chasms: ReadonlySet<string>;
 };
 
-/** Phones report up to 4. More than 2 costs a lot of pixels that nobody sees. */
-const MAX_PIXEL_RATIO = 2;
 /** While nothing is played, every second picture is enough: that spares the battery. */
 const CALM_PICTURE = 30;
 
@@ -56,6 +50,8 @@ export class Board {
   private readonly things: Things;
   private readonly effects = new Effects();
   private readonly arrow: Mesh;
+  private readonly light: Light;
+  private detail: Detail = "auto";
   private ground: Group | null = null;
   private map: FieldMap;
   private picture: BattlePicture;
@@ -70,15 +66,11 @@ export class Board {
     const { theme, kit, models } = options;
     const { background, highlight } = theme.colours;
     this.renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(MAX_PIXEL_RATIO, Math.max(1, window.devicePixelRatio)));
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     parent.append(this.renderer.domElement, this.labels.element);
 
     this.eye = new Eye(options.insets ?? { top: 0, bottom: 0 });
-    this.scene.background = skyOf(background);
     this.marks = new Marks(this.heightOf);
     this.things = new Things(kit, models.obstacles, this.heightOf);
     this.squads = new Squads({
@@ -87,42 +79,14 @@ export class Board {
     });
     this.arrow = new Mesh(
       new ConeGeometry(0.3, 0.55, 4).rotateX(Math.PI),
-      new MeshBasicMaterial({ color: highlight, toneMapped: false }),
+      new MeshBasicMaterial({ color: highlight, toneMapped: false, fog: false }),
     );
     this.scene.add(this.marks.group, this.squads.group, this.things.group, this.effects.group, this.arrow);
-    this.light();
+    this.light = new Light(this.renderer, this.scene, this.corners(), background);
+    this.light.set(qualityOf(this.detail, pace.step()));
     this.lay();
     this.resize(parent.clientWidth, parent.clientHeight);
     this.drawMarks();
-  }
-
-  private light(): void {
-    const corners = this.corners();
-    const reach = Math.max(...corners.map((corner) => corner.length())) + 4;
-    const middle = corners
-      .reduce((sum, corner) => sum.add(corner), new Vector3())
-      .divideScalar(corners.length);
-    const sun = new DirectionalLight("#fff0d2", 3.1);
-    sun.position.copy(middle).add(new Vector3(-14, 26, 12));
-    sun.target.position.copy(middle);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    const { camera } = sun.shadow;
-    const half = reach / 1.6;
-    Object.assign(camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 80 });
-    sun.shadow.bias = -0.0006;
-    sun.shadow.normalBias = 0.04;
-    // From behind, so that figures stand out from the ground
-    const rimLight = new DirectionalLight("#9fc4ff", 1.1);
-    rimLight.position.copy(middle).add(new Vector3(10, 9, -18));
-    rimLight.target.position.copy(middle);
-    this.scene.add(
-      sun,
-      sun.target,
-      rimLight,
-      rimLight.target,
-      new HemisphereLight("#cfe2ff", "#6b5a48", 1.25),
-    );
   }
 
   private lay(): void {
@@ -149,6 +113,11 @@ export class Board {
     this.eye.fit(this.corners());
   }
 
+  setDetail(detail: Detail): void {
+    this.detail = detail;
+    this.light.set(qualityOf(detail, pace.step()));
+  }
+
   present(picture: BattlePicture): void {
     const before = this.picture;
     this.picture = picture;
@@ -171,6 +140,8 @@ export class Board {
     const moved = this.eye.update(passed, still);
     if (!moved && !this.picture.motion && this.waited < CALM_PICTURE) return;
     const { battle, motion } = this.picture;
+    // While nothing moves fewer pictures are drawn, and that says nothing about the device
+    if (this.detail === "auto" && (moved || motion) && pace.frame(passed)) this.setDetail("auto");
     this.squads.draw(this.picture, this.waited, still);
     this.waited = 0;
     this.things.show(battle, motion);
@@ -183,6 +154,7 @@ export class Board {
       }),
     );
     this.pointAt(motion ? null : this.active(), still);
+    this.light.follow(this.eye.camera);
     this.renderer.render(this.scene, this.eye.camera);
   }
 
@@ -286,32 +258,12 @@ export class Board {
 
   close(): void {
     this.squads.close();
+    this.light.close();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
     this.labels.element.remove();
   }
-}
-
-/** Lighter in the middle, so that the field seems to float in front of something. */
-function skyOf(colour: string): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const brush = canvas.getContext("2d");
-  if (brush) {
-    const light = `#${new Color(colour).lerp(new Color("#8fb4ff"), 0.28).getHexString()}`;
-    const dark = `#${new Color(colour).multiplyScalar(0.55).getHexString()}`;
-    const glow = brush.createRadialGradient(128, 90, 10, 128, 110, 190);
-    glow.addColorStop(0, light);
-    glow.addColorStop(0.55, colour);
-    glow.addColorStop(1, dark);
-    brush.fillStyle = glow;
-    brush.fillRect(0, 0, 256, 256);
-  }
-  const sky = new CanvasTexture(canvas);
-  sky.colorSpace = SRGBColorSpace;
-  return sky;
 }
 
 function fieldsOf(battle: BattleState): FieldMap {

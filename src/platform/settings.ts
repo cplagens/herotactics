@@ -11,7 +11,8 @@ export type Setting =
   | "moved"
   | "ladder"
   | "victories"
-  | "sound";
+  | "sound"
+  | "detail";
 
 // Browsers can forbid storage, and then the mere access throws
 export function readSetting(name: Setting): string | null {
@@ -28,6 +29,12 @@ export function writeSetting(name: Setting, value: string): void {
   } catch {
     // Applies until the page is closed
   }
+}
+
+/** How much the picture in three dimensions may cost. */
+export function chosenDetail(): "auto" | "rich" | "plain" {
+  const stored = readSetting("detail");
+  return stored === "rich" || stored === "plain" ? stored : "auto";
 }
 
 /** How fast figures move, 0 = not at all: as chosen, or else what the device asks for. */

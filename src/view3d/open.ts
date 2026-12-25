@@ -7,14 +7,21 @@ import { Gestures } from "../view/gestures.ts";
 import { hexTowards, isArrow } from "../view/hexKeys.ts";
 import { hexCentre, type Point, TURN_STEP } from "../view/hexLayout.ts";
 import { Board, type BoardOptions } from "./Board.ts";
+import type { Detail } from "./quality.ts";
 
 export { readKit } from "./kit.ts";
 export { painter } from "./portraits.ts";
+export type { Detail } from "./quality.ts";
+
+export type BattleView3d = BattleView & {
+  /** How much the picture may cost. */
+  readonly setDetail: (detail: Detail) => void;
+};
 
 export function showBattle3d({
   parent,
   ...options
-}: BoardOptions & { readonly parent: HTMLElement }): BattleView {
+}: BoardOptions & { readonly parent: HTMLElement }): BattleView3d {
   const board = new Board(parent, options);
   const { eye } = board;
   const stop = listen(parent, board, options);
@@ -30,6 +37,7 @@ export function showBattle3d({
   });
   return {
     show: (picture) => board.present(picture),
+    setDetail: (detail) => board.setDetail(detail),
     turn: (steps) => {
       board.hover(null);
       eye.turn(steps);

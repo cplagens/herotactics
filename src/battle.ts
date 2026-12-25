@@ -11,13 +11,13 @@ import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { knowsHow, movedByHand } from "./handHint.ts";
 import type { Models } from "./models.ts";
-import { chosenSpeed, writeSetting } from "./platform/settings.ts";
+import { chosenDetail, chosenSpeed, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
 import type { Session } from "./session/session.ts";
 import type { WorkerAi } from "./session/workerAi.ts";
 import { openSounds } from "./sounds.ts";
 import type { StoryPack } from "./story/types.ts";
-import { battleScreen } from "./ui/battle/battleScreen.ts";
+import { battleScreen, type Detail } from "./ui/battle/battleScreen.ts";
 import {
   type Action,
   actionOf,
@@ -36,7 +36,7 @@ import { previewMarks } from "./ui/battle/preview.ts";
 import type { ReportEntry } from "./ui/battle/reportText.ts";
 import type { Frame } from "./view/beats.ts";
 import { createDirector } from "./view/director.ts";
-import { type BattlePicture, showBattle } from "./view/game.ts";
+import { type BattlePicture, type BattleViewOptions, showBattle } from "./view/game.ts";
 
 export type OpenBattle = {
   readonly element: HTMLElement;
@@ -97,6 +97,7 @@ export function openBattle(
   let report: readonly ReportEntry[] | null = null;
   let draw = (_picture: BattlePicture) => {};
   let turn = (_steps: number) => {};
+  let setDetail = (_detail: Detail) => {};
   const sounds = openSounds(story);
 
   // What the player sees. The session can be ahead of it while events are played.
@@ -288,7 +289,7 @@ export function openBattle(
     frameOf,
     letters,
     pictures,
-    { speed, sound: sounds?.on() ?? null },
+    { speed, sound: sounds?.on() ?? null, detail: models && chosenDetail() },
     {
       onAction(action) {
         if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
@@ -348,6 +349,10 @@ export function openBattle(
         if (speed === 0) sounds?.hush();
         director.setSpeed(next);
       },
+      onDetail(next) {
+        writeSetting("detail", next);
+        setDetail(next);
+      },
       onSound: (on) => sounds?.turn(on),
       // Only another view of the same moment: neither skips an animation nor drops a choice
       onTurn: (by) => turn(by),
@@ -359,7 +364,7 @@ export function openBattle(
     start() {
       session.subscribe(history.add);
       session.subscribe(director.add);
-      const board = (models?.show ?? showBattle)({
+      const options: BattleViewOptions = {
         parent: screen.boardArea,
         theme: story.look.theme,
         picture: read().picture,
@@ -396,7 +401,13 @@ export function openBattle(
         insets: { top: 50, bottom: 24 },
         onTick: director.tick,
         still: () => speed === 0,
-      });
+      };
+      const solid = models?.show(options);
+      const board = solid ?? showBattle(options);
+      if (solid) {
+        setDetail = solid.setDetail;
+        setDetail(chosenDetail());
+      }
       draw = board.show;
       turn = board.turn;
       screen.update(shown);

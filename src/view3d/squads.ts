@@ -14,6 +14,7 @@ import { Figure } from "./figure.ts";
 import { Geometries } from "./geometries.ts";
 import type { Kit } from "./kit.ts";
 import type { Labels, TagText } from "./labels.ts";
+import { contactOf } from "./light.ts";
 import { spaceOf } from "./space.ts";
 
 /** When a blow lands in a beat (view/beats.ts). */
@@ -188,7 +189,7 @@ export class Squads {
     const def = look.figures[model];
     if (!def) throw new Error(`There is no model for "${model}"`);
     const figure = new Figure(kit, this.geometries.of(model, colour), def);
-    const foot = footOf(colour, squad.side === "attacker", theme.colours.text);
+    const foot = footOf(colour, squad.side === "attacker", theme.colours.text, def.size?.[0] ?? 1);
     this.group.add(figure.body, foot);
     const one = { figure, foot, model, heading: null };
     among.set(squad.id, one);
@@ -257,15 +258,16 @@ function landing(time: number, hit: number): number {
 }
 
 /** Round for one side, six corners for the other: not only the colour tells them apart. */
-function footOf(colour: Colour, round: boolean, light: Colour): Group {
+function footOf(colour: Colour, round: boolean, light: Colour, wide: number): Group {
   const foot = new Group();
   const corners = round ? 36 : 6;
   const flat = (paint: Colour, alpha: number) =>
-    new MeshBasicMaterial({ color: paint, transparent: true, opacity: alpha, depthWrite: false });
+    new MeshBasicMaterial({ color: paint, transparent: true, opacity: alpha, depthWrite: false, fog: false });
   foot.add(
     new Mesh(new CircleGeometry(0.84, corners).rotateX(-Math.PI / 2), flat(colour, 0.45)),
     new Mesh(new RingGeometry(0.84, 0.98, corners).rotateX(-Math.PI / 2), flat(colour, 1)),
     new Mesh(new RingGeometry(0.98, 1.03, corners).rotateX(-Math.PI / 2), flat(light, 0.9)),
+    contactOf(0.8 * wide, 0.8 * wide),
   );
   return foot;
 }

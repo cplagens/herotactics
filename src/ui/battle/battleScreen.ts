@@ -32,6 +32,7 @@ export type BattleHandlers = {
   /** The battle is decided, and the player has seen enough. */
   readonly onDone: () => void;
   readonly onSpeed: (speed: Speed) => void;
+  readonly onDetail: (detail: Detail) => void;
   readonly onSound: (on: boolean) => void;
   /** The AI shall take over the own side, or give it back. */
   readonly onAutomatic: () => void;
@@ -40,6 +41,9 @@ export type BattleHandlers = {
 
 /** How fast events are played, 0 = not at all. */
 export type Speed = 0 | 1 | 2;
+/** How much the picture may cost the device. */
+export type Detail = "auto" | "rich" | "plain";
+const NEXT_DETAIL = { auto: "rich", rich: "plain", plain: "auto" } as const;
 const NEXT_SPEED = { 1: 2, 2: 0, 0: 1 } as const;
 
 export type BattleScreen = {
@@ -60,8 +64,8 @@ export function battleScreen(
   frame: { readonly title: string; readonly back: HTMLElement; readonly done: string },
   letters: ReadonlyMap<string, string>,
   portraits: Portraits,
-  /** `sound`: null if there is nothing to hear. */
-  start: { readonly speed: Speed; readonly sound: boolean | null },
+  /** `sound`: null if there is nothing to hear. `detail`: null if there is nothing to choose. */
+  start: { readonly speed: Speed; readonly sound: boolean | null; readonly detail: Detail | null },
   handlers: BattleHandlers,
 ): BattleScreen {
   const board = boardArea(t("battle.board"));
@@ -105,7 +109,18 @@ export function battleScreen(
   });
   sound.setAttribute("aria-pressed", String(start.sound));
   sound.hidden = start.sound === null;
-  const staying = el("div", { class: "menu-items-stay", attrs: { "data-stay": true } }, pace, sound);
+  let detail = start.detail ?? "auto";
+  const looks = button("", () => {
+    detail = NEXT_DETAIL[detail];
+    drawLooks();
+    handlers.onDetail(detail);
+  });
+  const drawLooks = () => {
+    looks.textContent = t("battle.detail", { detail: t(`battle.detail.${detail}`) });
+  };
+  drawLooks();
+  looks.hidden = start.detail === null;
+  const staying = el("div", { class: "menu-items-stay", attrs: { "data-stay": true } }, pace, sound, looks);
   const buttons = el("div", { class: "battle-buttons" }, next, confirm, takeOver, undo, wait, end);
   const element = el("div", { class: "battle-screen" }, ...board.parts);
   const extras = menu(element, advise, automatic, staying, retreat.element, frame.back);

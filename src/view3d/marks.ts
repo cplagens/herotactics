@@ -105,7 +105,7 @@ export class Marks {
       this.materials.get(key) ??
       new MeshBasicMaterial({
         ...{ color: new Color(colour), transparent: true, opacity: alpha },
-        ...{ side: DoubleSide, depthWrite: false, toneMapped: false },
+        ...{ side: DoubleSide, depthWrite: false, toneMapped: false, fog: false },
       });
     this.materials.set(key, material);
     this.group.add(new Mesh(geometry, material));

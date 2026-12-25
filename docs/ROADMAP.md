@@ -178,7 +178,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Sound of battle (D44)
 - [x] Four more roles for each faction, unlocked by victories (`docs/stories/arena.md` §1)
 - [x] Decide about Unity: we stay with three.js (D46)
-- [ ] Look L1: light from the surroundings, contact shadows, switch for the picture (`docs/LOOK.md` §2)
+- [x] Look L1: light from the surroundings, contact shadows, switch for the picture (`docs/LOOK.md` §2)
 - [ ] Look L2: metal, grain, a mood for each board
 - [ ] Look L3: particles and halos
 - [ ] Look L4: weight of a blow, camera, livelier figures
@@ -213,7 +213,7 @@ First a good first impression, then people. No paid ads, no tracking, no account
 
 - [x] R1 Page: description, link preview with a picture, facts for search engines (JSON-LD), text without JavaScript, `robots.txt`, `sitemap.xml`,
   `llms.txt` for agents, pictures for the install dialog, honest README
-- [ ] R2 Maintainer: description and topics of the repository; Google Search Console (proof file `public/google….html` is there and has to stay; then hand in `sitemap.xml`) and Bing Webmaster Tools
+- [ ] R2 Maintainer (description and topics of the repository are set): Google Search Console (proof file `public/google….html` is there and has to stay; then hand in `sitemap.xml`) and Bing Webmaster Tools
 - [ ] R3 Game: "Recommend" with `navigator.share`, copying the link as a fallback, in a calm place (title screen, end of a tournament)
 - [ ] R4 After 1.0, maintainer: directories of free and open-source games, itch.io, one Show HN
 

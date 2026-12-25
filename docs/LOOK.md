@@ -9,11 +9,16 @@ The plan for the battles in 3D. Decided on 2026-12-25 (D46): the engine stays, t
 - **Legible first.** Faction, rank and whose turn it is must be as clear as today. Effects never hide a number or a hex that matters.
 - **Generic in `src/view3d/`, choices in the pack.** Which light, metal and particles a story has is data in `look`, like the sounds (D44).
 - **Everything follows from how far a moment is** (`effects.ts`): no simulation that remembers. Otherwise skipping, double speed and "no animation" break.
-- **Room left:** 38 KB of code (662 of 700 KB, gzip). The files of the Arena have plenty (2 of 15 MB).
+- **Room left:** 35 KB of code (665 of 700 KB, gzip). The files of the Arena have plenty (2 of 15 MB).
 - **Judge by pictures:** `npm run pictures` before and after, same battle. Frame rate on the phone with "Show readings", in the last battle of the
   tournament (12 against 11), because that is the heaviest one.
 
 ## 2. Packages
+
+**L1 is built** (`src/view3d/light.ts`, `quality.ts`). Learned on the way, for the next ones:
+- Haze goes by the depth of the field as it is seen and stays at about a sixth at the far edge. Any more swallows the enemies on a phone held upright.
+- "Automatic" counts pictures only while something moves. If giving up everything does not help (phones that save power stop at 30), all of it comes back.
+- What marks a hex or a faction takes no haze (`fog: false`).
 
 | | What | How | Cost on the phone |
 |---|---|---|---|

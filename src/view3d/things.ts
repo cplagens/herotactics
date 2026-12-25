@@ -14,8 +14,12 @@ import type { ThingDef } from "../story/model.ts";
 import type { Frame } from "../view/beats.ts";
 import { lightOf } from "./figure.ts";
 import type { Kit } from "./kit.ts";
+import { contactOf } from "./light.ts";
 import { chance, repainting } from "./paint.ts";
 import { spaceAt, spaceOf } from "./space.ts";
+
+/** How far the dark spot under an obstacle looks out from under it. */
+const SPREAD = 0.45;
 
 type Shape = { readonly geometry: BufferGeometry; readonly radius: number };
 
@@ -47,6 +51,8 @@ export class Things {
         const mesh = this.meshOf(id);
         mesh.position.copy(spaceAt(hex, this.heightOf(hex)));
         mesh.rotation.y = this.turnOf(id, hex);
+        const { max } = this.shapeOf(id).geometry.boundingBox ?? { max: new Vector3(1, 1, 1) };
+        mesh.add(contactOf(max.x + SPREAD, max.z + SPREAD));
         this.standing.set(key, mesh);
         this.group.add(mesh);
       }

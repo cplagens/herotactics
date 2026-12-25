@@ -28,10 +28,19 @@ const DEPTH = 9;
 const BEVEL = { inset: 0.93, drop: 0.07 };
 /** How wide the pattern on the ground is. */
 const PATTERN = 7;
+/** Of the light that a corner loses at the foot of something high, and in the furrow between two hexes. */
+const CORNER = { foot: 0.42, furrow: 0.2 };
 const OUTER = rim();
 const INNER = rim(BEVEL.inset);
 
+const BLACK: Rgb = [0, 0, 0];
+
 export type Look = Pick<Theme, "terrain" | "colours">;
+
+/** Between two edges, how much light is left. `rise`: levels that the hex beyond an edge lies higher. */
+export function cornerLight(rise: number, otherRise: number): number {
+  return 1 - CORNER.foot * Math.min(1, (rise + otherRise) / 2);
+}
 
 /** `isDeep`: terrain without a floor. */
 export function groundOf(fields: FieldMap, look: Look, isDeep: (terrain: string) => boolean): Group {
@@ -62,33 +71,43 @@ export function groundOf(fields: FieldMap, look: Look, isDeep: (terrain: string)
     const { hex, height, terrain } = field;
     const { fill = "#888888", line = "#444444" } = look.terrain[terrain] ?? {};
     const shade = 0.93 + 0.14 * chance(hex.q, hex.r, 1);
-    const top = mix([0, 0, 0], rgbOf(fill), shade);
+    const top = mix(BLACK, rgbOf(fill), shade);
     const edge = mix(top, rgbOf(line), 0.45);
     const wall = mix(top, rgbOf(line), 0.75);
     const middle = spaceAt(hex, height);
     const at = ([x, z]: readonly [number, number], y: number) => middle.clone().add(new Vector3(x, y, z));
     const beside = neighbours(hex).map((other) => fields.get(hexKey(other)));
+    // Edge by edge, as the corners run: how far the neighbour rises above this one
+    const rises = OUTER.map((_, index) => Math.max(0, (beside[(7 - index) % 6]?.height ?? 0) - height));
+    const lit = OUTER.map((_, index) => cornerLight(rises[index] ?? 0, rises[(index + 5) % 6] ?? 0));
     for (let index = 0; index < 6; index++) {
       const next = (index + 1) % 6;
       const [inner, innerNext] = [INNER[index], INNER[next]] as const;
       const [outer, outerNext] = [OUTER[index], OUTER[next]] as const;
       if (!inner || !innerNext || !outer || !outerNext) continue;
-      add([middle, at(innerNext, 0), at(inner, 0)], [top, top, top]);
+      const [light, lightNext] = [lit[index] ?? 1, lit[next] ?? 1];
+      const [near, nearNext] = [mix(BLACK, edge, light), mix(BLACK, edge, lightNext)];
+      const furrow = 1 - CORNER.furrow;
+      const [deep, deepNext] = [mix(BLACK, near, furrow), mix(BLACK, nearNext, furrow)];
+      add(
+        [middle, at(innerNext, 0), at(inner, 0)],
+        [top, mix(BLACK, top, lightNext), mix(BLACK, top, light)],
+      );
       const [a, b, c, d] = [
         at(inner, 0),
         at(innerNext, 0),
         at(outerNext, -BEVEL.drop),
         at(outer, -BEVEL.drop),
       ];
-      add([a, b, c], [edge, edge, edge]);
-      add([a, c, d], [edge, edge, edge]);
+      add([a, b, c], [near, nearNext, deepNext]);
+      add([a, c, d], [near, deepNext, deep]);
       // Corners run clockwise from the back, neighbours counter-clockwise from the east
       const other = beside[(7 - index) % 6];
       const open = !other || isDeep(other.terrain);
       if (!open && other.height >= height) continue;
       const floor = open ? -DEPTH : -(height - other.height) * STEP - BEVEL.drop;
       const [e, f] = [at(outerNext, floor), at(outer, floor)];
-      const foot = open ? dark : mix(wall, dark, 0.25);
+      const foot = open ? dark : mix(wall, dark, 0.45);
       add([d, c, e], [wall, wall, foot]);
       add([d, e, f], [wall, foot, foot]);
     }
