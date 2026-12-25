@@ -485,6 +485,11 @@
     flex-wrap: wrap;
   }
 
+  /* The order of the squads has a row of its own here, below the menu */
+  .battle-screen > .turn-buttons {
+    top: calc(max(4px, env(safe-area-inset-top)) + 110px);
+  }
+
   .hud-bottom {
     flex-direction: column;
     align-items: stretch;
