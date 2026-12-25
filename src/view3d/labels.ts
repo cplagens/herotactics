@@ -25,14 +25,35 @@ function make(className: string, parent?: HTMLElement): HTMLElement {
   return element;
 }
 
+/** So high is a figure on a phone, where the numbers have their smallest size. */
+const PHONE_FIGURE = 27;
+/** Slower than the figures: from nearby the numbers should not cover them. */
+const GROWTH = 0.9;
+export const labelSize = (figure: number): number =>
+  Math.min(5, Math.max(1, (figure / PHONE_FIGURE) ** GROWTH));
+
 export class Labels {
   readonly element = make("board-labels");
   private readonly tags = new Map<string, Tag>();
   private readonly floating: HTMLElement[] = [];
+  private size = "";
 
   constructor() {
     // The panel beside it says the same in whole sentences
     this.element.setAttribute("aria-hidden", "true");
+  }
+
+  /** How high the bar with the health is, in CSS pixels. */
+  get high(): number {
+    return 14 * Number(this.size || 1);
+  }
+
+  /** `figure`: how high a figure is on the screen, in CSS pixels. Numbers grow with it, or on a large screen they are lost. */
+  fitTo(figure: number): void {
+    const size = labelSize(figure).toFixed(2);
+    if (size === this.size) return;
+    this.size = size;
+    this.element.style.setProperty("--size", size);
   }
 
   /** Null: not to be seen. */

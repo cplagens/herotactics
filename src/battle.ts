@@ -402,7 +402,8 @@ export function openBattle(
           if (command) sendByHand(command);
           else choose({ ...choice, carried: false });
         },
-        insets: { top: 50, bottom: 24 },
+        // What lies over the field grows with the letters (style.css)
+        insets: { top: 50 * letterSize(), bottom: 24 * letterSize() },
         onTick: director.tick,
         still: () => speed === 0,
       };
@@ -426,3 +427,6 @@ export function openBattle(
     },
   };
 }
+
+/** How much larger than on a phone all texts are. */
+const letterSize = () => Number.parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;

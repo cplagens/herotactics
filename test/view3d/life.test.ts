@@ -6,6 +6,7 @@ import { closeness } from "../../src/view3d/Board.ts";
 import { Figure, figureGeometry } from "../../src/view3d/figure.ts";
 import { Flags, wavesAt } from "../../src/view3d/flag.ts";
 import { readKit } from "../../src/view3d/kit.ts";
+import { labelSize } from "../../src/view3d/labels.ts";
 import { glanceAt } from "../../src/view3d/squads.ts";
 import arena from "../../stories/arena/story.ts";
 
@@ -58,4 +59,12 @@ test("a white flag goes up beside the figure, waves at its free end, and is gone
   assert.notEqual(wavesAt(1, 0), wavesAt(1, 400));
   flags.hide("d1");
   assert.equal(flag.visible, false);
+});
+
+test("numbers keep their size on a phone and grow with the figures on a large screen", () => {
+  assert.equal(labelSize(20), 1);
+  assert.equal(labelSize(27), 1);
+  assert.ok(labelSize(55) > 1.7);
+  assert.ok(labelSize(110) > 3);
+  assert.equal(labelSize(2000), 5);
 });

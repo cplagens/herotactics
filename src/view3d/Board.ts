@@ -93,7 +93,11 @@ export class Board {
     this.things = new Things(kit, models, this.heightOf);
     this.squads = new Squads({
       ...{ kit, look: models, theme, units: options.units, labels: this.labels },
-      ...{ heightOf: this.heightOf, screenOf: (place) => this.eye.screenOf(place), angle: () => this.eye.angle },
+      ...{
+        heightOf: this.heightOf,
+        screenOf: (place) => this.eye.screenOf(place),
+        angle: () => this.eye.angle,
+      },
     });
     const field = new Box3().setFromPoints(this.corners()).getBoundingSphere(new Sphere());
     this.effects = new Effects({
@@ -172,6 +176,7 @@ export class Board {
     // While nothing moves fewer pictures are drawn, and that says nothing about the device
     if (this.detail === "auto" && (moved || motion) && pace.frame(passed)) this.setDetail("auto");
     if (this.comeNear(motion)) this.eye.place();
+    this.labels.fitTo(this.eye.heightOf(2.2));
     this.squads.draw(this.picture, this.waited, still);
     this.waited = 0;
     this.things.show(battle, motion);
@@ -211,8 +216,10 @@ export class Board {
     this.arrow.visible = hex !== null;
     if (!hex) return;
     this.arrow.position.copy(this.middleOf(hex));
-    this.arrow.position.y +=
-      this.squads.topOf(this.picture) + 1 + (still ? 0 : 0.18 * Math.sin(this.clock / 240));
+    // Over the numbers, which take more of the field the smaller its picture is
+    const numbers = this.labels.high / Math.max(1, this.eye.heightOf(1));
+    const sway = still ? 0 : 0.18 * Math.sin(this.clock / 240);
+    this.arrow.position.y += this.squads.topOf(this.picture) + numbers + 0.45 + sway;
     this.arrow.rotation.y = still ? 0 : this.clock / 700;
   }
 

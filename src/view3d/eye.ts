@@ -196,6 +196,12 @@ export class Eye {
     return { x: ((x + 1) / 2) * this.size.width, y: ((1 - y) / 2) * this.size.height };
   }
 
+  /** How high something is on the screen that stands upright in the middle of the view. CSS pixels. */
+  heightOf(high: number): number {
+    const foot = this.screenOf(this.target);
+    return Math.abs(foot.y - this.screenOf(AIM.copy(this.target).setY(this.target.y + high)).y);
+  }
+
   /** The place at this height under a point of the screen. */
   groundAt({ x, y }: Point, height: number): Vector3 | null {
     const { width, height: high } = this.size;
