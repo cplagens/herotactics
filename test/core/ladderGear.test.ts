@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { fromOffset } from "../../src/core/hex.ts";
 import { dismiss, findLadder, type LadderState, recruit, startLadder } from "../../src/core/ladder.ts";
 import { ladderBattle } from "../../src/core/ladderBattle.ts";
 import { armedUnit, buy, gearOf, give, waresOf } from "../../src/core/ladderGear.ts";
 import { readLadder } from "../../src/core/ladderRead.ts";
 import { itemOf, kindOf, unitDef } from "../../src/core/rules.ts";
 import type { LadderDef } from "../../src/story/types.ts";
+import { at, battleOf, play } from "../fixtures/battle.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 
 const base = findLadder(mini, "roster") as LadderDef;
@@ -66,4 +68,24 @@ test("equipment survives storage, and nonsense in it costs only that piece", () 
   const { gear, ...old } = state;
   assert.ok(gear);
   assert.deepEqual(readLadder(mini, def, old)?.squads, old.squads);
+});
+
+test("a piece can cost something else than the others, and lets its carrier do more", () => {
+  const later = { ...army, won: 2 };
+  assert.throws(() => buy(mini, def, { ...later, purse: { credits: 500 } }, "coil"), /Too little/);
+  const bought = buy(mini, def, later, "coil");
+  assert.deepEqual(bought.purse, { ...later.purse, parts: (later.purse.parts ?? 0) - 1 });
+  const state = give(mini, bought, "coil", "a1");
+  const [squad] = state.squads;
+  assert.ok(squad);
+  const unit = armedUnit(state, squad);
+  assert.deepEqual(unitDef(mini, unit).abilities, [{ use: "push", range: 1, distance: 2, reload: 1 }]);
+  // Ready from the beginning, like those of the unit
+  const { battle } = ladderBattle(mini, def, state);
+  assert.deepEqual(battle?.squads.find(({ id }) => id === "a1")?.reload, [0]);
+  const fought = play(battleOf([at(unit, 0, 2)], [at("welder", 1, 2)]), {
+    ...{ type: "useAbility", squad: "a1", ability: 0 },
+    target: fromOffset(1, 2),
+  });
+  assert.equal(fought.events[0]?.type, "squadShoved");
 });

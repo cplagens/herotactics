@@ -131,6 +131,7 @@ function checkValues(pack) {
     problems.push(...checkAmounts(`item.${id}: cost`, cost, resources));
     // The sign keeps unit and item apart in `wearing()`
     if (id.includes("+")) problems.push(`item.${id}: "+" is not allowed`);
+    if (ability) problems.push(...checkAbilities(`item.${id}`, [ability], terrain));
     if (!ability && Object.keys(values).length === 0) problems.push(`item.${id}: does nothing`);
     for (const [name, value] of Object.entries(values))
       if (!Number.isSafeInteger(value) || value === 0) problems.push(`item.${id}: ${name} ${value}`);

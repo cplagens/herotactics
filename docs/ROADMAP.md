@@ -194,7 +194,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Traps that somebody sets (GD §6, D54)
 - [x] Levers that change the ground (GD §6, D55)
 - [x] Bosses (GD §6, D56, `docs/stories/arena.md` §8)
-- [ ] Perhaps a second currency, once there is another source for it, for example bosses (`docs/stories/arena.md` §6)
+- [x] A second currency that only bosses bring, for pieces with abilities (`docs/stories/arena.md` §9)
 - [ ] Decide about an Android app from the same code (`docs/UNITY.md` §5, step 2)
 - [x] Ground that hurts: spikes to push enemies into (GD §6)
 - [x] Fire that stays on the ground (GD §6, D52)

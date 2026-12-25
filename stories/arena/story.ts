@@ -18,6 +18,7 @@ export default {
     { id: "coins", role: "money" },
     { id: "timber", role: "build" },
     { id: "gems", role: "rare" },
+    { id: "seals", role: "rare" },
   ],
   terrain,
   obstacles,

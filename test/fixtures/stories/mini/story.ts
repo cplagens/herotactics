@@ -226,6 +226,7 @@ export default {
       ability: { use: "pull", distance: 1, range: 2 },
     },
     { id: "scope", cost: { credits: 12 }, range: 1, far: true },
+    { id: "coil", cost: { parts: 1 }, ability: { use: "push", range: 1, distance: 2, reload: 1 } },
   ],
   ladders: [
     {
@@ -233,6 +234,7 @@ export default {
       gear: [
         { item: "clamp", from: 1 },
         { item: "scope", from: 2 },
+        { item: "coil", from: 3 },
       ],
       armies: { amber: ["welder", "slinger"], violet: ["medic", "slinger"] },
       experience: { victory: 20, defeat: 5 },
@@ -468,6 +470,7 @@ export default {
       "battle.drill": "Drill",
       "item.clamp": "Clamp",
       "item.scope": "Scope",
+      "item.coil": "Coil",
       "ladder.roster": "Duty roster",
       "challenge.routine": "Plain",
       "challenge.rough": "Rough",
@@ -535,6 +538,7 @@ export default {
       "battle.drill": "Übung",
       "item.clamp": "Klemme",
       "item.scope": "Zielfernrohr",
+      "item.coil": "Spule",
       "ladder.roster": "Dienstplan",
       "challenge.routine": "Normal",
       "challenge.rough": "Rau",

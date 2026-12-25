@@ -99,6 +99,8 @@ const [SKIRMISHER, SPECIALIST, FAR_SHOOTER, COLOSSUS] = [5, 6, 7, 8];
 const foes = (rank: number, ...roles: readonly number[]) => roles.map((role) => ({ role, rank }));
 
 const gems = (count: number) => ({ gems: count });
+/** Only leaders bring them, so what they buy is worth a harder battle. */
+const seals = (count: number) => ({ seals: count });
 
 /** One piece each. Every one asks who needs it most, and two of them take something as well. */
 export const items = [
@@ -108,6 +110,16 @@ export const items = [
   { id: "heartstone", cost: gems(3), health: 12 },
   { id: "warmask", cost: gems(3), attack: 6, armour: -2 },
   { id: "lens", cost: gems(3), range: 1, far: true },
+  // For seals: each lets anybody do what otherwise only some kinds can
+  { id: "hookchain", cost: seals(1), ability: { use: "pull", range: 3, distance: 2, reload: 2 } },
+  { id: "jaws", cost: seals(1), ability: { use: "trap", range: 1, harm: 10, reload: 2 } },
+  { id: "runestone", cost: seals(1), ability: { use: "shield", range: 3, amount: 10, reload: 2 } },
+  { id: "phoenix", cost: seals(1), ability: { use: "heal", range: 0, amount: 16, reload: 3 } },
+  {
+    ...{ id: "emberheart", cost: seals(2) },
+    ability: { use: "blast", range: 3, radius: 1, attack: 11, reload: 3, burn: { harm: 4, rounds: 1 } },
+  },
+  { id: "crown", cost: seals(2), health: 15, attack: 4, armour: 1 },
 ] satisfies ItemDef[];
 
 export const ladder = {
@@ -139,6 +151,11 @@ export const ladder = {
     { item: "heartstone", from: 5 },
     { item: "warmask", from: 6 },
     { item: "lens", from: 7 },
+    // From the battle against the first leader on, so that everybody sees what the seals are for
+    ...["hookchain", "jaws", "runestone", "phoenix", "emberheart", "crown"].map((item) => ({
+      item,
+      from: 6,
+    })),
   ],
   // Only for whoever is on the third rank: something to spend gems on in the leagues
   levels: { experience: 60, cost: gems(3), shield: 2, most: 5 },
@@ -193,7 +210,7 @@ export const ladder = {
       {
         map: "coliseum",
         joins: [],
-        reward: gems(15),
+        reward: { ...gems(15), ...seals(2) },
         boss: true,
         foes: [...foes(3, FIGHTER, SHOOTER), ...foes(2, SKIRMISHER, GUARD, CASTER, FAR_SHOOTER, SPECIALIST)],
       },
@@ -213,7 +230,7 @@ export const ladder = {
     {
       map: "powder",
       joins: [CHAMPION],
-      reward: gems(8),
+      reward: { ...gems(8), ...seals(1) },
       boss: true,
       foes: foes(1, FIGHTER, SHOOTER),
     },
@@ -266,7 +283,7 @@ export const ladder = {
     {
       map: "coliseum",
       joins: [],
-      reward: gems(13),
+      reward: { ...gems(13), ...seals(2) },
       boss: true,
       foes: [...foes(3, FIGHTER), ...foes(2, SHOOTER, SKIRMISHER, CASTER), ...foes(1, GUARD, FAR_SHOOTER)],
     },

@@ -14,6 +14,7 @@ from game to game.
 | At the beginning | 3 |
 | Victory | 4 in the first battle, rising to 13 |
 | Defeat | 2 |
+| Seals (§9) | 1 in battle 6, 2 in battle 12 and at the end of each league |
 | "Against the odds" | Half as much again. 40 % of the enemies come a rank higher, so there is no such choice before battle 3 |
 | Recruit | Fighter, shooter, guard 3 · caster, skirmisher, specialist 4 · champion, far shooter 5 · colossus 6 |
 | Rise | To the second rank 4, to the third 8 |
@@ -162,7 +163,8 @@ collecting over many battles would soon be work. **Every victory has to lead to 
 | Larger talent trees | A third talent on the third rank (§3) | 3 ✅ |
 | Merging | Two of different roles, both at least of the second rank, become a colossus of the third for 3 gems | 3 ✅ |
 | Equipment | One piece each, for whoever needs it most (§7) | 4 ✅ |
-| Perhaps a second currency | | later |
+| Bosses | Lead three kinds of battles (§8) | 5 ✅ |
+| Seals | A second currency that only bosses bring (§9) | 5 ✅ |
 
 **The catch of step 2, and the answer.** Fixed enemies become too easy, and if they simply grow along, levels mean nothing. So both sides grow, but only the team has a limit:
 5 levels. The enemies get one level more in each league, and from the second one on a fifth more of them come a rank higher. At first the team pulls ahead, later the
@@ -173,8 +175,8 @@ enemies do. The question is how far it gets. A new tournament still begins with 
 Measured on 2026-12-25, both sides "normal", 36 battles for each league (24 for the sixth; about ± 8 points, for the sixth ± 10): league 1 about 70 % won, league 2 69 %, league 3 81 %, league 6
 29 %. `npm run ladder -- --division 2 --player normal`. In the code a league is a `division`, because "league" is a faction of the Great Ebb.
 
-**One currency for now**, so that everything competes for it. A second one is worth it once it comes from another source, for example from bosses. The rules
-already count in any resources of the pack (`purse`, `cost`), so it would be data only.
+**Two currencies, two sources:** everything usual competes for gems. Seals come only from bosses and buy only what gems cannot (§9). The rules count in any resources of the
+pack (`purse`, `cost`), so it was data only.
 
 **No events for now**, as the maintainer wishes.
 
@@ -220,3 +222,20 @@ faction is about. They cannot be shoved, and below half health they do more dama
 
 What helps against them: poison and ground that hurts go past the armour, traps hold them, and with two at once each one flanks.
 Measured on 2026-12-25, both sides "normal", 18 battles each: battle 6 won 14 times, battle 12 12 times, the last one of league 1 13 times. With larger escorts it had been 3 and 8.
+
+## 9. Seals
+
+Whoever beats a leader gets their seal: 1 in battle 6, 2 in battle 12 and at the end of each league, half as much again against the odds (so 3 instead of 2). Seals buy pieces of
+equipment (§7) that let anybody do what otherwise only some kinds can. They are for sale from battle 6 on, so that everybody knows what the first leader is worth.
+
+| Piece | Seals | |
+|---|---|---|
+| Grappling chain | 1 | Pulls 2 hexes, range 3, ready again after two turns |
+| Iron jaws | 1 | Sets a trap with 10 harm beside oneself, after two turns |
+| Runestone | 1 | Shield 10 for somebody within 3 hexes, after two turns |
+| Phoenix feather | 1 | Heals oneself by 16, after three turns |
+| Ember heart | 2 | Blast with attack 11, range 3, leaves fire, after three turns |
+| Crown of the defeated | 2 | Health +15, attack +4, armour +1 |
+
+8 seals buy everything: 3 in the tournament, 2 in each league, so it takes until the third league, or less for whoever dares more. After the first leader there is one seal and
+four pieces to choose from. Measured on 2026-12-25, both sides "normal", 18 battles each with equipment: battle 8 won 8 times, battle 11 16 times.
