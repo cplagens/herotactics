@@ -17,6 +17,7 @@ from game to game.
 | "Against the odds" | Half as much again. 40 % of the enemies come a rank higher, so there is no such choice before battle 3 |
 | Recruit | Fighter, shooter, guard 3 · caster, skirmisher, specialist 4 · champion, far shooter 5 · colossus 6 |
 | Rise | To the second rank 4, to the third 8 |
+| Let go | Half of everything paid for the fighter comes back, levels included. The last fighter stays |
 
 **Experience:** 45 for whoever is still standing after a victory, 20 for everyone after a defeat; the second rank needs 90, the third 150 more. What somebody
 learns while waiting to rise counts for the next rank.
@@ -155,5 +156,3 @@ already count in any resources of the pack (`purse`, `cost`), so it would be dat
 **Merging** (measured on 2026-12-25, 180 battles each, about ± 7 points): two squads in one place are only worth it as a colossus of the *third* rank (43 % won
 against 44 % without merging); of the second rank it is 29 %, of the first 20 %. With 10 places it makes more sense than before, because it frees one. It would be a special way
 to rise: from two *different* roles, never "three of the same", which would be collecting, not deciding.
-
-**Open:** should a fighter leave the team to make room for somebody new?

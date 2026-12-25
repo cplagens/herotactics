@@ -3,12 +3,15 @@ import { test } from "node:test";
 import type { BattleState } from "../../src/core/battle/state.ts";
 import {
   afterBattle,
+  canDismiss,
+  dismiss,
   findLadder,
   type LadderState,
   nextDivision,
   readLadder,
   recruit,
   recruitsOf,
+  refundOf,
   rewardOf,
   rise,
   risesOf,
@@ -55,6 +58,28 @@ test("the army has a limit", () => {
   );
   assert.deepEqual(recruitsOf(def, state, 0), []);
   assert.throws(() => recruit(mini, def, state, "welder", 0), /cannot join/);
+});
+
+test("whoever leaves makes room and brings back a part of everything paid for them", () => {
+  const open = { ...def, refund: 50 };
+  // The last one stays, or nobody might be left to fight
+  assert.throws(() => dismiss(mini, open, begun, "a1"), /cannot leave/);
+  let state = rich(fresh);
+  for (let count = 0; count < def.limit; count++) state = recruit(mini, open, state, "welder", 0);
+  assert.deepEqual([canDismiss(open, state), canDismiss(def, state)], [true, false]);
+  assert.throws(() => dismiss(mini, open, state, "a4"), /cannot leave/);
+  const smaller = dismiss(mini, open, state, "a2");
+  assert.equal(smaller.purse.credits, Number(state.purse.credits) + WELDER / 2);
+  assert.deepEqual(readLadder(mini, open, JSON.parse(JSON.stringify(smaller))), smaller);
+  // The place and the number are free again, and nobody else changes theirs
+  const again = recruit(mini, open, smaller, "welder", 0);
+  assert.deepEqual(
+    again.squads.map(({ id }) => id),
+    ["a1", "a3", "a2"],
+  );
+  // 8 for the welder, 14 for its rank
+  const launcher = { id: "a1", unit: "launcher", experience: 0 };
+  assert.deepEqual(refundOf(mini, open, launcher), { credits: (WELDER + 14) / 2, parts: 0 });
 });
 
 test("a victory fills the purse, a harder one more, a defeat a little", () => {

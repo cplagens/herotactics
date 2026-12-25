@@ -97,6 +97,7 @@ export const ladder = {
   // Enough for a fighter
   start: gems(3),
   consolation: gems(2),
+  refund: 50,
   challenges: [
     { id: "even-match", raised: 0, reward: 100 },
     { id: "long-odds", raised: 40, reward: 150 },

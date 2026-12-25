@@ -5,6 +5,7 @@ import type { OpenBattle } from "./battle.ts";
 import { unitLooks, unitPictures } from "./battleLooks.ts";
 import {
   afterBattle,
+  dismiss,
   type LadderReport,
   type LadderState,
   nextDivision,
@@ -112,6 +113,7 @@ export function openCamp(
   return campScreen(story, def, state, { news, victories: won }, picture, {
     onRecruit: (unit) => change(recruit(story, def, state, unit, won)),
     onRise: (id, unit) => change(rise(story, state, id, unit)),
+    onDismiss: (id) => change(dismiss(story, def, state, id)),
     onTrain: (id) => change(train(story, def, state, id)),
     onGoOn: () => {
       news = null;

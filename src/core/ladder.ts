@@ -128,6 +128,14 @@ function pay({ purse }: LadderState, cost: Amounts, what: string): Amounts {
   return sumOf(purse, minus(cost));
 }
 
+/** Somebody may have left: the first number that nobody has. */
+function freeId({ squads }: LadderState): string {
+  const taken = new Set(squads.map(({ id }) => id));
+  let number = 1;
+  while (taken.has(`a${number}`)) number++;
+  return `a${number}`;
+}
+
 export function recruit(
   rules: Rules,
   def: LadderDef,
@@ -136,7 +144,7 @@ export function recruit(
   victories: number,
 ): LadderState {
   if (!recruitsOf(def, state, victories).includes(unit)) throw new Error(`"${unit}" cannot join now`);
-  const squad = { id: `a${state.squads.length + 1}`, unit, experience: 0 };
+  const squad = { id: freeId(state), unit, experience: 0 };
   return { ...state, purse: pay(state, costOf(rules, unit), unit), squads: [...state.squads, squad] };
 }
 
@@ -181,6 +189,34 @@ export function train(rules: Rules, def: LadderDef, state: LadderState, id: stri
     ...state,
     purse: pay(state, cost, id),
     squads: state.squads.map((one) => (one === squad ? trained : one)),
+  };
+}
+
+/** What comes back when somebody leaves: a part of everything that was paid for them, rounded down. */
+export function refundOf(rules: Rules, def: LadderDef, { unit, level = 0 }: LadderSquad): Amounts {
+  let paid: Amounts = {};
+  for (let one: string | undefined = unit; one !== undefined; one = formerOf(rules, one))
+    paid = sumOf(paid, costOf(rules, one));
+  for (let now = 0; now < level; now++) paid = sumOf(paid, def.levels?.cost ?? {});
+  const part = (amount: number) => Math.floor((amount * (def.refund ?? 0)) / 100);
+  return Object.fromEntries(Object.entries(paid).map(([resource, amount]) => [resource, part(amount)]));
+}
+
+/** What a unit was one rank before, undefined on the first one. */
+export const formerOf = (rules: Rules, unit: string): string | undefined =>
+  rules.units.find(({ evolves }) => evolves?.to.includes(unit))?.id;
+
+/** Not the last one: what comes back might be too little for anybody else. */
+export const canDismiss = (def: LadderDef, state: LadderState): boolean =>
+  def.refund !== undefined && state.squads.length > 1 && stepOf(def, state) !== null;
+
+export function dismiss(rules: Rules, def: LadderDef, state: LadderState, id: string): LadderState {
+  const squad = state.squads.find((one) => one.id === id);
+  if (!squad || !canDismiss(def, state)) throw new Error(`"${id}" cannot leave now`);
+  return {
+    ...state,
+    purse: sumOf(state.purse, refundOf(rules, def, squad)),
+    squads: state.squads.filter((one) => one !== squad),
   };
 }
 
@@ -238,14 +274,16 @@ export function readLadder(rules: Rules, def: LadderDef, stored: unknown): Ladde
   // Before there was a purse, one joined for each battle: up to one for each step, whatever the limit is today
   if (!Array.isArray(squads) || squads.length > Math.max(def.limit, def.steps.length)) return null;
   if (purse !== undefined && !isPurse(purse)) return null;
+  const ids = new Set(squads.map((squad: Partial<LadderSquad> | null) => squad?.id));
   const known = squads.every(
-    (squad: Partial<LadderSquad> | null, index) =>
-      squad?.id === `a${index + 1}` &&
+    (squad: Partial<LadderSquad> | null) =>
+      /^a[1-9][0-9]?$/.test(squad?.id ?? "") &&
+      squad !== null &&
       rules.units.some(({ id }) => id === squad.unit) &&
       count(squad.experience) &&
       (squad.level === undefined || (count(squad.level) && squad.level <= (def.levels?.most ?? 0))),
   );
-  if (!known) return null;
+  if (!known || ids.size < squads.length) return null;
   const next = challengeOf(def, state.challenge).id;
   const paid = purse ?? firstPurse(def, won, squads.length);
   return {

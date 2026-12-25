@@ -1,10 +1,12 @@
 // Cards for units and squads in the camp of a ladder: values, talents, and what a squad can become.
 import {
+  canDismiss,
   canTrain,
   costOf,
   type LadderSquad,
   type LadderState,
   neededBy,
+  refundOf,
   risesOf,
   shieldOf,
 } from "../../core/ladder.ts";
@@ -14,7 +16,7 @@ import { storyText, t } from "../../i18n/i18n.ts";
 import type { Amounts, LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { skillTexts, unitFacts } from "../battle/squadText.ts";
-import { button, enable } from "../button.ts";
+import { button, enable, sureButton } from "../button.ts";
 import { el } from "../el.ts";
 import { amountsText, signedText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
@@ -73,7 +75,12 @@ export function squadCard(
   {
     onRise,
     onTrain,
-  }: { readonly onRise: (id: string, unit: string) => void; readonly onTrain: (id: string) => void },
+    onDismiss,
+  }: {
+    readonly onRise: (id: string, unit: string) => void;
+    readonly onTrain: (id: string) => void;
+    readonly onDismiss: (id: string) => void;
+  },
 ): HTMLElement {
   const talents = talentsOf(story, squad.unit);
   const facts = [
@@ -107,8 +114,24 @@ export function squadCard(
       : [];
   return unitCard(story, squad.unit, state.faction, picture, {
     more: facts.map((text) => el("span", {}, text)),
-    below: [...rises, ...training(story, def, state, squad, onTrain)],
+    below: [
+      ...rises,
+      ...training(story, def, state, squad, onTrain),
+      ...(canDismiss(def, state) ? [leaving(story, def, squad, onDismiss)] : []),
+    ],
   });
+}
+
+function leaving(
+  story: StoryPack,
+  def: LadderDef,
+  squad: LadderSquad,
+  onDismiss: (id: string) => void,
+): HTMLElement {
+  const back = amountsText(story, refundOf(story, def, squad), true);
+  const text = [t("ladder.dismiss"), back].filter(Boolean).join(" · ");
+  const label = `${t("ladder.dismissLabel", { unit: unitName(story, squad.unit) })}, ${back}`;
+  return sureButton(text, t("ladder.dismissSure"), () => onDismiss(squad.id), { extra: "quiet", label });
 }
 
 /** "Level 2: begins each battle with shield 4". */

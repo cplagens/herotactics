@@ -12,3 +12,25 @@ export function button(text: string, onPress: () => void, extra = ""): HTMLButto
 export function enable(element: HTMLElement, on: boolean): void {
   element.setAttribute("aria-disabled", String(!on));
 }
+
+/** Asks once more before it does something that cannot be taken back. */
+export function sureButton(
+  text: string,
+  question: string,
+  onPress: () => void,
+  { extra = "", label }: { readonly extra?: string; readonly label?: string } = {},
+): HTMLButtonElement {
+  let asked = false;
+  const element = button(
+    text,
+    () => {
+      if (asked) return onPress();
+      asked = true;
+      element.textContent = question;
+      element.removeAttribute("aria-label");
+    },
+    extra,
+  );
+  if (label) element.setAttribute("aria-label", label);
+  return element;
+}

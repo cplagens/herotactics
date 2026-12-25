@@ -15,7 +15,7 @@ import { challengesOf, foeLevelOf, foeOf, foesOf } from "../../core/ladderBattle
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
-import { button } from "../button.ts";
+import { button, sureButton } from "../button.ts";
 import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { fightHash } from "../route.ts";
@@ -41,6 +41,7 @@ export function campScreen(
     readonly onRecruit: (unit: string) => void;
     readonly onRise: (id: string, unit: string) => void;
     readonly onTrain: (id: string) => void;
+    readonly onDismiss: (id: string) => void;
     /** On to the next division with the same army. */
     readonly onGoOn: () => void;
     readonly onChallenge: (id: string) => void;
@@ -245,12 +246,7 @@ function reportOf(
 }
 
 /** Asks once more, unless there is nothing to lose. */
-function restart({ squads, won }: LadderState, onRestart: () => void): HTMLElement {
-  let sure = squads.length === 0 || won === 0;
-  const again = button(t("ladder.again"), () => {
-    if (sure) return onRestart();
-    sure = true;
-    again.textContent = t("ladder.sure");
-  });
-  return again;
-}
+const restart = ({ squads, won }: LadderState, onRestart: () => void): HTMLElement =>
+  squads.length === 0 || won === 0
+    ? button(t("ladder.again"), onRestart)
+    : sureButton(t("ladder.again"), t("ladder.sure"), onRestart);

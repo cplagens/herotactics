@@ -421,6 +421,8 @@ export type LadderDef = {
   // How hard the next battle shall be, chosen before each. The first one is the usual
   readonly challenges: readonly LadderChallengeDef[];
   readonly steps: readonly LadderStepDef[];
+  // Percent of what a squad has cost so far that comes back when it is let go. Missing = everybody stays
+  readonly refund?: number;
   // Roles that can only be recruited after so many victories, counted over all games. They join from battle `from` on
   // (1 = the first), besides the roles of the step. Enemies may have them at any time
   readonly unlocks?: readonly LadderUnlockDef[];

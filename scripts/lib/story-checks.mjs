@@ -541,6 +541,10 @@ function checkLadder(ladder, pack) {
   }
   if (!(Number.isSafeInteger(ladder.limit) && ladder.limit > 0))
     problems.push(`${at}: limit ${ladder.limit}`);
+  const { refund = 0 } = ladder;
+  // Everything back would make every choice free
+  if (!(Number.isSafeInteger(refund) && refund >= 0 && refund < 100))
+    problems.push(`${at}: refund ${refund} %`);
   const { start, consolation, challenges, steps, levels, division } = ladder;
   const rewards = Object.fromEntries(steps.map(({ reward }, index) => [`battle ${index + 1}`, reward]));
   for (const [index, { reward }] of (division?.steps ?? []).entries())
