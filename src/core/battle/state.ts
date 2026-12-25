@@ -38,6 +38,10 @@ export type Squad = {
 export type Barrier = { readonly side: Side; readonly until: number };
 export type Barriers = Readonly<Record<HexKey, Barrier>>;
 
+/** `until`: the last round in which it burns. */
+export type Fire = { readonly harm: number; readonly until: number };
+export type Fires = Readonly<Record<HexKey, Fire>>;
+
 export type Obstacles = Readonly<Record<HexKey, string>>;
 
 export type BattleState = {
@@ -49,6 +53,8 @@ export type BattleState = {
   readonly barriers: Barriers;
   /** What stands on the board besides squads: ids of the story. */
   readonly obstacles: Obstacles;
+  /** Hexes that burn: they hurt both sides. */
+  readonly fires: Fires;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -121,6 +127,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     board: Object.fromEntries(setup.board),
     barriers: {},
     obstacles,
+    fires: {},
     squads,
     round: 1,
     active: first.id,

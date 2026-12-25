@@ -130,8 +130,12 @@ export function eventText(event) {
       return `${event.obstacle} on ${place(event.hex)} goes off`;
     case "obstacleBroken":
       return `${event.obstacle} on ${place(event.hex)} breaks`;
+    case "fireSpread":
+      return `fire until round ${event.until}: ${event.hexes.map(place).join(" ")}`;
+    case "firesOut":
+      return `fire is out: ${event.hexes.map(place).join(" ")}`;
     case "squadHarmed":
-      return `${event.squad} is hurt by ${event.terrain}: ${lossText(event)}`;
+      return `${event.squad} is hurt by ${event.terrain ?? "fire"}: ${lossText(event)}`;
     case "poisonHurt":
       return `${event.squad} suffers from poison: ${lossText(event)}`;
     case "squadRouted":
@@ -170,10 +174,11 @@ export function battleText(rules, battle) {
     // Which side keeps the other out: [ the attacker, ] the defender
     const barrier = { attacker: "[", defender: "]" }[battle.barriers[hexKey(hex)]?.side] ?? "";
     const obstacle = battle.obstacles[hexKey(hex)];
+    const fire = battle.fires[hexKey(hex)] ? "!" : "";
     const mark = squad && squad.id === battle.active && !battle.winner ? "*" : ":";
     rows[row] ??= [];
     rows[row][column] =
-      `${letters.get(terrain)}${height}${barrier}${squad ? mark + squad.id : ""}${obstacle ? `#${obstacle.slice(0, 4)}` : ""}`;
+      `${letters.get(terrain)}${height}${fire}${barrier}${squad ? mark + squad.id : ""}${obstacle ? `#${obstacle.slice(0, 4)}` : ""}`;
     columns = Math.max(columns, column + 1);
   }
   const cells = (list) => Array.from(list, (cell) => (cell ?? "").padEnd(CELL)).join("");
@@ -189,7 +194,7 @@ export function battleText(rules, battle) {
     `round ${battle.round}, ${order}`,
     `    ${cells(Array.from({ length: columns }, (_, column) => String(column)))}`,
     ...board,
-    `    ${[...letters].map(([id, letter]) => `${letter} ${id}`).join(", ")}; digit = height, * = active, [ ] = barrier of attacker, defender, # = obstacle`,
+    `    ${[...letters].map(([id, letter]) => `${letter} ${id}`).join(", ")}; digit = height, * = active, [ ] = barrier of attacker, defender, ! = fire, # = obstacle`,
     ...battle.squads.map((squad) => squadText(rules, battle, squad)),
   ]
     .map((line) => line.trimEnd())

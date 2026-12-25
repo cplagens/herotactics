@@ -1,9 +1,11 @@
 // What stands on the board besides squads (GAME_DESIGN §6): kicking and shooting at it, and what goes off then.
+import type { BurnDef } from "../../story/types.ts";
 import type { BattleEvent, RuleError } from "../commands.ts";
 import { distance, type Hex, type HexKey, hexKey } from "../hex.ts";
 import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { burstDamageOf } from "./attack.ts";
 import { hurt, routed } from "./effects.ts";
+import { ignite } from "./fire.ts";
 import { evenLuck, type Luck, withLuck } from "./luck.ts";
 import { type BattleState, heightAt, isStanding, type Squad } from "./state.ts";
 
@@ -35,7 +37,7 @@ export function hitObstacle(
   return away <= blast.radius ? "tooClose" : burst(rules, battle, squad, hex, true, luck);
 }
 
-/** Straight away from the squad until its way is over or something is in it. Only against that it goes off. */
+/** Straight away from the squad until its way is over or something is in it. Only against that, or in fire, it goes off. */
 function kick(
   rules: Rules,
   before: BattleState,
@@ -48,7 +50,7 @@ function kick(
   const step = { q: start.q - squad.hex.q, r: start.r - squad.hex.r };
   const path: Hex[] = [start];
   let at = start;
-  let [struck, lost] = [false, false];
+  let [struck, lost, lit] = [false, false, false];
   while (path.length <= roll && !lost) {
     const next = { q: at.q + step.q, r: at.r + step.r };
     const key = hexKey(next);
@@ -63,8 +65,10 @@ function kick(
     lost = chasm === true;
     path.push(next);
     at = next;
+    lit = !lost && before.fires[hexKey(next)] !== undefined && obstacleDef(rules, id).blast !== undefined;
+    if (lit) break;
   }
-  const goesOff = struck && obstacleDef(rules, id).blast !== undefined;
+  const goesOff = lit || (struck && obstacleDef(rules, id).blast !== undefined);
   // Not in front of one's own feet
   if (path.length === 1) return goesOff ? "tooClose" : "noRoom";
 
@@ -88,6 +92,7 @@ type Area = {
   readonly damage: (target: Squad) => number;
   /** Only a shot at the obstacle that stands there. */
   readonly shot?: boolean;
+  readonly burn?: BurnDef;
 };
 
 /** The obstacle on this hex goes off. */
@@ -116,7 +121,8 @@ export function explode(rules: Rules, before: BattleState, squad: Squad, first: 
         continue;
       }
       const reached = hexesAround(before, hex, blast.radius);
-      areas.push({ hexes: reached, damage: (other) => burstDamageOf(rules, before, other, blast.attack) });
+      const damage = (other: Squad) => burstDamageOf(rules, before, other, blast.attack);
+      areas.push({ hexes: reached, damage, ...(blast.burn && { burn: blast.burn }) });
       events.push({ type: "obstacleBurst", squad: squad.id, obstacle, hex, hexes: reached, shot });
     }
   }
@@ -131,6 +137,12 @@ export function explode(rules: Rules, before: BattleState, squad: Squad, first: 
       { type: "squadHit", squad: squad.id, target: other.id, ...hit.loss, counter: false },
       ...routed(hit.loss.health, other.id),
     );
+  }
+  for (const { hexes, burn } of areas) {
+    if (!burn) continue;
+    const lit = ignite(rules, battle, hexes, burn);
+    battle = lit.battle;
+    events.push(...lit.events);
   }
   return { battle, events };
 }

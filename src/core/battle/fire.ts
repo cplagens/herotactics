@@ -1,0 +1,42 @@
+// Burning ground (GAME_DESIGN §6): blasts leave it behind, and after a while it goes out by itself.
+import type { BurnDef } from "../../story/types.ts";
+import type { BattleEvent } from "../commands.ts";
+import { type Hex, type HexKey, hexKey } from "../hex.ts";
+import { type Rules, terrainDef } from "../rules.ts";
+import type { BattleState, Fire, Fires } from "./state.ts";
+
+type Step = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
+
+/** Fires do not add up: the higher harm and the longer time count. */
+export function withFire(fires: Fires, hexes: readonly Hex[], { harm, until }: Fire): Fires {
+  const lit = hexes.map((hex): [HexKey, Fire] => {
+    const old = fires[hexKey(hex)];
+    const fire = { harm: Math.max(harm, old?.harm ?? 0), until: Math.max(until, old?.until ?? 0) };
+    return [hexKey(hex), fire];
+  });
+  return { ...fires, ...Object.fromEntries(lit) };
+}
+
+/** Only where somebody could stand: a chasm has nothing that burns. */
+export function ignite(rules: Rules, battle: BattleState, area: readonly Hex[], burn: BurnDef): Step {
+  const hexes = area.filter((hex) => {
+    const field = battle.board[hexKey(hex)];
+    return field && terrainDef(rules, field.terrain).moveCost !== null && !battle.obstacles[hexKey(hex)];
+  });
+  if (hexes.length === 0) return { battle, events: [] };
+  const fire = { harm: burn.harm, until: battle.round + burn.rounds };
+  return {
+    battle: { ...battle, fires: withFire(battle.fires, hexes, fire) },
+    events: [{ type: "fireSpread", hexes, ...fire }],
+  };
+}
+
+/** A round has begun: puts out those whose time is up. */
+export function endFires(battle: BattleState): Step {
+  const entries = Object.entries(battle.fires) as [HexKey, Fire][];
+  const over = entries.filter(([, { until }]) => until < battle.round);
+  if (over.length === 0) return { battle, events: [] };
+  const left = entries.filter(([, { until }]) => until >= battle.round);
+  const hexes = over.flatMap(([key]) => battle.board[key]?.hex ?? []);
+  return { battle: { ...battle, fires: Object.fromEntries(left) }, events: [{ type: "firesOut", hexes }] };
+}

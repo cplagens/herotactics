@@ -92,13 +92,16 @@ export function eventText(
       });
     case "obstacleBroken":
       return t("event.obstacleBroken", { obstacle: obstacle(event.obstacle) });
-    case "squadHarmed":
-      return t("event.squadHarmed", {
-        squad: name(event.squad),
-        terrain: storyText(story.texts, `terrain.${event.terrain}`),
-        damage: event.damage,
-        health: event.health,
-      });
+    case "fireSpread":
+      return t("event.fireSpread", { hexes: event.hexes.length, round: event.until });
+    case "firesOut":
+      return t("event.firesOut", { hexes: event.hexes.length });
+    case "squadHarmed": {
+      const values = { squad: name(event.squad), damage: event.damage, health: event.health };
+      if (event.terrain === null) return t("event.squadBurned", values);
+      const terrain = storyText(story.texts, `terrain.${event.terrain}`);
+      return t("event.squadHarmed", { ...values, terrain });
+    }
     case "poisonHurt":
       return t("event.poisonHurt", {
         squad: name(event.squad),

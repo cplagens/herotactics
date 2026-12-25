@@ -149,7 +149,8 @@ function obstacleInfo(story: StoryPack, id: string): Node[] {
   const known = [
     ...(shelter ? [t("obstacle.shelter", { percent: shelter })] : []),
     ...(roll ? [t("obstacle.roll", { hexes: roll })] : []),
-    ...(blast ? [t("obstacle.blast", blast)] : []),
+    ...(blast ? [t("obstacle.blast", { attack: blast.attack, radius: blast.radius })] : []),
+    ...(blast?.burn ? [t("abilityInfo.burn", { ...blast.burn })] : []),
     ...(breaks ? [t("obstacle.breaks")] : []),
   ];
   return [
@@ -165,10 +166,12 @@ function hexInfo(story: StoryPack, battle: BattleState, hex: Hex): Node[] {
   const squad = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
   const barrier = battle.barriers[hexKey(hex)];
   const obstacle = battle.obstacles[hexKey(hex)];
+  const fire = battle.fires[hexKey(hex)];
   const { chasm: deep, harm } = terrainDef(story, field.terrain);
   const side = barrier && storyText(story.texts, `faction.${battle.sides[barrier.side]}`);
   return [
     ...(barrier && side ? [el("p", {}, t("field.barrier", { side, round: barrier.until }))] : []),
+    ...(fire ? [el("p", {}, t("field.fire", { harm: fire.harm, round: fire.until }))] : []),
     ...(squad ? squadInfo(story, squad) : []),
     ...(obstacle ? obstacleInfo(story, obstacle) : []),
     ...(deep ? [el("p", {}, t("field.chasm"))] : []),

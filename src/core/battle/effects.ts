@@ -26,7 +26,8 @@ export function routed(health: number, squad: SquadId): BattleEvent[] {
 /** Health that it costs to come to rest on this hex. */
 export function harmAt(rules: Rules, battle: BattleState, hex: Hex): number {
   const field = battle.board[hexKey(hex)];
-  return field ? (terrainDef(rules, field.terrain).harm ?? 0) : 0;
+  const ground = field ? (terrainDef(rules, field.terrain).harm ?? 0) : 0;
+  return Math.max(ground, battle.fires[hexKey(hex)]?.harm ?? 0);
 }
 
 /** What the ground does to a squad that comes to rest on it. */
@@ -40,12 +41,10 @@ export function hurtByGround(
   const harm = squad ? harmAt(rules, battle, squad.hex) : 0;
   if (!field || harm === 0) return { battle, events: [] };
   const hit = hurt(battle, id, harm);
+  const terrain = battle.fires[hexKey(field.hex)]?.harm === harm ? null : field.terrain;
   return {
     battle: hit.battle,
-    events: [
-      { type: "squadHarmed", squad: id, terrain: field.terrain, ...hit.loss },
-      ...routed(hit.loss.health, id),
-    ],
+    events: [{ type: "squadHarmed", squad: id, terrain, ...hit.loss }, ...routed(hit.loss.health, id)],
   };
 }
 

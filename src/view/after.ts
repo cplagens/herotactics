@@ -1,4 +1,5 @@
 // What the events of a battle leave behind on the board, before the next state of the game has the last word.
+import { withFire } from "../core/battle/fire.ts";
 import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
 import type { BattleEvent } from "../core/commands.ts";
 import { type Hex, hexKey } from "../core/hex.ts";
@@ -71,6 +72,13 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
     case "obstacleBroken": {
       const { [hexKey(event.hex)]: _, ...others } = battle.obstacles;
       return { ...battle, obstacles: others };
+    }
+    case "fireSpread":
+      return { ...battle, fires: withFire(battle.fires, event.hexes, event) };
+    case "firesOut": {
+      const gone = new Set<string>(event.hexes.map(hexKey));
+      const left = Object.entries(battle.fires).filter(([key]) => !gone.has(key));
+      return { ...battle, fires: Object.fromEntries(left) };
     }
     case "areaStruck":
     case "squadRouted":

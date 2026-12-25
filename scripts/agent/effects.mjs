@@ -4,7 +4,7 @@
 //
 // Usage:   npm run effects -- [hit shot barrel …] [--story arena] [--by humans.archmage.3] [--on orcs.brawler]
 //          [--times 0.2,0.36,0.5,0.75] [--terrain grass] [--place powder,yard] [--detail rich|plain] [--zoom 1.4] [--size 380x260] [--out tmp/effects.png]
-// Scenes:  hit block shot blast barrel heal shield poison rout walk rest. Missing: hit shot barrel heal shield poison
+// Scenes:  hit block shot blast barrel heal shield poison rout walk rest fire. Missing: hit shot barrel heal shield poison
 //          With --place: one row for each scene in the light and on the ground of each of these maps
 // Output:  path of the picture
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -120,6 +120,7 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
       poison: [{ type: "squadPoisoned", ...own, target: "d1", damage: 3, turns: 3 }],
       walk: [{ type: "squadMoved", squad: "a1", path: [start, fromOffset(2, 1), fromOffset(3, 1)] }],
       rest: null,
+      fire: null,
     };
     if (!(name in events)) throw new Error(`No scene ${name}: ${Object.keys(events).join(" ")}`);
     const obstacle = pack.obstacles?.[0]?.id;
@@ -127,7 +128,12 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
     const obstacles = name === "barrel" || name === "rest" ? { [hexKey(barrel)]: obstacle } : {};
     const squads =
       name === "rest" ? battle.squads.map((squad) => ({ ...squad, ...change[squad.id] })) : battle.squads;
-    return { battle: { ...battle, squads, obstacles }, events: events[name] };
+    // d1 stands in it, a1 beside it
+    const around = [goal, fromOffset(4, 2), fromOffset(3, 1), fromOffset(4, 1), fromOffset(3, 3)];
+    const fires = Object.fromEntries(
+      name === "fire" ? around.map((hex) => [hexKey(hex), { harm: 1, until: 9 }]) : [],
+    );
+    return { battle: { ...battle, squads, obstacles, fires }, events: events[name] };
   };
 
   const parent = document.body.appendChild(document.createElement("div"));

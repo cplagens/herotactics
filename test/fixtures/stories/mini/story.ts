@@ -22,6 +22,7 @@ export default {
   // One for each value of the catalogue
   obstacles: [
     { id: "drum", roll: 3, blast: { radius: 1, attack: 8 } },
+    { id: "canister", roll: 3, blast: { radius: 1, attack: 8, burn: { harm: 3, rounds: 1 } } },
     { id: "slab", shelter: 50 },
     { id: "locker", breaks: true },
   ],
@@ -379,6 +380,7 @@ export default {
       "terrain.shaft": "Shaft",
       "terrain.wires": "Live wires",
       "obstacle.drum": "Fuel drum",
+      "obstacle.canister": "Gas canister",
       "obstacle.slab": "Armour plate",
       "obstacle.locker": "Box",
       "faction.amber": "Amber crew",
@@ -440,6 +442,7 @@ export default {
       "terrain.shaft": "Schacht",
       "terrain.wires": "Blanke Kabel",
       "obstacle.drum": "Treibstofffass",
+      "obstacle.canister": "Gasflasche",
       "obstacle.slab": "Panzerplatte",
       "obstacle.locker": "Kiste",
       "faction.amber": "Gelbe Mannschaft",

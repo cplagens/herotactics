@@ -16,7 +16,7 @@ export const terrain = [
 ] satisfies TerrainDef[];
 
 export const obstacles = [
-  { id: "barrel", roll: 4, blast: { radius: 1, attack: 14 } },
+  { id: "barrel", roll: 4, blast: { radius: 1, attack: 14, burn: { harm: 5, rounds: 1 } } },
   { id: "wall", shelter: 50 },
   { id: "crates", breaks: true },
   { id: "pillar", shelter: 25 },

@@ -11,6 +11,7 @@ import type { Label } from "./after.ts";
 import { type Frame, flagOf } from "./beats.ts";
 import { headingTo, headingToNearest, turnTowards } from "./figures/facing.ts";
 import { clipOf, type Moment } from "./figures/pose.ts";
+import { FIRE } from "./fire.ts";
 import { type CarryHandlers, HexScene, type HexSceneOptions } from "./HexScene.ts";
 import { rimOf, type Spot, spotOf } from "./hexLayout.ts";
 import { toNumber, vectors } from "./paint.ts";
@@ -172,6 +173,10 @@ export class BattleScene extends HexScene {
     const { battle, targets, chosen, reach, preview, motion } = this.picture;
     const { surface, accent, text } = this.theme.colours;
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
+    for (const key of Object.keys(battle.fires) as HexKey[]) {
+      const hex = battle.board[key]?.hex;
+      if (hex) marks.fillStyle(toNumber(FIRE), 0.55).fillPoints(vectors(this.cornersOf(hex, 0.8)), true);
+    }
     for (const key of Object.keys(battle.barriers) as HexKey[]) this.barrier(marks, battle, key);
     // Neutral blocks: stories with obstacles bring models, see view3d
     for (const key of Object.keys(battle.obstacles) as HexKey[]) {

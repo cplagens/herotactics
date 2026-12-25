@@ -137,11 +137,21 @@ export type BattleEvent =
       readonly damage: number;
       readonly health: number;
     }
+  /** A blast leaves the ground on fire until the round `until` is over. Comes after the hits. */
+  | {
+      readonly type: "fireSpread";
+      readonly hexes: readonly Hex[];
+      readonly harm: number;
+      readonly until: number;
+    }
+  /** Burnt down. Comes after `roundStarted`. */
+  | { readonly type: "firesOut"; readonly hexes: readonly Hex[] }
   /** By the ground it was shoved to or has ended its turn on. */
   | {
       readonly type: "squadHarmed";
       readonly squad: SquadId;
-      readonly terrain: string;
+      /** Null: by the fire on it. */
+      readonly terrain: string | null;
       readonly damage: number;
       readonly absorbed: number;
       readonly health: number;

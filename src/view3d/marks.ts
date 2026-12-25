@@ -12,6 +12,7 @@ import {
 import { type Hex, type HexKey, hexKey } from "../core/hex.ts";
 import type { Colour, Theme } from "../story/types.ts";
 import type { BattlePicture } from "../view/BattleScene.ts";
+import { FIRE } from "../view/fire.ts";
 import { rimOf } from "../view/hexLayout.ts";
 import { rim, spaceAt } from "./space.ts";
 
@@ -124,6 +125,10 @@ export function markPicture(
   const { accent, text, highlight } = theme.colours;
   const factionColour = (id: string) => theme.factions[id]?.colour ?? accent;
   marks.clear();
+  for (const key of Object.keys(battle.fires)) {
+    const hex = battle.board[key as HexKey]?.hex;
+    if (hex) marks.tile(hex, FIRE, 0.38, 0.93);
+  }
   for (const [key, { side }] of Object.entries(battle.barriers)) {
     const hex = battle.board[key as HexKey]?.hex;
     if (hex) marks.ring(hex, factionColour(battle.sides[side]), 0.9, 0.55, 0.9);

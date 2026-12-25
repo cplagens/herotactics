@@ -134,6 +134,8 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
     case "roundStarted":
     case "turnStarted":
     case "barriersFell":
+    case "fireSpread":
+    case "firesOut":
     case "squadWaited":
     case "squadDefended":
     case "battleEnded":

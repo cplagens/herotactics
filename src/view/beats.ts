@@ -136,7 +136,12 @@ export const passedAt = ({ duration, hold }: Beat, time: number): number =>
 function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   if (next?.type === "squadRouted") return true;
   if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
-  return next?.type === "squadHit" || next?.type === "obstacleBurst" || next?.type === "obstacleBroken";
+  return (
+    next?.type === "squadHit" ||
+    next?.type === "obstacleBurst" ||
+    next?.type === "obstacleBroken" ||
+    next?.type === "fireSpread"
+  );
 }
 
 function durationOf(event: BattleEvent): number {
@@ -154,6 +159,8 @@ function durationOf(event: BattleEvent): number {
       return SURRENDER;
     case "roundStarted":
     case "barriersFell":
+    case "fireSpread":
+    case "firesOut":
     case "turnStarted":
     case "battleEnded":
     case "squadRouted":

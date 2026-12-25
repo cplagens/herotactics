@@ -218,6 +218,17 @@ export const effects: EffectsLook = {
       ...{ thick: 90, from: [0.92, 0.15], ring: true, up: 0.4, turns: 0.5 },
     },
   ],
+  // Low enough that a figure in it can still be told apart
+  burning: [
+    {
+      ...{ many: 15, colours: ["#ffe28a", "#ff7a1e", "#8a1c08"], size: [1.05, 0.2], lasts: 640, glows: true },
+      ...{ from: [0.8, 0.12], up: 1.5, thick: 85 },
+    },
+    {
+      ...{ many: 2, colours: ["#5a4a44", "#3a3432"], size: [0.5, 1.2], lasts: 1500, thick: 22 },
+      ...{ from: [0.6, 1], up: 1.9 },
+    },
+  ],
   obstacles: {
     // The fuse says that it can burst
     barrel: [

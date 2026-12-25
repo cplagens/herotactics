@@ -175,11 +175,21 @@ function checkObstacle({ id, shelter = 0, roll = 1, blast }) {
   const at = `obstacle.${id}`;
   if (!Number.isSafeInteger(shelter) || shelter < 0 || shelter > 100)
     problems.push(`${at}: shelter ${shelter} is not a percentage from 0 to 100`);
-  for (const [name, value] of Object.entries({ roll, ...blast })) {
+  const { burn, ...values } = blast ?? {};
+  problems.push(...checkBurn(at, burn));
+  for (const [name, value] of Object.entries({ roll, ...values })) {
     if (!Number.isSafeInteger(value) || value < 1)
       problems.push(`${at}: ${name} ${value} is not a positive integer`);
   }
   return problems;
+}
+
+function checkBurn(at, burn) {
+  return ["harm", "rounds"].flatMap((name) =>
+    !burn || (Number.isSafeInteger(burn[name]) && burn[name] > 0)
+      ? []
+      : [`${at}: burn.${name} ${burn[name]} is not a positive integer`],
+  );
 }
 
 // The catalogue: checks of the values, and the texts besides "module.<name>"
@@ -439,6 +449,7 @@ function checkEffect(where, ability, terrain) {
     if (!Number.isSafeInteger(ability[name]) || ability[name] < 1)
       problems.push(`${at}: ${name} ${ability[name]} is not a positive integer`);
   }
+  problems.push(...checkBurn(at, ability.burn));
   const { range = 0 } = ability;
   if (!Number.isSafeInteger(range) || range < 0)
     problems.push(`${at}: range ${range} is not an integer of at least 0`);

@@ -57,10 +57,11 @@ const duel = () => battleOf([at("welder", 1, 2)], [at("welder", 2, 2)]);
 const attack = { type: "attack", squad: "a1", target: "d1" } as const;
 
 // What the board shows of a battle; the rest does not need to be right before the next view arrives
-const visible = ({ board, barriers, obstacles, squads, round, active, winner }: BattleState) => ({
+const visible = ({ board, barriers, obstacles, fires, squads, round, active, winner }: BattleState) => ({
   board,
   barriers,
   obstacles,
+  fires,
   round,
   active,
   winner,
@@ -81,7 +82,7 @@ test("played events end where the rules end, in whole battles with every unit", 
     const rng = createRng(seedRng(seed, "game"));
     const unit = (offset: number) => units[(seed + offset) % units.length] as string;
     const start = battleOf([at(unit(0), 0, 2), at(unit(1), 1, 2)], [at(unit(2), 3, 2), at(unit(3), 4, 2)]);
-    const obstacles = { [hexKey(fromOffset(1, 0))]: "drum", [hexKey(fromOffset(3, 4))]: "drum" };
+    const obstacles = { [hexKey(fromOffset(1, 0))]: "drum", [hexKey(fromOffset(3, 4))]: "canister" };
     let state = { ...start, battle: { ...battleIn(start), obstacles } } as typeof start;
     for (let step = 0; step < 60 && !battleIn(state).winner; step++) {
       const legal = legalCommands(rules, state, activeFaction(state) ?? "");
@@ -109,6 +110,8 @@ test("played events end where the rules end, in whole battles with every unit", 
     "barriersFell",
     "obstacleRolled",
     "obstacleBurst",
+    "fireSpread",
+    "firesOut",
   ]) {
     assert.ok(seen.has(type), `${type} never happened`);
   }

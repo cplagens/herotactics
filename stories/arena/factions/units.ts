@@ -120,7 +120,7 @@ const darkelves = [
   }),
 ];
 
-// Fire: hits friend and foe
+// Fire: hits friend and foe, and the ground goes on burning
 const demons = [
   ranks({
     ...{ id: "demons.imp", health: 28, attack: 10, armour: 2, speed: 4, initiative: 9, range: 1 },
@@ -128,7 +128,7 @@ const demons = [
   }),
   ranks({
     ...{ id: "demons.spitter", health: 20, attack: 8, armour: 1, speed: 3, initiative: 8, range: 3 },
-    ability: { use: "blast", range: 3, radius: 1, attack: 9, reload: 2 },
+    ability: { use: "blast", range: 3, radius: 1, attack: 9, reload: 2, burn: { harm: 4, rounds: 1 } },
   }),
   ranks({
     ...{ id: "demons.horned", health: 38, attack: 9, armour: 3, speed: 3, initiative: 6, range: 1 },
@@ -151,11 +151,11 @@ const demons = [
   }),
   ranks({
     ...{ id: "demons.warlock", health: 17, attack: 11, armour: 1, speed: 2, initiative: 6, range: 5 },
-    later: { use: "blast", range: 4, radius: 1, attack: 9, reload: 2 },
+    later: { use: "blast", range: 4, radius: 1, attack: 9, reload: 2, burn: { harm: 4, rounds: 1 } },
   }),
   ranks({
     ...{ id: "demons.behemoth", health: 54, attack: 15, armour: 2, speed: 2, initiative: 5, range: 1 },
-    ability: { use: "blast", range: 2, radius: 1, attack: 10, reload: 2 },
+    ability: { use: "blast", range: 2, radius: 1, attack: 10, reload: 2, burn: { harm: 4, rounds: 1 } },
   }),
 ];
 

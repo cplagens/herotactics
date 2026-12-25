@@ -147,6 +147,10 @@ export class Effects {
       if (squad.poison) drift(look.poisoned, place, index);
       if (squad.shield > 0) drift(look.shielded, place, index);
     });
+    for (const key of Object.keys(battle.fires)) {
+      const hex = battle.board[key as HexKey]?.hex;
+      if (hex) drift(look.burning, spaceAt(hex, heightOf(hex)), hex.q * 17 + hex.r);
+    }
     const rolls = frame?.rolling;
     for (const [key, id] of Object.entries(battle.obstacles)) {
       const hex = battle.board[key as HexKey]?.hex;

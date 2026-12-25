@@ -5,6 +5,7 @@ import { abilityTargets, applyAbility } from "./abilities.ts";
 import { attackTargets, canReach, strike } from "./attack.ts";
 import { endBarriers } from "./barrier.ts";
 import { hurtByGround, startTurn } from "./effects.ts";
+import { endFires } from "./fire.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { hitObstacle, obstacleTargets } from "./obstacles.ts";
@@ -151,7 +152,9 @@ function nextTurn(
       events.push({ type: "roundStarted", round: battle.round });
       const ended = endBarriers(battle);
       battle = ended.battle;
-      events.push(...ended.events);
+      const out = endFires(battle);
+      battle = out.battle;
+      events.push(...ended.events, ...out.events);
       [next] = turnQueue(rules, battle).current;
     }
     if (!next) throw new Error("Nobody is left to act");

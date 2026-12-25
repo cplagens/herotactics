@@ -86,6 +86,8 @@ function keyOf(event: BattleEvent): string {
     case "obstacleBurst":
     case "obstacleBroken":
       return `${event.type} ${hexKey(event.hex)}`;
+    case "fireSpread":
+      return `${event.type} ${event.hexes.map(hexKey).join(" ")}`;
     case "battleEnded":
       return `${event.type} ${event.winner}`;
     default:

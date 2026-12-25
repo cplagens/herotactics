@@ -54,6 +54,10 @@ export type TerrainDef = {
   readonly harm?: number;
 };
 
+// The ground that a blast has struck is on fire: it does the same harm as `harm` of a terrain, the higher one counts.
+// rounds: how many more after this one
+export type BurnDef = { readonly harm: number; readonly rounds: number };
+
 // Nobody can enter its hex, nobody is stopped from attacking across it. Without further values it is only in the way
 export type ObstacleDef = {
   readonly id: string;
@@ -62,7 +66,7 @@ export type ObstacleDef = {
   // Whoever stands next to it can kick it away, so many hexes far
   readonly roll?: number;
   // Goes off when it rolls against something, when it is shot at, or when another blast reaches it. Hits friend and foe
-  readonly blast?: { readonly radius: number; readonly attack: number };
+  readonly blast?: { readonly radius: number; readonly attack: number; readonly burn?: BurnDef };
   // A blast sweeps it away
   readonly breaks?: true;
 };
@@ -118,7 +122,13 @@ export type AbilityDef = { readonly range?: number } & (
   | { readonly use: "poison"; readonly amount: number; readonly turns: number }
   // Hits friend and foe up to `radius` hexes around the target. `attack` replaces that of the unit.
   // The range has to be given and larger than the radius, because the user must stay outside
-  | { readonly use: "blast"; readonly range: number; readonly radius: number; readonly attack: number }
+  | {
+      readonly use: "blast";
+      readonly range: number;
+      readonly radius: number;
+      readonly attack: number;
+      readonly burn?: BurnDef;
+    }
   // Enemies cannot enter the target and `spread` hexes to each side of it, in an arc around the user, until `rounds`
   // more rounds are over. Not where one of them stands
   | { readonly use: "barrier"; readonly spread: number; readonly rounds: number }

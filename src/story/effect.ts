@@ -53,6 +53,8 @@ export type EffectsLook = {
   // All the time, around squads that are poisoned or have a shield
   readonly poisoned?: readonly PuffDef[];
   readonly shielded?: readonly PuffDef[];
+  // All the time, on each hex that burns
+  readonly burning?: readonly PuffDef[];
   // All the time, by id of the obstacle
   readonly obstacles?: Readonly<Record<string, readonly PuffDef[]>>;
 };

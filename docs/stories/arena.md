@@ -63,6 +63,10 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
 
+**Fire:** kegs (5 health) and the blasts of the demons (4) leave the ground burning until the end of the next round. Bombs of the dwarves, grenades and plague do not: that way
+fire stays the mark of the demons, and a blast in the middle of the enemies is worth more than the hit alone. Measured on 2026-12-25, battles 6, 8, 10 and 12, both sides "normal": 39 of 74 won with spikes and fire, 34 of 59 in 0.22.0, which is no difference
+at this number.
+
 Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 battles), on the fixed boards before 73 % (132). The first battle 56 %, before 83 %
 (120 each): on the fixed practice yard the player had the better place.
 
@@ -130,7 +134,7 @@ smokes, colossi raise dust, a spark on the barrel says that it can burst. Bubble
 
 ## 5. Ideas
 
-Bosses larger than one hex · traps and levers · fire that stays on the ground · equipment between battles
+Bosses larger than one hex · traps that somebody sets, and levers · equipment between battles
 
 ## 6. Concept: gems, talents, a team that grows
 
