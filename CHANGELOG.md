@@ -2,6 +2,14 @@
 
 What changes for players, newest version first.
 
+## 0.18.0 – 2026-12-25
+
+Better light in the battles of the Arena.
+
+- Figures and obstacles stand firmly on the ground, with a soft shadow under each of them. Light now comes from the whole sky, and the far edge of the field lies in a light haze.
+- New in the menu of the battle: "Picture: automatic / rich / plain". Automatic takes a little away by itself when your device gets too slow; plain spares the battery.
+- Your saved games and your tournament go on.
+
 ## 0.17.2 – 2026-12-25
 
 Nothing new in the game: a file that lets Google list the site.
