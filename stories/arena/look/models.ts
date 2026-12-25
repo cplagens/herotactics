@@ -1,6 +1,7 @@
 // How everybody looks: put together from the parts of look/kit.bin (docs/ASSETS.md), painted anew, with some additions of
 // our own. Higher ranks are bigger and carry more.
 import type { ModelDef, ModelsLook } from "../../../src/story/model.ts";
+import { effects } from "./effects.ts";
 import {
   BASH,
   BLUE,
@@ -27,6 +28,7 @@ import {
   RED,
   STAB,
   STAFF,
+  shine,
   skin,
   skull,
   steel,
@@ -82,6 +84,7 @@ const figures: Record<string, ModelDef> = Object.fromEntries([
         ["#4eae71", "#ffe28a"],
       ],
       moves: STAFF,
+      halos: shine("#ffe28a"),
     }),
     { parts: body("Mage", "Mage_Head", "Mage_Cape", "2H_Staff", "Spellbook_open") },
     { paint: [["#9aa6ac", GOLD]] },
@@ -143,6 +146,7 @@ const figures: Record<string, ModelDef> = Object.fromEntries([
       parts: body("Mage", "Barbarian_Head", "Barbarian_Hat", "Skeleton_Staff"),
       paint: [...cloth(PURPLE, "#6b4a33"), ...cloth(PINK, "faction")],
       moves: STAFF,
+      halos: shine("#9be85a"),
     }),
     { parts: body("Mage", "Barbarian_Head", "Barbarian_Hat", "Mage_Cape", "Skeleton_Staff") },
     { paint: [["#9aa6ac", GOLD]] },
@@ -201,6 +205,7 @@ const figures: Record<string, ModelDef> = Object.fromEntries([
       parts: body("Mage", "Mage_Head", "1H_Wand", "Spellbook_open"),
       paint: [...cloth(PURPLE, "#3b2f57"), ["#9aa6ac", "faction"], ["#838d93", "faction"]],
       moves: STAFF,
+      halos: shine("#b878ff", [0, 0.68, 0]),
     }),
     { parts: body("Mage", "Mage_Head", "Mage_Cape", "1H_Wand", "Spellbook_open") },
     {
@@ -238,6 +243,7 @@ const figures: Record<string, ModelDef> = Object.fromEntries([
       parts: body("Mage", "Rogue_Head", "Throwable"),
       paint: [...cloth(PURPLE, "#4a1d22"), ["#9aa6ac", "faction"], ["#675950", "#ff8a3a"]],
       moves: { ...STAFF, cast: { clip: "Throw", hit: 0.45 }, shoot: { clip: "Throw", hit: 0.45 } },
+      halos: shine("#ff8a3a", [0, 0.1, 0]),
     }),
     { parts: body("Mage", "Rogue_Head", "Mage_Cape", "Throwable"), paint: cloth(PINK, "faction") },
     { paint: [["#4c4876", "#7a2222"]] },
@@ -260,6 +266,7 @@ const figures: Record<string, ModelDef> = Object.fromEntries([
       paint: [...cloth(WINE, "faction"), ...cloth(BONE, DEVIL), ["#837c76", "#3a2326"]],
       size: [0.96, 1.08],
       moves: STAFF,
+      halos: shine("#ff5a3a"),
     }),
     {
       parts: body("Skeleton_Mage", "Mage_Head", "Mage_Cape", "Skeleton_Staff"),
@@ -343,6 +350,7 @@ const figures: Record<string, ModelDef> = Object.fromEntries([
         ["#9aa6ac", "faction"],
       ],
       moves: STAFF,
+      halos: shine("#6fd6ff"),
     }),
     { parts: body("Mage", "Barbarian_Head", "Mage_Cape", "2H_Staff") },
     { paint: [["#737c81", GOLD]] },
@@ -441,6 +449,7 @@ const figures: Record<string, ModelDef> = Object.fromEntries([
       parts: body("Skeleton_Mage", ...skull("Skeleton_Mage", "Skull"), "Skeleton_Staff"),
       paint: [...cloth(WINE, "#2f3a4a"), ["#837c76", "faction"]],
       moves: STAFF,
+      halos: shine("#5affd6"),
     }),
     {
       parts: body("Skeleton_Mage", ...skull("Skeleton_Mage", "Skull"), "Skeleton_Mage_Hat", "Skeleton_Staff"),
@@ -485,4 +494,5 @@ export const models: ModelsLook = {
     crates: { thing: "crates_stacked", size: 0.7 },
     pillar: { thing: "pillar", size: [0.72, 0.6] },
   },
+  effects,
 };

@@ -10,14 +10,16 @@ export type Quality = {
   readonly shadows: number;
   /** Light from the surroundings, contact shadows and haze. */
   readonly extras: boolean;
+  /** Of all particles, from 0 to 1. */
+  readonly particles: number;
 };
 
 /** What nobody misses goes first. */
 const STEPS = [
-  { ratio: 2, shadows: 2048, extras: true },
-  { ratio: 1.5, shadows: 2048, extras: true },
-  { ratio: 1.5, shadows: 1024, extras: true },
-  { ratio: 1.5, shadows: 1024, extras: false },
+  { ratio: 2, shadows: 2048, extras: true, particles: 1 },
+  { ratio: 1.5, shadows: 2048, extras: true, particles: 1 },
+  { ratio: 1.5, shadows: 1024, extras: true, particles: 0.7 },
+  { ratio: 1.5, shadows: 1024, extras: false, particles: 0.4 },
 ] as const satisfies readonly Quality[];
 const LAST = STEPS.length - 1;
 

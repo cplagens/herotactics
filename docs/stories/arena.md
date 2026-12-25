@@ -108,6 +108,9 @@ Forms of the same rank look the same.
 Toy figures on a floating island in the evening. Faction colours: humans blue, orcs green, dark elves violet, demons red, dwarves gold, necromancers
 teal. Put together from free parts (`docs/ASSETS.md`) in `look/models.ts`; higher ranks are larger and carry helmets, capes and better shields.
 
+**Effects** (`look/effects.ts`): each kind of magic has its colour: holy gold, spirits green, dark elves violet, demons blood and fire, runes blue, the dead teal. Gunpowder
+smokes, colossi raise dust, a spark on the barrel says that it can burst. Bubbles rise from whoever is poisoned, lights circle whoever has a shield.
+
 **Sound** (`look/sounds.ts`): steel by default; orcs and demons growl, bones rattle, dwarves fire guns, wardens clink with chains, colossi stamp.
 
 ## 5. Ideas

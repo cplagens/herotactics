@@ -1,7 +1,7 @@
 // What all figures of the Arena are made of: colours of the kit, movements by weapon, and what the members of one faction
 // have in common. Used by models.ts and unlocked.ts.
 import type { PartDef, Vec } from "../../../src/story/figure.ts";
-import type { ModelDef, MoveDefs } from "../../../src/story/model.ts";
+import type { HaloDef, ModelDef, MoveDefs } from "../../../src/story/model.ts";
 import type { Colour } from "../../../src/story/types.ts";
 import { FORMS } from "../factions/ranks.ts";
 
@@ -82,6 +82,10 @@ export const ears = (paint: Colour, long: number): PartDef[] =>
 export const beard = (paint: Colour): PartDef[] => [
   { shape: "ball", bone: "head", paint, at: [0, 0.1, 0.36], size: [0.33, 0.25, 0.2] },
   { shape: "limb", bone: "head", paint, from: [0, 0.02, 0.44], to: [0, -0.44, 0.52], width: [0.24, 0.05] },
+];
+/** Soft light at the end of a staff, or wherever else. */
+export const shine = (colour: Colour, at: Vec = [0, 0.95, 0], bone = "handslot.r", size = 1): HaloDef[] => [
+  { bone, at, colour, size },
 ];
 /** The heads of the kit without a hat are bald from behind. */
 export const hair = (paint: Colour): PartDef => ({

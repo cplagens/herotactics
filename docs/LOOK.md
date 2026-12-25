@@ -29,6 +29,10 @@ The plan for the battles in 3D. Decided on 2026-12-25 (D46): the engine stays, t
 | **L4 Weight** | A hit stops time for a moment, weapons leave a trail, the camera moves close for the blow that decides a battle; idle figures look around; attacks with the upper body while the legs stand | Pauses in `beats.ts`, camera in `eye.ts`. All of it off with reduced motion | Hardly any |
 | **L5 Glow, on trial** | Real glow over the whole picture | `BloomPass` or `UnrealBloomPass` with smoothed edges, only in "rich". Stays only if it clearly beats the halos of L3 **and** the phone keeps 40 fps | High |
 
+**L3 is built** (`particles.ts`, `effects.ts`, recipes in `stories/arena/look/effects.ts`, pictures: `npm run effects`). Learned on the way:
+- What only adds light turns yellow on a green field. So everything that glows also covers a third of what is behind it.
+- A cloud has to be over when its beat is, or it is cut off: `effects.ts` squeezes it. A blast got 200 ms more for its smoke.
+
 **Order:** L1 changes the most for the least. L3 and L4 are what one feels in play. L5 last, because it may turn out to be unnecessary.
 
 ## 3. Not planned

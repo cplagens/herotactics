@@ -1,5 +1,6 @@
 // Three-dimensional figures and things of a story, put together from the parts of a kit (`npm run models`, docs/ASSETS.md).
-import type { ClipName, Paint, PartDef } from "./figure.ts";
+import type { EffectsLook } from "./effect.ts";
+import type { ClipName, Paint, PartDef, Vec } from "./figure.ts";
 import type { Colour } from "./types.ts";
 
 // `hit`: from 0 to 1, when the blow lands in this clip. Missing = in the middle
@@ -20,6 +21,14 @@ export type ModelDef = {
   readonly moves?: MoveDefs;
   // Hits from two hexes away with what it holds, such as a spear: nothing flies
   readonly reach?: boolean;
+  // Soft light around something, such as the end of a staff. Places as for `extra`
+  readonly halos?: readonly HaloDef[];
+};
+export type HaloDef = {
+  readonly bone: string;
+  readonly at: Vec;
+  readonly colour: Colour;
+  readonly size: number;
 };
 
 export type ThingDef = {
@@ -38,4 +47,6 @@ export type ModelsLook = {
   readonly figures: Readonly<Record<string, ModelDef>>;
   // By id of the obstacle
   readonly obstacles: Readonly<Record<string, ThingDef>>;
+  // Fire, smoke and sparks. Without it only shots and blasts are seen
+  readonly effects?: EffectsLook;
 };

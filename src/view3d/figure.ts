@@ -10,18 +10,23 @@ import {
   Skeleton,
   SkinnedMesh,
   Uint8BufferAttribute,
+  Vector3,
 } from "three";
 import type { Paint } from "../story/figure.ts";
 import type { ModelDef } from "../story/model.ts";
 import type { Colour } from "../story/types.ts";
 import type { Kit, KitClip, KitMesh } from "./kit.ts";
 import { linear, type Repaint, type Rgb, repainting, rgbOf } from "./paint.ts";
+import { haloOf, type Particle } from "./particles.ts";
 import { solid } from "./shapes.ts";
 
 /** Milliseconds from one movement into the next. */
 const BLEND = 130;
 /** Eyes of this colour shine. */
 const GLOW: Rgb = [255, 255, 119];
+
+/** How bright a halo is: a hint, not a lamp. */
+const HALO = 0.6;
 
 type Lists = Record<"places" | "normals" | "colours" | "joints" | "weights" | "corners", number[]>;
 
@@ -92,12 +97,14 @@ export class Figure {
   readonly body = new Group();
   readonly material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.05 });
   private readonly bones: readonly Bone[];
+  private readonly halos: readonly { readonly bone: Bone; readonly at: Vector3; readonly halo: Particle }[];
   private clip = "";
   private since = 0;
   /** Turns of all bones: when the clip began, and now. */
   private readonly before: Quaternion[];
 
-  constructor(kit: Kit, geometry: BufferGeometry, { size: [wide, high] = [1, 1], head = 1 }: ModelDef) {
+  constructor(kit: Kit, geometry: BufferGeometry, def: ModelDef) {
+    const { size: [wide, high] = [1, 1], head = 1, halos = [] } = def;
     this.bones = kit.bones.map(({ name, at, turn }) => {
       const bone = new Bone();
       bone.position.set(...at);
@@ -117,6 +124,10 @@ export class Figure {
     mesh.frustumCulled = false;
     this.body.add(mesh);
     this.body.scale.set(wide, high, wide);
+    this.halos = halos.flatMap(({ bone: name, at, colour, size }) => {
+      const bone = this.bones[kit.bones.findIndex((other) => other.name === name)];
+      return bone ? [{ bone, at: new Vector3(...at), halo: haloOf(colour, size, HALO) }] : [];
+    });
     this.before = this.bones.map(({ quaternion }) => quaternion.clone());
   }
 
@@ -145,6 +156,14 @@ export class Figure {
         return here + ((clip.shifts[frame * 6 + 6 + index * 3 + axis] ?? here) - here) * part;
       };
       bone.position.set(spot(0), spot(1), spot(2));
+    });
+  }
+
+  /** What shines on it, and where that is now. */
+  lights(): { readonly at: Vector3; readonly halo: Particle }[] {
+    return this.halos.map(({ bone, at, halo }) => {
+      bone.updateWorldMatrix(true, false);
+      return { at: at.clone().applyMatrix4(bone.matrixWorld), halo };
     });
   }
 

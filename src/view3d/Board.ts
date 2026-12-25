@@ -48,7 +48,7 @@ export class Board {
   private readonly marks: Marks;
   private readonly squads: Squads;
   private readonly things: Things;
-  private readonly effects = new Effects();
+  private readonly effects: Effects;
   private readonly arrow: Mesh;
   private readonly light: Light;
   private detail: Detail = "auto";
@@ -77,13 +77,14 @@ export class Board {
       ...{ kit, look: models, theme, units: options.units, labels: this.labels },
       ...{ heightOf: this.heightOf, screenOf: (place) => this.eye.screenOf(place) },
     });
+    this.effects = new Effects({ look: models.effects ?? null, heightOf: this.heightOf });
     this.arrow = new Mesh(
       new ConeGeometry(0.3, 0.55, 4).rotateX(Math.PI),
       new MeshBasicMaterial({ color: highlight, toneMapped: false, fog: false }),
     );
     this.scene.add(this.marks.group, this.squads.group, this.things.group, this.effects.group, this.arrow);
     this.light = new Light(this.renderer, this.scene, this.corners(), background);
-    this.light.set(qualityOf(this.detail, pace.step()));
+    this.setDetail(this.detail);
     this.lay();
     this.resize(parent.clientWidth, parent.clientHeight);
     this.drawMarks();
@@ -115,7 +116,9 @@ export class Board {
 
   setDetail(detail: Detail): void {
     this.detail = detail;
-    this.light.set(qualityOf(detail, pace.step()));
+    const quality = qualityOf(detail, pace.step());
+    this.light.set(quality);
+    this.effects.share = quality.particles;
   }
 
   present(picture: BattlePicture): void {
@@ -145,7 +148,11 @@ export class Board {
     this.squads.draw(this.picture, this.waited, still);
     this.waited = 0;
     this.things.show(battle, motion);
-    const shake = this.effects.show(motion, !this.squads.reachesOut(this.picture));
+    const shake = this.effects.show({
+      ...{ battle, frame: motion, clock: still ? 0 : this.clock },
+      flies: !this.squads.reachesOut(this.picture),
+      halos: this.squads.halos(),
+    });
     if (shake !== 0 || moved) this.eye.place(shake);
     this.labels.float(
       (motion?.labels ?? []).map(({ hex, text }) => {
@@ -258,6 +265,7 @@ export class Board {
 
   close(): void {
     this.squads.close();
+    this.effects.close();
     this.light.close();
     this.renderer.dispose();
     this.renderer.forceContextLoss();

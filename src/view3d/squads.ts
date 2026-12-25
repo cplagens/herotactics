@@ -118,6 +118,13 @@ export class Squads {
     return false;
   }
 
+  /** What shines on all of them. */
+  halos(): ReturnType<Figure["lights"]> {
+    return [...this.standing.values()]
+      .filter(({ figure }) => figure.body.visible && figure.material.opacity === 1)
+      .flatMap(({ figure }) => figure.lights());
+  }
+
   private hide(id: SquadId): void {
     const one = this.standing.get(id);
     if (one) {

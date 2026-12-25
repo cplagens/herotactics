@@ -35,6 +35,9 @@ export type Act = {
 
 /** One moment of a beat. */
 export type Frame = {
+  /** The beat it belongs to, and from 0 to 1 how much of it is over. */
+  readonly beat: Beat;
+  readonly time: number;
   readonly battle: BattleState;
   /** Squads that are not at rest: where they are now, and how visible. */
   readonly squads: ReadonlyMap<SquadId, { readonly at: Spot; readonly alpha: number }>;
@@ -65,6 +68,8 @@ export type Frame = {
 export const IMPACT = 0.35;
 const FADE_FROM = 0.8;
 const DEED = 600;
+/** Fire and smoke need their time. */
+const BLAST = 1000;
 const PER_STEP = 220;
 const PER_ROLL = 170;
 /** Of the time an obstacle takes to roll into a chasm. */
@@ -110,7 +115,7 @@ function durationOf(event: BattleEvent): number {
       return PER_ROLL * (event.path.length - 1) + (event.lost ? DEED : 0);
     case "areaStruck":
     case "obstacleBurst":
-      return 800;
+      return BLAST;
     case "sideRetreated":
       return SURRENDER;
     case "roundStarted":
@@ -349,6 +354,8 @@ export function frameOf(beat: Beat, time: number): Frame {
     }
   }
   return {
+    beat,
+    time,
     battle: landed ? after : before,
     squads,
     acts,

@@ -180,7 +180,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Decide about Unity: we stay with three.js (D46)
 - [x] Look L1: light from the surroundings, contact shadows, switch for the picture (`docs/LOOK.md` §2)
 - [ ] Look L2: metal, grain, a mood for each board
-- [ ] Look L3: particles and halos
+- [x] Look L3: particles and halos (D49)
 - [ ] Look L4: weight of a blow, camera, livelier figures
 - [ ] Look L5: real glow, on trial
 - [x] Gems step 1: recruiting and rising for gems, one of two talents, harder battles for more, 10 fighters at most (`docs/stories/arena.md` §6)
