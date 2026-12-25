@@ -14,6 +14,7 @@ export type TitleOptions = {
   /** Whether readings lie over the screen. */
   readonly meter: boolean;
   readonly onMeter: (shown: boolean) => void;
+  readonly recommend: HTMLElement;
 };
 
 export type TitleScreen = {
@@ -33,6 +34,7 @@ export function titleScreen({
   release,
   meter,
   onMeter,
+  recommend,
 }: TitleOptions): TitleScreen {
   // Empty at first: a live region announces only what appears in it later
   const update = el("div", { class: "update", attrs: { role: "status" } });
@@ -55,6 +57,7 @@ export function titleScreen({
     update,
     el("h2", {}, t("title.stories")),
     el("ul", { class: "stories" }, ...[...cards.values()].map((card) => el("li", {}, card.element))),
+    recommend,
     meterChoice(meter, onMeter),
     el("p", { class: "muted" }, t("title.version", { version: release })),
   );

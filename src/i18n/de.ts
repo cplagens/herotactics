@@ -14,6 +14,11 @@ export const de = {
   "title.version": "Version {version}",
   "title.updateNow": "Jetzt aktualisieren",
   "title.meter": "Messwerte anzeigen (Bildrate, Speicher)",
+  "recommend.button": "Spiel empfehlen",
+  "recommend.text":
+    "Kostenlose rundenbasierte Hex-Kämpfe im Browser. Ohne Werbung, ohne Konto, auch offline.",
+  "recommend.copied": "Link kopiert. Füge ihn ein, wo du magst.",
+  "recommend.byHand": "Dein Browser erlaubt das Kopieren nicht. Hier ist der Link:",
   "meter.rate": "{rate} Bilder/s, tiefster Wert {lowest}",
   "meter.ai": "KI {last} ms, längste {most}",
   "meter.stored": "Speicher {size} MB",

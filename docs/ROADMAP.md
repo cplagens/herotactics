@@ -214,7 +214,7 @@ First a good first impression, then people. No paid ads, no tracking, no account
 - [x] R1 Page: description, link preview with a picture, facts for search engines (JSON-LD), text without JavaScript, `robots.txt`, `sitemap.xml`,
   `llms.txt` for agents, pictures for the install dialog, honest README
 - [ ] R2 Maintainer (description and topics of the repository are set): Google Search Console (proof file `public/google….html` is there and has to stay; then hand in `sitemap.xml`) and Bing Webmaster Tools
-- [ ] R3 Game: "Recommend" with `navigator.share`, copying the link as a fallback, in a calm place (title screen, end of a tournament)
+- [x] R3 Game: "Recommend" with `navigator.share`, copying the link as a fallback, in a calm place (title screen, end of a tournament)
 - [ ] R4 After 1.0, maintainer: directories of free and open-source games, itch.io, one Show HN
 
 ## Later (unordered)

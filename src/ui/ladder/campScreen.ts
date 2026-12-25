@@ -33,7 +33,12 @@ export function campScreen(
   state: LadderState,
   { news, victories }: LadderNews,
   picture: UnitPicture,
-  on: { readonly onRecruit: (unit: string) => void; readonly onRestart: () => void },
+  on: {
+    readonly onRecruit: (unit: string) => void;
+    readonly onRestart: () => void;
+    /** For the end, when everything is won. */
+    readonly recommend: () => HTMLElement;
+  },
 ): HTMLElement {
   const step = stepOf(def, state);
   const recruits = recruitsOf(def, state, victories);
@@ -67,7 +72,7 @@ export function campScreen(
         attrs: { max: all, value: state.won, "aria-label": t("ladder.battle", { now, all }) },
       }),
     ),
-    ...(step ? [] : [el("p", {}, t("ladder.finishedInfo"))]),
+    ...(step ? [] : [el("p", {}, t("ladder.finishedInfo")), on.recommend()]),
     ...(news ? [reportOf(story, news.report)] : []),
     ...(news && news.unlocked.length > 0
       ? [

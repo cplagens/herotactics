@@ -18,6 +18,7 @@ import {
 import { t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
+import { recommend } from "./recommend.ts";
 import { playBattle } from "./singleBattle.ts";
 import type { LadderDef, StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
@@ -112,6 +113,7 @@ export function openCamp(
       news = null;
       change(null);
     },
+    recommend,
   });
 }
 

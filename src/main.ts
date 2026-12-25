@@ -11,6 +11,7 @@ import { startMeter } from "./platform/meter.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
 import { saves } from "./platform/saves.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
+import { recommend } from "./recommend.ts";
 import { TIME_LIMITS, timeLimitFrom } from "./session/turnClock.ts";
 import { openSingle } from "./singleBattle.ts";
 import { knowSounds } from "./sounds.ts";
@@ -91,6 +92,7 @@ function showTitle(entries: readonly StoryIndexEntry[]): void {
       writeSetting("meter", shown ? "1" : "0");
       useMeter(shown);
     },
+    recommend: recommend(),
   });
   // Search engines read this one
   show(screen.element, t("title.page"));

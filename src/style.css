@@ -138,6 +138,19 @@ select {
   gap: var(--gap);
 }
 
+.recommend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.link-text {
+  -webkit-user-select: all;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
 .story-card {
   display: flex;
   flex-direction: column;
