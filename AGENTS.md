@@ -10,6 +10,7 @@ battles. **The program is an engine; every story is a data pack** with its own f
 | `docs/ARCHITECTURE.md` | tech, layers, decisions (§15) |
 | `docs/GAME_DESIGN.md` | rules for all stories |
 | `docs/stories/<id>.md` | world, factions, units, look of one story |
+| `docs/LOOK.md` | plan for the look of the battles in 3D |
 
 Never read ARCHITECTURE, GAME_DESIGN or ROADMAP whole: `node scripts/agent/md-outline.mjs <file>`, then
 `node scripts/agent/md-section.mjs <file> "<§ or heading>"`.

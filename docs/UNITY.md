@@ -1,7 +1,8 @@
 # What if we used Unity?
 
 An open look at the question, asked by the maintainer on 2026-12-25. ARCHITECTURE §2 says "reconsider if 3D is wanted". It is wanted now, so
-the old answer ("far too heavy for 2D") no longer counts. Nothing here is decided.
+the old answer ("far too heavy for 2D") no longer counts. **Decided on the same day: we stay with three.js (D46), steps in
+`docs/LOOK.md`.** The rest stays as it was written, for the day the question comes back.
 
 ## 1. Short answer
 

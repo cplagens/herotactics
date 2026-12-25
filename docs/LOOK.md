@@ -1,0 +1,34 @@
+# A better look in three.js
+
+The plan for the battles in 3D. Decided on 2026-12-25 (D46): the engine stays, the picture gets better. Where the points come from: `docs/UNITY.md` §2, column
+"three.js, if we work on it". Tasks to tick: ROADMAP, Phase 5b.
+
+## 1. Rules for every package
+
+- **One package, one session, one release.** The maintainer compares on the phone before the next one starts. Every package can be taken back alone.
+- **Legible first.** Faction, rank and whose turn it is must be as clear as today. Effects never hide a number or a hex that matters.
+- **Generic in `src/view3d/`, choices in the pack.** Which light, metal and particles a story has is data in `look`, like the sounds (D44).
+- **Everything follows from how far a moment is** (`effects.ts`): no simulation that remembers. Otherwise skipping, double speed and "no animation" break.
+- **Room left:** 38 KB of code (662 of 700 KB, gzip). The files of the Arena have plenty (2 of 15 MB).
+- **Judge by pictures:** `npm run pictures` before and after, same battle. Frame rate on the phone with "Show readings", in the last battle of the
+  tournament (12 against 11), because that is the heaviest one.
+
+## 2. Packages
+
+| | What | How | Cost on the phone |
+|---|---|---|---|
+| **L1 Light** | Light from the surroundings instead of the flat sky light; soft dark spot under each figure and obstacle; darker corners between hexes; haze towards the edge | `scene.environment` from a small sky of our own, computed once at the start (`PMREMGenerator`, already in three.js). Contact shadows as one faint disc each and as corner colours in `ground.ts`, not as a pass over the picture. `Board.ts` is at its limit: new file `light.ts` | Small |
+| | Switch "Picture: automatic / rich / plain" | Automatic goes down when the rate stays below 40: first pixel ratio 2 → 1.5, then the shadow map 2048 → 1024, then extras | Saves |
+| **L2 Material** | Metal that shines, cloth and skin that do not; fine grain on the ground; a mood of its own for each board (evening, embers, cold morning) | Metal as a list of colours in the pack, carried per corner. Grain computed, no image. Mood: colours of sun, sky and haze by map | Small |
+| **L3 Effects** | Fire, smoke, sparks, dust, poison, healing, shield, storm; halo around magic and torches | One pool of particles drawn in one go, recipes as data. The moments exist already: `src/view/cues.ts` knows them for the sounds. Halos as bright discs, no pass | Medium, with an upper limit for particles |
+| **L4 Weight** | A hit stops time for a moment, weapons leave a trail, the camera moves close for the blow that decides a battle; idle figures look around; attacks with the upper body while the legs stand | Pauses in `beats.ts`, camera in `eye.ts`. All of it off with reduced motion | Hardly any |
+| **L5 Glow, on trial** | Real glow over the whole picture | `BloomPass` or `UnrealBloomPass` with smoothed edges, only in "rich". Stays only if it clearly beats the halos of L3 **and** the phone keeps 40 fps | High |
+
+**Order:** L1 changes the most for the least. L3 and L4 are what one feels in play. L5 last, because it may turn out to be unnecessary.
+
+## 3. Not planned
+
+- **The original textures of the kit.** Checked on 2026-12-25: the texture of the knight is a palette of 1024 × 1024 with colour gradients, 14 KB, no drawing on it.
+  Our corner colours already hold what matters of it, and can be painted anew for each faction. Corrects `docs/UNITY.md` §2 and §5.
+- **Depth blur.** Expensive, and it blurs hexes that a player has to read.
+- **More detailed models.** Possible with any free glTF model on the same skeleton (`npm run models`), but a question of style: decide after L4.

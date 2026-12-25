@@ -81,3 +81,30 @@ teal. Put together from free parts (`docs/ASSETS.md`) in `look/models.ts`; highe
 ## 5. Ideas
 
 Bosses larger than one hex · traps and levers · fire that stays on the ground · equipment between battles · a second ladder without end
+
+## 6. Proposal: merge squads
+
+Idea of the maintainer on 2026-12-25, not decided yet: several squads of a lower rank become one greater unit.
+
+**In the camp, before a battle:** two squads of at least the second rank become one colossus of the third. Optional, with the values shown before, and final for this
+tournament. The figures exist already.
+
+**Why it is a real choice.** Measured on 2026-12-25: the two oldest squads replaced by one, battles 7 to 9, AI on both sides, 180 battles each (about ± 7 points):
+
+| Instead of two squads | Won | Own moves |
+|---|---|---|
+| Nothing merged | 44 % | 85 |
+| Colossus, first rank | 20 % | 71 |
+| Colossus, second rank | 29 % | 74 |
+| **Colossus, third rank** | **43 %** | 79 |
+| Champion, third rank | 40 % | 74 |
+
+Only the third rank is worth two squads; anything less is a trap for the player. Then it is even, and the board decides: one big unit needs less room on the
+bridges and makes healing worth more, but strikes once instead of twice, and one push into the chasm loses everything.
+
+**Steps:** (1) one recipe per faction, fighter + guard = colossus, and try whether it is fun. (2) Only then more recipes from two *different* roles, never "three of the
+same": that would be collecting, not deciding. (3) If nobody merges, a limit of about eight squads, which also shortens the last battles.
+
+**Technical:** `readLadder()` expects one squad per victory and ids without gaps. The state needs the number of merged squads; tournaments that are running must stay valid.
+
+**Open:** does the recipe come before the 14 victories that unlock the colossus today, and should enemies bring merged ones?
