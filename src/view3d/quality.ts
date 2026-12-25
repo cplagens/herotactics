@@ -12,14 +12,16 @@ export type Quality = {
   readonly extras: boolean;
   /** Of all particles, from 0 to 1. */
   readonly particles: number;
+  /** What is very bright shines beyond its edges. Costs the most, so only for whoever asks for it. */
+  readonly glow: boolean;
 };
 
 /** What nobody misses goes first. */
 const STEPS = [
-  { ratio: 2, shadows: 2048, extras: true, particles: 1 },
-  { ratio: 1.5, shadows: 2048, extras: true, particles: 1 },
-  { ratio: 1.5, shadows: 1024, extras: true, particles: 0.7 },
-  { ratio: 1.5, shadows: 1024, extras: false, particles: 0.4 },
+  { ratio: 2, shadows: 2048, extras: true, particles: 1, glow: false },
+  { ratio: 1.5, shadows: 2048, extras: true, particles: 1, glow: false },
+  { ratio: 1.5, shadows: 1024, extras: true, particles: 0.7, glow: false },
+  { ratio: 1.5, shadows: 1024, extras: false, particles: 0.4, glow: false },
 ] as const satisfies readonly Quality[];
 const LAST = STEPS.length - 1;
 
@@ -74,7 +76,7 @@ export function createPace(): Pace {
 export const pace = createPace();
 
 export function qualityOf(detail: Detail, step: number): Quality {
-  if (detail === "rich") return STEPS[0];
+  if (detail === "rich") return { ...STEPS[0], glow: true };
   if (detail === "plain") return STEPS[3];
   return STEPS[step] ?? STEPS[3];
 }

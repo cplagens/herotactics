@@ -182,7 +182,8 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Look L2: metal, grain, a mood for each board (D50)
 - [x] Look L3: particles and halos (D49)
 - [x] Look L4: weight of a blow, camera, livelier figures
-- [ ] Look L5: real glow, on trial
+- [x] Look L5: real glow, on trial with "Picture: rich"
+- [ ] Maintainer: keep the glow or take it out again? (`docs/LOOK.md` §2)
 - [x] Gems step 1: recruiting and rising for gems, one of two talents, harder battles for more, 10 fighters at most (`docs/stories/arena.md` §6)
 - [x] A new board for each battle, the same for both sides (`docs/stories/arena.md` §2)
 - [ ] Gems step 2, if the maintainer likes spending them: levels, a team that stays, a league (`docs/stories/arena.md` §6)

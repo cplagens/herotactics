@@ -43,6 +43,12 @@ The plan for the battles in 3D. Decided on 2026-12-25 (D46): the engine stays, t
 - Legs that stand while the upper body strikes were not needed: measured over all clips, the feet move by less than a third of a unit, as a step does.
 - With reduced motion the view neither shakes nor comes nearer.
 
+**L5 is built, on trial** (`src/view3d/glow.ts`), only with "Picture: rich", never with "automatic". Learned on the way:
+- Not `UnrealBloomPass`: it wants the whole picture drawn into a buffer of its own, and there three.js ignores `toneMapped: false`, so marks and faction colours change.
+  Ours copies the finished picture, picks the brightest, blurs it small and adds it. Edges and colours stay as they are.
+- By brightness alone sunny sand would glow. White light counts a third of coloured light.
+- **Open, only the maintainer can say:** does it clearly beat the halos on the phone, at 40 pictures per second in the last battle? If not: delete `glow.ts` and `glow` in `quality.ts`.
+
 **Order:** L1 changes the most for the least. L3 and L4 are what one feels in play. L5 last, because it may turn out to be unnecessary.
 
 ## 3. Not planned

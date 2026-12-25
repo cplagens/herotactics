@@ -51,5 +51,11 @@ test("a page in the background is not a slow device", () => {
 test("a choice by hand does not ask how fast it runs", () => {
   assert.equal(qualityOf("rich", 3).extras, true);
   assert.equal(qualityOf("plain", 0).extras, false);
-  assert.deepEqual(qualityOf("auto", 0), qualityOf("rich", 0));
+  assert.deepEqual({ ...qualityOf("auto", 0), glow: true }, qualityOf("rich", 0));
+});
+
+test("glow is only for whoever asks for the rich picture", () => {
+  assert.equal(qualityOf("rich", 0).glow, true);
+  assert.equal(qualityOf("auto", 0).glow, false);
+  assert.equal(qualityOf("plain", 0).glow, false);
 });

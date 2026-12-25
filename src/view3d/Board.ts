@@ -21,6 +21,7 @@ import { type Frame, IMPACT } from "../view/beats.ts";
 import { hexOn, type Point } from "../view/hexLayout.ts";
 import { Effects } from "./effects.ts";
 import { Eye } from "./eye.ts";
+import { Glow } from "./glow.ts";
 import { groundOf } from "./ground.ts";
 import type { Kit } from "./kit.ts";
 import { Labels } from "./labels.ts";
@@ -62,6 +63,7 @@ export class Board {
   private readonly arrow: Mesh;
   private readonly light: Light;
   private readonly mood: MoodDef;
+  private glow: Glow | null = null;
   private detail: Detail = "auto";
   private ground: Group | null = null;
   private map: FieldMap;
@@ -141,6 +143,8 @@ export class Board {
     const quality = qualityOf(detail, pace.step());
     this.light.set(quality);
     this.effects.share = quality.particles;
+    if (!quality.glow) this.glow?.close();
+    this.glow = quality.glow ? (this.glow ?? new Glow(this.renderer)) : null;
   }
 
   present(picture: BattlePicture): void {
@@ -188,6 +192,7 @@ export class Board {
     this.pointAt(motion ? null : this.active(), still);
     this.light.follow(this.eye.camera);
     this.renderer.render(this.scene, this.eye.camera);
+    this.glow?.render();
   }
 
   /** The blow that decides the battle is seen from nearby. Returns whether that moves the view. */
@@ -272,6 +277,7 @@ export class Board {
     this.squads.close();
     this.effects.close();
     this.light.close();
+    this.glow?.close();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
