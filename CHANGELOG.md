@@ -2,6 +2,10 @@
 
 What changes for players, newest version first.
 
+## 0.17.2 – 2026-12-25
+
+Nothing new in the game: a file that lets Google list the site.
+
 ## 0.17.1 – 2026-12-25
 
 Easier to find and to share. The game itself plays as before.
