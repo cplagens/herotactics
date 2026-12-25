@@ -128,6 +128,8 @@ export function eventText(event) {
       return `${event.squad} kicks ${event.obstacle} ${event.path.map(place).join(" > ")}${event.lost ? " (lost)" : ""}`;
     case "obstacleBurst":
       return `${event.obstacle} on ${place(event.hex)} goes off`;
+    case "leverPulled":
+      return `${event.squad} pulls ${event.obstacle}: ${event.changed.map(({ hex, to }) => `${place(hex)} > ${to}`).join(", ")}`;
     case "obstacleBroken":
       return `${event.obstacle} on ${place(event.hex)} breaks`;
     case "fireSpread":

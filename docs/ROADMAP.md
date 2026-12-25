@@ -192,6 +192,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Gems step 3b: two fighters merge into a colossus (`docs/stories/arena.md` §6)
 - [x] Equipment between the battles (`docs/stories/arena.md` §7, D53)
 - [x] Traps that somebody sets (GD §6, D54)
+- [x] Levers that change the ground (GD §6, D55)
 - [ ] Perhaps a second currency, once there is another source for it, for example bosses (`docs/stories/arena.md` §6)
 - [ ] Decide about an Android app from the same code (`docs/UNITY.md` §5, step 2)
 - [x] Ground that hurts: spikes to push enemies into (GD §6)

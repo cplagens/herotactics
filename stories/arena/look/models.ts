@@ -493,6 +493,29 @@ export const models: ModelsLook = {
     barrel: { thing: "keg", size: 0.8, shines: true, paint: [["#92513d", "#c0392b"]] },
     wall: { thing: "wall_half", size: [0.92, 0.42], turn: 90 },
     crates: { thing: "crates_stacked", size: 0.7, shines: true },
+    // A stump of a post with a long handle and a red knob
+    "spike-lever": {
+      ...{ thing: "box_small", size: [0.5, 0.35], turn: 20, shines: true },
+      extra: [
+        {
+          shape: "limb",
+          bone: "",
+          paint: "#98a4aa",
+          from: [0, 0.3, 0],
+          to: [0.55, 1.35, 0],
+          width: [0.09, 0.07],
+        },
+        { shape: "ball", bone: "", paint: "#c0392b", at: [0.6, 1.45, 0], size: [0.19, 0.19, 0.19] },
+        {
+          shape: "tube",
+          bone: "",
+          paint: "#737c81",
+          from: [0, 0.3, -0.24],
+          to: [0, 0.3, 0.24],
+          width: [0.2, 0.2],
+        },
+      ],
+    },
     pillar: { thing: "pillar", size: [0.72, 0.6] },
   },
   effects,

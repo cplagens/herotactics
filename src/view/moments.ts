@@ -93,6 +93,10 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       if (event.shot) shoot(event.squad, event.hex);
       add("burst", IMPACT, null, event.hex);
       return;
+    case "leverPulled":
+      add("kick", 0, event.squad, event.hex);
+      add("block", IMPACT, null, event.hex);
+      return;
     case "obstacleBroken":
       add("break", IMPACT + CHAIN, null, event.hex);
       return;

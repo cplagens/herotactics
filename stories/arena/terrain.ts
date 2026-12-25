@@ -12,6 +12,8 @@ export const terrain = [
   { id: "dunes", moveCost: 2, cover: 25 },
   // Slow, because whoever crosses it on foot takes care where to step
   { id: "spikes", moveCost: 2, harm: 8 },
+  // Spikes that are down: a lever brings them up, and lets those that are up down
+  { id: "grate", moveCost: 1 },
   { id: "abyss", moveCost: null, chasm: true },
 ] satisfies TerrainDef[];
 
@@ -20,4 +22,5 @@ export const obstacles = [
   { id: "wall", shelter: 50 },
   { id: "crates", breaks: true },
   { id: "pillar", shelter: 25 },
+  { id: "spike-lever", lever: ["grate", "spikes"] },
 ] satisfies ObstacleDef[];

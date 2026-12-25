@@ -21,6 +21,7 @@ export const theme = {
     sand: { fill: "#d8b878", line: "#8b6a3e" },
     dunes: { fill: "#c59c5c", line: "#7c5a32", texture: "reeds" },
     spikes: { fill: "#5b4a42", line: "#d3d8de", texture: "barbs" },
+    grate: { fill: "#7d726b", line: "#33302f", texture: "plates" },
     abyss: { fill: "#0c111c", line: "#05070c" },
   },
   factions: {

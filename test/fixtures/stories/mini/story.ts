@@ -25,6 +25,7 @@ export default {
     { id: "canister", roll: 3, blast: { radius: 1, attack: 8, burn: { harm: 3, rounds: 1 } } },
     { id: "slab", shelter: 50 },
     { id: "locker", breaks: true },
+    { id: "switch", lever: ["deck", "wires"] },
   ],
   factions: [
     { id: "amber", income: { credits: 10, parts: 1 } },
@@ -407,6 +408,7 @@ export default {
       "obstacle.canister": "Gas canister",
       "obstacle.slab": "Armour plate",
       "obstacle.locker": "Box",
+      "obstacle.switch": "Switch",
       "faction.amber": "Amber crew",
       "faction.violet": "Violet crew",
       "faction.strays": "Strays",
@@ -472,6 +474,7 @@ export default {
       "obstacle.canister": "Gasflasche",
       "obstacle.slab": "Panzerplatte",
       "obstacle.locker": "Kiste",
+      "obstacle.switch": "Schalter",
       "faction.amber": "Gelbe Mannschaft",
       "faction.violet": "Violette Mannschaft",
       "faction.strays": "Streuner",

@@ -129,6 +129,14 @@ export type BattleEvent =
       readonly hexes: readonly Hex[];
       readonly shot: boolean;
     }
+  /** Comes before a `squadHarmed` for each squad on ground that has become dangerous. */
+  | {
+      readonly type: "leverPulled";
+      readonly squad: SquadId;
+      readonly obstacle: string;
+      readonly hex: Hex;
+      readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
+    }
   /** Swept away by a blast. */
   | { readonly type: "obstacleBroken"; readonly obstacle: string; readonly hex: Hex }
   | {

@@ -135,7 +135,7 @@ function checkValues(pack) {
     for (const [name, value] of Object.entries(values))
       if (!Number.isSafeInteger(value) || value === 0) problems.push(`item.${id}: ${name} ${value}`);
   }
-  for (const obstacle of pack.obstacles ?? []) problems.push(...checkObstacle(obstacle));
+  for (const obstacle of pack.obstacles ?? []) problems.push(...checkObstacle(obstacle, terrain));
   for (const unit of units) {
     problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
     problems.push(...checkAmounts(`unit.${unit.id}: upkeep`, unit.upkeep, resources));
@@ -180,16 +180,24 @@ function checkValues(pack) {
   return problems;
 }
 
-function checkObstacle({ id, shelter = 0, roll = 1, blast }) {
+function checkObstacle({ id, shelter = 0, roll, blast, lever }, terrain) {
   const problems = [];
   const at = `obstacle.${id}`;
   if (!Number.isSafeInteger(shelter) || shelter < 0 || shelter > 100)
     problems.push(`${at}: shelter ${shelter} is not a percentage from 0 to 100`);
   const { burn, ...values } = blast ?? {};
   problems.push(...checkBurn(at, burn));
-  for (const [name, value] of Object.entries({ roll, ...values })) {
+  for (const [name, value] of Object.entries({ roll: roll ?? 1, ...values })) {
     if (!Number.isSafeInteger(value) || value < 1)
       problems.push(`${at}: ${name} ${value} is not a positive integer`);
+  }
+  if (lever && (roll || blast)) problems.push(`${at}: a lever neither rolls nor goes off`);
+  if (lever && lever[0] === lever[1]) problems.push(`${at}: lever changes nothing`);
+  for (const one of lever ?? []) {
+    const ground = terrain.find((entry) => entry.id === one);
+    if (!ground) problems.push(`${at}: lever names unknown terrain "${one}"`);
+    // Otherwise it could trap a squad, or take it out without a way to see it coming
+    else if (ground.moveCost === null) problems.push(`${at}: nobody can stand on "${one}"`);
   }
   return problems;
 }

@@ -6,6 +6,7 @@ import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { burstDamageOf } from "./attack.ts";
 import { hurt, routed } from "./effects.ts";
 import { ignite } from "./fire.ts";
+import { pullLever } from "./lever.ts";
 import { evenLuck, type Luck, withLuck } from "./luck.ts";
 import { type BattleState, heightAt, isStanding, type Squad } from "./state.ts";
 
@@ -29,8 +30,9 @@ export function hitObstacle(
   if (!id) return "noTarget";
   // Built anew: the hex comes from a command
   const hex = { q: target.q, r: target.r };
-  const { roll, blast } = obstacleDef(rules, id);
+  const { roll, blast, lever } = obstacleDef(rules, id);
   const away = distance(squad.hex, hex);
+  if (lever) return away === 1 ? pullLever(rules, battle, squad, { obstacle: id, hex, lever }) : "outOfRange";
   if (away === 1 && roll) return kick(rules, battle, squad, id, hex, roll, luck);
   if (away > Math.max(1, unitDef(rules, squad.unit).range)) return "outOfRange";
   if (!blast) return "noEffect";

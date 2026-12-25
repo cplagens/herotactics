@@ -64,6 +64,9 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
 
+**Levers and spike grates** in the same three places: a lever beside each army brings up the spikes of every grate and lets those down that are up. Each works once. Measured on 2026-12-25,
+battles 7 and 8, AI on both sides, 22 battles: 30 pulled, 22 of them hurt somebody.
+
 **Fire:** kegs (5 health) and the blasts of the demons (4) leave the ground burning until the end of the next round. Bombs of the dwarves, grenades and plague do not: that way
 fire stays the mark of the demons, and a blast in the middle of the enemies is worth more than the hit alone. Measured on 2026-12-25, battles 6, 8, 10 and 12, both sides "normal": 39 of 74 won with spikes and fire, 34 of 59 in 0.22.0, which is no difference
 at this number.
@@ -76,6 +79,7 @@ Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 
 | Powder keg | Rolls 4 hexes when kicked. Blows up when it hits something, is shot at, or another blast reaches it: 14 attack on it and around it, friend and foe |
 | Wall | Half the damage from shots for whoever stands right behind it |
 | Crates | In the way until a blast sweeps them away |
+| Lever | Whoever stands next to it can pull it once: spike grates and spikes swap |
 | Pillar | In the way, 25 % less damage from shots |
 
 ## 3. Factions

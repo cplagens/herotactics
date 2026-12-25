@@ -3,15 +3,24 @@
 import { applyBattle, legalBattleCommands } from "../../core/battle/apply.ts";
 import { type BattleState, findSquad, isStanding, type Side } from "../../core/battle/state.ts";
 import type { BattleCommand } from "../../core/commands.ts";
+import { hexKey } from "../../core/hex.ts";
 import { createRng, type Rng, type RngState } from "../../core/rng.ts";
-import type { Rules } from "../../core/rules.ts";
+import { obstacleDef, type Rules } from "../../core/rules.ts";
 import { distancesOf } from "./distances.ts";
 import { rate } from "./rate.ts";
 import type { Skill } from "./skill.ts";
 
 /** A whole turn: `first` is the move, or the action if the squad stays. */
-type Plan = { readonly first: BattleCommand; readonly battle: BattleState; readonly rating: number };
+type Plan = {
+  readonly first: BattleCommand;
+  readonly battle: BattleState;
+  readonly rating: number;
+  /** For what is gone afterwards for both sides, and so is seen in no rating. */
+  readonly price: number;
+};
 
+/** A lever works only once: four points of health are worth waiting for, a slightly better place is not. */
+const LEVER = 40;
 /** Until this round an attack has to pay off. Afterwards it is worth this much more in itself, from round to round. */
 const PATIENT_ROUNDS = 6;
 const IMPATIENCE = 12;
@@ -37,7 +46,8 @@ export function chooseBattleCommand(
     const add = (first: BattleCommand, from: BattleState, action: BattleCommand) => {
       const after = applied(rules, from, action);
       rated++;
-      plans.push({ first, battle: after, rating: rate(rules, distances, after, side) });
+      const price = pullsLever(rules, from, action) ? LEVER : 0;
+      plans.push({ first, battle: after, rating: rate(rules, distances, after, side) - price, price });
     };
     for (const first of legalBattleCommands(rules, before)) {
       // Its own question, see giveUp.ts
@@ -50,7 +60,7 @@ export function chooseBattleCommand(
       // Routed by a trap on the way: there is no action to look for
       if (moved.winner || moved.active !== before.active) {
         rated++;
-        plans.push({ first, battle: moved, rating: rate(rules, distances, moved, side) });
+        plans.push({ first, battle: moved, rating: rate(rules, distances, moved, side), price: 0 });
         continue;
       }
       for (const action of legalBattleCommands(rules, moved)) add(first, moved, action);
@@ -93,7 +103,7 @@ export function chooseBattleCommand(
   let highest = Number.NEGATIVE_INFINITY;
   // Only plans with a reply are compared with each other: without one, every plan looks better than it is
   for (const plan of plans) {
-    const rating = urged(afterReply(plan.battle, side), plan);
+    const rating = urged(afterReply(plan.battle, side) - plan.price, plan);
     if (rating > highest) {
       highest = rating;
       choice = plan;
@@ -120,6 +130,11 @@ function toughness({ squads }: BattleState, side: Side): number {
   return squads
     .filter((squad) => squad.side !== side && isStanding(squad))
     .reduce((sum, { health, shield }) => sum + health + shield, 0);
+}
+
+function pullsLever(rules: Rules, { obstacles }: BattleState, command: BattleCommand): boolean {
+  const obstacle = command.type === "hitObstacle" ? obstacles[hexKey(command.target)] : undefined;
+  return obstacle !== undefined && obstacleDef(rules, obstacle).lever !== undefined;
 }
 
 function activeSide(battle: BattleState): Side {

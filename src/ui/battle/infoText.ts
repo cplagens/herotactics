@@ -145,12 +145,14 @@ function squadInfo(story: StoryPack, squad: Squad): Node[] {
 }
 
 function obstacleInfo(story: StoryPack, id: string): Node[] {
-  const { shelter, roll, blast, breaks } = obstacleDef(story, id);
+  const { shelter, roll, blast, breaks, lever } = obstacleDef(story, id);
+  const nameOf = (terrain: string) => storyText(story.texts, `terrain.${terrain}`);
   const known = [
     ...(shelter ? [t("obstacle.shelter", { percent: shelter })] : []),
     ...(roll ? [t("obstacle.roll", { hexes: roll })] : []),
     ...(blast ? [t("obstacle.blast", { attack: blast.attack, radius: blast.radius })] : []),
     ...(blast?.burn ? [t("abilityInfo.burn", { ...blast.burn })] : []),
+    ...(lever ? [t("obstacle.lever", { one: nameOf(lever[0]), other: nameOf(lever[1]) })] : []),
     ...(breaks ? [t("obstacle.breaks")] : []),
   ];
   return [

@@ -92,7 +92,13 @@ function addMesh(lists: Lists, part: KitMesh, repaint: Repaint, isMetal: IsMetal
   for (const corner of part.index) lists.corners.push(corner + start);
 }
 
-function addSolid(lists: Lists, geometry: BufferGeometry, bone: number, colour: Rgb, isMetal: IsMetal): void {
+export function addSolid(
+  lists: Omit<Lists, "joints" | "weights"> & Partial<Lists>,
+  geometry: BufferGeometry,
+  bone: number,
+  colour: Rgb,
+  isMetal: IsMetal,
+): void {
   const metal = isMetal(colour) ? 1 : 0;
   const start = lists.places.length / 3;
   const [places, normals] = [geometry.getAttribute("position"), geometry.getAttribute("normal")];
@@ -101,8 +107,8 @@ function addSolid(lists: Lists, geometry: BufferGeometry, bone: number, colour: 
     lists.normals.push(normals.getX(at), normals.getY(at), normals.getZ(at));
     lists.colours.push(...lightOf(colour));
     lists.metal.push(metal);
-    lists.joints.push(bone, 0, 0, 0);
-    lists.weights.push(1, 0, 0, 0);
+    lists.joints?.push(bone, 0, 0, 0);
+    lists.weights?.push(1, 0, 0, 0);
   }
   const corners = geometry.index
     ? [...geometry.index.array]

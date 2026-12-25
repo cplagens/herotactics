@@ -32,7 +32,10 @@ export type HaloDef = {
 };
 
 export type ThingDef = {
-  readonly thing: string;
+  // Name in the kit. Missing = only what `extra` adds
+  readonly thing?: string;
+  // Own additions as for figures, but seen from the middle of the foot; `bone` does not matter. Not changed by size
+  readonly extra?: readonly PartDef[];
   readonly paint?: readonly (readonly [Colour, Colour])[];
   readonly size?: number | readonly [number, number];
   // Its metals shine. Missing = all of it is stone or wood

@@ -39,6 +39,15 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       if (!field) return battle;
       return { ...battle, board: { ...battle.board, [key]: { ...field, terrain: event.to } } };
     }
+    case "leverPulled": {
+      const board = { ...battle.board };
+      for (const { hex, to } of event.changed) {
+        const field = board[hexKey(hex)];
+        if (field) board[hexKey(hex)] = { ...field, terrain: to };
+      }
+      const { [hexKey(event.hex)]: _, ...others } = battle.obstacles;
+      return { ...battle, board, obstacles: others };
+    }
     case "barrierRaised": {
       const { side, until } = event;
       const raised = event.hexes.map((hex) => [hexKey(hex), { side, until }]);

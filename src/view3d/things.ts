@@ -4,16 +4,18 @@ import type { BattleState } from "../core/battle/state.ts";
 import type { Hex } from "../core/hex.ts";
 import type { ModelsLook, ThingDef } from "../story/model.ts";
 import type { Frame } from "../view/beats.ts";
-import { lightOf } from "./figure.ts";
+import { addSolid, lightOf } from "./figure.ts";
 import type { Kit } from "./kit.ts";
 import { contactOf } from "./light.ts";
 import { metalTest, mixedMaterial, setMetal } from "./material.ts";
-import { chance, repainting } from "./paint.ts";
+import { chance, type Rgb, repainting, rgbOf } from "./paint.ts";
+import { solid } from "./shapes.ts";
 import { spaceAt, spaceOf } from "./space.ts";
 
 /** How far the dark spot under an obstacle looks out from under it. */
 const SPREAD = 0.45;
 
+type Solids = Parameters<typeof addSolid>[0];
 type Shape = { readonly geometry: BufferGeometry; readonly radius: number };
 
 export class Things {
@@ -97,32 +99,52 @@ export class Things {
     const known = this.shapes.get(id);
     if (known) return known;
     const def = this.defs[id];
-    const mesh = def && this.kit.things.get(def.thing);
-    if (!def || !mesh) throw new Error(`There is no model for the obstacle "${id}"`);
+    if (!def) throw new Error(`There is no model for the obstacle "${id}"`);
+    const lists = { places: [], normals: [], colours: [], metal: [], corners: [] } as Solids;
+    if (def.thing) this.addThing(lists, def, def.thing);
+    for (const part of def.extra ?? []) {
+      const shines = (colour: Rgb) => def.shines === true && this.isMetal(colour);
+      addSolid(lists, solid(part), 0, rgbOf(part.paint === "faction" ? "#888888" : part.paint), shines);
+    }
+    const geometry = geometryOf(lists);
+    geometry.computeBoundingBox();
+    const { max, min } = geometry.boundingBox ?? { max: new Vector3(1, 1, 1), min: new Vector3() };
+    const shape = { geometry, radius: (max.x - min.x) / 2 };
+    this.shapes.set(id, shape);
+    return shape;
+  }
+  /** Out of the kit: painted, in its size, in the middle of its hex and on the ground. */
+  private addThing(lists: Solids, def: ThingDef, name: string): void {
+    const mesh = this.kit.things.get(name);
+    if (!mesh) throw new Error(`The kit has no thing "${name}"`);
     const repaint = repainting(def.paint ?? [], "#888888");
-    const colours: number[] = [];
-    const metal: number[] = [];
     for (let at = 0; at < mesh.colours.length; at += 3) {
       const [r = 0, g = 0, b = 0] = mesh.colours.subarray(at, at + 3);
-      colours.push(...lightOf(repaint([r, g, b])));
-      metal.push(def.shines && this.isMetal([r, g, b]) ? 1 : 0);
+      lists.colours.push(...lightOf(repaint([r, g, b])));
+      lists.metal.push(def.shines && this.isMetal([r, g, b]) ? 1 : 0);
     }
     const [wide, high] = typeof def.size === "number" ? [def.size, def.size] : (def.size ?? [1, 1]);
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new Float32BufferAttribute(mesh.places, 3));
     geometry.setAttribute("normal", new Float32BufferAttribute(mesh.normals, 3));
-    geometry.setAttribute("color", new Float32BufferAttribute(colours, 3));
-    setMetal(geometry, metal);
     geometry.setIndex([...mesh.index]);
     geometry.scale(wide, high, wide);
     if (wide !== high) geometry.computeVertexNormals();
     geometry.computeBoundingBox();
     const { max, min } = geometry.boundingBox ?? { max: new Vector3(1, 1, 1), min: new Vector3() };
-    // In the middle of its hex and on the ground
     geometry.translate(-(max.x + min.x) / 2, -min.y, -(max.z + min.z) / 2);
-    geometry.computeBoundingBox();
-    const shape = { geometry, radius: (max.x - min.x) / 2 };
-    this.shapes.set(id, shape);
-    return shape;
+    for (const value of geometry.getAttribute("position").array) lists.places.push(value);
+    for (const value of geometry.getAttribute("normal").array) lists.normals.push(value);
+    lists.corners.push(...mesh.index);
   }
+}
+
+function geometryOf({ places, normals, colours, metal, corners }: Solids): BufferGeometry {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(places, 3));
+  geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+  geometry.setAttribute("color", new Float32BufferAttribute(colours, 3));
+  setMetal(geometry, metal);
+  geometry.setIndex(corners);
+  return geometry;
 }

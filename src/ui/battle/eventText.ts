@@ -90,6 +90,12 @@ export function eventText(
         obstacle: obstacle(event.obstacle),
         hexes: event.hexes.length,
       });
+    case "leverPulled":
+      return t("event.leverPulled", {
+        squad: name(event.squad),
+        obstacle: obstacle(event.obstacle),
+        hexes: event.changed.length,
+      });
     case "obstacleBroken":
       return t("event.obstacleBroken", { obstacle: obstacle(event.obstacle) });
     case "fireSpread":
