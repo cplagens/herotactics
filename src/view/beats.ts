@@ -12,6 +12,7 @@ import {
 import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey, sameHex } from "../core/hex.ts";
 import type { ClipName } from "../story/figure.ts";
+import { afterEvent, type Label, labelsOf } from "./after.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
 
 export type Beat = {
@@ -20,10 +21,12 @@ export type Beat = {
   readonly after: BattleState;
   /** Milliseconds at normal speed. 0: nothing to see, only something to tell. */
   readonly duration: number;
+  /** Milliseconds more that everything stands still when the blow lands: that gives it weight. */
+  readonly hold: number;
+  /** With it one side has nobody left. */
+  readonly decides: boolean;
   readonly labels: readonly Label[];
 };
-
-export type Label = { readonly hex: Hex; readonly text: string };
 
 /** What a figure does. `time`: from 0 to 1, for "move" one for each hex. */
 export type Act = {
@@ -68,6 +71,8 @@ export type Frame = {
 export const IMPACT = 0.35;
 const FADE_FROM = 0.8;
 const DEED = 600;
+/** Everything stands still for a moment: at any blow, at one that takes a third of the health and more, at the last one. */
+const HOLD = { light: 40, heavy: 110, last: 420 };
 /** Fire and smoke need their time. */
 const BLAST = 1000;
 const PER_STEP = 220;
@@ -92,12 +97,42 @@ export function beatsOf(start: BattleState, events: readonly BattleEvent[]): Bea
     const after = own.reduce(afterEvent, before);
     const routs = own.some(({ type }) => type === "squadRouted");
     const duration = durationOf(lead) + (routs ? ROUTED : 0);
-    beats.push({ events: own, before, after, duration, labels: labelsOf(after, own) });
+    const decides = [before, after].map(sidesLeft).join() === "2,1";
+    const hold = duration > 0 ? holdOf(before, own, decides) : 0;
+    beats.push({ events: own, before, after, duration, hold, decides, labels: labelsOf(after, own) });
     before = after;
     index = end;
   }
   return beats;
 }
+
+const sidesLeft = ({ squads }: BattleState) =>
+  new Set(squads.filter(isStanding).map(({ side }) => side)).size;
+
+function holdOf(before: BattleState, events: readonly BattleEvent[], decides: boolean): number {
+  const blows = events.flatMap((event) => (event.type === "squadHit" && event.damage > 0 ? [event] : []));
+  const [lead] = events;
+  if (blows.length > 0 && decides) return HOLD.last;
+  if (lead?.type === "areaStruck" || lead?.type === "obstacleBurst") return HOLD.heavy;
+  const heavy = blows.some(
+    ({ target, damage }) => damage * 3 >= (findSquad(before, target)?.health ?? Number.POSITIVE_INFINITY),
+  );
+  return heavy ? HOLD.heavy : blows.length > 0 ? HOLD.light : 0;
+}
+
+/** How long all of it takes, at normal speed. */
+export const lengthOf = ({ duration, hold }: Beat): number => duration + hold;
+
+/** From milliseconds since the beginning to the time of the beat, from 0 to 1. */
+export function timeAt({ duration, hold }: Beat, passed: number): number {
+  const landing = duration * IMPACT;
+  const moving = passed <= landing ? passed : Math.max(landing, passed - hold);
+  return duration > 0 ? moving / duration : 1;
+}
+
+/** The other way round: milliseconds until this time. What happens with the blow happens before the standstill. */
+export const passedAt = ({ duration, hold }: Beat, time: number): number =>
+  time * duration + (time > IMPACT ? hold : 0);
 
 function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   if (next?.type === "squadRouted") return true;
@@ -129,101 +164,6 @@ function durationOf(event: BattleEvent): number {
     default:
       return DEED;
   }
-}
-
-/** What the board shows after the event. Leaves out what cannot be seen, such as who has already countered. */
-export function afterEvent(battle: BattleState, event: BattleEvent): BattleState {
-  switch (event.type) {
-    case "squadMoved":
-      return changeSquad(battle, event.squad, { hex: event.path.at(-1) as Hex });
-    case "squadShoved":
-      return changeSquad(battle, event.target, { hex: event.path.at(-1) as Hex });
-    case "squadHit":
-      return lose(battle, event.target, event);
-    case "squadFell":
-      return lose(battle, event.squad, event);
-    case "poisonHurt": {
-      const poison = findSquad(battle, event.squad)?.poison;
-      return changeSquad(battle, event.squad, {
-        health: event.health,
-        poison: poison && poison.turns > 1 ? { ...poison, turns: poison.turns - 1 } : null,
-      });
-    }
-    case "squadHealed":
-      return changeSquad(battle, event.target, { health: event.health });
-    case "squadShielded":
-      return changeSquad(battle, event.target, { shield: event.shield });
-    case "squadPoisoned":
-      return changeSquad(battle, event.target, { poison: { damage: event.damage, turns: event.turns } });
-    case "spellCast":
-      return changeSquad(battle, event.squad, { power: event.power });
-    case "terrainChanged": {
-      const key = hexKey(event.hex);
-      const field = battle.board[key];
-      if (!field) return battle;
-      return { ...battle, board: { ...battle.board, [key]: { ...field, terrain: event.to } } };
-    }
-    case "barrierRaised": {
-      const { side, until } = event;
-      const raised = event.hexes.map((hex) => [hexKey(hex), { side, until }]);
-      return { ...battle, barriers: { ...battle.barriers, ...Object.fromEntries(raised) } };
-    }
-    case "barriersFell": {
-      const gone = new Set<string>(event.hexes.map(hexKey));
-      const left = Object.entries(battle.barriers).filter(([key]) => !gone.has(key));
-      return { ...battle, barriers: Object.fromEntries(left) };
-    }
-    case "roundStarted":
-      return { ...battle, round: event.round };
-    case "turnStarted": {
-      const now = { ...battle, active: event.squad };
-      return findSquad(battle, event.squad)?.defending
-        ? changeSquad(now, event.squad, { defending: false })
-        : now;
-    }
-    case "squadDefended":
-      return changeSquad(battle, event.squad, { defending: true });
-    case "sideRetreated":
-      return changeSquad(battle, event.squad, { health: event.health });
-    case "battleEnded":
-      return { ...battle, winner: event.winner };
-    case "obstacleRolled": {
-      const { [hexKey(event.path[0] as Hex)]: _, ...others } = battle.obstacles;
-      const goal = hexKey(event.path.at(-1) as Hex);
-      return { ...battle, obstacles: event.lost ? others : { ...others, [goal]: event.obstacle } };
-    }
-    case "obstacleBurst":
-    case "obstacleBroken": {
-      const { [hexKey(event.hex)]: _, ...others } = battle.obstacles;
-      return { ...battle, obstacles: others };
-    }
-    case "areaStruck":
-    case "squadRouted":
-    case "squadWaited":
-      return battle;
-  }
-}
-
-function lose(
-  battle: BattleState,
-  id: SquadId,
-  { health, absorbed }: { readonly health: number; readonly absorbed: number },
-): BattleState {
-  return changeSquad(battle, id, { health, shield: (findSquad(battle, id)?.shield ?? 0) - absorbed });
-}
-
-function labelsOf(battle: BattleState, events: readonly BattleEvent[]): Label[] {
-  const label = (id: SquadId, text: string) => {
-    const squad = findSquad(battle, id);
-    return squad ? [{ hex: squad.hex, text }] : [];
-  };
-  return events.flatMap((event) => {
-    if (event.type === "squadHit") return label(event.target, `−${event.damage}`);
-    if (event.type === "squadFell" || event.type === "poisonHurt" || event.type === "sideRetreated") {
-      return label(event.squad, `−${event.damage}`);
-    }
-    return event.type === "squadHealed" ? label(event.target, `+${event.amount}`) : [];
-  });
 }
 
 /** The picture at `time`, from 0 to 1. */

@@ -9,8 +9,9 @@ import {
   MeshBasicMaterial,
   Vector3,
 } from "three";
-import type { Hex } from "../core/hex.ts";
-import type { Colour } from "../story/types.ts";
+import { type Hex, type HexKey, hexKey } from "../core/hex.ts";
+import type { Colour, Theme } from "../story/types.ts";
+import type { BattlePicture } from "../view/BattleScene.ts";
 import { rimOf } from "../view/hexLayout.ts";
 import { rim, spaceAt } from "./space.ts";
 
@@ -110,4 +111,45 @@ export class Marks {
     this.materials.set(key, material);
     this.group.add(new Mesh(geometry, material));
   }
+}
+
+/** Everything that a picture marks: where one can go, whom one can hit, what a choice would do. */
+export function markPicture(
+  marks: Marks,
+  picture: BattlePicture,
+  theme: Theme,
+  { active, hovered }: { readonly active: Hex | null; readonly hovered: Hex | null },
+): void {
+  const { battle, targets, chosen, reach, preview, motion } = picture;
+  const { accent, text, highlight } = theme.colours;
+  const factionColour = (id: string) => theme.factions[id]?.colour ?? accent;
+  marks.clear();
+  for (const [key, { side }] of Object.entries(battle.barriers)) {
+    const hex = battle.board[key as HexKey]?.hex;
+    if (hex) marks.ring(hex, factionColour(battle.sides[side]), 0.9, 0.55, 0.9);
+  }
+  const taken = new Set([
+    ...battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)),
+    ...Object.keys(battle.obstacles),
+  ]);
+  for (const hex of targets) {
+    if (taken.has(hexKey(hex))) marks.ring(hex, accent, 1, 0.8, 0.96);
+    else {
+      marks.tile(hex, text, 0.22);
+      marks.ring(hex, text, 0.85, 0.8, 0.86);
+    }
+  }
+  if (reach) {
+    for (const hex of reach.moves) marks.tile(hex, factionColour(reach.faction), 0.4);
+    marks.border(reach.strikes, text);
+  }
+  for (const hex of preview?.area ?? motion?.area ?? []) marks.tile(hex, accent, 0.45, 0.96);
+  if (active) marks.ring(active, highlight, 1, 0.84, 0.97);
+  if (hovered) marks.ring(hovered, text, 0.6, 0.92, 0.97);
+  if (chosen) {
+    marks.tile(chosen, accent, 0.3);
+    marks.ring(chosen, accent, 1, 0.82, 0.97);
+  }
+  for (const { hexes } of preview?.paths ?? []) marks.way(hexes, accent);
+  for (const hexes of preview?.rolls ?? []) marks.way(hexes, accent);
 }

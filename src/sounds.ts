@@ -5,7 +5,7 @@ import { readSetting, writeSetting } from "./platform/settings.ts";
 import { createMixer, type Mixer } from "./platform/sound.ts";
 import type { SoundCue, SoundDef } from "./story/sound.ts";
 import type { StoryPack } from "./story/types.ts";
-import type { Beat } from "./view/beats.ts";
+import { type Beat, passedAt } from "./view/beats.ts";
 import { cuesOf } from "./view/cues.ts";
 
 export type Sounds = {
@@ -62,7 +62,7 @@ export function openSounds(story: StoryPack): Sounds | null {
       else hush();
     },
     beat(beat, speed) {
-      for (const { cue, unit, at } of cuesOf(beat)) sound(cue, unit, (at * beat.duration) / speed);
+      for (const { cue, unit, at } of cuesOf(beat)) sound(cue, unit, passedAt(beat, at) / speed);
     },
     play: (cue) => sound(cue, null, 0),
     hush,

@@ -181,7 +181,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Look L1: light from the surroundings, contact shadows, switch for the picture (`docs/LOOK.md` §2)
 - [x] Look L2: metal, grain, a mood for each board (D50)
 - [x] Look L3: particles and halos (D49)
-- [ ] Look L4: weight of a blow, camera, livelier figures
+- [x] Look L4: weight of a blow, camera, livelier figures
 - [ ] Look L5: real glow, on trial
 - [x] Gems step 1: recruiting and rising for gems, one of two talents, harder battles for more, 10 fighters at most (`docs/stories/arena.md` §6)
 - [x] A new board for each battle, the same for both sides (`docs/stories/arena.md` §2)

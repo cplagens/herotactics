@@ -6,23 +6,28 @@ import type { ClipName } from "../story/figure.ts";
 import type { ModelsLook, MoveDef } from "../story/model.ts";
 import type { Colour, Theme } from "../story/types.ts";
 import type { BattlePicture } from "../view/BattleScene.ts";
-import type { Act } from "../view/beats.ts";
+import { type Act, IMPACT } from "../view/beats.ts";
 import { headingTo, headingToNearest, turnTowards } from "../view/figures/facing.ts";
 import { type Point, type Spot, spotOf } from "../view/hexLayout.ts";
 import type { UnitLooks } from "../view/tokens.ts";
 import { Figure } from "./figure.ts";
 import { Geometries } from "./geometries.ts";
-import type { Kit } from "./kit.ts";
+import type { Kit, KitClip } from "./kit.ts";
 import type { Labels, TagText } from "./labels.ts";
 import { contactOf } from "./light.ts";
+import { chance } from "./paint.ts";
 import { spaceOf } from "./space.ts";
+import { tagText } from "./tags.ts";
+import { type Edge, TRACES, Trail } from "./trail.ts";
 
-/** When a blow lands in a beat (view/beats.ts). */
-const IMPACT = 0.35;
 /** Of a round of steps for each hex. */
 const STRIDE = 0.45;
 /** Above the ground, where the numbers are. */
 const TAG = 2.75;
+/** The streak behind a weapon: how much of a beat it goes back, and from when to when it is seen. */
+const STREAK = { back: 0.13, from: 0.25, to: 0.6 };
+/** Somebody who only stands there looks around: how far, in radians, and how often, in milliseconds. */
+const GLANCE = { far: 0.55, every: 5200 };
 const REPEATS: ReadonlySet<ClipName> = new Set<ClipName>(["idle", "move", "win", "lose"]);
 /** Where a story has nothing for a movement. */
 const INSTEAD: Partial<Record<ClipName, ClipName>> = { shoot: "strike", cast: "strike", kick: "strike" };
@@ -50,15 +55,18 @@ export class Squads {
   private readonly geometries: Geometries;
   private readonly standing = new Map<SquadId, Standing>();
   private readonly ghosts = new Map<SquadId, Standing>();
+  private readonly trail = new Trail();
   private clock = 0;
 
   constructor(options: SquadsOptions) {
     this.options = options;
     this.geometries = new Geometries(options.kit, options.look);
+    this.group.add(this.trail.mesh);
   }
 
   draw(picture: BattlePicture, passed: number, still: boolean): void {
     this.clock += still ? 0 : passed;
+    this.trail.show([], 0);
     const { battle, motion, preview } = picture;
     const health = new Map(preview?.health.map((one) => [one.squad, one]));
     battle.squads.forEach((squad, index) => {
@@ -92,7 +100,7 @@ export class Squads {
       const { labels, screenOf } = this.options;
       const shown = squad.health > 0 && spot.height >= 0;
       labels.tag(squad.id, shown ? screenOf(place.setY(place.y + this.topOver(squad.unit))) : null, () =>
-        this.textOf(battle, squad, health.get(squad.id) ?? null, picture.healed),
+        tagText(this.options, picture, squad, health.get(squad.id) ?? null),
       );
     });
     this.drawGhosts(picture);
@@ -173,7 +181,21 @@ export class Squads {
     if (!act) time = passed === 0 ? 0 : this.clock / 1000 / clip.seconds + index * 0.37;
     else if (kind === "move") time = act.time * STRIDE;
     else time = kind === "hurt" || kind === "fall" ? act.time : landing(act.time, name.hit ?? 0.5);
+    if (kind === "strike" && act) this.streak(one.figure, name, clip, act.time);
     one.figure.pose(name.clip, clip, REPEATS.has(kind) ? time - Math.floor(time) : time, passed);
+    if (kind === "idle") one.figure.look(glanceAt(this.clock, index));
+  }
+
+  private streak(figure: Figure, name: MoveDef, clip: KitClip, now: number): void {
+    // Fists leave nothing behind
+    if (now < STREAK.from || now > STREAK.to || name.clip.startsWith("Unarmed")) return;
+    const edges = Array.from({ length: TRACES }, (_, index): Edge | null =>
+      figure.edgeAt(
+        clip,
+        landing(Math.max(STREAK.from, now - (STREAK.back * index) / (TRACES - 1)), name.hit ?? 0.5),
+      ),
+    ).flatMap((edge) => edge ?? []);
+    this.trail.show(edges, Math.min(1, (now - STREAK.from) / 0.07, (STREAK.to - now) / 0.2));
   }
 
   private clipOf(model: string, kind: ClipName) {
@@ -227,36 +249,22 @@ export class Squads {
     );
   }
 
-  private textOf(
-    battle: BattleState,
-    squad: Squad,
-    change: NonNullable<BattlePicture["preview"]>["health"][number] | null,
-    healed: readonly Hex[],
-  ): TagText {
-    const { theme, units } = this.options;
-    const most = units.get(squad.unit)?.health ?? squad.health;
-    const signs = [
-      squad.shield > 0 ? `⛨${squad.shield}` : "",
-      squad.poison ? "☠" : "",
-      squad.defending ? "⛊" : "",
-      healed.some(({ q, r }) => q === squad.hex.q && r === squad.hex.r) ? "✚" : "",
-    ];
-    return {
-      side: squad.side,
-      colour: theme.factions[battle.sides[squad.side]]?.colour ?? theme.colours.muted,
-      health: squad.health,
-      full: squad.health / most,
-      after: change && [change.after[0] / most, change.after[1] / most],
-      signs: signs.filter(Boolean).join(" "),
-      forecast: change && changeText(change.before, change.after),
-      active: squad.id === battle.active && !battle.winner,
-    };
-  }
-
   close(): void {
     for (const { figure } of [...this.standing.values(), ...this.ghosts.values()]) figure.close();
     this.geometries.close();
+    this.trail.close();
   }
+}
+
+/** Most of the time straight ahead, now and then to one side, everybody in their own time. */
+export function glanceAt(clock: number, index: number): number {
+  const part = clock / GLANCE.every + index * 0.61;
+  const [round, now] = [Math.floor(part), part - Math.floor(part)];
+  const side = chance(round, index, 21) - 0.5;
+  // Every second time nothing
+  if (Math.abs(side) < 0.25 || now > 0.5) return 0;
+  const there = Math.min(1, now / 0.1, (0.5 - now) / 0.1);
+  return Math.sign(side) * GLANCE.far * there * there * (3 - 2 * there);
 }
 
 /** From the time of the beat to that of the clip, so that the blow lands in both at once. */
@@ -277,11 +285,4 @@ function footOf(colour: Colour, round: boolean, light: Colour, wide: number): Gr
     contactOf(0.8 * wide, 0.8 * wide),
   );
   return foot;
-}
-
-/** "−7–9 ✕?": loses 7 to 9 health and may be routed. */
-export function changeText(before: number, [least, most]: readonly [number, number]): string {
-  if (least > before) return `+${least - before}`;
-  const loss = least === most ? `${before - least}` : `${before - most}–${before - least}`;
-  return `−${loss}${least > 0 ? "" : most > 0 ? " ✕?" : " ✕"}`;
 }

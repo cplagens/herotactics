@@ -37,6 +37,12 @@ The plan for the battles in 3D. Decided on 2026-12-25 (D46): the engine stays, t
 - Metal that is all mirror looks nearly black under our small sky: less than half of it mirrors. Without the sky ("plain") it is not metal at all.
 - The kit's greys are cooler than its beards: a narrow test by colour is enough to tell steel from hair.
 
+**L4 is built** (`hold` and `decides` in `src/view/beats.ts`, `trail.ts`, `approach()` in `eye.ts`, `glanceAt()` in `squads.ts`). Learned on the way:
+- Time stands still for 40 ms at any blow, 110 at a heavy one, 420 at the one that decides the battle. Sounds go by the same clock (`passedAt()`).
+- The streak asks the figure where the weapon was a moment ago, so it fits every clip and every weapon without data.
+- Legs that stand while the upper body strikes were not needed: measured over all clips, the feet move by less than a third of a unit, as a step does.
+- With reduced motion the view neither shakes nor comes nearer.
+
 **Order:** L1 changes the most for the least. L3 and L4 are what one feels in play. L5 last, because it may turn out to be unnecessary.
 
 ## 3. Not planned

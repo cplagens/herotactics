@@ -19,12 +19,16 @@ import { metalTest, mixedMaterial, setMetal } from "./material.ts";
 import { linear, type Repaint, type Rgb, repainting, rgbOf } from "./paint.ts";
 import { haloOf, type Particle } from "./particles.ts";
 import { solid } from "./shapes.ts";
+import type { Edge } from "./trail.ts";
 
 /** Milliseconds from one movement into the next. */
 const BLEND = 130;
 /** Eyes of this colour shine. */
 const GLOW: Rgb = [255, 255, 119];
 
+const HAND = "handslot.r";
+/** What is shorter leaves no streak. */
+const SHORT = 0.5;
 /** How bright a halo is: a hint, not a lamp. */
 const HALO = 0.6;
 
@@ -111,6 +115,10 @@ export class Figure {
   readonly material = mixedMaterial();
   private readonly bones: readonly Bone[];
   private readonly halos: readonly { readonly bone: Bone; readonly at: Vector3; readonly halo: Particle }[];
+  private readonly head: Bone | undefined;
+  private readonly hand: Bone | undefined;
+  /** The end of what it holds, seen from the hand. Null: nothing long. */
+  private readonly tip: Vector3 | null;
   private clip = "";
   private since = 0;
   /** Turns of all bones: when the clip began, and now. */
@@ -137,8 +145,12 @@ export class Figure {
     mesh.frustumCulled = false;
     this.body.add(mesh);
     this.body.scale.set(wide, high, wide);
+    const boneOf = (name: string) => this.bones[kit.bones.findIndex((other) => other.name === name)];
+    this.head = boneOf("head");
+    this.hand = boneOf(HAND);
+    this.tip = tipOf(kit, geometry);
     this.halos = halos.flatMap(({ bone: name, at, colour, size }) => {
-      const bone = this.bones[kit.bones.findIndex((other) => other.name === name)];
+      const bone = boneOf(name);
       return bone ? [{ bone, at: new Vector3(...at), halo: haloOf(colour, size, HALO) }] : [];
     });
     this.before = this.bones.map(({ quaternion }) => quaternion.clone());
@@ -152,7 +164,11 @@ export class Figure {
       this.bones.forEach(({ quaternion }, index) => void this.before[index]?.copy(quaternion));
     }
     this.since += passed;
-    const blend = passed === 0 ? 1 : Math.min(1, this.since / BLEND);
+    this.bend(clip, time, passed === 0 ? 1 : Math.min(1, this.since / BLEND));
+  }
+
+  /** `blend` below 1: still partly as it was when the clip began. */
+  private bend(clip: KitClip, time: number, blend: number): void {
     const way = Math.min(1, Math.max(0, time)) * (clip.frames - 1);
     const frame = Math.min(clip.frames - 2, Math.floor(way));
     const part = way - frame;
@@ -172,6 +188,21 @@ export class Figure {
     });
   }
 
+  /** Turns only the head, after `pose`. Radians, to the left if positive. */
+  look(angle: number): void {
+    this.head?.quaternion.multiply(NOW.setFromAxisAngle(UP, angle));
+  }
+
+  /** Where the weapon is at `time` of a clip. Leaves the figure in that pose: `pose` has to follow. */
+  edgeAt(clip: KitClip, time: number): Edge | null {
+    const { hand, tip } = this;
+    if (!hand || !tip) return null;
+    this.bend(clip, time, 1);
+    hand.updateWorldMatrix(true, false);
+    const place = (part: number) => tip.clone().multiplyScalar(part).applyMatrix4(hand.matrixWorld);
+    return { tip: place(1), inner: place(0.4) };
+  }
+
   /** What shines on it, and where that is now. */
   lights(): { readonly at: Vector3; readonly halo: Particle }[] {
     return this.halos.map(({ bone, at, halo }) => {
@@ -189,4 +220,26 @@ export class Figure {
     this.material.dispose();
   }
 }
+const UP = new Vector3(0, 1, 0);
+
+/** The corner furthest from the hand among those that only the hand moves. */
+function tipOf(kit: Kit, geometry: BufferGeometry): Vector3 | null {
+  const known = TIPS.get(geometry);
+  if (known !== undefined) return known;
+  const bone = kit.bones.findIndex(({ name }) => name === HAND);
+  const inverse = new Matrix4().fromArray([...(kit.bones[bone]?.inverse ?? [])]);
+  const [places, joints] = [geometry.getAttribute("position"), geometry.getAttribute("skinIndex")];
+  const tip = new Vector3();
+  const corner = new Vector3();
+  for (let at = 0; at < places.count; at++) {
+    if (joints.getX(at) !== bone) continue;
+    corner.fromBufferAttribute(places, at).applyMatrix4(inverse);
+    if (corner.lengthSq() > tip.lengthSq()) tip.copy(corner);
+  }
+  const found = tip.length() > SHORT ? tip : null;
+  TIPS.set(geometry, found);
+  return found;
+}
+/** One for each geometry: many figures share it. */
+const TIPS = new WeakMap<BufferGeometry, Vector3 | null>();
 const [NOW, NEXT] = [new Quaternion(), new Quaternion()];

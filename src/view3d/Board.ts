@@ -17,6 +17,7 @@ import { type Hex, type HexKey, hexKey, neighbours, sameHex } from "../core/hex.
 import type { Field, FieldMap } from "../core/map.ts";
 import type { ModelsLook, MoodDef } from "../story/model.ts";
 import type { BattlePicture, BattleSceneOptions } from "../view/BattleScene.ts";
+import { type Frame, IMPACT } from "../view/beats.ts";
 import { hexOn, type Point } from "../view/hexLayout.ts";
 import { Effects } from "./effects.ts";
 import { Eye } from "./eye.ts";
@@ -24,7 +25,7 @@ import { groundOf } from "./ground.ts";
 import type { Kit } from "./kit.ts";
 import { Labels } from "./labels.ts";
 import { Light } from "./light.ts";
-import { Marks } from "./marks.ts";
+import { Marks, markPicture } from "./marks.ts";
 import { type Detail, pace, qualityOf } from "./quality.ts";
 import { rim, STEP, spaceAt, groundOf as underneath } from "./space.ts";
 import { Squads } from "./squads.ts";
@@ -67,6 +68,10 @@ export class Board {
   private picture: BattlePicture;
   private hovered: Hex | null = null;
   private clock = 0;
+  /** Whoever gets sick from it wants no view that moves by itself. */
+  private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  private nearer = false;
+  private shook = false;
   private waited = 0;
 
   constructor(parent: HTMLElement, options: BoardOptions) {
@@ -162,6 +167,7 @@ export class Board {
     const { battle, motion } = this.picture;
     // While nothing moves fewer pictures are drawn, and that says nothing about the device
     if (this.detail === "auto" && (moved || motion) && pace.frame(passed)) this.setDetail("auto");
+    if (this.comeNear(motion)) this.eye.place();
     this.squads.draw(this.picture, this.waited, still);
     this.waited = 0;
     this.things.show(battle, motion);
@@ -170,7 +176,9 @@ export class Board {
       flies: !this.squads.reachesOut(this.picture),
       halos: this.squads.halos(),
     });
-    if (shake !== 0 || moved) this.eye.place(shake);
+    if (shake !== 0 && !this.calm) this.eye.place(shake);
+    else if (this.shook) this.eye.place();
+    this.shook = shake !== 0;
     this.labels.float(
       (motion?.labels ?? []).map(({ hex, text }) => {
         const place = this.middleOf(hex);
@@ -180,6 +188,18 @@ export class Board {
     this.pointAt(motion ? null : this.active(), still);
     this.light.follow(this.eye.camera);
     this.renderer.render(this.scene, this.eye.camera);
+  }
+
+  /** The blow that decides the battle is seen from nearby. Returns whether that moves the view. */
+  private comeNear(frame: Frame | null): boolean {
+    const { beat, time = 0 } = frame ?? {};
+    const lead = beat?.decides && !this.calm ? beat.events.find(({ type }) => type === "squadHit") : null;
+    const target = lead?.type === "squadHit" && beat?.before.squads.find(({ id }) => id === lead.target);
+    const before = this.nearer;
+    this.nearer = Boolean(target);
+    if (target) this.eye.approach(this.middleOf(target.hex), closeness(time));
+    else this.eye.approach(null, 0);
+    return this.nearer || before;
   }
 
   private pointAt(hex: Hex | null, still: boolean): void {
@@ -244,40 +264,8 @@ export class Board {
   }
 
   private drawMarks(): void {
-    const { marks } = this;
-    const { battle, targets, chosen, reach, preview, motion } = this.picture;
-    const { accent, text, highlight } = this.options.theme.colours;
-    const factionColour = (id: string) => this.options.theme.factions[id]?.colour ?? accent;
-    marks.clear();
-    for (const [key, { side }] of Object.entries(battle.barriers)) {
-      const hex = battle.board[key as HexKey]?.hex;
-      if (hex) marks.ring(hex, factionColour(battle.sides[side]), 0.9, 0.55, 0.9);
-    }
-    const taken = new Set([
-      ...battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)),
-      ...Object.keys(battle.obstacles),
-    ]);
-    for (const hex of targets) {
-      if (taken.has(hexKey(hex))) marks.ring(hex, accent, 1, 0.8, 0.96);
-      else {
-        marks.tile(hex, text, 0.22);
-        marks.ring(hex, text, 0.85, 0.8, 0.86);
-      }
-    }
-    if (reach) {
-      for (const hex of reach.moves) marks.tile(hex, factionColour(reach.faction), 0.4);
-      marks.border(reach.strikes, text);
-    }
-    for (const hex of preview?.area ?? motion?.area ?? []) marks.tile(hex, accent, 0.45, 0.96);
-    const active = motion ? null : this.active();
-    if (active) marks.ring(active, highlight, 1, 0.84, 0.97);
-    if (this.hovered) marks.ring(this.hovered, text, 0.6, 0.92, 0.97);
-    if (chosen) {
-      marks.tile(chosen, accent, 0.3);
-      marks.ring(chosen, accent, 1, 0.82, 0.97);
-    }
-    for (const { hexes } of preview?.paths ?? []) marks.way(hexes, accent);
-    for (const hexes of preview?.rolls ?? []) marks.way(hexes, accent);
+    const active = this.picture.motion ? null : this.active();
+    markPicture(this.marks, this.picture, this.options.theme, { active, hovered: this.hovered });
   }
 
   close(): void {
@@ -289,6 +277,12 @@ export class Board {
     this.renderer.domElement.remove();
     this.labels.element.remove();
   }
+}
+
+/** There when the blow lands, back at the end of the beat. */
+export function closeness(time: number): number {
+  const part = Math.min(1, time / IMPACT, (1 - time) / 0.3);
+  return part * part * (3 - 2 * part);
 }
 
 function fieldsOf(battle: BattleState): FieldMap {

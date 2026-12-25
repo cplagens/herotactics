@@ -7,7 +7,17 @@ import { fromOffset, hexKey } from "../../src/core/hex.ts";
 import { createRng, seedRng } from "../../src/core/rng.ts";
 import type { GameState } from "../../src/core/state.ts";
 import type { SessionUpdate } from "../../src/session/session.ts";
-import { afterEvent, beatsOf, type Frame, flagOf, frameOf } from "../../src/view/beats.ts";
+import { afterEvent } from "../../src/view/after.ts";
+import {
+  beatsOf,
+  type Frame,
+  flagOf,
+  frameOf,
+  IMPACT,
+  lengthOf,
+  passedAt,
+  timeAt,
+} from "../../src/view/beats.ts";
 import { createDirector, type Speed } from "../../src/view/director.ts";
 import { spotOf } from "../../src/view/hexLayout.ts";
 import { at, battleOf, play, rules } from "../fixtures/battle.ts";
@@ -126,6 +136,26 @@ test("health changes when the blow lands, and whoever is routed fades", () => {
   assert.deepEqual([health(0), health(0.5)], [1, 0]);
   assert.equal(frameOf(beat, 0.5).squads.get("d1")?.alpha, 1);
   assert.equal(frameOf(beat, 1).squads.get("d1")?.alpha, 0);
+});
+
+test("everything stands still when a blow lands, longest at the one that decides the battle", () => {
+  const beatOf = (health: number, more = false) => {
+    const others = more ? [at("welder", 4, 4)] : [];
+    const start = battleOf([at("welder", 1, 2)], [at("welder", 2, 2), ...others], { d1: { health } });
+    const [beat] = beatsOf(battleIn(start), play(start, attack).events);
+    assert.ok(beat);
+    return beat;
+  };
+  const [light, heavy, last] = [beatOf(20), beatOf(1, true), beatOf(1)];
+  assert.deepEqual([light.decides, heavy.decides, last.decides], [false, false, true]);
+  assert.ok(0 < light.hold && light.hold < heavy.hold && heavy.hold < last.hold);
+  const lands = IMPACT * last.duration;
+  assert.equal(timeAt(last, 0), 0);
+  assert.equal(timeAt(last, lands + last.hold / 2), IMPACT);
+  assert.ok(timeAt(last, lands + last.hold + 1) > IMPACT);
+  assert.equal(timeAt(last, lengthOf(last)), 1);
+  // Sounds follow the same clock
+  assert.equal(timeAt(last, passedAt(last, 0.8)), 0.8);
 });
 
 test("whoever strikes looks at its target, and whoever is routed falls", () => {

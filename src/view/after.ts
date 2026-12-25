@@ -1,0 +1,101 @@
+// What the events of a battle leave behind on the board, before the next state of the game has the last word.
+import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
+import type { BattleEvent } from "../core/commands.ts";
+import { type Hex, hexKey } from "../core/hex.ts";
+
+export type Label = { readonly hex: Hex; readonly text: string };
+
+/** What the board shows after the event. Leaves out what cannot be seen, such as who has already countered. */
+export function afterEvent(battle: BattleState, event: BattleEvent): BattleState {
+  switch (event.type) {
+    case "squadMoved":
+      return changeSquad(battle, event.squad, { hex: event.path.at(-1) as Hex });
+    case "squadShoved":
+      return changeSquad(battle, event.target, { hex: event.path.at(-1) as Hex });
+    case "squadHit":
+      return lose(battle, event.target, event);
+    case "squadFell":
+      return lose(battle, event.squad, event);
+    case "poisonHurt": {
+      const poison = findSquad(battle, event.squad)?.poison;
+      return changeSquad(battle, event.squad, {
+        health: event.health,
+        poison: poison && poison.turns > 1 ? { ...poison, turns: poison.turns - 1 } : null,
+      });
+    }
+    case "squadHealed":
+      return changeSquad(battle, event.target, { health: event.health });
+    case "squadShielded":
+      return changeSquad(battle, event.target, { shield: event.shield });
+    case "squadPoisoned":
+      return changeSquad(battle, event.target, { poison: { damage: event.damage, turns: event.turns } });
+    case "spellCast":
+      return changeSquad(battle, event.squad, { power: event.power });
+    case "terrainChanged": {
+      const key = hexKey(event.hex);
+      const field = battle.board[key];
+      if (!field) return battle;
+      return { ...battle, board: { ...battle.board, [key]: { ...field, terrain: event.to } } };
+    }
+    case "barrierRaised": {
+      const { side, until } = event;
+      const raised = event.hexes.map((hex) => [hexKey(hex), { side, until }]);
+      return { ...battle, barriers: { ...battle.barriers, ...Object.fromEntries(raised) } };
+    }
+    case "barriersFell": {
+      const gone = new Set<string>(event.hexes.map(hexKey));
+      const left = Object.entries(battle.barriers).filter(([key]) => !gone.has(key));
+      return { ...battle, barriers: Object.fromEntries(left) };
+    }
+    case "roundStarted":
+      return { ...battle, round: event.round };
+    case "turnStarted": {
+      const now = { ...battle, active: event.squad };
+      return findSquad(battle, event.squad)?.defending
+        ? changeSquad(now, event.squad, { defending: false })
+        : now;
+    }
+    case "squadDefended":
+      return changeSquad(battle, event.squad, { defending: true });
+    case "sideRetreated":
+      return changeSquad(battle, event.squad, { health: event.health });
+    case "battleEnded":
+      return { ...battle, winner: event.winner };
+    case "obstacleRolled": {
+      const { [hexKey(event.path[0] as Hex)]: _, ...others } = battle.obstacles;
+      const goal = hexKey(event.path.at(-1) as Hex);
+      return { ...battle, obstacles: event.lost ? others : { ...others, [goal]: event.obstacle } };
+    }
+    case "obstacleBurst":
+    case "obstacleBroken": {
+      const { [hexKey(event.hex)]: _, ...others } = battle.obstacles;
+      return { ...battle, obstacles: others };
+    }
+    case "areaStruck":
+    case "squadRouted":
+    case "squadWaited":
+      return battle;
+  }
+}
+
+function lose(
+  battle: BattleState,
+  id: SquadId,
+  { health, absorbed }: { readonly health: number; readonly absorbed: number },
+): BattleState {
+  return changeSquad(battle, id, { health, shield: (findSquad(battle, id)?.shield ?? 0) - absorbed });
+}
+
+export function labelsOf(battle: BattleState, events: readonly BattleEvent[]): Label[] {
+  const label = (id: SquadId, text: string) => {
+    const squad = findSquad(battle, id);
+    return squad ? [{ hex: squad.hex, text }] : [];
+  };
+  return events.flatMap((event) => {
+    if (event.type === "squadHit") return label(event.target, `−${event.damage}`);
+    if (event.type === "squadFell" || event.type === "poisonHurt" || event.type === "sideRetreated") {
+      return label(event.squad, `−${event.damage}`);
+    }
+    return event.type === "squadHealed" ? label(event.target, `+${event.amount}`) : [];
+  });
+}

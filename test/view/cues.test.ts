@@ -45,7 +45,7 @@ const hex = (q: number, r: number): Hex => ({ q, r });
 const beatOf = (events: Beat["events"]): Beat => {
   const { battle } = battleOf([at("welder", 1, 2)], [at("welder", 2, 2)]);
   assert.ok(battle);
-  return { events, before: battle, after: battle, duration: 800, labels: [] };
+  return { events, before: battle, after: battle, duration: 800, hold: 0, decides: false, labels: [] };
 };
 
 test("a blast drowns out the blows, and blasts set off by it follow one another", () => {

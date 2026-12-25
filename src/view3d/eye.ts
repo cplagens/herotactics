@@ -9,6 +9,8 @@ const PITCH = 0.88;
 /** Narrow, so that figures at the back are not much smaller. */
 const FIELD_OF_VIEW = 26;
 const NEAREST = 11;
+/** For the blow that decides a battle. */
+const CLOSE = 15;
 /** Held upright, a phone shows a field that is wider than deep much larger from its narrow side: own squads in front. */
 const UPRIGHT = -Math.PI / 2;
 /** The card with the texts then goes from edge to edge and would lie on the own squads. Part of the height. */
@@ -33,6 +35,7 @@ export class Eye {
   private furthest = 80;
   private size: Size = { width: 1, height: 1 };
   private corners: readonly Vector3[] = [];
+  private near: { readonly place: Vector3; readonly part: number } | null = null;
   private readonly insets: Insets;
 
   constructor(insets: Insets) {
@@ -208,17 +211,27 @@ export class Eye {
     this.target.z = Math.min(Math.max(...zs) + 4, Math.max(Math.min(...zs) - 4, this.target.z));
   }
 
+  /** Goes nearer to a place for as long as it is asked for. `part`: 0 = as before, 1 = all the way. */
+  approach(place: Vector3 | null, part: number): void {
+    this.near = place && part > 0 ? { place, part } : null;
+  }
+
   /** `shake`: how far it trembles. */
   place(shake = 0): void {
-    const flat = Math.cos(PITCH) * this.distance;
+    const { near } = this;
+    const target = near ? AIM.copy(this.target).lerp(near.place, near.part) : this.target;
+    const close = Math.min(this.distance, CLOSE);
+    const distance = near ? this.distance + (close - this.distance) * near.part : this.distance;
+    const flat = Math.cos(PITCH) * distance;
     this.camera.position.set(
-      this.target.x + Math.sin(this.angle) * flat + shake,
-      this.target.y + Math.sin(PITCH) * this.distance - shake,
-      this.target.z + Math.cos(this.angle) * flat,
+      target.x + Math.sin(this.angle) * flat + shake,
+      target.y + Math.sin(PITCH) * distance - shake,
+      target.z + Math.cos(this.angle) * flat,
     );
-    this.camera.lookAt(this.target.x + shake, this.target.y, this.target.z);
+    this.camera.lookAt(target.x + shake, target.y, target.z);
     this.camera.updateMatrixWorld();
   }
 }
 const SPOT = new Vector3();
+const AIM = new Vector3();
 const RAY = new Raycaster();

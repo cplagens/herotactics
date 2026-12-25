@@ -2,7 +2,7 @@
 // here, and what is on the screen follows only once they have been played. Knows no clock and no Phaser.
 import { type BattleEvent, battleEvents } from "../core/commands.ts";
 import type { SessionUpdate } from "../session/session.ts";
-import { type Beat, beatsOf, type Frame, frameOf } from "./beats.ts";
+import { type Beat, beatsOf, type Frame, frameOf, lengthOf, timeAt } from "./beats.ts";
 
 /** 0: no animation. */
 export type Speed = 0 | 1 | 2;
@@ -85,7 +85,7 @@ export function createDirector(start: SessionUpdate["view"], options: DirectorOp
     tick(passed) {
       if (!beat) return;
       time += Math.min(passed, LONGEST_TICK) * speed;
-      if (time < beat.duration) onFrame(frameOf(beat, time / beat.duration));
+      if (time < lengthOf(beat)) onFrame(frameOf(beat, timeAt(beat, time)));
       else advance(false);
     },
     skip: () => advance(true),
