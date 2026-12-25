@@ -154,6 +154,7 @@ export const en = {
   "battle.detail.rich": "rich",
   "battle.speed": "Animations: {speed}",
   "battle.speed.0": "» off",
+  "battle.speed.0.5": "» ½×",
   "battle.speed.1": "» 1×",
   "battle.speed.2": "» 2×",
   "battle.undo": "Undo",

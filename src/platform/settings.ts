@@ -37,9 +37,17 @@ export function chosenDetail(): "auto" | "rich" | "plain" {
   return stored === "rich" || stored === "plain" ? stored : "auto";
 }
 
+const SPEEDS = [0, 0.5, 1, 2] as const;
+export type Speed = (typeof SPEEDS)[number];
+
 /** How fast figures move, 0 = not at all: as chosen, or else what the device asks for. */
-export function chosenSpeed(): 0 | 1 | 2 {
+export function chosenSpeed(): Speed {
   const stored = readSetting("speed");
-  if (stored === "0" || stored === "1" || stored === "2") return Number(stored) as 0 | 1 | 2;
-  return matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
+  const chosen = SPEEDS.find((speed) => String(speed) === stored);
+  if (chosen !== undefined) return chosen;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  return usualSpeed(Math.min(innerWidth, innerHeight));
 }
+
+/** On a large screen the same step crosses three times as many pixels, which looks hectic. `side`: the shorter one. */
+export const usualSpeed = (side: number): Speed => (side < 600 ? 1 : 0.5);

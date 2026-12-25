@@ -156,6 +156,7 @@ export const de = {
   "battle.detail.rich": "schön",
   "battle.speed": "Animationen: {speed}",
   "battle.speed.0": "» aus",
+  "battle.speed.0.5": "» ½×",
   "battle.speed.1": "» 1×",
   "battle.speed.2": "» 2×",
   "battle.undo": "Zurücknehmen",

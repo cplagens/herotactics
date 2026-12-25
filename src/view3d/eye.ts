@@ -186,8 +186,18 @@ export class Eye {
   lookAt(place: Vector3, part: number): void {
     const { width, height } = this.size;
     const { x, y } = this.screenOf(place);
-    if (Math.abs(x - width / 2) < width * part && Math.abs(y - height / 2) < height * part) return;
+    const [right, down] = [x - width / 2, y - height / 2];
+    if (Math.abs(right) < width * part && Math.abs(down) < height * part) return;
     this.wish = place.clone().setY(this.target.y);
+    if (this.chosen) return;
+    // The whole field is in sight: only away from the edge, or the view would run to and fro with every turn
+    const within = (off: number, most: number) => Math.min(most, Math.max(-most, off));
+    const goal = {
+      x: width / 2 + within(right, width * part),
+      y: height / 2 + within(down, height * part),
+    };
+    const [from, to] = [this.groundAt({ x, y }, this.target.y), this.groundAt(goal, this.target.y)];
+    if (from && to) this.wish = this.target.clone().add(from.sub(to));
   }
 
   /** Where a place is seen, in CSS pixels. */

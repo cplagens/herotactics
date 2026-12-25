@@ -60,3 +60,19 @@ test("a turned field stays turned when the window changes", () => {
   eye.fit(FIELD);
   assert.ok(Math.abs(eye.angle - 0.3) < 1e-9);
 });
+
+test("with the whole field in sight the view hardly moves for somebody at the edge", () => {
+  const eye = new Eye({ top: 0, bottom: 0 });
+  eye.resize({ width: 1500, height: 900 });
+  const corners = [
+    ...[new Vector3(-12, 0, -6), new Vector3(12, 0, -6)],
+    ...[new Vector3(-12, 0, 6), new Vector3(12, 0, 6)],
+  ];
+  eye.fit(corners);
+  const edge = new Vector3(11.5, 0, 0);
+  const before = eye.screenOf(edge).x;
+  eye.lookAt(edge, 0.42);
+  for (let step = 0; step < 100; step++) eye.update(16, false);
+  const moved = before - eye.screenOf(edge).x;
+  assert.ok(moved > 0 && moved < 150, `${moved} pixels`);
+});

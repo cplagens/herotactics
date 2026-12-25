@@ -40,11 +40,11 @@ export type BattleHandlers = {
 };
 
 /** How fast events are played, 0 = not at all. */
-export type Speed = 0 | 1 | 2;
+export type Speed = 0 | 0.5 | 1 | 2;
 /** How much the picture may cost the device. */
 export type Detail = "auto" | "rich" | "plain";
 const NEXT_DETAIL = { auto: "rich", rich: "plain", plain: "auto" } as const;
-const NEXT_SPEED = { 1: 2, 2: 0, 0: 1 } as const;
+const NEXT_SPEED = { 0.5: 1, 1: 2, 2: 0, 0: 0.5 } as const;
 
 export type BattleScreen = {
   readonly element: HTMLElement;

@@ -5,7 +5,7 @@ import type { SessionUpdate } from "../session/session.ts";
 import { type Beat, beatsOf, type Frame, frameOf, lengthOf, timeAt } from "./beats.ts";
 
 /** 0: no animation. */
-export type Speed = 0 | 1 | 2;
+export type Speed = 0 | 0.5 | 1 | 2;
 
 export type DirectorOptions = {
   readonly speed: Speed;
