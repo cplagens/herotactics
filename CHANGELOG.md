@@ -2,6 +2,15 @@
 
 What changes for players, newest version first.
 
+## 0.21.0 – 2026-12-25
+
+No two battles on the same ground.
+
+- Every battle of the Arena now has a new board. Where chasms, kegs, walls and pillars lie is drawn by lot, but always the same for both sides: turned half way around, it looks exactly the same.
+- The places keep their character, from the practice yard to the coliseum. After a defeat you meet the same enemies on another board.
+- The first battle is more even than before: you no longer have the better place.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.20.0 – 2026-12-25
 
 Gems in the tournament of the Arena: somebody new, or somebody better?
