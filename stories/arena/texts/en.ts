@@ -59,6 +59,12 @@ export const en = {
   "talent.mastery": "Mastery",
   "talent.farsight": "Long sight",
   "talent.frenzy": "Frenzy",
+  "unit.humans.king": "Iron King",
+  "unit.orcs.warlord": "Warlord",
+  "unit.darkelves.queen": "Shadow Queen",
+  "unit.demons.overlord": "Ember Lord",
+  "unit.dwarves.runelord": "Rune Lord",
+  "unit.necromancers.deathking": "King of the Dead",
   ...unitNames({
     "humans.swordsman": "Swordsman",
     "humans.crossbow": "Crossbowman",

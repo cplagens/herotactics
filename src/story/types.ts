@@ -109,6 +109,10 @@ export type UnitDef = {
   readonly upkeep?: Amounts;
   // With so much experience a squad can become one of these, in a city that has them to hire
   readonly evolves?: { readonly to: readonly string[]; readonly experience: number };
+  // Nobody can shove it
+  readonly steady?: true;
+  // Percent more damage when it has less than half of its health, instead of the usual less
+  readonly fury?: number;
   // What sets it apart from the others that the same unit can become. Text: "talent.<id>", shared by many units
   readonly talent?: string;
   // One or two (GAME_DESIGN §6). Commands name them by position
@@ -450,6 +454,8 @@ export type LadderDef = {
   readonly armies: Readonly<Record<string, readonly string[]>>;
   // For each squad that is still standing after a victory, and for everyone after a defeat, so that nobody gets stuck
   readonly experience: { readonly victory: number; readonly defeat: number };
+  // By faction: who leads it in battles with `boss`. Nobody can recruit them
+  readonly bosses?: Readonly<Record<string, string>>;
   // Squads at most
   readonly limit: number;
   // What the player has at the beginning, and what a defeat brings, so that nobody gets stuck. Prices: `cost` of a unit
@@ -505,6 +511,8 @@ export type LadderStepDef = {
   readonly joins: readonly number[];
   // For the victory
   readonly reward: Amounts;
+  // The leader of the enemies comes too, besides `foes`. Needs `bosses`
+  readonly boss?: true;
   // rank: 1 = as in `armies`, 2 = what that evolves into, …
   readonly foes: readonly { readonly role: number; readonly rank: number }[];
 };

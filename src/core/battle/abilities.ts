@@ -61,7 +61,8 @@ export function applyEffect(
     // Friend or foe: moving an own squad out of danger is as useful as moving an enemy into it
     case "pull":
     case "push":
-      return target.id === squad.id ? "noTarget" : shove(rules, battle, squad, target, ability);
+      if (target.id === squad.id) return "noTarget";
+      return unitDef(rules, target.unit).steady ? "steady" : shove(rules, battle, squad, target, ability);
     case "shield":
       return target.side === squad.side ? shield(battle, squad, target, ability) : "noTarget";
     case "heal":

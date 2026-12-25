@@ -61,6 +61,12 @@ export const de = {
   "talent.mastery": "Meisterschaft",
   "talent.farsight": "Scharfblick",
   "talent.frenzy": "Raserei",
+  "unit.humans.king": "Eiserner König",
+  "unit.orcs.warlord": "Kriegsherr",
+  "unit.darkelves.queen": "Schattenkönigin",
+  "unit.demons.overlord": "Glutfürst",
+  "unit.dwarves.runelord": "Runenfürst",
+  "unit.necromancers.deathking": "Totenkönig",
   ...unitNames({
     "humans.swordsman": "Schwertkämpfer",
     "humans.crossbow": "Armbrustschütze",

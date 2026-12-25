@@ -1,6 +1,7 @@
 // The boards and the tournament. A board is drawn anew for each battle, the same for both sides; here stands what makes
 // each place what it is. Nothing lies in the three columns where the armies stand, and kegs keep one more away.
 import type { BoardDef, ItemDef, LadderDef } from "../../src/story/types.ts";
+import { bosses } from "./factions/bosses.ts";
 import { armies } from "./factions/units.ts";
 
 export const boards = [
@@ -123,6 +124,7 @@ export const ladder = {
     { id: "long-odds", raised: 40, reward: 150 },
   ],
   armies,
+  bosses: Object.fromEntries(Object.entries(bosses).map(([faction, { id }]) => [faction, id])),
   // The last one only in a second tournament
   unlocks: [
     { role: SKIRMISHER, wins: 2, from: 3 },
@@ -192,10 +194,8 @@ export const ladder = {
         map: "coliseum",
         joins: [],
         reward: gems(15),
-        foes: [
-          ...foes(3, FIGHTER, SHOOTER, CHAMPION),
-          ...foes(2, SKIRMISHER, GUARD, CASTER, FAR_SHOOTER, SPECIALIST, COLOSSUS),
-        ],
+        boss: true,
+        foes: [...foes(3, FIGHTER, SHOOTER), ...foes(2, SKIRMISHER, GUARD, CASTER, FAR_SHOOTER, SPECIALIST)],
       },
     ],
   },
@@ -214,7 +214,8 @@ export const ladder = {
       map: "powder",
       joins: [CHAMPION],
       reward: gems(8),
-      foes: [...foes(2, FIGHTER, SHOOTER), ...foes(1, SKIRMISHER, GUARD, SHOOTER, CASTER)],
+      boss: true,
+      foes: foes(1, FIGHTER, SHOOTER),
     },
     {
       map: "ramparts",
@@ -266,11 +267,8 @@ export const ladder = {
       map: "coliseum",
       joins: [],
       reward: gems(13),
-      foes: [
-        ...foes(3, FIGHTER, CHAMPION),
-        ...foes(2, SHOOTER, SKIRMISHER, GUARD, CASTER),
-        ...foes(1, FIGHTER, FAR_SHOOTER, COLOSSUS),
-      ],
+      boss: true,
+      foes: [...foes(3, FIGHTER), ...foes(2, SHOOTER, SKIRMISHER, CASTER), ...foes(1, GUARD, FAR_SHOOTER)],
     },
   ],
 } satisfies LadderDef;

@@ -60,7 +60,8 @@ function damageWith(
 ): number {
   const base = Math.max(1, attack - unitDef(rules, target.unit).armour);
   let modifiers = position;
-  if (squad.health * 2 < unitDef(rules, squad.unit).health) modifiers += WOUNDED;
+  const { health, fury } = unitDef(rules, squad.unit);
+  if (squad.health * 2 < health) modifiers += fury ?? WOUNDED;
   if (heightAt(battle, squad.hex) > heightAt(battle, target.hex)) modifiers += HIGH_GROUND;
   if (target.defending) modifiers += DEFENDING;
   return Math.max(1, Math.floor((base * (100 + modifiers)) / 100));

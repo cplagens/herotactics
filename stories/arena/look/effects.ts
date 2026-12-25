@@ -69,6 +69,14 @@ const heavy: EffectDefs = {
   strike: [sparks, { ...dust, many: 9, out: 1.3, thick: 45 }],
 };
 
+const leaders: Readonly<Record<string, EffectDefs>> = {
+  "humans.king": heavy,
+  "orcs.warlord": heavy,
+  "darkelves.queen": violet,
+  "demons.overlord": { ...fire, ...heavy },
+  "dwarves.runelord": { ...rune, ...heavy },
+  "necromancers.deathking": { ...grave, ...heavy },
+};
 const kinds: Readonly<Record<string, EffectDefs>> = {
   "humans.priest": holy,
   "humans.archmage": rune,
@@ -197,7 +205,7 @@ export const effects: EffectsLook = {
       },
     ],
   },
-  units: forAll(kinds),
+  units: { ...forAll(kinds), ...leaders },
   shots: forAll(shots),
   poisoned: [
     {

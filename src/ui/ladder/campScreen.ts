@@ -11,7 +11,7 @@ import {
   stepOf,
   stepsOf,
 } from "../../core/ladder.ts";
-import { challengesOf, foeLevelOf, foeOf, foesOf } from "../../core/ladderBattle.ts";
+import { bossOf, challengesOf, foeLevelOf, foeOf, foesOf } from "../../core/ladderBattle.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
@@ -205,8 +205,10 @@ function foes(
     return { value: id, title, text: raised > 0 ? `${t("ladder.raised")} ${reward}` : reward };
   });
   const faction = foeOf(def, state);
+  const boss = bossOf(def, state);
   const counts = new Map<string, number>();
-  for (const unit of foesOf(story, def, state)) counts.set(unit, (counts.get(unit) ?? 0) + 1);
+  for (const unit of foesOf(story, def, state).filter((one) => one !== boss))
+    counts.set(unit, (counts.get(unit) ?? 0) + 1);
   return el(
     "section",
     {},
@@ -215,6 +217,18 @@ function foes(
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
     ...(challenges.length > 1
       ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, onChallenge)]
+      : []),
+    // With everything it can do: whoever knows that can prepare
+    ...(boss
+      ? [
+          el(
+            "div",
+            { class: "boss-place" },
+            unitCard(story, boss, faction, picture, {
+              more: [el("span", { class: "boss" }, t("ladder.boss"))],
+            }),
+          ),
+        ]
       : []),
     el(
       "ul",

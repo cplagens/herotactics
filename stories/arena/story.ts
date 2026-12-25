@@ -1,6 +1,7 @@
 // The Arena: only battles, no world map. Factions, reasons and values: docs/stories/arena.md
 import type { StoryPack } from "../../src/story/types.ts";
 import { boards, items, ladder } from "./arenas.ts";
+import { bosses } from "./factions/bosses.ts";
 import { units } from "./factions/units.ts";
 import { models } from "./look/models.ts";
 import { sounds } from "./look/sounds.ts";
@@ -21,7 +22,7 @@ export default {
   terrain,
   obstacles,
   factions: Object.keys(ladder.armies).map((id) => ({ id })),
-  units,
+  units: [...units, ...Object.values(bosses)],
   spells: [],
   heroes: [],
   skills: [],

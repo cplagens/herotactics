@@ -143,7 +143,7 @@ smokes, colossi raise dust, a spark on the barrel says that it can burst. Bubble
 
 ## 5. Ideas
 
-Bosses larger than one hex
+Bosses larger than one hex (D56 says why they are not) · bosses who change the board
 
 ## 6. Concept: gems, talents, a team that grows
 
@@ -203,3 +203,20 @@ carries one at most, and all of them can be handed out anew before each battle. 
 Measured on 2026-12-25, battles 5, 8 and 11, both sides "normal", 54 battles each: 36 won without equipment, 32 when a third of the purchases go into it as soon as half of the
 army is there, which is no difference at this number. Bought from the beginning it was 29: early on, two gems are missing for one more fighter. So a piece is a choice and not a
 must; it pays for itself once the ten places are taken (`npm run ladder -- --gear`).
+
+## 8. Bosses
+
+Battles 6 and 12 and the last one of each league are led by the leader of the faction (`factions/bosses.ts`, `look/bosses.ts`). Each shows with two abilities what the
+faction is about. They cannot be shoved, and below half health they do more damage. They have fewer others with them than a usual battle would.
+
+| Leader | Health | Abilities | Below half health |
+|---|---|---|---|
+| Iron King | 105 | Pushes 3, shields others | +20 % |
+| Warlord | 125 | Pushes 4, heals himself | +40 % |
+| Shadow Queen | 85 | Pulls 3, poisons, strikes from two hexes | +20 % |
+| Ember Lord | 105 | Breathes fire, pulls 3 | +30 % |
+| Rune Lord | 100 | Throws bombs, sets traps (14) | +20 % |
+| King of the Dead | 100 | Poisons, heals others | +20 % |
+
+What helps against them: poison and ground that hurts go past the armour, traps hold them, and with two at once each one flanks.
+Measured on 2026-12-25, both sides "normal", 18 battles each: battle 6 won 14 times, battle 12 12 times, the last one of league 1 13 times. With larger escorts it had been 3 and 8.

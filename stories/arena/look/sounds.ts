@@ -69,6 +69,14 @@ const kinds: Readonly<Record<string, SoundDefs>> = {
   "necromancers.lich": magic,
   "necromancers.bonegiant": { ...heavy, ...bones },
 };
+const leaders: Readonly<Record<string, SoundDefs>> = {
+  "humans.king": { ...heavy, strike: takes("blade", 3, 110) },
+  "orcs.warlord": { ...heavy, ...beast },
+  "darkelves.queen": { ...magic, ...chain },
+  "demons.overlord": { ...heavy, ...chain, ...beast, shoot: takes("fire", 2, 100) },
+  "dwarves.runelord": { ...heavy, shoot: takes("throw", 1, 90) },
+  "necromancers.deathking": { ...heavy, ...bones },
+};
 
 export const sounds = {
   cues: {
@@ -95,7 +103,10 @@ export const sounds = {
     win: takes("win", 1, 70),
     lose: takes("lose", 1, 75),
   },
-  units: Object.fromEntries(
-    Object.entries(kinds).flatMap(([id, defs]) => FORMS.map(({ end }) => [id + end, defs])),
-  ),
+  units: {
+    ...Object.fromEntries(
+      Object.entries(kinds).flatMap(([id, defs]) => FORMS.map(({ end }) => [id + end, defs])),
+    ),
+    ...leaders,
+  },
 } satisfies SoundsLook;

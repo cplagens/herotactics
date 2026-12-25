@@ -394,7 +394,17 @@ function checkAmounts(at, amounts = {}, resources) {
 
 function checkUnit(
   at,
-  { id: _, upkeep: __, cost: ___, evolves: ____, talent: _____, moveCosts = {}, abilities = [], ...values },
+  {
+    id: _,
+    upkeep: __,
+    cost: ___,
+    evolves: ____,
+    talent: _____,
+    moveCosts = {},
+    abilities = [],
+    steady: ______,
+    ...values
+  },
   terrain,
 ) {
   const problems = checkAbilities(at, abilities, terrain);
@@ -605,6 +615,12 @@ function checkLadder(ladder, pack) {
       problems.push(`${at}: challenge ${id} raises ${raised} %`);
     if (!(Number.isSafeInteger(reward) && reward > 0))
       problems.push(`${at}: challenge ${id} brings ${reward} %`);
+  }
+  const led = [...steps, ...(division?.steps ?? [])].some(({ boss }) => boss);
+  for (const faction of led ? Object.keys(ladder.armies) : []) {
+    const boss = ladder.bosses?.[faction];
+    if (!pack.units.some(({ id }) => id === boss)) problems.push(`${at}, ${faction}: nobody leads it`);
+    else if (ladder.armies[faction].includes(boss)) problems.push(`${at}: "${boss}" can be recruited`);
   }
   for (const { role, wins, from } of ladder.unlocks ?? []) {
     if (ladder.steps.some(({ joins }) => joins.includes(role)))

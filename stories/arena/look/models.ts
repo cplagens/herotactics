@@ -1,6 +1,7 @@
 // How everybody looks: put together from the parts of look/kit.bin (docs/ASSETS.md), painted anew, with some additions of
 // our own. Higher ranks are bigger and carry more.
 import type { ModelDef, ModelsLook } from "../../../src/story/model.ts";
+import { leaders } from "./bosses.ts";
 import { effects } from "./effects.ts";
 import { moods } from "./moods.ts";
 import {
@@ -488,7 +489,7 @@ export const models: ModelsLook = {
     win: { clip: "Cheer" },
     lose: { clip: "Blocking" },
   },
-  figures: { ...figures, ...unlocked },
+  figures: { ...figures, ...unlocked, ...leaders },
   obstacles: {
     barrel: { thing: "keg", size: 0.8, shines: true, paint: [["#92513d", "#c0392b"]] },
     wall: { thing: "wall_half", size: [0.92, 0.42], turn: 90 },

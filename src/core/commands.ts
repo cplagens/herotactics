@@ -244,6 +244,7 @@ export type RuleError =
   | "noSpell"
   | "noPower"
   | "noEffect"
+  | "steady"
   | "occupied"
   // World map
   | "noWorld"

@@ -42,9 +42,11 @@ export function unitFacts(rules: Rules, unit: string): string[] {
 
 /** Everything a unit can do besides its normal attack, by name. */
 export function skillTexts(story: StoryPack, unit: string): string[] {
-  const { abilities = [], range } = unitDef(story, unit);
+  const { abilities = [], range, steady, fury } = unitDef(story, unit);
   return [
     ...abilities.map((ability) => `${t(`ability.${ability.use}`)}: ${abilityText(story, ability, range)}`),
+    ...(steady ? [t("squad.steady")] : []),
+    ...(fury ? [t("squad.fury", { percent: fury })] : []),
     ...(heroDef(story, unit)?.spells ?? []).map(
       (id) => `${storyText(story.texts, `spell.${id}`)}: ${abilityText(story, spellDef(story, id), range)}`,
     ),

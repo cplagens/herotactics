@@ -19,6 +19,12 @@ export function foeOf(def: LadderDef, { faction, seed, won, division }: LadderSt
   return foe;
 }
 
+/** Who leads the enemies in the next battle, null in most of them. */
+export function bossOf(def: LadderDef, state: LadderState): string | null {
+  return (stepOf(def, state)?.boss && def.bosses?.[foeOf(def, state)]) || null;
+}
+
+/** The boss is the last one. */
 export function foesOf(rules: Rules, def: LadderDef, state: LadderState): readonly string[] {
   const army = def.armies[foeOf(def, state)] ?? [];
   const foes = (stepOf(def, state)?.foes ?? []).map(({ role, rank }) => {
@@ -32,7 +38,8 @@ export function foesOf(rules: Rules, def: LadderDef, state: LadderState): readon
     foe.unit = next;
     raised--;
   }
-  return foes.map(({ unit }) => unit);
+  const boss = bossOf(def, state);
+  return [...foes.map(({ unit }) => unit), ...(boss ? [boss] : [])];
 }
 
 /** What a unit becomes at a rank. */

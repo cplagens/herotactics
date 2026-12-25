@@ -50,7 +50,7 @@ const spear = (tip: Paint): PartDef[] => [
   { shape: "limb", bone: RIGHT, paint: tip, from: [0, 1.3, 0], to: [0, 1.85, 0], width: [0.13, 0.01] },
   { shape: "limb", bone: RIGHT, paint: tip, from: [0, 1.36, 0], to: [0, 1.12, 0], width: [0.13, 0.05] },
 ];
-const hammer = (paint: Paint): PartDef[] => [
+export const hammer = (paint: Paint): PartDef[] => [
   pole(RIGHT, "#6b4a33", -0.35, 0.75),
   { shape: "box", bone: RIGHT, paint, at: [0, 0.82, 0], size: [0.34, 0.18, 0.2] },
   { shape: "box", bone: RIGHT, paint: "#2c2c33", at: [0, 0.82, 0], size: [0.1, 0.21, 0.23] },
@@ -80,7 +80,7 @@ const cannon = (paint: Paint, ring: Paint): PartDef[] => [
 const orb = (bone: string, paint: Paint, at: Vec, big: number): PartDef => ({
   ...{ shape: "ball", bone, paint, at, size: [big, big, big] },
 });
-const crown = (paint: Paint): PartDef[] => [
+export const crown = (paint: Paint): PartDef[] => [
   { shape: "tube", bone: "head", paint, from: [0, 0.86, 0], to: [0, 1.0, 0], width: [0.47, 0.5] },
   ...[0, 1, 2, 3, 4, 5].map((at): PartDef => {
     const [x, z] = [Math.sin((at * Math.PI) / 3) * 0.46, Math.cos((at * Math.PI) / 3) * 0.46];
@@ -91,7 +91,7 @@ const crown = (paint: Paint): PartDef[] => [
   }),
 ];
 /** Out of shoulders and back. */
-const spikes = (paint: Paint, long: number): PartDef[] => [
+export const spikes = (paint: Paint, long: number): PartDef[] => [
   ...both({
     ...{ shape: "limb", bone: "chest", paint, width: [0.17, 0.01] },
     ...{ from: [0.42, 0.18, -0.05], to: [0.62 + long * 0.4, 0.45 + long, -0.2] },
@@ -101,7 +101,7 @@ const spikes = (paint: Paint, long: number): PartDef[] => [
     ...{ from: [0.2, 0.1, -0.3], to: [0.3, 0.35 + long * 0.8, -0.7] },
   }),
 ];
-const boulders = (paint: Colour): PartDef[] =>
+export const boulders = (paint: Colour): PartDef[] =>
   [-1, 1].flatMap((side): PartDef[] => [
     { shape: "ball", bone: "chest", paint, at: [side * 0.5, 0.2, -0.05], size: [0.24, 0.2, 0.26] },
     { shape: "ball", bone: side > 0 ? LEFT : RIGHT, paint, at: [0, 0, 0], size: [0.21, 0.21, 0.21] },
