@@ -42,17 +42,24 @@ colossus 82.
 
 ## 2. Boards
 
-Nearly all of the ground of a board is the same. What stands on it makes the difference.
+Asked for by the maintainer on 2026-12-25: every battle has a new board, fair for both sides. The place of a battle says what can lie there
+(`boards` in `arenas.ts`), a seed says where (`src/core/battle/board.ts`). Everything comes in pairs, one turned half way around the middle, and the enemies are
+deployed as if they came from the left and then turned: both sides see exactly the same board from their edge. Nothing lies where the armies stand, and
+there are always two ways across. After a defeat the board is another one; whoever leaves a battle halfway finds the same again.
+Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 
 | Board | Size | What it teaches |
 |---|---|---|
 | Practice yard | 9 × 6 | Kick a barrel before the enemy does |
-| The brink | 11 × 7 | Push enemies into the chasm; do not stand beside it |
+| The brink | 11 × 8 | Push enemies into the chasm; do not stand beside it |
 | Ramparts | 13 × 8 | Walls halve shots; fighters have to go around them |
-| Three bridges | 14 × 9 | Narrow ways, and everyone wants to push |
-| Powder store | 15 × 9 | One barrel sets off the next |
-| Field of pillars | 16 × 9 | Long ways, slow ground that gives cover |
-| Coliseum | 17 × 11 | Everything at once |
+| The bridges | 14 × 10 | Narrow ways, and everyone wants to push |
+| Powder store | 15 × 10 | One barrel sets off the next |
+| Field of pillars | 16 × 10 | Long ways, slow ground that gives cover |
+| Coliseum | 17 × 10 | Everything at once |
+
+Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 battles), on the fixed boards before 73 % (132). The first battle 56 %, before 83 %
+(120 each): on the fixed practice yard the player had the better place.
 
 | Obstacle | Rule |
 |---|---|

@@ -4,6 +4,7 @@ import { chooseBattleCommand } from "../../src/ai/battle/choose.ts";
 import { SKILLS } from "../../src/ai/battle/skill.ts";
 import { apply } from "../../src/core/apply.ts";
 import { findSquad } from "../../src/core/battle/state.ts";
+import { hexKey, toOffset } from "../../src/core/hex.ts";
 import {
   challengesOf,
   costOf,
@@ -15,7 +16,7 @@ import {
   risesOf,
   startLadder,
 } from "../../src/core/ladder.ts";
-import { unitDef } from "../../src/core/rules.ts";
+import { terrainDef, unitDef } from "../../src/core/rules.ts";
 import { canPay, sumOf } from "../../src/core/world/economy.ts";
 
 const MAX_ROUNDS = 30;
@@ -122,6 +123,21 @@ export function playStep(rules, def, { player, ...options }) {
   const { winner, round, squads } = game.battle;
   const left = squads.filter(({ side, health }) => side === "attacker" && health > 0).length;
   return { faction, step, won: winner === "attacker", round, left, slowest };
+}
+
+/** One sign for each hex: `.` ground, `a` and `d` squads, `~` slow, `x` closed, capitals obstacles. */
+export function boardText(rules, { board, obstacles, squads }) {
+  const fields = Object.entries(board);
+  const ground = ({ moveCost }) => (moveCost === null ? "x" : moveCost > 1 ? "~" : ".");
+  const sides = new Map(squads.map(({ hex, side }) => [hexKey(hex), side[0]]));
+  const rows = [];
+  for (const [key, { hex, terrain }] of fields) {
+    const { column, row } = toOffset(hex);
+    rows[row] ??= [];
+    rows[row][column] =
+      sides.get(key) ?? obstacles[key]?.[0].toUpperCase() ?? ground(terrainDef(rules, terrain));
+  }
+  return rows.map((signs, row) => `${row % 2 ? " " : ""}${signs.join(" ")}`).join("\n");
 }
 
 export function ladderText(results) {

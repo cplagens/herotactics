@@ -37,7 +37,7 @@ export const de = {
   "map.yard": "Übungshof",
   "map.brink": "Am Abgrund",
   "map.ramparts": "Schanzen",
-  "map.bridges": "Drei Brücken",
+  "map.bridges": "Die Brücken",
   "map.powder": "Pulverlager",
   "map.columns": "Säulenfeld",
   "map.coliseum": "Kolosseum",

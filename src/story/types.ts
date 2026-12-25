@@ -21,6 +21,8 @@ export type StoryPack = {
   readonly heroes: readonly HeroDef[];
   readonly skills: readonly SkillDef[];
   readonly maps: readonly MapDef[];
+  // Boards that are drawn anew for each battle of a ladder. Missing = none
+  readonly boards?: readonly BoardDef[];
   readonly battles: readonly BattleDef[];
   // Series of battles with an army that grows. Missing = none
   readonly ladders?: readonly LadderDef[];
@@ -175,6 +177,32 @@ export type MapDef = {
     readonly row: number;
   }[];
 };
+
+// A place whose board is drawn anew for each battle (core/battle/board.ts), and shares its ids and texts with the maps.
+// Turned half way around it is the same, so that neither side has the better ground. That needs an even number of rows.
+export type BoardDef = {
+  readonly id: string;
+  readonly columns: number;
+  readonly rows: number;
+  // Everywhere else
+  readonly ground: string;
+  // Drawn in this order: what needs most room comes first
+  readonly features: readonly BoardFeatureDef[];
+};
+export type BoardFeatureDef = {
+  // Pairs, from … to: one for each side
+  readonly count: readonly [number, number];
+  // Hexes that hang together, from … to. Missing = one
+  readonly size?: readonly [number, number];
+  // Where it begins, counted from the edge of the side it belongs to: from 3, where nobody is deployed, to the middle.
+  // No part of it is closer to an edge than the first number
+  readonly columns: readonly [number, number];
+  // One hex in each row, across the way to the enemy. Missing = in any direction
+  readonly upright?: true;
+} & (
+  | { readonly terrain: string; readonly obstacle?: undefined }
+  | { readonly obstacle: string; readonly terrain?: undefined }
+);
 
 // A kind of place on the world map that can be taken by entering it
 export type OutpostDef = {
@@ -402,6 +430,7 @@ export type LadderUnlockDef = { readonly role: number; readonly wins: number; re
 // the usual one is offered. reward: percent of that of the step
 export type LadderChallengeDef = { readonly id: string; readonly raised: number; readonly reward: number };
 export type LadderStepDef = {
+  // A map or a board
   readonly map: string;
   // Roles that can be recruited from this battle on
   readonly joins: readonly number[];

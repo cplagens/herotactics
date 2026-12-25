@@ -293,9 +293,10 @@ A squad below half health deals 25 % less. Rounded down once at the end, at leas
 a purse, and before each battle it pays for new squads, up to a limit, or lets experienced ones rise to the next rank: somebody new, or somebody better? Whoever is
 still standing after a victory gains experience; with enough of it a squad can rise and gets better values, a richer look and one of two talents. Before a battle the
 player can ask for harder enemies, of whom some are a rank higher, and earns more. After a defeat everyone recovers, learns a little, earns a little, and the
-same battle can be tried again: nobody gets stuck, and nobody has to start over. The enemies are the other factions in turn.
+same enemies can be tried again: nobody gets stuck, and nobody has to start over. The enemies are the other factions in turn.
 Victories also count across all games and unlock further units, step by step. They are no stronger than the best of the others, but ask for another way to
 fight: what is unlocked is choice, not an advantage. Outlines in the camp show that more is to come, and when.
+The board of a battle can be drawn anew each time (`boards`): the same for both sides when turned half around, never with only one way across.
 
 ## 7. Challenging, not frustrating
 

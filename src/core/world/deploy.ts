@@ -10,7 +10,7 @@ import type { ArmySquad } from "./state.ts";
 type Deployed = Pick<ArmySquad, "id" | "unit" | "health">;
 
 /** Columns at the edge where a side can stand. */
-const ZONE = 3;
+export const ZONE = 3;
 /** What a neighbour counts, in rows away from the middle. */
 const CROWD = 2;
 

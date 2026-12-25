@@ -204,6 +204,16 @@ const broken = {
   "short row": [(p) => (p.maps[0].rows[1] = "d0 d0"), /row 1: 2 hexes, expected 5/],
   "too high": [(p) => (p.maps[0].rows[0] = "d4 d0 d0 d0 d0"), /row 0: "d4"/],
   "unknown letter": [(p) => (p.maps[0].rows[0] = "x0 d0 d0 d0 d0"), /row 0: "x0"/],
+  "board that is not fair": [(p) => (p.boards[0].rows = 7), /map\.arcade: 7 rows/],
+  "board without ground": [(p) => (p.boards[0].ground = "bulkhead"), /nobody can stand on "bulkhead"/],
+  "obstacle where an army stands": [
+    (p) => (p.boards[0].features[1].columns = [2, 4]),
+    /map\.arcade: slab: columns 2,4/,
+  ],
+  "board with too much on it": [
+    (p) => (p.boards[0].features[1].count = [30, 30]),
+    /too little room for slab/,
+  ],
   "missing text": [(p) => delete p.texts.de["terrain.deck"], /texts\/de: "terrain\.deck" is missing/],
   "left-over text": [(p) => (p.texts.en["terrain.lava"] = "Lava"), /"terrain\.lava" belongs to nothing/],
   "only one level named": [

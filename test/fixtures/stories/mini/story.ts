@@ -182,6 +182,17 @@ export default {
       rows: ["d0 d0 r0 d0 d0", "d0 b0 r1 b0 d0", "d0 d0 d1 d0 d0", "d0 b0 r1 b0 d0", "d0 d0 r0 d0 d0"],
     },
   ],
+  boards: [
+    {
+      id: "arcade",
+      ...{ columns: 11, rows: 6, ground: "deck" },
+      features: [
+        { terrain: "shaft", count: [1, 2], size: [2, 3], columns: [4, 5] },
+        { obstacle: "slab", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
+        { terrain: "rubble", count: [0, 1], columns: [3, 5] },
+      ],
+    },
+  ],
   ladders: [
     {
       id: "roster",
@@ -198,7 +209,7 @@ export default {
         { map: "hangar", joins: [0], reward: { credits: 30 }, foes: [{ role: 0, rank: 1 }] },
         { map: "hangar", joins: [1], reward: { credits: 50 }, foes: [{ role: 1, rank: 1 }] },
         {
-          map: "hangar",
+          map: "arcade",
           joins: [],
           reward: { credits: 50, parts: 1 },
           foes: [
@@ -409,6 +420,7 @@ export default {
       "building.smelter": "Smelter",
       "building.clinic": "Clinic",
       "building.tower": "Tower",
+      "map.arcade": "Arcade",
       "map.hangar": "Hangar",
       "battle.drill": "Drill",
       "ladder.roster": "Duty roster",
@@ -468,6 +480,7 @@ export default {
       "building.smelter": "Schmelze",
       "building.clinic": "Klinik",
       "building.tower": "Turm",
+      "map.arcade": "Arkade",
       "map.hangar": "Hangar",
       "battle.drill": "Übung",
       "ladder.roster": "Dienstplan",

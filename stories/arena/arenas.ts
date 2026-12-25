@@ -1,109 +1,87 @@
-// The boards. Nearly all of the ground is the same; what stands on it makes the difference. Drawn as text: every second
-// row is half a hex further to the right.
-//   . ground   ~ slow ground   X chasm   B barrel   W wall   C crate   P pillar
-import type { LadderDef, MapDef } from "../../src/story/types.ts";
+// The boards and the tournament. A board is drawn anew for each battle, the same for both sides; here stands what makes
+// each place what it is. Nothing lies in the three columns where the armies stand, and kegs keep one more away.
+import type { BoardDef, LadderDef } from "../../src/story/types.ts";
 import { armies } from "./factions/units.ts";
 
-const THINGS: Record<string, string> = { B: "barrel", W: "wall", C: "crates", P: "pillar" };
-
-function arena(id: string, ground: string, slow: string, rows: readonly string[]): MapDef {
-  return {
-    id,
-    legend: { g: ground, s: slow, x: "abyss" },
-    rows: rows.map((row) =>
-      [...row.replaceAll(" ", "")].map((sign) => ({ "~": "s0", X: "x0" })[sign] ?? "g0").join(" "),
-    ),
-    obstacles: rows.flatMap((line, row) =>
-      [...line.replaceAll(" ", "")].flatMap((sign, column) => {
-        const obstacle = THINGS[sign];
-        return obstacle ? [{ obstacle, column, row }] : [];
-      }),
-    ),
-  };
-}
-
-export const maps = [
-  // One against one: a barrel within reach of both
-  arena("yard", "grass", "mud", [
-    ". . . . . . . . .",
-    " . . . . C . . . .",
-    ". . . . . . . . .",
-    " . . . B . B . . .",
-    ". . . . . . . . .",
-    " . . . . C . . . .",
-  ]),
-  // A chasm at both edges: whoever stands beside it can be pushed in
-  arena("brink", "flagstone", "rubble", [
-    ". . . . X X X . . . .",
-    " . . . . X X . . . . .",
-    ". . . . . . . . . . .",
-    " . . . B . . . B . . .",
-    ". . . . . . . . . . .",
-    " . . . . X X . . . . .",
-    ". . . . X X X . . . .",
-  ]),
-  // Walls against shooters, with barrels beside them
-  arena("ramparts", "grass", "mud", [
-    ". . . . . . . . . . . . .",
-    " . . . W . . P . . W . . .",
-    ". . . . W . . . . W . . .",
-    " . . . . . B . B . . . . .",
-    ". . . . . . . . . . . . .",
-    " . . . W . . P . . W . . .",
-    ". . . . W . . . . W . . .",
-    " . . . . . . . . . . . . .",
-  ]),
-  // Two bridges over a chasm
-  arena("bridges", "flagstone", "rubble", [
-    ". . . . . . . . . . . . . .",
-    " . . . . . . X X . . . . . .",
-    ". . . B . . X X . . B . . .",
-    " . . . . . . . . . . . . . .",
-    ". . . . . X X X X . . . . .",
-    " . . . . . . . . . . . . . .",
-    ". . . B . . X X . . B . . .",
-    " . . . . . . X X . . . . . .",
-    ". . . . . . . . . . . . . .",
-  ]),
-  // A powder store: one barrel sets off the next
-  arena("powder", "ash", "cinders", [
-    ". . . . . . . . . . . . . . .",
-    " . . . C . . . B . . . C . . .",
-    ". . . . . . . B . . . . . . .",
-    " . . . . B . C . C . B . . . .",
-    ". . . . . . . B . . . . . . .",
-    " . . . . B . C . C . B . . . .",
-    ". . . . . . . B . . . . . . .",
-    " . . . C . . . B . . . C . . .",
-    ". . . . . . . . . . . . . . .",
-  ]),
+export const boards = [
+  // One against one: a keg within reach of both
+  {
+    id: "yard",
+    ...{ columns: 9, rows: 6, ground: "grass" },
+    features: [
+      { obstacle: "barrel", count: [1, 1], columns: [4, 4] },
+      { obstacle: "crates", count: [1, 2], columns: [3, 4] },
+      { terrain: "mud", count: [0, 1], size: [2, 3], columns: [3, 4] },
+    ],
+  },
+  // Chasms in the middle: whoever stands beside one can be pushed in
+  {
+    id: "brink",
+    ...{ columns: 11, rows: 8, ground: "flagstone" },
+    features: [
+      { terrain: "abyss", count: [1, 2], size: [2, 3], columns: [4, 5] },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 5] },
+      { obstacle: "crates", count: [0, 1], columns: [3, 5] },
+      { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
+    ],
+  },
+  // Walls against shooters, with kegs beside them
+  {
+    id: "ramparts",
+    ...{ columns: 13, rows: 8, ground: "grass" },
+    features: [
+      { obstacle: "wall", count: [2, 3], size: [2, 2], columns: [3, 5], upright: true },
+      { obstacle: "pillar", count: [1, 1], columns: [5, 6] },
+      { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
+      { terrain: "mud", count: [0, 1], size: [2, 4], columns: [4, 6] },
+    ],
+  },
+  // A chasm across the way, and a few places to cross it
+  {
+    id: "bridges",
+    ...{ columns: 14, rows: 10, ground: "flagstone" },
+    features: [
+      { terrain: "abyss", count: [2, 3], size: [2, 3], columns: [5, 6], upright: true },
+      { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
+      { obstacle: "crates", count: [0, 1], columns: [3, 5] },
+      { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
+    ],
+  },
+  // A powder store: one keg sets off the next
+  {
+    id: "powder",
+    ...{ columns: 15, rows: 10, ground: "ash" },
+    features: [
+      { obstacle: "barrel", count: [2, 3], size: [1, 2], columns: [4, 7] },
+      { obstacle: "barrel", count: [1, 1], columns: [6, 7] },
+      { obstacle: "crates", count: [3, 4], columns: [3, 7] },
+      { terrain: "cinders", count: [0, 1], size: [2, 4], columns: [4, 7] },
+    ],
+  },
   // Pillars and slow ground: long ways for fighters
-  arena("columns", "sand", "dunes", [
-    ". . . . . . . . . . . . . . . .",
-    " . . . . P . . ~ ~ . . P . . . .",
-    ". . . . . . P . ~ . P . . . . .",
-    " . . . W . . . . . . . . W . . .",
-    ". . . . . B . P . P . B . . . .",
-    " . . . W . . . . . . . . W . . .",
-    ". . . . . . P . ~ . P . . . . .",
-    " . . . . P . . ~ ~ . . P . . . .",
-    ". . . . . . . . . . . . . . . .",
-  ]),
+  {
+    id: "columns",
+    ...{ columns: 16, rows: 10, ground: "sand" },
+    features: [
+      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
+      { obstacle: "pillar", count: [4, 5], columns: [4, 7] },
+      { obstacle: "barrel", count: [1, 1], columns: [5, 7] },
+      { terrain: "dunes", count: [1, 2], size: [2, 4], columns: [5, 7] },
+    ],
+  },
   // Everything at once
-  arena("coliseum", "sand", "dunes", [
-    ". . . . . . . . . . . . . . . . .",
-    " . . . . W . . X X . . W . . . . .",
-    ". . . . . W . . X . . W . . . . .",
-    " . . . . . . B . . . B . . . . . .",
-    ". . . . P . . . X . . . P . . . .",
-    " . . . . . B . X X . B . . . . . .",
-    ". . . . P . . . X . . . P . . . .",
-    " . . . . . . B . . . B . . . . . .",
-    ". . . . . W . . X . . W . . . . .",
-    " . . . . W . . X X . . W . . . . .",
-    ". . . . . . . . . . . . . . . . .",
-  ]),
-] satisfies MapDef[];
+  {
+    id: "coliseum",
+    ...{ columns: 17, rows: 10, ground: "sand" },
+    features: [
+      { terrain: "abyss", count: [2, 2], size: [2, 3], columns: [6, 8] },
+      { obstacle: "wall", count: [2, 2], size: [2, 2], columns: [4, 6], upright: true },
+      { obstacle: "pillar", count: [1, 2], columns: [4, 6] },
+      { obstacle: "barrel", count: [2, 2], columns: [5, 7] },
+      { terrain: "dunes", count: [1, 1], size: [2, 3], columns: [5, 7] },
+    ],
+  },
+] satisfies BoardDef[];
 
 const [FIGHTER, SHOOTER, GUARD, CASTER, CHAMPION] = [0, 1, 2, 3, 4];
 // Unlocked by victories. The enemies show them earlier, so that everybody knows what to look forward to

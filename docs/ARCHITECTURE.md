@@ -501,6 +501,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D45 | Victories in ladders are counted per device over all games (setting `victories`) and open further roles (`unlocks`, `rosterOf()`); the army itself never depends on the count | Progress survives a new beginning, and an army that is running stays valid even if the count is lost |
 | D46 | Battles stay with three.js; no Unity, no Godot. The look improves in packages (`docs/LOOK.md`) | Decided by the maintainer on 2026-12-25: runs well on the phone, is fun, figures are easy to tell apart. What a new engine would bring is mostly light and effects (`docs/UNITY.md`) |
 | D47 | A ladder has a purse in resources of the pack; prices are the `cost` of a unit, talents are branches of `evolves` with a name (`talent`). Setting `ladder` without `purse` is from before 0.20 and still read (`readLadder()`) | Decided by the maintainer on 2026-12-25 (`docs/stories/arena.md` §6). No new rules for battles, and another currency would be data only |
+| D48 | Boards of a ladder are recipes (`boards`), drawn in pairs turned by half (`core/battle/board.ts`); seed and number of the battle decide, nothing is stored. Only even numbers of rows | Asked for by the maintainer on 2026-12-25: a new board each time, but fair. Symmetry is fair without measuring; `ladder` in the browser keeps its format |
 
 ## 16. Open questions for the maintainer
 

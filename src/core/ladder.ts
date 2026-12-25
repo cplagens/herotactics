@@ -1,8 +1,9 @@
 // A series of battles with an army that grows (GAME_DESIGN §6): victories fill a purse, and before each battle the player
 // decides whether somebody new joins or somebody experienced rises. The battles themselves know nothing of it.
 import type { Amounts, LadderChallengeDef, LadderDef, LadderStepDef } from "../story/types.ts";
-import { type BattleState, startBattle } from "./battle/state.ts";
-import { readMap, readObstacles } from "./map.ts";
+import { drawBoard, turned } from "./battle/board.ts";
+import { type BattleState, type Placement, startBattle } from "./battle/state.ts";
+import { type FieldMap, readMap, readObstacles } from "./map.ts";
 import { createRng, seedRng } from "./rng.ts";
 import { type Rules, unitDef } from "./rules.ts";
 import { DIFFICULTIES, type Difficulty, type FactionId, type GameState } from "./state.ts";
@@ -190,11 +191,28 @@ function unitOf(rules: Rules, first: string | undefined, rank: number): string {
   return unit;
 }
 
+type Fresh = Parameters<typeof deploy>[3];
+
+/** `facing`: where the enemies stand. */
+function groundOf(rules: Rules, place: string | undefined, { seed, fought }: LadderState) {
+  const def = rules.boards?.find(({ id }) => id === place);
+  if (def) {
+    // After a defeat another one, but whoever leaves a battle halfway finds the same again
+    const drawn = drawBoard(rules, def, createRng(seedRng(seed, `ground ${fought}`)).int(2 ** 32));
+    // As if they came from the left as well, then turned: so equal armies stand equally
+    const facing = (free: FieldMap, army: Fresh): Placement[] =>
+      deploy(rules, free, "attacker", army).map((one) => ({ ...one, hex: turned(def, one.hex) }));
+    return { ...drawn, facing };
+  }
+  const map = rules.maps.find(({ id }) => id === place);
+  if (!map) throw new Error(`Unknown map "${place}"`);
+  const facing = (free: FieldMap, army: Fresh) => deploy(rules, free, "defender", army);
+  return { board: readMap(map), obstacles: readObstacles(map), facing };
+}
+
 export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): GameState {
   const step = stepOf(def, state);
-  const map = rules.maps.find(({ id }) => id === step?.map);
-  if (!map) throw new Error(`Unknown map "${step?.map}"`);
-  const [board, obstacles] = [readMap(map), readObstacles(map)];
+  const { board, obstacles, facing } = groundOf(rules, step?.map, state);
   const free = new Map([...board].filter(([key]) => !Object.hasOwn(obstacles, key)));
   const foe = foeOf(def, state);
   const fresh = (units: readonly { readonly id: string; readonly unit: string }[]) =>
@@ -205,7 +223,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
     obstacles,
     sides: {
       attacker: { faction: state.faction, squads: deploy(rules, free, "attacker", fresh(state.squads)) },
-      defender: { faction: foe, squads: deploy(rules, free, "defender", fresh(foes)) },
+      defender: { faction: foe, squads: facing(free, fresh(foes)) },
     },
   });
   const seed = createRng(seedRng(state.seed, `battle ${state.fought}`)).int(2 ** 32);

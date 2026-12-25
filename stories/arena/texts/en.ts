@@ -35,7 +35,7 @@ export const en = {
   "map.yard": "Practice yard",
   "map.brink": "The brink",
   "map.ramparts": "Ramparts",
-  "map.bridges": "Three bridges",
+  "map.bridges": "The bridges",
   "map.powder": "Powder store",
   "map.columns": "Field of pillars",
   "map.coliseum": "Coliseum",

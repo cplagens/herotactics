@@ -2,6 +2,7 @@
 // The compiler has checked the shape already; here is what types cannot express.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
+import { drawBoard } from "../../src/core/battle/board.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
 import {
   challenge,
@@ -17,6 +18,7 @@ import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
 import { DEFENDERS } from "../../src/core/world/city.ts";
 import { clashBattle } from "../../src/core/world/clash.ts";
+import { ZONE } from "../../src/core/world/deploy.ts";
 import { drawWorld } from "../../src/core/world/draw.ts";
 import { canPay } from "../../src/core/world/economy.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
@@ -35,6 +37,8 @@ const SOUND_CUES = [
 ];
 const MAX_SOUND_BYTES = 32 * 1024;
 const MAX_HEIGHT = 3;
+const MAX_BOARD = 30;
+const BOARD_SEEDS = 20;
 const MAX_PARTS = 48;
 const MAX_SVG_BYTES = 8 * 1024;
 const MAX_STORY_BYTES = 15 * 1024 * 1024; // ARCHITECTURE §12
@@ -53,7 +57,7 @@ export function contentIds(pack) {
     spell: ids(pack.spells),
     hero: ids(pack.heroes),
     skill: ids(pack.skills),
-    map: ids(pack.maps),
+    map: [...ids(pack.maps), ...ids(pack.boards ?? [])],
     battle: ids(pack.battles),
     ladder: ids(pack.ladders ?? []),
     challenge: [...new Set((pack.ladders ?? []).flatMap(({ challenges }) => ids(challenges)))],
@@ -76,6 +80,7 @@ export function checkPack(pack, dir) {
         new Set((pack.obstacles ?? []).map(({ id }) => id)),
       ),
     ),
+    ...(pack.boards ?? []).flatMap((board) => checkBoard(board, pack)),
     ...pack.battles.flatMap((battle) => checkBattle(battle, pack)),
     ...(pack.ladders ?? []).flatMap((ladder) => checkLadder(ladder, pack)),
     ...pack.worlds.flatMap((world) => checkWorld(world, pack)),
@@ -162,7 +167,7 @@ function checkValues(pack) {
       problems.push(`faction.${id}: trade ${trade} is not an integer from 0`);
   }
   if (factions.filter(({ neutral }) => !neutral).length < 2) problems.push("fewer than 2 factions to play");
-  if (maps.length === 0) problems.push("no map");
+  if (maps.length === 0 && !pack.boards?.length) problems.push("no map");
   problems.push(...checkModules(pack));
   return problems;
 }
@@ -479,6 +484,46 @@ function checkMap(map, terrainIds, obstacleIds, at = `map.${map.id}`) {
     if (!map.rows[row]?.split(" ")[column]) problems.push(`${at}: ${obstacle} on ${place} is beside the map`);
     if (taken.has(place)) problems.push(`${at}: two obstacles on ${place}`);
     taken.add(place);
+  }
+  return problems;
+}
+
+// Such a board never fails, it only becomes emptier than it was meant to be
+function checkBoard(board, pack) {
+  const at = `map.${board.id}`;
+  const { columns, rows, ground, features } = board;
+  if (![columns, rows].every((size) => Number.isSafeInteger(size) && size >= 2 && size <= MAX_BOARD))
+    return [`${at}: ${columns} × ${rows} hexes`];
+  if (rows % 2 !== 0) return [`${at}: ${rows} rows, but only an even number is fair`];
+  const isRange = ([from, to], least, most) =>
+    Number.isSafeInteger(from) && Number.isSafeInteger(to) && least <= from && from <= to && to <= most;
+  const cost = (id) => pack.terrain.find((terrain) => terrain.id === id)?.moveCost;
+  const problems = [];
+  if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
+  for (const { terrain, obstacle, count, size = [1, 1], columns: where } of features) {
+    const name = `${at}: ${terrain ?? obstacle}`;
+    const known = terrain ? cost(terrain) !== undefined : pack.obstacles?.some(({ id }) => id === obstacle);
+    if (!known) problems.push(`${name} is unknown`);
+    if (!isRange(count, 0, MAX_BOARD)) problems.push(`${name}: count ${count}`);
+    if (!isRange(size, 1, MAX_BOARD)) problems.push(`${name}: size ${size}`);
+    // Closer to the edge the armies stand
+    if (!isRange(where, ZONE, Math.floor((columns - 1) / 2))) problems.push(`${name}: columns ${where}`);
+  }
+  if (problems.length > 0) return problems;
+  const kinds = new Set(features.map(({ terrain, obstacle }) => terrain ?? obstacle));
+  for (let seed = 0; seed < BOARD_SEEDS; seed++) {
+    const drawn = drawBoard(pack, board, seed);
+    const there = [
+      ...[...drawn.board.values()].map(({ terrain }) => terrain),
+      ...Object.values(drawn.obstacles),
+    ];
+    for (const kind of kinds) {
+      const least = features
+        .filter(({ terrain, obstacle }) => (terrain ?? obstacle) === kind)
+        .reduce((sum, { count, size = [1, 1] }) => sum + 2 * count[0] * size[0], 0);
+      if (there.filter((id) => id === kind).length < least)
+        problems.push(`${at}: too little room for ${kind} (seed ${seed})`);
+    }
   }
   return problems;
 }
