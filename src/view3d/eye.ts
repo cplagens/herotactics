@@ -1,4 +1,4 @@
-// From where the battlefield is seen: slanted from above, turned in steps, moved and zoomed by hand.
+// From where the battlefield is seen: slanted from above, turned, moved and zoomed by hand.
 import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from "three";
 import type { Point } from "../view/hexLayout.ts";
 import { TURN_STEP } from "../view/hexLayout.ts";
@@ -9,6 +9,10 @@ const PITCH = 0.88;
 /** Narrow, so that figures at the back are not much smaller. */
 const FIELD_OF_VIEW = 26;
 const NEAREST = 11;
+/** Held upright, a phone shows a field that is wider than deep much larger from its narrow side: own squads in front. */
+const UPRIGHT = -Math.PI / 2;
+/** The card with the texts then goes from edge to edge and would lie on the own squads. Part of the height. */
+const CARD = 0.23;
 /** After so many milliseconds about a third of the way is left. */
 const TURN_PACE = 90;
 const LOOK_PACE = 160;
@@ -23,6 +27,8 @@ export class Eye {
   private wishedDistance: number | null = null;
   /** Somebody has chosen a part of the field: then turning leaves it at that. */
   private chosen = false;
+  /** Somebody has turned the field: then the angle stays when the window changes. */
+  private turned = false;
   private distance = 40;
   private furthest = 80;
   private size: Size = { width: 1, height: 1 };
@@ -39,8 +45,13 @@ export class Eye {
     this.chosen = false;
     this.wish = null;
     this.wishedDistance = null;
-    this.angle = this.goal;
-    this.frame();
+    if (!this.turned) this.goal = this.size.height > this.size.width ? UPRIGHT : 0;
+    // Far enough to see all of it from every side
+    this.furthest = 0;
+    for (const side of [TURN_STEP, Math.PI / 2, 2 * TURN_STEP, 0]) {
+      this.angle = this.goal + side;
+      this.frame();
+    }
     this.place();
   }
 
@@ -50,7 +61,8 @@ export class Eye {
     const middle = corners.reduce((sum, corner) => sum.add(corner), new Vector3());
     this.target.copy(middle.divideScalar(Math.max(1, corners.length)));
     const { width, height } = this.size;
-    const { top, bottom } = this.insets;
+    const { top } = this.insets;
+    const bottom = height > width ? Math.max(this.insets.bottom, height * CARD) : this.insets.bottom;
     // Twice: how high the field lies on the screen depends on the distance
     for (let round = 0; round < 4; round++) {
       let [near, far] = [NEAREST, 200];
@@ -64,7 +76,7 @@ export class Eye {
       const { left, right, upper, lower } = this.seen();
       this.shift(width / 2 - (left + right) / 2, (top + height - bottom) / 2 - (upper + lower) / 2);
     }
-    this.furthest = this.distance * 1.15;
+    this.furthest = Math.max(this.furthest, this.distance * 1.15);
   }
 
   private seen() {
@@ -80,7 +92,27 @@ export class Eye {
     this.camera.updateProjectionMatrix();
   }
 
+  /** Follows the hand: the place under `at` stays there. Without it the whole field stays in sight. */
+  spin(by: number, at: Point | null): void {
+    this.turned = true;
+    this.wish = null;
+    this.wishedDistance = null;
+    const before = at && this.groundAt(at, this.target.y);
+    this.angle += by;
+    this.goal = this.angle;
+    if (at) this.chosen = true;
+    if (!this.chosen) this.frame();
+    this.place();
+    const after = at && this.groundAt(at, this.target.y);
+    if (before && after) {
+      this.target.add(before.sub(after));
+      this.stay();
+      this.place();
+    }
+  }
+
   turn(steps: number): void {
+    this.turned = true;
     this.goal += steps * TURN_STEP;
     if (this.chosen) return;
     // From another side the field is wider or deeper: look ahead how it fits, then go there while turning

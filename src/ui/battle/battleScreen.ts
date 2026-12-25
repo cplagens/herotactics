@@ -96,12 +96,7 @@ export function battleScreen(
     pace.title = name;
   };
   drawPace();
-  const staying = el(
-    "div",
-    { class: "menu-items-stay", attrs: { "data-stay": true } },
-    pace,
-    turnButtons(handlers.onTurn),
-  );
+  const staying = el("div", { class: "menu-items-stay", attrs: { "data-stay": true } }, pace);
   const buttons = el("div", { class: "battle-buttons" }, next, confirm, takeOver, undo, wait, end);
   const element = el("div", { class: "battle-screen" }, ...board.parts);
   const extras = menu(element, advise, automatic, staying, retreat.element, frame.back);
@@ -113,6 +108,8 @@ export function battleScreen(
       el("h1", { class: "visually-hidden" }, frame.title),
       order.element,
     ),
+    // In sight: figures hide each other, so this is needed all the time
+    turnButtons(handlers.onTurn),
     el("div", { class: "hud-bottom" }, card.element, buttons),
   );
 

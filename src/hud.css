@@ -200,6 +200,19 @@
   gap: 6px;
 }
 
+/* Under the order of the squads, at the edge: the thumb reaches them, and the field is not covered */
+.battle-screen > .turn-buttons {
+  top: calc(max(4px, env(safe-area-inset-top)) + 58px);
+  right: max(6px, env(safe-area-inset-right));
+  bottom: auto;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.battle-screen > .turn-buttons .button {
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
 /* Card */
 .hud-card {
   min-width: 0;

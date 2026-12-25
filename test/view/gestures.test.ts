@@ -8,6 +8,7 @@ function record(loose = false) {
   const gestures = new Gestures({
     onPan: (dx, dy) => log.push(`pan ${dx} ${dy}`),
     onZoom: (at, factor) => log.push(`zoom ${at.x},${at.y} ${factor}`),
+    onTwist: (_at, by) => log.push(`twist ${by.toFixed(2)}`),
     onTap: (at) => log.push(`tap ${at.x},${at.y}`),
     onGrab: (at) => {
       if (loose) log.push(`grab ${at.x},${at.y}`);
@@ -86,4 +87,19 @@ test("a second finger or a cancelled touch lets go of the figure without a goal"
   gestures.move(1, at(20, 0));
   gestures.up(1, at(20, 0), true);
   assert.deepEqual(log, ["grab 100,100", "carry 120,100", "let go", "grab 0,0", "carry 20,0", "let go"]);
+});
+
+test("two fingers going round each other turn, but not while they only tremble", () => {
+  const { log, gestures } = record();
+  const round = (angle: number) => at(100 + 100 * Math.cos(angle), 100 + 100 * Math.sin(angle));
+  gestures.down(1, at(100, 100));
+  gestures.down(2, round(3));
+  const twists = () => log.filter((line) => line.startsWith("twist"));
+  gestures.move(2, round(3.1));
+  assert.deepEqual(twists(), []);
+  gestures.move(2, round(3.2));
+  // Over the place where angles begin anew
+  gestures.move(2, round(3.3));
+  gestures.move(2, round(3.1));
+  assert.deepEqual(twists(), ["twist 0.10", "twist -0.20"]);
 });

@@ -6,7 +6,6 @@ import {
   Color,
   ConeGeometry,
   DirectionalLight,
-  Fog,
   type Group,
   HemisphereLight,
   Mesh,
@@ -18,7 +17,7 @@ import {
   WebGLRenderer,
 } from "three";
 import type { BattleState } from "../core/battle/state.ts";
-import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
+import { type Hex, type HexKey, hexKey, neighbours, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { ModelsLook } from "../story/model.ts";
 import type { BattlePicture, BattleSceneOptions } from "../view/BattleScene.ts";
@@ -80,7 +79,6 @@ export class Board {
 
     this.eye = new Eye(options.insets ?? { top: 0, bottom: 0 });
     this.scene.background = skyOf(background);
-    this.scene.fog = new Fog(background, 60, 170);
     this.marks = new Marks(this.heightOf);
     this.things = new Things(kit, models.obstacles, this.heightOf);
     this.squads = new Squads({
@@ -133,12 +131,14 @@ export class Board {
     this.scene.add(this.ground);
   }
 
-  /** All corners of the field on the ground, and where the heads of the figures at the back are. */
+  /** Corners of the hexes at the edge and of high ones, and where heads of figures there are: the rest lies between. */
   private corners(): Vector3[] {
-    return [...this.map.values()].flatMap(({ hex, height }) => {
+    const outside = ({ hex, height }: Field) =>
+      height > 0 || neighbours(hex).some((next) => !this.map.has(hexKey(next)));
+    return [...this.map.values()].filter(outside).flatMap(({ hex, height }) => {
       const middle = spaceAt(hex, height);
       const around = rim().map(([x, z]) => new Vector3(middle.x + x, middle.y, middle.z + z));
-      return hex.r === 0 ? [...around, new Vector3(middle.x, middle.y + 2.6, middle.z)] : around;
+      return [...around, new Vector3(middle.x, middle.y + 2.6, middle.z)];
     });
   }
 

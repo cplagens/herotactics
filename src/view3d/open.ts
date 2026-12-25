@@ -5,7 +5,7 @@ import { hexKey, sameHex } from "../core/hex.ts";
 import type { BattleView } from "../view/game.ts";
 import { Gestures } from "../view/gestures.ts";
 import { hexTowards, isArrow } from "../view/hexKeys.ts";
-import { hexCentre, type Point } from "../view/hexLayout.ts";
+import { hexCentre, type Point, TURN_STEP } from "../view/hexLayout.ts";
 import { Board, type BoardOptions } from "./Board.ts";
 
 export { readKit } from "./kit.ts";
@@ -43,6 +43,9 @@ export function showBattle3d({
   };
 }
 
+/** Radians for each pixel that the mouse moves with the right button held: across a window it is about half a turn. */
+const SPIN = 0.006;
+
 /** Fingers, mouse and keys, as on the drawn board. Returns the function that ends it. */
 function listen(parent: HTMLElement, board: Board, options: BoardOptions): () => void {
   const { eye } = board;
@@ -53,6 +56,7 @@ function listen(parent: HTMLElement, board: Board, options: BoardOptions): () =>
   const gestures = new Gestures({
     onPan: (dx, dy) => eye.pan(dx, dy),
     onZoom: (at, factor) => eye.zoom(at, factor),
+    onTwist: (at, by) => eye.spin(by, at),
     onTap: (at) => options.onTap(board.fieldAt(at)?.hex ?? null),
     onGrab(at) {
       over = options.onGrab((hex) => board.isOnFigure(hex, at) || same(board.fieldAt(at)?.hex ?? null, hex));
@@ -78,23 +82,41 @@ function listen(parent: HTMLElement, board: Board, options: BoardOptions): () =>
     passive = true,
   ) => parent.addEventListener(name, handle, { signal: ends.signal, passive });
 
+  /** Where the mouse was last while it turns the field: with the right button, or with Shift on a touchpad. */
+  let spinning: number | null = null;
   on("pointerdown", (event) => {
     const mouse = event.pointerType === "mouse";
     if (!mouse) board.hover(null);
+    if (mouse && !gestures.active && (event.button === 2 || (event.button === 0 && event.shiftKey))) {
+      board.hover(null);
+      spinning = event.clientX;
+      parent.setPointerCapture(event.pointerId);
+      return;
+    }
     if (mouse && event.button !== 0) return;
     parent.setPointerCapture(event.pointerId);
     gestures.down(event.pointerId, placeOf(event));
   });
+  on("contextmenu", (event) => event.preventDefault(), false);
   on("pointermove", (event) => {
+    if (spinning !== null && event.pointerType === "mouse") {
+      eye.spin((spinning - event.clientX) * SPIN, null);
+      spinning = event.clientX;
+      return;
+    }
     gestures.move(event.pointerId, placeOf(event));
     if (event.pointerType === "mouse" && !gestures.active) board.hover(board.fieldAt(placeOf(event)));
   });
   // Let go over a button: what lies hidden under it cannot be meant
   on("pointerup", (event) => {
+    if (event.pointerType === "mouse") spinning = null;
     const under = document.elementFromPoint(event.clientX, event.clientY);
     gestures.up(event.pointerId, placeOf(event), under !== null && !parent.contains(under));
   });
-  on("pointercancel", (event) => gestures.up(event.pointerId, placeOf(event), true));
+  on("pointercancel", (event) => {
+    spinning = null;
+    gestures.up(event.pointerId, placeOf(event), true);
+  });
   on("pointerleave", (event) => {
     if (event.pointerType === "mouse" && !gestures.active) board.hover(null);
   });
@@ -111,10 +133,12 @@ function listen(parent: HTMLElement, board: Board, options: BoardOptions): () =>
 
   const press = (key: string): boolean => {
     const from = board.cursor();
+    // Hexes lie in rows only from six sides: the keys go by the nearest one
+    const angle = Math.round(eye.angle / TURN_STEP) * TURN_STEP;
     if (isArrow(key) && from) {
-      const { x } = hexCentre(from, 0, eye.angle);
+      const { x } = hexCentre(from, 0, angle);
       column = key === "ArrowUp" || key === "ArrowDown" ? (column ?? x) : null;
-      const next = hexTowards(board.fields(), from, key, eye.angle, column ?? x);
+      const next = hexTowards(board.fields(), from, key, angle, column ?? x);
       if (next) {
         options.onAim(next);
         eye.lookAt(board.middleOf(next), 0.36);

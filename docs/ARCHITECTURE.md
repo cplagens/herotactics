@@ -393,6 +393,7 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
 - Landscape first; on the phone, menus work in portrait too. Touch targets at least 44 px, board can be zoomed.
 - Tilted view: `hexLayout.ts` alone knows slant, turn and height on screen; a tap hits what is seen at the front (`fieldAt`).
   Map and board turn in steps of 60° (buttons, Q and E), so the hexes always lie the same way on the screen.
+  Battles in three dimensions turn freely as well: two fingers, or the right mouse button (Shift + drag). Held upright they begin at 90°, own squads in front.
 - Keyboard: map and board can have the focus (`boardArea.ts`, first stop of Tab). Then the arrows choose a hex as they lie on the screen
   (`hexKeys.ts`), which only asks about it, Enter is a tap, Escape drops the choice, and a line tells so. Without the focus the arrows move the map.
 - Colours only as CSS variables, passed to Phaser from the same source. Contrast to WCAG AA, checked by `npm run stories`: 4.5 for text, 3 for factions.
