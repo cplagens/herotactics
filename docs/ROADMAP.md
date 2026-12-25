@@ -183,7 +183,9 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [ ] Look L3: particles and halos
 - [ ] Look L4: weight of a blow, camera, livelier figures
 - [ ] Look L5: real glow, on trial
-- [ ] Merge two squads into a greater one, if the maintainer agrees (`docs/stories/arena.md` §6)
+- [x] Gems step 1: recruiting and rising for gems, one of two talents, harder battles for more, 10 fighters at most (`docs/stories/arena.md` §6)
+- [ ] Gems step 2, if the maintainer likes spending them: levels, a team that stays, a league (`docs/stories/arena.md` §6)
+- [ ] Gems step 3: larger talent trees, merging, perhaps a second currency (`docs/stories/arena.md` §6)
 - [ ] Decide about an Android app from the same code (`docs/UNITY.md` §5, step 2)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look

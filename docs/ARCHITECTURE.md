@@ -500,6 +500,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D44 | Sounds are data of the story (`look.sounds`, by moment and if wanted by unit), `src/view/cues.ts` says when, `src/platform/sound.ts` plays them with Web Audio. Phaser's sound stays unused | The battle in three dimensions does not load Phaser, and one path serves both views. MP3, because every browser plays it. With animation off battles are silent: there is no time for a sound to belong to |
 | D45 | Victories in ladders are counted per device over all games (setting `victories`) and open further roles (`unlocks`, `rosterOf()`); the army itself never depends on the count | Progress survives a new beginning, and an army that is running stays valid even if the count is lost |
 | D46 | Battles stay with three.js; no Unity, no Godot. The look improves in packages (`docs/LOOK.md`) | Decided by the maintainer on 2026-12-25: runs well on the phone, is fun, figures are easy to tell apart. What a new engine would bring is mostly light and effects (`docs/UNITY.md`) |
+| D47 | A ladder has a purse in resources of the pack; prices are the `cost` of a unit, talents are branches of `evolves` with a name (`talent`). Setting `ladder` without `purse` is from before 0.20 and still read (`readLadder()`) | Decided by the maintainer on 2026-12-25 (`docs/stories/arena.md` §6). No new rules for battles, and another currency would be data only |
 
 ## 16. Open questions for the maintainer
 

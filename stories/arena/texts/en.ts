@@ -3,9 +3,10 @@ import { unitNames } from "./names.ts";
 export const en = {
   "story.name": "The Arena",
   "story.intro":
-    "Nothing but battles: begin with a single fighter, win a new one with every victory, and kick your enemies into the chasm.",
+    "Nothing but battles: begin with a single fighter, earn gems for new fighters and talents, and kick your enemies into the chasm.",
   "resource.coins": "Coins",
   "resource.timber": "Timber",
+  "resource.gems": "Gems",
   "terrain.grass": "Grass",
   "terrain.mud": "Mud",
   "terrain.flagstone": "Stone floor",
@@ -39,6 +40,13 @@ export const en = {
   "map.columns": "Field of pillars",
   "map.coliseum": "Coliseum",
   "ladder.tournament": "The tournament",
+  "challenge.even-match": "Even match",
+  "challenge.long-odds": "Against the odds",
+  "talent.arts": "Craft",
+  "talent.stamina": "Stamina",
+  "talent.brawn": "Might",
+  "talent.bulwark": "Plate",
+  "talent.haste": "Haste",
   ...unitNames({
     "humans.swordsman": "Swordsman",
     "humans.crossbow": "Crossbowman",

@@ -3,12 +3,22 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
-import { foesOf, ladderBattle, recruit, recruitsOf, startLadder } from "../../src/core/ladder.ts";
+import {
+  challenge,
+  challengesOf,
+  costOf,
+  foesOf,
+  ladderBattle,
+  recruit,
+  recruitsOf,
+  startLadder,
+} from "../../src/core/ladder.ts";
 import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
 import { DEFENDERS } from "../../src/core/world/city.ts";
 import { clashBattle } from "../../src/core/world/clash.ts";
 import { drawWorld } from "../../src/core/world/draw.ts";
+import { canPay } from "../../src/core/world/economy.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
 import { readKit } from "../../src/view3d/kit.ts";
@@ -46,6 +56,8 @@ export function contentIds(pack) {
     map: ids(pack.maps),
     battle: ids(pack.battles),
     ladder: ids(pack.ladders ?? []),
+    challenge: [...new Set((pack.ladders ?? []).flatMap(({ challenges }) => ids(challenges)))],
+    talent: [...new Set(pack.units.flatMap(({ talent }) => talent ?? []))],
     building: ids(pack.buildings),
     outpost: ids(pack.outposts),
     find: ids(pack.finds),
@@ -125,7 +137,7 @@ function checkValues(pack) {
       problems.push(`unit.${id}: evolves with experience ${evolves.experience}, not a positive integer`);
     for (const to of evolves.to) {
       if (!units.some((unit) => unit.id === to)) problems.push(`unit.${id}: evolves to unknown unit "${to}"`);
-      // Where there are only ladders, squads rise by themselves
+      // Where there are only ladders, squads rise in the camp
       const rises = (pack.ladders ?? []).length > 0 && pack.buildings.length === 0;
       if (!rises && !pack.buildings.some(({ recruits = [] }) => recruits.includes(to)))
         problems.push(`unit.${id}: no city can have "${to}", so it never evolves`);
@@ -351,7 +363,7 @@ function checkAmounts(at, amounts = {}, resources) {
 
 function checkUnit(
   at,
-  { id: _, upkeep: __, cost: ___, evolves: ____, moveCosts = {}, abilities = [], ...values },
+  { id: _, upkeep: __, cost: ___, evolves: ____, talent: _____, moveCosts = {}, abilities = [], ...values },
   terrain,
 ) {
   const problems = checkAbilities(at, abilities, terrain);
@@ -489,6 +501,19 @@ function checkLadder(ladder, pack) {
   for (const [name, value] of Object.entries({ victory, defeat })) {
     if (!Number.isSafeInteger(value) || value < 0) problems.push(`${at}: experience.${name} ${value}`);
   }
+  if (!(Number.isSafeInteger(ladder.limit) && ladder.limit > 0))
+    problems.push(`${at}: limit ${ladder.limit}`);
+  const { start, consolation, challenges, steps } = ladder;
+  const rewards = Object.fromEntries(steps.map(({ reward }, index) => [`battle ${index + 1}`, reward]));
+  for (const [name, amounts] of Object.entries({ start, consolation, ...rewards }))
+    problems.push(...checkAmounts(`${at}: ${name}`, amounts, pack.resources));
+  if (challenges.length === 0) problems.push(`${at}: no challenge`);
+  for (const { id, raised, reward } of challenges) {
+    if (!(Number.isSafeInteger(raised) && raised >= 0 && raised <= 100))
+      problems.push(`${at}: challenge ${id} raises ${raised} %`);
+    if (!(Number.isSafeInteger(reward) && reward > 0))
+      problems.push(`${at}: challenge ${id} brings ${reward} %`);
+  }
   for (const { role, wins, from } of ladder.unlocks ?? []) {
     if (ladder.steps.some(({ joins }) => joins.includes(role)))
       problems.push(`${at}: role ${role} can be recruited before it is unlocked`);
@@ -499,6 +524,7 @@ function checkLadder(ladder, pack) {
     for (const [faction, army] of Object.entries(ladder.armies))
       if (!army[role]) problems.push(`${at}, ${faction}: nobody has role ${role}`);
   }
+  problems.push(...checkTalents(ladder, pack).map((problem) => `${at}: ${problem}`));
   for (const faction of Object.keys(ladder.armies)) {
     if (!pack.factions.some(({ id }) => id === faction)) {
       problems.push(`${at}: unknown faction "${faction}"`);
@@ -506,17 +532,34 @@ function checkLadder(ladder, pack) {
     }
     try {
       let state = startLadder(ladder, { faction, difficulty: "normal", seed: 0 });
+      const first = recruitsOf(ladder, state, 0).find((unit) => canPay(state.purse, costOf(pack, unit)));
+      if (!first) throw new Error("nobody can join before battle 1");
+      state = recruit(pack, ladder, state, first, 0);
       for (const [index] of ladder.steps.entries()) {
-        const [unit] = recruitsOf(ladder, state, 0);
-        if (!unit) throw new Error(`nobody can join before battle ${index + 1}`);
-        state = recruit(ladder, state, unit, 0);
-        if (foesOf(pack, ladder, state).length === 0) throw new Error(`battle ${index + 1} has no enemies`);
-        ladderBattle(pack, ladder, state);
+        for (const { id } of challengesOf(ladder, state)) {
+          const next = challenge(ladder, state, id);
+          if (foesOf(pack, ladder, next).length === 0) throw new Error(`battle ${index + 1} has no enemies`);
+          ladderBattle(pack, ladder, next);
+        }
         state = { ...state, won: state.won + 1 };
       }
     } catch (error) {
       problems.push(`${at}, ${faction}: ${error.message}`);
     }
+  }
+  return problems;
+}
+
+// Whoever has a choice must be able to tell the answers apart
+function checkTalents({ armies }, { units }) {
+  const problems = [];
+  const open = new Set(Object.values(armies).flat());
+  for (const id of open) {
+    const forms = units.find((unit) => unit.id === id)?.evolves?.to ?? [];
+    const talents = forms.map((form) => units.find((unit) => unit.id === form)?.talent);
+    if (forms.length > 1 && (talents.includes(undefined) || new Set(talents).size < forms.length))
+      problems.push(`${id} can become ${forms.join(" or ")}, but their talents do not differ`);
+    for (const form of forms) open.add(form);
   }
   return problems;
 }

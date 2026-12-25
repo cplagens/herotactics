@@ -3,7 +3,7 @@
 import type { PartDef, Vec } from "../../../src/story/figure.ts";
 import type { ModelDef, MoveDefs } from "../../../src/story/model.ts";
 import type { Colour } from "../../../src/story/types.ts";
-import { rankId } from "../factions/ranks.ts";
+import { FORMS } from "../factions/ranks.ts";
 
 export type Paints = NonNullable<ModelDef["paint"]>;
 
@@ -141,12 +141,16 @@ export const dead = (def: ModelDef): ModelDef => ({
 /** The three ranks of a kind. `more`: what comes on top of the rank before. */
 export function kind(id: string, def: ModelDef, ...more: readonly Partial<ModelDef>[]): [string, ModelDef][] {
   let now = def;
-  return [1, 2, 3].map((rank) => {
+  return [1, 2, 3].flatMap((rank) => {
     const extra = more[rank - 2];
     if (extra) now = { ...now, ...extra, paint: [...(extra.paint ?? []), ...(now.paint ?? [])] };
     const grown = 1 + 0.07 * (rank - 1);
     const [wide, high] = now.size ?? [1, 1];
-    return [`unit.${rankId(id, rank)}`, { ...now, size: [wide * grown, high * grown] }];
+    const model = { ...now, size: [wide * grown, high * grown] } satisfies ModelDef;
+    return FORMS.filter((form) => form.rank === rank).map(({ end }): [string, ModelDef] => [
+      `unit.${id}${end}`,
+      model,
+    ]);
   });
 }
 export const GOLD: Colour = "#e0b04a";

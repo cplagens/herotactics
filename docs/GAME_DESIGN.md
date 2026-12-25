@@ -289,10 +289,11 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 Formula (integers only): `damage = max(1, attack − armour) × modifiers`, modifiers added together as percentages.
 A squad below half health deals 25 % less. Rounded down once at the end, at least 1.
 
-**Ladder (arena):** a story can offer battles without a world map (`ladders`). The player picks a faction and begins with one squad. Before each battle another one
-joins, chosen from two or more; so the army grows to a dozen, and with it what there is to learn. Whoever is still standing after a victory gains
-experience and rises by itself to the next rank: better values, from the second rank on often a new ability, and a richer look. After a defeat everyone
-recovers, learns a little, and the same battle can be tried again: nobody gets stuck, and nobody has to start over. The enemies are the other factions in turn.
+**Ladder (arena):** a story can offer battles without a world map (`ladders`). The player picks a faction and begins with one squad. Victories fill
+a purse, and before each battle it pays for new squads, up to a limit, or lets experienced ones rise to the next rank: somebody new, or somebody better? Whoever is
+still standing after a victory gains experience; with enough of it a squad can rise and gets better values, a richer look and one of two talents. Before a battle the
+player can ask for harder enemies, of whom some are a rank higher, and earns more. After a defeat everyone recovers, learns a little, earns a little, and the
+same battle can be tried again: nobody gets stuck, and nobody has to start over. The enemies are the other factions in turn.
 Victories also count across all games and unlock further units, step by step. They are no stronger than the best of the others, but ask for another way to
 fight: what is unlocked is choice, not an advantage. Outlines in the camp show that more is to come, and when.
 

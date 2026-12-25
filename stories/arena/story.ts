@@ -16,6 +16,7 @@ export default {
   resources: [
     { id: "coins", role: "money" },
     { id: "timber", role: "build" },
+    { id: "gems", role: "rare" },
   ],
   terrain,
   obstacles,

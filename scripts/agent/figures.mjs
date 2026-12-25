@@ -76,7 +76,13 @@ async function sheet({ story, only, clip, scale }) {
     const { painter, readKit } = await import("/src/view3d/open.ts");
     const kit = readKit(await (await fetch(folder + models.kit)).arrayBuffer());
     const paint = painter(kit, models);
-    const wanted = units.filter(({ id }) => !only.length || only.some((part) => id.startsWith(part)));
+    // Forms of the same rank look the same
+    const seen = new Set();
+    const fresh = ({ id }) =>
+      !seen.has(models.figures[`unit.${id}`]) && seen.add(models.figures[`unit.${id}`]);
+    const wanted = units
+      .filter(({ id }) => !only.length || only.some((part) => id.startsWith(part)))
+      .filter(fresh);
     if (!wanted.length) throw new Error("No such figure");
     const [size, columns] = [72 * scale, 9];
     const sheet = Object.assign(document.createElement("canvas"), {

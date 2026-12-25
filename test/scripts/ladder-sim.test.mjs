@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
-import { armyAt, ladderJobs, ladderText, playStep } from "../../scripts/lib/ladder-sim.mjs";
+import { armyAt, HABITS, ladderJobs, ladderText, playStep } from "../../scripts/lib/ladder-sim.mjs";
 import { readPack, storiesRoot } from "../../scripts/lib/stories.mjs";
 import mini from "../fixtures/stories/mini/story.ts";
 
@@ -18,12 +18,30 @@ test("the army has grown with the battles before", () => {
   assert.equal(won, 2);
   assert.deepEqual(
     squads.map(({ unit, experience }) => [unit, experience]),
+    // The purse of the beginning is enough for the whole army, and nobody has the parts to rise
     [
       ["welder", 28],
-      ["slinger", 14],
-      ["slinger", 0],
+      ["welder", 28],
+      ["welder", 28],
     ],
   );
+});
+
+test("whatever goes first, the purse is spent within the rules", async () => {
+  const { ladders, ...arena } = await readPack(join(storiesRoot, "arena"));
+  const [tournament] = ladders;
+  const step = tournament.steps.length - 1;
+  const army = (options) =>
+    armyAt(arena, tournament, { faction: "orcs", step, seed: 1, level: "normal", ...options });
+  for (const habit of HABITS) {
+    const { squads, purse } = army({ habit });
+    assert.ok(squads.length <= tournament.limit, habit);
+    assert.ok(purse.gems >= 0, habit);
+  }
+  assert.equal(army({ habit: "many" }).squads.length, tournament.limit);
+  const mighty = army({ talent: "brawn" }).squads.filter(({ unit }) => /\.[23]/.test(unit));
+  assert.ok(mighty.length > 0 && mighty.every(({ unit }) => unit.includes(".brawn")));
+  assert.ok(army({ dare: 1 }).purse.gems > army({}).purse.gems);
 });
 
 test("a battle is decided, and the same seed gives the same one", () => {

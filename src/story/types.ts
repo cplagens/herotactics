@@ -89,12 +89,14 @@ export type UnitDef = {
   readonly initiative: number;
   // Distance of the normal attack in hexes, 1 = only neighbours
   readonly range: number;
-  // To recruit it in a city, missing = nothing
+  // To recruit it in a city, missing = nothing. In a ladder also what it costs a squad to become this
   readonly cost?: Amounts;
   // Used up every day on the world map
   readonly upkeep?: Amounts;
   // With so much experience a squad can become one of these, in a city that has them to hire
   readonly evolves?: { readonly to: readonly string[]; readonly experience: number };
+  // What sets it apart from the others that the same unit can become. Text: "talent.<id>", shared by many units
+  readonly talent?: string;
   // One or two (GAME_DESIGN §6). Commands name them by position
   readonly abilities?: readonly UnitAbilityDef[];
 };
@@ -383,16 +385,28 @@ export type LadderDef = {
   readonly armies: Readonly<Record<string, readonly string[]>>;
   // For each squad that is still standing after a victory, and for everyone after a defeat, so that nobody gets stuck
   readonly experience: { readonly victory: number; readonly defeat: number };
+  // Squads at most
+  readonly limit: number;
+  // What the player has at the beginning, and what a defeat brings, so that nobody gets stuck. Prices: `cost` of a unit
+  readonly start: Amounts;
+  readonly consolation: Amounts;
+  // How hard the next battle shall be, chosen before each. The first one is the usual
+  readonly challenges: readonly LadderChallengeDef[];
   readonly steps: readonly LadderStepDef[];
   // Roles that can only be recruited after so many victories, counted over all games. They join from battle `from` on
   // (1 = the first), besides the roles of the step. Enemies may have them at any time
   readonly unlocks?: readonly LadderUnlockDef[];
 };
 export type LadderUnlockDef = { readonly role: number; readonly wins: number; readonly from: number };
+// raised: percent of the enemies that come one rank higher, the lowest first, rounded down. Where that is nobody, only
+// the usual one is offered. reward: percent of that of the step
+export type LadderChallengeDef = { readonly id: string; readonly raised: number; readonly reward: number };
 export type LadderStepDef = {
   readonly map: string;
-  // Roles of which one squad joins the player before this battle
+  // Roles that can be recruited from this battle on
   readonly joins: readonly number[];
+  // For the victory
+  readonly reward: Amounts;
   // rank: 1 = as in `armies`, 2 = what that evolves into, …
   readonly foes: readonly { readonly role: number; readonly rank: number }[];
 };

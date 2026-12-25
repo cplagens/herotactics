@@ -187,12 +187,20 @@ export default {
       id: "roster",
       armies: { amber: ["welder", "slinger"], violet: ["medic", "slinger"] },
       experience: { victory: 20, defeat: 5 },
+      limit: 3,
+      start: { credits: 30 },
+      consolation: { credits: 5 },
+      challenges: [
+        { id: "routine", raised: 0, reward: 100 },
+        { id: "rough", raised: 50, reward: 150 },
+      ],
       steps: [
-        { map: "hangar", joins: [0], foes: [{ role: 0, rank: 1 }] },
-        { map: "hangar", joins: [0, 1], foes: [{ role: 1, rank: 1 }] },
+        { map: "hangar", joins: [0], reward: { credits: 30 }, foes: [{ role: 0, rank: 1 }] },
+        { map: "hangar", joins: [1], reward: { credits: 50 }, foes: [{ role: 1, rank: 1 }] },
         {
           map: "hangar",
-          joins: [1],
+          joins: [],
+          reward: { credits: 50, parts: 1 },
           foes: [
             { role: 0, rank: 1 },
             { role: 1, rank: 1 },
@@ -404,6 +412,8 @@ export default {
       "map.hangar": "Hangar",
       "battle.drill": "Drill",
       "ladder.roster": "Duty roster",
+      "challenge.routine": "Plain",
+      "challenge.rough": "Rough",
     },
     de: {
       "story.name": "Mini",
@@ -461,6 +471,8 @@ export default {
       "map.hangar": "Hangar",
       "battle.drill": "Übung",
       "ladder.roster": "Dienstplan",
+      "challenge.routine": "Normal",
+      "challenge.rough": "Rau",
     },
   },
   look: { theme, figures, assets: { "faction.amber": "amber.svg" } },

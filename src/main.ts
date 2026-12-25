@@ -26,6 +26,7 @@ import type {
 } from "./story/types.ts";
 import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScreen.ts";
 import { setVars } from "./ui/el.ts";
+import { keepPlace } from "./ui/keepPlace.ts";
 import { ladderOnly } from "./ui/ladder/ladderSetup.ts";
 import { mapScreen } from "./ui/mapScreen.ts";
 import { errorScreen, loadingScreen } from "./ui/messageScreen.ts";
@@ -140,10 +141,8 @@ const ladderTitle = (story: StoryPack, { id }: LadderDef) =>
   `${storyText(story.texts, `ladder.${id}`)} – Herotactics`;
 
 function showLadder(story: StoryPack, def: LadderDef, models: Models | null): void {
-  show(
-    openCamp(story, def, models, () => showLadder(story, def, models)),
-    ladderTitle(story, def),
-  );
+  const redraw = () => keepPlace(app, () => showLadder(story, def, models));
+  show(openCamp(story, def, models, redraw), ladderTitle(story, def));
   setVars(app, themeVars(story.look.theme));
 }
 

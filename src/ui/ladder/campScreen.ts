@@ -1,24 +1,27 @@
-// Between two battles of a ladder: what the last one has brought, who joins, whom to meet next, and the army.
+// Between two battles of a ladder: what the last one has brought, the army, who can join or rise, and whom to meet next.
 import {
+  challengesOf,
   foeOf,
   foesOf,
   type LadderReport,
-  type LadderSquad,
   type LadderState,
   recruitsOf,
+  rewardOf,
+  risesOf,
   rosterOf,
   stepOf,
 } from "../../core/ladder.ts";
-import { unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
-import { skillTexts, unitFacts } from "../battle/squadText.ts";
 import { button } from "../button.ts";
+import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { fightHash } from "../route.ts";
+import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
+import { priced, squadCard, unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
   /** What the last battle has brought. */
@@ -35,6 +38,8 @@ export function campScreen(
   picture: UnitPicture,
   on: {
     readonly onRecruit: (unit: string) => void;
+    readonly onRise: (id: string, unit: string) => void;
+    readonly onChallenge: (id: string) => void;
     readonly onRestart: () => void;
     /** For the end, when everything is won. */
     readonly recommend: () => HTMLElement;
@@ -45,7 +50,7 @@ export function campScreen(
   const all = def.steps.length;
   const now = Math.min(state.won + 1, all);
   const fight =
-    step && recruits.length === 0
+    step && state.squads.length > 0
       ? [
           el(
             "a",
@@ -73,13 +78,22 @@ export function campScreen(
       }),
     ),
     ...(step ? [] : [el("p", {}, t("ladder.finishedInfo")), on.recommend()]),
-    ...(news ? [reportOf(story, news.report)] : []),
+    ...(step ? [el("p", { class: "ladder-purse" }, purseText(story, def, state))] : []),
+    ...(news ? [reportOf(story, news.report, state)] : []),
     ...(news && news.unlocked.length > 0
       ? [
           section(
             t("ladder.unlocked"),
-            news.unlocked.map((unit) => unitCard(story, unit, state.faction, picture, [], [])),
+            news.unlocked.map((unit) => unitCard(story, unit, state.faction, picture)),
             "unlocked",
+          ),
+        ]
+      : []),
+    ...(state.squads.length > 0
+      ? [
+          section(
+            t("ladder.army", { count: state.squads.length, limit: def.limit }),
+            state.squads.map((squad) => squadCard(story, state, squad, picture, on.onRise)),
           ),
         ]
       : []),
@@ -88,24 +102,14 @@ export function campScreen(
           section(
             t(state.squads.length === 0 ? "ladder.joinsFirst" : "ladder.joins"),
             recruits.map((unit) => {
-              const join = button(t("ladder.join"), () => on.onRecruit(unit), "primary");
-              join.setAttribute("aria-label", t("ladder.joinLabel", { unit: unitName(story, unit) }));
-              return unitCard(story, unit, state.faction, picture, [], [join]);
+              const label = t("ladder.joinLabel", { unit: unitName(story, unit) });
+              const join = priced(story, state, unit, t("ladder.join"), label, () => on.onRecruit(unit));
+              return unitCard(story, unit, state.faction, picture, { below: [join] });
             }),
           ),
         ]
       : []),
-    ...(step ? [foes(story, def, state, step.map, picture)] : []),
-    ...(state.squads.length > 0
-      ? [
-          section(
-            t("ladder.army", { count: state.squads.length }),
-            state.squads.map((squad) =>
-              unitCard(story, squad.unit, state.faction, picture, [experienceOf(story, squad)], []),
-            ),
-          ),
-        ]
-      : []),
+    ...(step ? [foes(story, def, state, step.map, picture, on.onChallenge)] : []),
     ...locked(def, state, victories, picture),
     el("div", {}, restart(state, on.onRestart)),
   );
@@ -113,6 +117,12 @@ export function campScreen(
 
 const section = (title: string, cards: readonly Node[], name = ""): HTMLElement =>
   el("section", { class: name }, el("h2", {}, title), el("div", { class: "city-cards" }, ...cards));
+
+/** "Gems: 5", also when there are none. */
+const purseText = ({ texts }: StoryPack, { start }: LadderDef, { purse }: LadderState): string =>
+  Object.entries({ ...Object.fromEntries(Object.keys(start).map((id) => [id, 0])), ...purse })
+    .map(([id, amount]) => t("ladder.purse", { name: storyText(texts, `resource.${id}`), amount }))
+    .join(" · ");
 
 /** Only outlines: what it is, is a surprise. */
 function locked(
@@ -141,35 +151,6 @@ function locked(
   ];
 }
 
-function unitCard(
-  story: StoryPack,
-  unit: string,
-  faction: string,
-  picture: UnitPicture,
-  more: readonly string[],
-  actions: readonly HTMLElement[],
-): HTMLElement {
-  return el(
-    "div",
-    { class: "city-card unit-card" },
-    ...[picture(unit, faction)].flatMap((canvas) => canvas ?? []),
-    el(
-      "div",
-      { class: "city-text" },
-      el("strong", {}, unitName(story, unit)),
-      ...more.map((text) => el("span", {}, text)),
-      el("span", { class: "muted" }, unitFacts(story, unit).join(" · ")),
-      ...skillTexts(story, unit).map((text) => el("span", {}, text)),
-    ),
-    ...actions,
-  );
-}
-
-function experienceOf(story: StoryPack, { unit, experience }: LadderSquad): string {
-  const { evolves } = unitDef(story, unit);
-  return evolves ? t("ladder.experience", { experience, needed: evolves.experience }) : t("ladder.highest");
-}
-
 /** Each kind once, with how many of it there are. */
 function foes(
   story: StoryPack,
@@ -177,7 +158,13 @@ function foes(
   state: LadderState,
   map: string,
   picture: UnitPicture,
+  onChallenge: (id: string) => void,
 ): HTMLElement {
+  const challenges = challengesOf(def, state).map(({ id, raised }) => {
+    const reward = t("ladder.reward", { reward: amountsText(story, rewardOf(def, state, id)) });
+    const title = storyText(story.texts, `challenge.${id}`);
+    return { value: id, title, text: raised > 0 ? `${t("ladder.raised")} ${reward}` : reward };
+  });
   const faction = foeOf(def, state);
   const counts = new Map<string, number>();
   for (const unit of foesOf(story, def, state)) counts.set(unit, (counts.get(unit) ?? 0) + 1);
@@ -186,6 +173,9 @@ function foes(
     {},
     el("h2", {}, t("ladder.foes", { faction: storyText(story.texts, `faction.${faction}`) })),
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
+    ...(challenges.length > 1
+      ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, onChallenge)]
+      : []),
     el(
       "ul",
       { class: "foes" },
@@ -201,15 +191,21 @@ function foes(
   );
 }
 
-function reportOf(story: StoryPack, { won, squads }: LadderReport): HTMLElement {
-  const rose = squads.flatMap(({ unit, rose: to }) =>
-    to ? [t("ladder.rose", { unit: unitName(story, unit), to: unitName(story, to) })] : [],
-  );
+function reportOf(story: StoryPack, { won, earned, squads }: LadderReport, state: LadderState): HTMLElement {
+  // Not those that have risen since
+  const waits = (id: string) =>
+    state.squads.some((squad) => squad.id === id && risesOf(story, squad).length > 0);
+  const lines = [
+    amountsText(story, earned, true),
+    ...squads.flatMap(({ id, unit, ready }) =>
+      ready && waits(id) ? [t("ladder.canRise", { unit: unitName(story, unit) })] : [],
+    ),
+  ].filter(Boolean);
   return el(
     "div",
     { class: "lesson", attrs: { role: "status" } },
     el("p", {}, t(won ? "ladder.won" : "ladder.lost")),
-    ...rose.map((text) => el("p", {}, el("strong", {}, text))),
+    ...lines.map((text) => el("p", {}, el("strong", {}, text))),
   );
 }
 

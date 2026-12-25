@@ -1,15 +1,31 @@
 # The Arena (*Die Arena*)
 
-Nothing but battles. A tournament of twelve, from one against one to twelve against eleven. No world map, no cities: this story exists to make the battle itself
+Nothing but battles. A tournament of twelve, from one against one to ten against nine. No world map, no cities: this story exists to make the battle itself
 rich, and to try new rules quickly. Pack: `stories/arena/`. All names and ideas are our own.
 
 ## 1. The tournament
 
-`arenas.ts`. One squad joins before each battle, chosen from two to five roles; the first is always the fighter. Experience: 45 for whoever is still standing after a
-victory, 20 for everyone after a defeat; the second rank needs 90, the third 150 more. A fighter who survives everything is in the third rank after six
-victories. The other five factions are the enemies in turn, in an order that differs from game to game.
+`arenas.ts`. Before each battle the player spends gems on new fighters (10 at most) or lets experienced ones rise. The first is always the fighter; shooter
+and guard can be recruited from battle 2 on, the caster from 4, the champion from 6. The other five factions are the enemies in turn, in an order that differs
+from game to game.
+
+| Gems | |
+|---|---|
+| At the beginning | 3 |
+| Victory | 4 in the first battle, rising to 13 |
+| Defeat | 2 |
+| "Against the odds" | Half as much again. 40 % of the enemies come a rank higher, so there is no such choice before battle 3 |
+| Recruit | Fighter, shooter, guard 3 · caster, skirmisher, specialist 4 · champion, far shooter 5 · colossus 6 |
+| Rise | To the second rank 4, to the third 8 |
+
+**Experience:** 45 for whoever is still standing after a victory, 20 for everyone after a defeat; the second rank needs 90, the third 150 more. What somebody
+learns while waiting to rise counts for the next rank.
 
 **Goal for the difficulty:** with two equally good players on both sides, half to three quarters of the battles are won (`npm run ladder -- --player normal`).
+
+Measured on 2026-12-25 after gems were introduced, strong AI against normal, 12 to 24 battles each: 42 to 89 % won per battle, 74 % over all (before: 69 %).
+Battles 7, 9 and 12 with always the same choice, about 50 battles each: first talents 59 %, might 65 %, haste 66 %, which is no difference at this number.
+Always "against the odds": 27 of 36.
 
 **Units to unlock:** four roles are closed at first. What counts are victories in all tournaments on this device, so a new beginning or a lost battle takes
 nothing away. Each also has an earliest battle within a tournament. The enemies lead some of them from battle 6 on, whatever the player has.
@@ -69,7 +85,16 @@ To unlock (`look/unlocked.ts`):
 | Dwarves | Hammer thrower | Hook thrower (pull) | Cannoneer | Stone golem |
 | Necromancers | Wraith | Plague bearer (blast) | Lich | Bone giant |
 
-Ranks (`factions/ranks.ts`): health 100 / 122 / 148 %, attack 100 / 115 / 132 %, one more armour in the third. Most kinds gain an ability in the second.
+**Ranks and talents** (`factions/ranks.ts`), in percent of the first rank. Enemies always have the first talent of each rank.
+
+| Rank | Talent | Health | Attack | Besides |
+|---|---|---|---|---|
+| 2 | Craft; stamina for kinds that have nothing to learn | 122 | 115 | Craft: a new ability |
+| 2 | Might | 114 | 132 | |
+| 3 | Plate | 148, after might 140 | 132, after might 150 | Armour +1 |
+| 3 | Haste | 134, after might 126 | 132, after might 150 | Speed +1, initiative +3 |
+
+Forms of the same rank look the same.
 
 ## 4. Look
 
@@ -80,31 +105,34 @@ teal. Put together from free parts (`docs/ASSETS.md`) in `look/models.ts`; highe
 
 ## 5. Ideas
 
-Bosses larger than one hex · traps and levers · fire that stays on the ground · equipment between battles · a second ladder without end
+Bosses larger than one hex · traps and levers · fire that stays on the ground · equipment between battles
 
-## 6. Proposal: merge squads
+## 6. Concept: gems, talents, a team that grows
 
-Idea of the maintainer on 2026-12-25, not decided yet: several squads of a lower rank become one greater unit.
+Asked for by the maintainer on 2026-12-25, with Idle Heroes as the picture in mind, but with battles fought by hand. That is why we take only half of it:
+collecting over many battles would soon be work. **Every victory has to lead to a decision.**
 
-**In the camp, before a battle:** two squads of at least the second rank become one colossus of the third. Optional, with the values shown before, and final for this
-tournament. The figures exist already.
-
-**Why it is a real choice.** Measured on 2026-12-25: the two oldest squads replaced by one, battles 7 to 9, AI on both sides, 180 battles each (about ± 7 points):
-
-| Instead of two squads | Won | Own moves |
+| Part | Rule | Step |
 |---|---|---|
-| Nothing merged | 44 % | 85 |
-| Colossus, first rank | 20 % | 71 |
-| Colossus, second rank | 29 % | 74 |
-| **Colossus, third rank** | **43 %** | 79 |
-| Champion, third rank | 40 % | 74 |
+| Team | 10 fighters at most. Also shortens the last battles | 1 ✅ |
+| Rising | With enough experience nobody rises by themselves any more: it costs gems, more for a higher rank | 1 ✅ |
+| Talents | With every rank one of two | 1 ✅ |
+| Gems | Before a battle the player chooses between easier and harder enemies; harder ones bring more | 1 ✅ |
+| Recruiting | Costs the same gems, open choice, nothing is drawn at random. So the question is always: somebody new, or somebody better? | 1 ✅ |
+| Levels | Experience in smaller steps, each with a small gain | 2 |
+| Team that stays | Beyond one tournament, with a league of ever harder enemies | 2 |
+| Larger talent trees, merging, perhaps a second currency | | 3 |
 
-Only the third rank is worth two squads; anything less is a trap for the player. Then it is even, and the board decides: one big unit needs less room on the
-bridges and makes healing worth more, but strikes once instead of twice, and one push into the chasm loses everything.
+**Step 2 only if spending gems is fun.** The catch: so far, what is unlocked is choice and not an advantage. A team that gets stronger for good breaks with that. Fixed
+enemies become too easy, and if they simply grow along, levels mean nothing. That needs the league, and much more work on the balance.
 
-**Steps:** (1) one recipe per faction, fighter + guard = colossus, and try whether it is fun. (2) Only then more recipes from two *different* roles, never "three of the
-same": that would be collecting, not deciding. (3) If nobody merges, a limit of about eight squads, which also shortens the last battles.
+**One currency for now**, so that everything competes for it. A second one is worth it once it comes from another source, for example from bosses. The rules
+already count in any resources of the pack (`purse`, `cost`), so it would be data only.
 
-**Technical:** `readLadder()` expects one squad per victory and ids without gaps. The state needs the number of merged squads; tournaments that are running must stay valid.
+**No events for now**, as the maintainer wishes.
 
-**Open:** does the recipe come before the 14 victories that unlock the colossus today, and should enemies bring merged ones?
+**Merging** (measured on 2026-12-25, 180 battles each, about ± 7 points): two squads in one place are only worth it as a colossus of the *third* rank (43 % won
+against 44 % without merging); of the second rank it is 29 %, of the first 20 %. With 10 places it makes more sense than before, because it frees one. It would be a special way
+to rise: from two *different* roles, never "three of the same", which would be collecting, not deciding.
+
+**Open:** should a fighter leave the team to make room for somebody new?

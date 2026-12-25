@@ -3,9 +3,10 @@ import { unitNames } from "./names.ts";
 export const de = {
   "story.name": "Die Arena",
   "story.intro":
-    "Nur Kämpfe: Beginne mit einem einzigen Kämpfer, gewinne einen Neuen nach jedem Sieg, und tritt Gegner in den Abgrund.",
+    "Nur Kämpfe: Beginne mit einem einzigen Kämpfer, verdiene Gems für neue Kämpfer und Talente, und tritt Gegner in den Abgrund.",
   "resource.coins": "Münzen",
   "resource.timber": "Holz",
+  "resource.gems": "Gems",
   "terrain.grass": "Wiese",
   "terrain.mud": "Schlamm",
   "terrain.flagstone": "Steinboden",
@@ -41,6 +42,13 @@ export const de = {
   "map.columns": "Säulenfeld",
   "map.coliseum": "Kolosseum",
   "ladder.tournament": "Das Turnier",
+  "challenge.even-match": "Ebenbürtig",
+  "challenge.long-odds": "Übermächtig",
+  "talent.arts": "Kunst",
+  "talent.stamina": "Ausdauer",
+  "talent.brawn": "Wucht",
+  "talent.bulwark": "Panzer",
+  "talent.haste": "Eile",
   ...unitNames({
     "humans.swordsman": "Schwertkämpfer",
     "humans.crossbow": "Armbrustschütze",

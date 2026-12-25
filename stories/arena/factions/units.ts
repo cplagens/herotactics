@@ -238,8 +238,15 @@ const necromancers = [
   }),
 ];
 
+/** What it costs to recruit somebody, by role. */
+const PRICES = [3, 3, 3, 4, 5, 4, 4, 5, 6];
+
 const all = { humans, orcs, darkelves, demons, dwarves, necromancers };
-export const units = Object.values(all).flat(2);
+export const units = Object.values(all).flatMap((kinds) =>
+  kinds.flatMap(([first, ...higher], role) =>
+    first ? [{ ...first, cost: { gems: PRICES[role] ?? 0 } }, ...higher] : [],
+  ),
+);
 /** Kinds of the first rank, by role. */
 export const armies: Record<string, string[]> = Object.fromEntries(
   Object.entries(all).map(([faction, kinds]) => [faction, kinds.map(([first]) => first?.id ?? "")]),

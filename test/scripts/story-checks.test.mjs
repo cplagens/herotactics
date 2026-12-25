@@ -37,8 +37,8 @@ const broken = {
     /ladder\.roster, amber: Unknown map "attic"/,
   ],
   "ladder nobody can join": [
-    ladder((l) => (l.steps[1].joins = [7])),
-    /ladder\.roster, amber: nobody can join before battle 2/,
+    ladder((l) => (l.steps[0].joins = [7])),
+    /ladder\.roster, amber: nobody can join before battle 1/,
   ],
   "ladder with a rank too high": [
     ladder((l) => (l.steps[0].foes = [{ role: 1, rank: 2 }])),
@@ -47,6 +47,22 @@ const broken = {
   "ladder with an unknown army": [
     ladder((l) => (l.armies.pink = ["welder"])),
     /ladder\.roster: unknown faction "pink"/,
+  ],
+  "ladder nobody can pay for": [
+    ladder((l) => (l.start = { credits: 1 })),
+    /ladder\.roster, amber: nobody can join before battle 1/,
+  ],
+  "ladder with an unknown reward": [
+    ladder((l) => (l.steps[2].reward = { pearls: 1 })),
+    /ladder\.roster: battle 3 names unknown resource "pearls"/,
+  ],
+  "ladder with a challenge that brings nothing": [
+    ladder((l) => (l.challenges[1].reward = 0)),
+    /challenge rough brings 0 %/,
+  ],
+  "choice between talents that are the same": [
+    (p) => p.units.find(({ id }) => id === "welder").evolves.to.push("winch"),
+    /welder can become launcher or winch, but their talents do not differ/,
   ],
   "ladder with a loss as reward": [ladder((l) => (l.experience.defeat = -1)), /experience\.defeat -1/],
   "find with one choice": [(p) => p.finds[1].choices.pop(), /find\.pod: 1 choices, allowed: 2–3/],

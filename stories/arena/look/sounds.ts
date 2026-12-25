@@ -1,6 +1,6 @@
 // What the battles sound like. Files: `npm run sounds`, sources in docs/ASSETS.md.
 import type { SoundDef, SoundDefs, SoundsLook } from "../../../src/story/sound.ts";
-import { RANKS, rankId } from "../factions/ranks.ts";
+import { FORMS } from "../factions/ranks.ts";
 
 /** "blade", 3 → sounds/blade-1.mp3 to blade-3.mp3 */
 const takes = (name: string, count: number, loud = 100): SoundDef => ({
@@ -96,6 +96,6 @@ export const sounds = {
     lose: takes("lose", 1, 75),
   },
   units: Object.fromEntries(
-    Object.entries(kinds).flatMap(([id, defs]) => RANKS.map((rank) => [rankId(id, rank), defs])),
+    Object.entries(kinds).flatMap(([id, defs]) => FORMS.map(({ end }) => [id + end, defs])),
   ),
 } satisfies SoundsLook;

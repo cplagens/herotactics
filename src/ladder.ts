@@ -5,12 +5,13 @@ import type { OpenBattle } from "./battle.ts";
 import { unitLooks, unitPictures } from "./battleLooks.ts";
 import {
   afterBattle,
+  challenge,
   type LadderReport,
   type LadderState,
   ladderBattle,
   readLadder,
   recruit,
-  recruitsOf,
+  rise,
   rosterOf,
   startLadder,
   stepOf,
@@ -108,7 +109,9 @@ export function openCamp(
     });
   }
   return campScreen(story, def, state, { news, victories: won }, picture, {
-    onRecruit: (unit) => change(recruit(def, state, unit, won)),
+    onRecruit: (unit) => change(recruit(story, def, state, unit, won)),
+    onRise: (id, unit) => change(rise(story, state, id, unit)),
+    onChallenge: (id) => change(challenge(def, state, id)),
     onRestart: () => {
       news = null;
       change(null);
@@ -117,7 +120,7 @@ export function openCamp(
   });
 }
 
-/** The next battle, null if somebody has to join first or nothing is left to win. */
+/** The next battle, null if there is no army yet or nothing is left to win. */
 export function openFight(
   story: StoryPack,
   def: LadderDef,
@@ -125,7 +128,7 @@ export function openFight(
   onError: (error: unknown) => void,
 ): OpenBattle | null {
   const state = running(story, def);
-  if (!state || !stepOf(def, state) || recruitsOf(def, state, wonSoFar(story, def)).length > 0) return null;
+  if (!state || !stepOf(def, state) || state.squads.length === 0) return null;
   const camp = ladderHash(story.id, def.id);
   return playBattle(
     story,

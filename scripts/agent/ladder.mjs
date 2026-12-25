@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // ladder – AI against AI in the battles of a ladder: is each one winnable, how long does it take, how long does the AI think?
 //
-// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--seconds 50] [--seed 1] [--veteran]
+// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn]
 //          --games    of each battle with each faction. The army is what somebody would have who won all battles before
 //          --level    of the enemy, as chosen by a player; --player: how well the other side plays
 //          --veteran  all units are unlocked from the start, otherwise as in the first tournament
+//          --habit    what the purse goes to first: many (new squads), few (squads that rise), mixed (in turn)
+//          --dare     position of the challenge that is always chosen; --talent: the one that is always chosen
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
 // Output:  one line per battle: won, rounds, squads left, slowest command; one line per faction
@@ -13,7 +15,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { isMainThread, workerData } from "node:worker_threads";
 import { fail, helpFrom } from "../lib/cli.mjs";
-import { ladderJobs, ladderText, playStep } from "../lib/ladder-sim.mjs";
+import { HABITS, ladderJobs, ladderText, playStep } from "../lib/ladder-sim.mjs";
 import { readPack, storiesRoot } from "../lib/stories.mjs";
 import { inThreads, workOn } from "../lib/threads.mjs";
 
@@ -40,11 +42,16 @@ async function main() {
       seconds: { type: "string", default: "50" },
       seed: { type: "string", default: "1" },
       veteran: { type: "boolean", default: false },
+      habit: { type: "string", default: "mixed" },
+      dare: { type: "string", default: "0" },
+      talent: { type: "string" },
     },
   });
   const dir = join(storiesRoot, values.story);
   const { ladders = [] } = await readPack(dir);
   if (!ladders[0]) throw new Error(`${values.story} has no ladder`);
+  if (!HABITS.includes(values.habit)) throw new Error(`Unknown habit "${values.habit}"`);
+  if (!ladders[0].challenges[values.dare]) throw new Error(`There is no challenge ${values.dare}`);
   const jobs = ladderJobs(ladders[0], {
     factions: values.faction?.split(","),
     steps: values.steps?.split(",").map((step) => Number(step) - 1),
@@ -53,7 +60,10 @@ async function main() {
   });
   const data = {
     ...{ dir, jobs, until: Date.now() + Number(values.seconds) * 1000 },
-    options: { level: values.level, player: values.player, veteran: values.veteran },
+    options: {
+      ...{ level: values.level, player: values.player, veteran: values.veteran },
+      ...{ habit: values.habit, dare: Number(values.dare), talent: values.talent },
+    },
   };
   const results = await inThreads(import.meta.url, data, jobs.length, availableParallelism() - 2);
   console.log(ladderText(results));

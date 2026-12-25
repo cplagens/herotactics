@@ -577,6 +577,42 @@ select {
   accent-color: var(--accent);
 }
 
+.ladder-purse {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.city-text .button {
+  margin-top: 8px;
+}
+
+.talents summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.talents > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.talent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+}
+
+/* Both buttons at the same height, however much there is to read */
+.talent .button {
+  margin-top: auto;
+}
+
 .foes {
   display: flex;
   flex-wrap: wrap;

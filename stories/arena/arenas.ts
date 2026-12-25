@@ -110,9 +110,19 @@ const [FIGHTER, SHOOTER, GUARD, CASTER, CHAMPION] = [0, 1, 2, 3, 4];
 const [SKIRMISHER, SPECIALIST, FAR_SHOOTER, COLOSSUS] = [5, 6, 7, 8];
 const foes = (rank: number, ...roles: readonly number[]) => roles.map((role) => ({ role, rank }));
 
+const gems = (count: number) => ({ gems: count });
+
 export const ladder = {
   id: "tournament",
   experience: { victory: 45, defeat: 20 },
+  limit: 10,
+  // Enough for a fighter
+  start: gems(3),
+  consolation: gems(2),
+  challenges: [
+    { id: "even-match", raised: 0, reward: 100 },
+    { id: "long-odds", raised: 40, reward: 150 },
+  ],
   armies,
   // The last one only in a second tournament
   unlocks: [
@@ -122,44 +132,53 @@ export const ladder = {
     { role: COLOSSUS, wins: 14, from: 8 },
   ],
   steps: [
-    { map: "yard", joins: [FIGHTER], foes: foes(1, FIGHTER) },
-    { map: "brink", joins: [SHOOTER, GUARD], foes: foes(1, FIGHTER, SHOOTER) },
-    { map: "ramparts", joins: [SHOOTER, GUARD], foes: foes(1, FIGHTER, FIGHTER, SHOOTER) },
-    { map: "brink", joins: [FIGHTER, CASTER], foes: foes(1, FIGHTER, FIGHTER, GUARD, CASTER) },
+    { map: "yard", joins: [FIGHTER], reward: gems(4), foes: foes(1, FIGHTER) },
+    { map: "brink", joins: [SHOOTER, GUARD], reward: gems(5), foes: foes(1, FIGHTER, SHOOTER) },
+    { map: "ramparts", joins: [], reward: gems(6), foes: foes(1, FIGHTER, FIGHTER, SHOOTER) },
+    { map: "brink", joins: [CASTER], reward: gems(7), foes: foes(1, FIGHTER, FIGHTER, GUARD, CASTER) },
     {
       map: "bridges",
-      joins: [FIGHTER, SHOOTER, CASTER],
+      joins: [],
+      reward: gems(7),
       foes: foes(1, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER),
     },
     {
       map: "powder",
-      joins: [GUARD, CHAMPION],
+      joins: [CHAMPION],
+      reward: gems(8),
       foes: [...foes(2, FIGHTER, SHOOTER), ...foes(1, SKIRMISHER, GUARD, SHOOTER, CASTER)],
     },
     {
       map: "ramparts",
-      joins: [SHOOTER, CASTER, CHAMPION],
-      foes: [...foes(2, FIGHTER, SHOOTER, GUARD), ...foes(1, FIGHTER, SPECIALIST, CASTER, CHAMPION)],
+      joins: [],
+      reward: gems(9),
+      foes: [
+        ...foes(2, FIGHTER, SHOOTER, GUARD),
+        ...foes(1, FIGHTER, SKIRMISHER, SPECIALIST, CASTER, CHAMPION),
+      ],
     },
     {
       map: "columns",
-      joins: [FIGHTER, GUARD, CHAMPION],
+      joins: [],
+      reward: gems(11),
       foes: [
-        ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER),
-        ...foes(1, FAR_SHOOTER, GUARD, CHAMPION),
+        ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION),
+        ...foes(1, FAR_SHOOTER, GUARD),
       ],
     },
     {
       map: "bridges",
-      joins: [SHOOTER, CASTER, CHAMPION],
+      joins: [],
+      reward: gems(12),
       foes: [
-        ...foes(2, FIGHTER, SHOOTER, GUARD, CASTER),
-        ...foes(1, SKIRMISHER, GUARD, CHAMPION, FAR_SHOOTER, SPECIALIST),
+        ...foes(2, FIGHTER, SHOOTER, GUARD, CASTER, CHAMPION),
+        ...foes(1, SKIRMISHER, FAR_SHOOTER, SPECIALIST),
       ],
     },
     {
       map: "powder",
-      joins: [FIGHTER, GUARD, CHAMPION],
+      joins: [],
+      reward: gems(12),
       foes: [
         ...foes(2, FIGHTER, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION),
         ...foes(1, GUARD, FAR_SHOOTER, SPECIALIST),
@@ -167,20 +186,22 @@ export const ladder = {
     },
     {
       map: "columns",
-      joins: [SHOOTER, CASTER, CHAMPION],
+      joins: [],
+      reward: gems(13),
       foes: [
         ...foes(3, FIGHTER, GUARD),
         ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, CASTER, CHAMPION),
-        ...foes(1, GUARD, FAR_SHOOTER, SPECIALIST, COLOSSUS),
+        ...foes(1, FAR_SHOOTER, COLOSSUS),
       ],
     },
     {
       map: "coliseum",
-      joins: [FIGHTER, SHOOTER, GUARD, CASTER, CHAMPION],
+      joins: [],
+      reward: gems(13),
       foes: [
-        ...foes(3, FIGHTER, SHOOTER, CHAMPION),
-        ...foes(2, FIGHTER, SKIRMISHER, GUARD, CASTER),
-        ...foes(1, CHAMPION, SHOOTER, FAR_SHOOTER, SPECIALIST, COLOSSUS),
+        ...foes(3, FIGHTER, CHAMPION),
+        ...foes(2, SHOOTER, SKIRMISHER, GUARD, CASTER),
+        ...foes(1, FIGHTER, FAR_SHOOTER, COLOSSUS),
       ],
     },
   ],
