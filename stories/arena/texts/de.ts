@@ -49,6 +49,9 @@ export const de = {
   "talent.brawn": "Wucht",
   "talent.bulwark": "Panzer",
   "talent.haste": "Eile",
+  "talent.mastery": "Meisterschaft",
+  "talent.farsight": "Scharfblick",
+  "talent.frenzy": "Raserei",
   ...unitNames({
     "humans.swordsman": "Schwertkämpfer",
     "humans.crossbow": "Armbrustschütze",

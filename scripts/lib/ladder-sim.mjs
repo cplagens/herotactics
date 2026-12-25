@@ -44,7 +44,7 @@ export const HABITS = ["mixed", "many", "few"];
 
 /**
  * The army of somebody who has won everything so far. `veteran`: and has unlocked every unit in games before.
- * `dare`: which challenge they always choose. `talent`: which one they always choose, otherwise it differs.
+ * `dare`: which challenge they always choose. `talent`: which one they always choose, or several with commas between, otherwise it differs.
  */
 export function armyAt(
   rules,
@@ -104,7 +104,7 @@ function spend(rules, def, start, { seed, veteran, habit, talent }) {
       const form =
         talent === undefined
           ? forms[(shift + turn) % forms.length]
-          : (forms.find((unit) => unitDef(rules, unit).talent === talent) ?? forms[0]);
+          : (forms.find((unit) => talent.split(",").includes(unitDef(rules, unit).talent)) ?? forms[0]);
       if (!form || !affordable(form)) continue;
       state = rise(rules, state, squad.id, form);
       return true;

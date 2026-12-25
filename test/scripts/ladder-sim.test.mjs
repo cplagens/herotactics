@@ -76,3 +76,24 @@ test("every faction of the arena has the same roles in three ranks", async () =>
     }
   }
 });
+
+test("on the third rank everybody has a third talent that fits what they can do", async () => {
+  const arena = await readPack(join(storiesRoot, "arena"));
+  const unit = (id) => arena.units.find((one) => one.id === id);
+  const options = (id) => unit(id).evolves.to.map((form) => unit(form).talent);
+  assert.deepEqual(options("humans.guard.2"), ["bulwark", "haste", "mastery"]);
+  // One further, and sooner again
+  assert.deepEqual(unit("humans.guard.3.mastery").abilities, [{ use: "push", range: 1, distance: 3 }]);
+  assert.deepEqual(unit("orcs.basher.3.mastery").abilities, [
+    { use: "push", range: 1, distance: 4, reload: 1 },
+  ]);
+  // Whoever chose might before learns now what the others know
+  assert.deepEqual(options("humans.priest.2.brawn"), ["bulwark", "haste", "arts"]);
+  assert.deepEqual(unit("humans.priest.3.brawn.mastery").abilities, unit("humans.priest.2").abilities);
+  assert.deepEqual(options("humans.crossbow.2"), ["bulwark", "haste", "farsight"]);
+  assert.equal(unit("humans.crossbow.3.mastery").range, unit("humans.crossbow").range + 1);
+  assert.deepEqual(options("orcs.berserker.2.brawn"), ["bulwark", "haste", "frenzy"]);
+  assert.ok(unit("orcs.berserker.3.brawn.mastery").attack > unit("orcs.berserker.3.brawn").attack);
+  // Enemies are the same as before
+  for (const { evolves } of arena.units) assert.ok(!evolves?.to[0].includes("mastery"));
+});

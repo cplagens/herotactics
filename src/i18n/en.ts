@@ -44,6 +44,7 @@ export const en = {
   "ladder.faction": "Whom do you lead?",
   "ladder.level": "How strong is the enemy?",
   "ladder.health": "Health {health}",
+  "ladder.range": "Range {range}",
   "ladder.joinsFirst": "With whom do you begin?",
   "ladder.joins": "Recruit new fighters",
   "ladder.join": "Recruit",

@@ -103,6 +103,13 @@ To unlock (`look/unlocked.ts`):
 | 2 | Might | 114 | 132 | |
 | 3 | Plate | 148, after might 140 | 132, after might 150 | Armour +1 |
 | 3 | Haste | 134, after might 126 | 132, after might 150 | Speed +1, initiative +3 |
+| 3 | Mastery, for whoever has an ability | 134, after might 126 | 132, after might 150 | Every ability a third stronger, one hex further, ready a turn sooner |
+| 3 | Craft, after might | 126 | 150 | Learns after all what the others learned on the second rank |
+| 3 | Long sight, for shooters without an ability | 134, after might 126 | 132, after might 150 | Range +1 |
+| 3 | Frenzy, for fighters without an ability | 134, after might 126 | 152, after might 170 | |
+
+So everybody has three to choose from on the third rank, and there are six ways to get there. Measured on 2026-12-25, league 1, battles 2, 3 and 5, both sides "normal", 54
+battles each: plate 46 won, haste 41, the third talent 42, which is no difference at this number.
 
 Forms of the same rank look the same.
 
@@ -137,7 +144,8 @@ collecting over many battles would soon be work. **Every victory has to lead to 
 | Recruiting | Costs the same gems, open choice, nothing is drawn at random. So the question is always: somebody new, or somebody better? | 1 ✅ |
 | Levels | On the third rank 60 experience and 3 gems buy a level: shield 2 more at the start of each battle, 5 levels at most | 2 ✅ |
 | Team that stays | After the tournament on into the leagues, six battles each, against ever harder enemies | 2 ✅ |
-| Larger talent trees, merging, perhaps a second currency | | 3 |
+| Larger talent trees | A third talent on the third rank (§3) | 3 ✅ |
+| Merging, perhaps a second currency | | 3 |
 
 **The catch of step 2, and the answer.** Fixed enemies become too easy, and if they simply grow along, levels mean nothing. So both sides grow, but only the team has a limit:
 5 levels. The enemies get one level more in each league, and from the second one on a fifth more of them come a rank higher. At first the team pulls ahead, later the

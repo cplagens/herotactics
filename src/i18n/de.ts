@@ -46,6 +46,7 @@ export const de = {
   "ladder.faction": "Wen führst du?",
   "ladder.level": "Wie stark ist der Gegner?",
   "ladder.health": "Leben {health}",
+  "ladder.range": "Reichweite {range}",
   "ladder.joinsFirst": "Mit wem beginnst du?",
   "ladder.joins": "Neue Kämpfer anwerben",
   "ladder.join": "Anwerben",

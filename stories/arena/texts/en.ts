@@ -47,6 +47,9 @@ export const en = {
   "talent.brawn": "Might",
   "talent.bulwark": "Plate",
   "talent.haste": "Haste",
+  "talent.mastery": "Mastery",
+  "talent.farsight": "Long sight",
+  "talent.frenzy": "Frenzy",
   ...unitNames({
     "humans.swordsman": "Swordsman",
     "humans.crossbow": "Crossbowman",

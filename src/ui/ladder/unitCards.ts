@@ -175,15 +175,16 @@ function experienceText(story: StoryPack, def: LadderDef, squad: LadderSquad): s
 /** Only what changes: "Health +7", "Push: …". */
 function gains(story: StoryPack, from: string, to: string): string[] {
   const [before, after] = [unitDef(story, from), unitDef(story, to)];
-  const more = (value: "health" | "attack" | "armour" | "speed" | "initiative") =>
+  const more = (value: "health" | "attack" | "armour" | "speed" | "range" | "initiative") =>
     after[value] === before[value] ? null : signedText(after[value] - before[value]);
   const [health, attack, armour] = [more("health"), more("attack"), more("armour")];
-  const [speed, initiative] = [more("speed"), more("initiative")];
+  const [speed, range, initiative] = [more("speed"), more("range"), more("initiative")];
   const values = [
     ...(health ? [t("ladder.health", { health })] : []),
     ...(attack ? [t("squad.attack", { attack })] : []),
     ...(armour ? [t("squad.armour", { armour })] : []),
     ...(speed ? [t("squad.speed", { speed })] : []),
+    ...(range ? [t("ladder.range", { range })] : []),
     ...(initiative ? [t("squad.initiative", { initiative })] : []),
   ];
   const known = skillTexts(story, from);
