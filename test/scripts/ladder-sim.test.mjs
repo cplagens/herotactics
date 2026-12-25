@@ -41,6 +41,8 @@ test("whatever goes first, the purse is spent within the rules", async () => {
   assert.equal(army({ habit: "many" }).squads.length, tournament.limit);
   const mighty = army({ talent: "brawn" }).squads.filter(({ unit }) => /\.[23]/.test(unit));
   assert.ok(mighty.length > 0 && mighty.every(({ unit }) => unit.includes(".brawn")));
+  const giants = army({ veteran: true, habit: "many", merging: true });
+  assert.ok(giants.squads.some(({ unit }) => unit.startsWith("orcs.troll.3")));
   assert.ok(army({ dare: 1 }).purse.gems > army({}).purse.gems);
 });
 

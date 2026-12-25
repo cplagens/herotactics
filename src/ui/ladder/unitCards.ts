@@ -152,13 +152,13 @@ function training(
 }
 
 /** A story may leave a squad only one way to rise, which then needs no name. */
-const talentText = (story: StoryPack, unit: string): string => {
+export const talentText = (story: StoryPack, unit: string): string => {
   const { talent } = unitDef(story, unit);
   return talent ? storyText(story.texts, `talent.${talent}`) : unitName(story, unit);
 };
 
 /** Everything it has chosen on its way, the first one first. */
-function talentsOf(story: StoryPack, unit: string): string[] {
+export function talentsOf(story: StoryPack, unit: string): string[] {
   const before = story.units.find(({ evolves }) => evolves?.to.includes(unit));
   const own = unitDef(story, unit).talent ? [talentText(story, unit)] : [];
   return before ? [...talentsOf(story, before.id), ...own] : own;

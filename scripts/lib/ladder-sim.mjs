@@ -21,6 +21,7 @@ import {
   train,
 } from "../../src/core/ladder.ts";
 import { challengesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
+import { merge, mergedForms, mergersOf } from "../../src/core/ladderMerge.ts";
 import { terrainDef, unitDef } from "../../src/core/rules.ts";
 import { canPay, sumOf } from "../../src/core/world/economy.ts";
 
@@ -45,11 +46,12 @@ export const HABITS = ["mixed", "many", "few"];
 /**
  * The army of somebody who has won everything so far. `veteran`: and has unlocked every unit in games before.
  * `dare`: which challenge they always choose. `talent`: which one they always choose, or several with commas between, otherwise it differs.
+ * `merging`: whether two become one as soon as the army is full.
  */
 export function armyAt(
   rules,
   def,
-  { faction, step, seed, level, division = 0, veteran = false, habit = "mixed", dare = 0, talent },
+  { faction, step, seed, level, division = 0, veteran = false, habit = "mixed", dare = 0, talent, merging },
 ) {
   let state = startLadder(def, { faction, difficulty: level, seed });
   for (let fought = 0; ; fought++) {
@@ -57,7 +59,7 @@ export function armyAt(
     // Not every battle has them all
     const offered = challengesOf(rules, def, state);
     const daring = (offered[dare] ?? offered[0]).id;
-    state = spend(rules, def, state, { seed, veteran, habit, talent });
+    state = spend(rules, def, state, { seed, veteran, habit, talent, merging });
     if (state.won === step && (state.division ?? 0) === division)
       return { ...state, fought, challenge: daring };
     const learned = Math.floor((def.experience.victory * STANDS) / 100);
@@ -77,7 +79,7 @@ function formsOf(rules, first) {
   return forms;
 }
 
-function spend(rules, def, start, { seed, veteran, habit, talent }) {
+function spend(rules, def, start, { seed, veteran, habit, talent, merging }) {
   let state = start;
   // Somebody in the first tournament has won only what came before in it
   const { division } = state;
@@ -120,7 +122,20 @@ function spend(rules, def, start, { seed, veteran, habit, talent }) {
     state = train(rules, def, state, squad.id);
     return true;
   };
+  const unite = (turn) => {
+    if (!merging || state.squads.length < def.limit || !canPay(state.purse, def.merge.cost)) return false;
+    const [one, ...others] = mergersOf(rules, def, state, victories);
+    for (const other of others) {
+      const pair = [one.id, other.id];
+      const forms = mergedForms(rules, def, state, victories, pair);
+      if (forms.length === 0) continue;
+      state = merge(rules, def, state, victories, pair, forms[(shift + turn) % forms.length]);
+      return true;
+    }
+    return false;
+  };
   for (let turn = state.won; ; turn++) {
+    if (unite(turn)) continue;
     const hiresFirst = habit === "many" || (habit === "mixed" && turn % 2 === 0);
     const done = hiresFirst ? hire(turn) || promote(turn) : promote(turn) || hire(turn);
     if (!done && !drill()) return state;

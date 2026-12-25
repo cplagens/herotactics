@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // ladder – AI against AI in the battles of a ladder: is each one winnable, how long does it take, how long does the AI think?
 //
-// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--boards]
+// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--boards]
 //          --games    of each battle with each faction. The army is what somebody would have who won all battles before
 //          --division  battles of this one, from 1, by somebody who has won everything before. 0 = the ladder itself
 //          --level    of the enemy, as chosen by a player; --player: how well the other side plays
 //          --veteran  all units are unlocked from the start, otherwise as in the first tournament
 //          --habit    what the purse goes to first: many (new squads), few (squads that rise), mixed (in turn)
 //          --dare     position of the challenge that is always chosen; --talent: the one that is always chosen
+//          --merge    two become one as soon as the army is full
 //          --boards   only show the boards as text, nothing is played: . ground, ~ slow, x closed, a d squads, capitals obstacles
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
@@ -50,6 +51,7 @@ async function main() {
       habit: { type: "string", default: "mixed" },
       dare: { type: "string", default: "0" },
       talent: { type: "string" },
+      merge: { type: "boolean", default: false },
       boards: { type: "boolean", default: false },
     },
   });
@@ -70,7 +72,7 @@ async function main() {
     ...{ dir, jobs, until: Date.now() + Number(values.seconds) * 1000 },
     options: {
       ...{ level: values.level, player: values.player, veteran: values.veteran },
-      ...{ habit: values.habit, dare: Number(values.dare), talent: values.talent },
+      ...{ habit: values.habit, dare: Number(values.dare), talent: values.talent, merging: values.merge },
     },
   };
   if (values.boards) {

@@ -581,6 +581,7 @@ function checkLadder(ladder, pack) {
     for (const [faction, army] of Object.entries(ladder.armies))
       if (!army[role]) problems.push(`${at}, ${faction}: nobody has role ${role}`);
   }
+  problems.push(...checkMerge(ladder, pack).map((problem) => `${at}: merge: ${problem}`));
   problems.push(...checkTalents(ladder, pack).map((problem) => `${at}: ${problem}`));
   for (const faction of Object.keys(ladder.armies)) {
     if (!pack.factions.some(({ id }) => id === faction)) {
@@ -608,6 +609,19 @@ function checkLadder(ladder, pack) {
     } catch (error) {
       problems.push(`${at}, ${faction}: ${error.message}`);
     }
+  }
+  return problems;
+}
+
+function checkMerge({ merge, armies }, { units, resources }) {
+  if (!merge) return [];
+  const problems = checkAmounts("cost", merge.cost, resources);
+  if (!(Number.isSafeInteger(merge.from) && merge.from >= 1)) problems.push(`from rank ${merge.from}`);
+  for (const [faction, army] of Object.entries(armies)) {
+    let forms = [army[merge.role]];
+    for (let rank = 1; rank < merge.to; rank++)
+      forms = units.find(({ id }) => id === forms[0])?.evolves?.to ?? [];
+    if (!forms[0]) problems.push(`${faction} has no role ${merge.role} of rank ${merge.to}`);
   }
   return problems;
 }

@@ -145,7 +145,8 @@ collecting over many battles would soon be work. **Every victory has to lead to 
 | Levels | On the third rank 60 experience and 3 gems buy a level: shield 2 more at the start of each battle, 5 levels at most | 2 ✅ |
 | Team that stays | After the tournament on into the leagues, six battles each, against ever harder enemies | 2 ✅ |
 | Larger talent trees | A third talent on the third rank (§3) | 3 ✅ |
-| Merging, perhaps a second currency | | 3 |
+| Merging | Two of different roles, both at least of the second rank, become a colossus of the third for 3 gems | 3 ✅ |
+| Perhaps a second currency | | later |
 
 **The catch of step 2, and the answer.** Fixed enemies become too easy, and if they simply grow along, levels mean nothing. So both sides grow, but only the team has a limit:
 5 levels. The enemies get one level more in each league, and from the second one on a fifth more of them come a rank higher. At first the team pulls ahead, later the
@@ -164,3 +165,7 @@ already count in any resources of the pack (`purse`, `cost`), so it would be dat
 **Merging** (measured on 2026-12-25, 180 battles each, about ± 7 points): two squads in one place are only worth it as a colossus of the *third* rank (43 % won
 against 44 % without merging); of the second rank it is 29 %, of the first 20 %. With 10 places it makes more sense than before, because it frees one. It would be a special way
 to rise: from two *different* roles, never "three of the same", which would be collecting, not deciding.
+
+**Built like this** (`merge` in `arenas.ts`, `src/core/ladderMerge.ts`): only once the colossus itself is unlocked and its battle has come, so nothing is given away early.
+The player chooses the last talent. Experience begins anew, the higher level of the two stays. A colossus cannot merge again. Measured on 2026-12-25, league 1, battles 2, 3
+and 5, everything unlocked, both sides "normal", 54 battles each: 43 won without merging, 47 with merging whenever the army is full.

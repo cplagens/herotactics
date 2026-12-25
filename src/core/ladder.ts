@@ -98,12 +98,16 @@ export function rewardOf(def: LadderDef, state: Place, id: string): Amounts {
 export function recruitsOf(def: LadderDef, state: LadderState, victories: number): readonly string[] {
   if (state.squads.length >= def.limit || !stepOf(def, state)) return [];
   const army = def.armies[state.faction] ?? [];
+  return openRoles(def, state, victories).flatMap((role) => army[role] ?? []);
+}
+
+/** Roles that this game has got to, whether or not there is room for anybody. */
+export function openRoles(def: LadderDef, state: LadderState, victories: number): readonly number[] {
   // In a division all battles of the series lie behind
   const battle = (state.division ?? 0) > 0 ? def.steps.length : state.won + 1;
   const more = (def.unlocks ?? []).filter(({ wins, from }) => wins <= victories && from <= battle);
   const joins = def.steps.slice(0, battle).flatMap((step) => step.joins);
-  const roles = new Set([...joins, ...more.map(({ role }) => role)]);
-  return [...roles].flatMap((role) => army[role] ?? []);
+  return [...new Set([...joins, ...more.map(({ role }) => role)])];
 }
 
 /** The army of a faction by what can be recruited after so many victories, and what is still to come. */
@@ -123,7 +127,7 @@ export function rosterOf(
 
 export const costOf = (rules: Rules, unit: string): Amounts => unitDef(rules, unit).cost ?? {};
 
-function pay({ purse }: LadderState, cost: Amounts, what: string): Amounts {
+export function pay({ purse }: LadderState, cost: Amounts, what: string): Amounts {
   if (!canPay(purse, cost)) throw new Error(`Too little for "${what}"`);
   return sumOf(purse, minus(cost));
 }

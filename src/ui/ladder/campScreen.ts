@@ -22,6 +22,7 @@ import { fightHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
+import { mergeSection, type OnMerge } from "./mergeCards.ts";
 import { levelText, priced, squadCard, unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
@@ -42,6 +43,7 @@ export function campScreen(
     readonly onRise: (id: string, unit: string) => void;
     readonly onTrain: (id: string) => void;
     readonly onDismiss: (id: string) => void;
+    readonly onMerge: OnMerge;
     /** On to the next division with the same army. */
     readonly onGoOn: () => void;
     readonly onChallenge: (id: string) => void;
@@ -102,6 +104,7 @@ export function campScreen(
           ),
         ]
       : []),
+    ...mergeSection(story, def, state, victories, picture, on.onMerge),
     ...(recruits.length > 0
       ? [
           section(

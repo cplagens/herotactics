@@ -599,6 +599,10 @@ select {
   margin-top: 8px;
 }
 
+.merge > div {
+  display: block;
+}
+
 .talent {
   display: flex;
   flex-direction: column;

@@ -300,6 +300,7 @@ After the last battle the same army can go on (`division`): a few more battles, 
 the highest rank goes on learning there, and experience and money buy levels (`levels`): each brings a little more shield at the beginning of every battle, up to a limit.
 So an army grows and still loses one day; what counts is how far it gets.
 A squad can be let go for a part of what it has cost (`refund`), except the last one: it makes room for somebody else, and it always costs something.
+Two experienced squads of different roles can become one strong one (`merge`): that frees a place, and the player gives up two ways to fight for one that takes a lot.
 The board of a battle can be drawn anew each time (`boards`): the same for both sides when turned half around, never with only one way across.
 
 ## 7. Challenging, not frustrating

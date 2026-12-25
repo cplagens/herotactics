@@ -18,6 +18,7 @@ import {
   train,
 } from "./core/ladder.ts";
 import { challenge, ladderBattle } from "./core/ladderBattle.ts";
+import { merge } from "./core/ladderMerge.ts";
 import { t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
@@ -114,6 +115,7 @@ export function openCamp(
     onRecruit: (unit) => change(recruit(story, def, state, unit, won)),
     onRise: (id, unit) => change(rise(story, state, id, unit)),
     onDismiss: (id) => change(dismiss(story, def, state, id)),
+    onMerge: (ids, unit) => change(merge(story, def, state, won, ids, unit)),
     onTrain: (id) => change(train(story, def, state, id)),
     onGoOn: () => {
       news = null;
