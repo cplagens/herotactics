@@ -93,7 +93,7 @@ export class Board {
     this.things = new Things(kit, models, this.heightOf);
     this.squads = new Squads({
       ...{ kit, look: models, theme, units: options.units, labels: this.labels },
-      ...{ heightOf: this.heightOf, screenOf: (place) => this.eye.screenOf(place) },
+      ...{ heightOf: this.heightOf, screenOf: (place) => this.eye.screenOf(place), angle: () => this.eye.angle },
     });
     const field = new Box3().setFromPoints(this.corners()).getBoundingSphere(new Sphere());
     this.effects = new Effects({

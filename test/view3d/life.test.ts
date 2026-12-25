@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { Vector3 } from "three";
 import { closeness } from "../../src/view3d/Board.ts";
 import { Figure, figureGeometry } from "../../src/view3d/figure.ts";
+import { Flags, wavesAt } from "../../src/view3d/flag.ts";
 import { readKit } from "../../src/view3d/kit.ts";
 import { glanceAt } from "../../src/view3d/squads.ts";
 import arena from "../../stories/arena/story.ts";
@@ -41,4 +42,20 @@ test("glances begin and end straight ahead and never jump", () => {
 
 test("the view is nearest when the blow lands and back at the end", () => {
   assert.deepEqual([closeness(0), closeness(0.35), closeness(1)], [0, 1, 0]);
+});
+
+test("a white flag goes up beside the figure, waves at its free end, and is gone when nobody needs it", () => {
+  const flags = new Flags();
+  const place = new Vector3(2, 1, 3);
+  flags.show("d1", place, 0, 0);
+  assert.equal(flags.group.children.length, 0, "whoever still fights has none");
+  flags.show("d1", place, 0.5, 0);
+  const [flag] = flags.group.children;
+  assert.ok(flag?.visible);
+  assert.equal(flag.scale.y, 0.5);
+  assert.ok(flag.position.distanceTo(place) < 1);
+  assert.equal(wavesAt(0, 1234), 0);
+  assert.notEqual(wavesAt(1, 0), wavesAt(1, 400));
+  flags.hide("d1");
+  assert.equal(flag.visible, false);
 });

@@ -6,11 +6,12 @@ import type { ClipName } from "../story/figure.ts";
 import type { ModelsLook, MoveDef } from "../story/model.ts";
 import type { Colour, Theme } from "../story/types.ts";
 import type { BattlePicture } from "../view/BattleScene.ts";
-import { type Act, IMPACT } from "../view/beats.ts";
+import { type Act, flagOf, IMPACT } from "../view/beats.ts";
 import { headingTo, headingToNearest, turnTowards } from "../view/figures/facing.ts";
 import { type Point, type Spot, spotOf } from "../view/hexLayout.ts";
 import type { UnitLooks } from "../view/tokens.ts";
 import { Figure } from "./figure.ts";
+import { Flags } from "./flag.ts";
 import { Geometries } from "./geometries.ts";
 import type { Kit, KitClip } from "./kit.ts";
 import type { Labels } from "./labels.ts";
@@ -47,6 +48,8 @@ export type SquadsOptions = {
   readonly labels: Labels;
   readonly heightOf: (hex: Hex) => number;
   readonly screenOf: (place: Vector3) => Point;
+  /** From where the field is seen, in radians. */
+  readonly angle: () => number;
 };
 
 export class Squads {
@@ -56,17 +59,19 @@ export class Squads {
   private readonly standing = new Map<SquadId, Standing>();
   private readonly ghosts = new Map<SquadId, Standing>();
   private readonly trail = new Trail();
+  private readonly flags = new Flags();
   private clock = 0;
 
   constructor(options: SquadsOptions) {
     this.options = options;
     this.geometries = new Geometries(options.kit, options.look);
-    this.group.add(this.trail.mesh);
+    this.group.add(this.trail.mesh, this.flags.group);
   }
 
   draw(picture: BattlePicture, passed: number, still: boolean): void {
     this.clock += still ? 0 : passed;
     this.trail.show([], 0);
+    this.flags.wave(this.clock);
     const { battle, motion, preview } = picture;
     const health = new Map(preview?.health.map((one) => [one.squad, one]));
     battle.squads.forEach((squad, index) => {
@@ -81,6 +86,7 @@ export class Squads {
       const place = spaceOf(spot);
       one.figure.body.visible = true;
       one.figure.body.position.copy(place);
+      this.flags.show(squad.id, place, flagOf(battle, motion, squad), this.options.angle());
       one.foot.visible = squad.health > 0 || act?.clip !== "fall";
       one.foot.position.copy(place).setY(place.y + 0.05);
       const goal = act?.towards
@@ -134,6 +140,7 @@ export class Squads {
   }
 
   private hide(id: SquadId): void {
+    this.flags.hide(id);
     const one = this.standing.get(id);
     if (one) {
       one.figure.body.visible = false;
@@ -253,6 +260,7 @@ export class Squads {
     for (const { figure } of [...this.standing.values(), ...this.ghosts.values()]) figure.close();
     this.geometries.close();
     this.trail.close();
+    this.flags.close();
   }
 }
 
