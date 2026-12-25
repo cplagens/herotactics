@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.17.0 – 2026-12-25
+
+The Arena can be heard, turned around, and has much more to discover.
+
+- 24 more kinds of units, four for each faction: skirmishers who strike from two hexes, specialists with what their faction lacked, shooters with a very long range, and colossi such as the troll, the stone golem and the behemoth.
+- Victories unlock them, step by step: after 2, 5, 9 and 14. All your tournaments on this device count, and a defeat or a new beginning takes nothing away. The camp shows outlines of what is still to come.
+- Sound in the battles of the Arena: steel, arrows, spells, explosions, falls into the chasm, victory and defeat. Switch it off in the menu of the battle.
+- Turn the battlefield freely: with two fingers, with the right mouse button, or with the buttons at the edge. Held upright, a phone now shows your own squads in front.
+- The field stays bright when you zoom out.
+- The game says which version is loading, ready and running.
+- A tournament you have begun goes on, and its victories count.
+
 ## 0.16.0 – 2026-12-24
 
 Nothing but battles, and in three dimensions: The Arena.
