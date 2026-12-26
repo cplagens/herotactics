@@ -1,5 +1,5 @@
 // Which screen is open stands in the address: "#story=<id>", with "&battle=<id>" for one of its battles or "&practice="
-// for the list of practice battles, "&world=<id>" for a world map, "&save=<id>" for a game on one, "&saves=" for the
+// for the list of practice battles, "&puzzles=" for that of the puzzles, "&world=<id>" for a world map, "&save=<id>" for a game on one, "&saves=" for the
 // list of them, "&ladder=<id>" for the army of one of its ladders and "&fight=<id>" for the next battle there, "&free=<id>" for a
 // battle outside of it, "&daily=<id>" for the battle of the day, "&onslaught=<id>" for the waves, "&challenge=<id>&code=<text>" for a battle passed on by a friend, or nothing for the title. So the back button of browser
 // and phone works, and a reload stays where the player was.
@@ -15,6 +15,10 @@ export const battleFrom = (hash: string): string | null => new URLSearchParams(h
 export const practiceHash = (story: string): string => `#${new URLSearchParams({ story, practice: "" })}`;
 
 export const isPractice = (hash: string): boolean => new URLSearchParams(hash.slice(1)).has("practice");
+
+export const puzzlesHash = (story: string): string => `#${new URLSearchParams({ story, puzzles: "" })}`;
+
+export const isPuzzles = (hash: string): boolean => new URLSearchParams(hash.slice(1)).has("puzzles");
 
 export const worldHash = (story: string, world: string): string =>
   `#${new URLSearchParams({ story, world })}`;

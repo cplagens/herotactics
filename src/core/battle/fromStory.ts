@@ -26,16 +26,18 @@ export function battleGame(
     if (!rules.factions.some(({ id }) => id === faction)) throw new Error(`Unknown faction "${faction}"`);
     return {
       faction,
-      squads: squads.map(({ unit, column, row }, index) => ({
+      squads: squads.map(({ unit, column, row, health }, index) => ({
         id: `${prefix}${index + 1}`,
         unit,
         hex: fromOffset(column, row),
+        ...(health !== undefined && { health }),
       })),
     };
   };
   const battle = startBattle(rules, {
     board: readMap(map),
     obstacles: readObstacles(map),
+    puzzle: def.puzzle,
     sides: { attacker: side(def.attacker, "a"), defender: side(def.defender, "d") },
   });
   return {

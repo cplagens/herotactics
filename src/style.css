@@ -381,6 +381,11 @@ select {
   font-weight: 600;
 }
 
+.solved {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .opponent {
   display: flex;
   align-items: center;

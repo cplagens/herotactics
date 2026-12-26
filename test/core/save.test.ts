@@ -124,10 +124,12 @@ test("nobody has taken anything yet in a battle of an older save, and there are 
 
 test("in a battle of an older save each side has the first order of its faction", () => {
   const save = stored(act(yard(), go(yard(), 0, 5)).state) as { state: { battle: Record<string, unknown> } };
-  const { calls: _, ...battle } = save.state.battle;
+  const { calls: _, deadline: __, ...battle } = save.state.battle;
   const read = readSave(mini, { ...save, saveVersion: 12, state: { ...save.state, battle } });
   assert.ok(read.ok);
   assert.deepEqual(read.save.state.battle?.calls, { attacker: null, defender: null });
+  // And as long as it takes
+  assert.equal(read.save.state.battle?.deadline, null);
 });
 
 test("the newest stored save has the shape of today: a change of it needs a new version", () => {

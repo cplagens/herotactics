@@ -37,6 +37,7 @@
     "ladder": "node scripts/agent/ladder.mjs",
     "onslaught": "node scripts/agent/onslaught.mjs",
     "lessons": "node scripts/agent/lessons.mjs",
+    "puzzles": "node scripts/agent/puzzles.mjs",
     "sim": "node scripts/agent/sim.mjs",
     "world": "node scripts/agent/world.mjs",
     "test": "node --test \"test/**/*.test.{mjs,ts}\"",

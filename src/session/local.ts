@@ -29,8 +29,8 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
   const listeners = new Set<(update: SessionUpdate) => void>();
   let state = initial;
   let viewer = firstViewer(initial);
-  /** The state before the last command, if its player may still take it back. */
-  let before: GameState | null = null;
+  /** The states before the last commands that their player may still take back: one, but in a puzzle all of them. */
+  let before: readonly GameState[] = [];
   let started = false;
   let closed = false;
   /** The AI plays the running battle for everyone, and nobody is told before it is decided. */
@@ -65,7 +65,7 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
       legal,
       attitudes: attitudes(),
       standIn,
-      canUndo: before !== null,
+      canUndo: before.length > 0,
     };
   };
 
@@ -92,7 +92,9 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
     }
     const events = eventsFor(rules, state, all, viewer);
     const same = activeFaction(after) === viewer && isHuman(viewer) && !standIn;
-    before = same && revealsNothing(events) ? state : null;
+    // Without luck there is nothing to find out by trying
+    if (same && state.battle?.deadline) before = [...before, state];
+    else before = same && revealsNothing(events) ? [state] : [];
     state = after;
     onStep?.(state, command);
     // A battle among others: nothing of it is told, and there are hundreds of commands
@@ -108,7 +110,7 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
 
   const changeViewer = (next: FactionId) => {
     viewer = next;
-    before = null;
+    before = [];
     const events = missed.get(next) ?? [];
     missed.delete(next);
     tell({ events: [], view: view(), ...(events.length > 0 ? { missed: events } : {}) });
@@ -170,9 +172,10 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
       // As with `send`
       await null;
       if (closed) throw new Error("The session is closed");
-      if (!before) return false;
-      state = before;
-      before = null;
+      const last = before.at(-1);
+      if (!last) return false;
+      state = last;
+      before = before.slice(0, -1);
       onStep?.(state, null);
       tell({ events: [], view: view(), undone: true });
       return true;
@@ -183,7 +186,7 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
       if (closed) throw new Error("The session is closed");
       if (!state.battle || state.battle.winner) return false;
       quick = true;
-      before = null;
+      before = [];
       void playOthers();
       return true;
     },
@@ -193,7 +196,7 @@ export function localSession({ rules, state: initial, ai, onError, onStep }: Loc
       if (closed) throw new Error("The session is closed");
       if (othersTurn() || !state.world || state.battle || activeFaction(state) === null) return false;
       standIn = true;
-      before = null;
+      before = [];
       void playOthers();
       return true;
     },

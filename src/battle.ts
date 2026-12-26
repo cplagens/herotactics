@@ -82,6 +82,8 @@ export type BattleFrame = {
   readonly back: HTMLElement;
   /** What the button says once it is decided. */
   readonly done: string;
+  /** The same after a defeat, if it leads somewhere else. */
+  readonly lost?: string;
   readonly onDone: () => void;
   /** Squads with a name of their own, by id. */
   readonly called?: ReadonlyMap<string, string>;

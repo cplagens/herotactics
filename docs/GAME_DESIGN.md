@@ -359,6 +359,10 @@ order again. Those who have just come act from the next round on. The device kee
 more order, or something to carry for the squad whose turn it is. Taking one costs no turn. What is on offer stays until the next field is cleared, so it can wait for the right squad. Mend or become
 stronger is the question, and a wave that comes by itself brings nothing: another reason to be quick.
 
+A **puzzle** (`puzzle` on a battle, `deadline` in its state, `src/puzzles.ts`) is a drawn battle to be won in the first round: each own squad has one turn, the enemies only strike back, some of them
+are hurt already, and there is no luck. So it is about seeing what the ground can do and in which order, and everything can be taken back up to the beginning. The AI gives no advice there. All puzzles are open from
+the start, and the device remembers which are solved. A program tries every way (`npm run puzzles`): each can be solved, and none without a turn of every squad.
+
 From the free battles also comes the **battle of the day** (`core/ladderDaily.ts`): the date is the seed, so it is the same for everybody without any server. The best result of the day counts, and a
 text with it can be passed on. The game itself sends nothing.
 

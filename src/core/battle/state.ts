@@ -97,6 +97,8 @@ export type BattleState = {
   readonly calls: Readonly<Record<Side, string | null>>;
   /** Null: everybody is there from the beginning. */
   readonly waves: Waves | null;
+  /** The last round in which the attackers can win. Null: they have all the time in the world. */
+  readonly deadline: number | null;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -131,6 +133,8 @@ export type BattleSetup = {
   readonly orders?: number;
   /** Missing = nobody else comes. */
   readonly waves?: Waves | null;
+  /** A puzzle: the attackers have the first round to win, the defenders only strike back, and nothing is left to luck. */
+  readonly puzzle?: boolean | undefined;
   readonly sides: Readonly<
     Record<
       Side,
@@ -164,9 +168,10 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
   const { attacker, defender } = setup.sides;
   const place = (side: Side) => (squad: Placement) => squadOf(rules, side, squad);
   const obstacles = setup.obstacles ?? {};
+  const { puzzle = false } = setup;
   const squads: Squad[] = [
     ...attacker.squads.map(place("attacker")),
-    ...defender.squads.map(place("defender")),
+    ...defender.squads.map(place("defender")).map((squad) => ({ ...squad, acted: puzzle })),
   ];
   if (attacker.squads.length === 0 || defender.squads.length === 0) throw new Error("A side has no squads");
 
@@ -182,7 +187,10 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     }
   });
 
-  const [first] = turnOrder(rules, squads) as [Squad, ...Squad[]];
+  const [first] = turnOrder(
+    rules,
+    squads.filter(({ acted }) => !acted),
+  ) as [Squad, ...Squad[]];
   return {
     sides: { attacker: attacker.faction, defender: defender.faction },
     board: Object.fromEntries(setup.board),
@@ -196,12 +204,13 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },
     calls: { attacker: attacker.order ?? null, defender: defender.order ?? null },
     waves: setup.waves ?? null,
+    deadline: puzzle ? 1 : null,
     squads,
     round: 1,
     active: first.id,
     moved: false,
     winner: null,
-    luck: LUCK,
+    luck: puzzle ? 0 : LUCK,
   };
 }
 

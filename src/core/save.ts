@@ -202,12 +202,15 @@ function withSpoils(state: Json): Json {
   return { ...state, battle: { ...battle, spoils: both({}), orders: both(0), waves: null } };
 }
 
-/** 12 → 13: a battle knows which order each side has brought, and there are boons between two waves. */
+/** 12 → 13: a battle knows which order each side has brought, there are boons between two waves, and there can be a last round. */
 function withCalls(state: Json): Json {
   const battle = state.battle as Json | null;
   if (!battle) return state;
   const waves = battle.waves ? { ...(battle.waves as Json), boons: [], offer: [] } : null;
-  return { ...state, battle: { ...battle, calls: { attacker: null, defender: null }, waves } };
+  return {
+    ...state,
+    battle: { ...battle, calls: { attacker: null, defender: null }, waves, deadline: null },
+  };
 }
 
 const isObject = (value: unknown): value is Json =>

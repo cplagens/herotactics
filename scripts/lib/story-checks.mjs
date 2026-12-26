@@ -1042,7 +1042,9 @@ function checkCities({ id, legend, rows, starts, outposts, finds, cities }, pack
 
 function checkTexts(pack) {
   const problems = [];
-  const lessons = pack.battles.filter(({ practice }) => practice).map(({ id }) => `battle.${id}.lesson`);
+  const lessons = pack.battles
+    .filter(({ practice, puzzle }) => practice || puzzle)
+    .map(({ id }) => `battle.${id}.lesson`);
   // For the choice before a game
   const maps = [...pack.worlds, ...pack.recipes];
   const sides = new Set(maps.flatMap(({ starts }) => starts.map(({ faction }) => faction)));

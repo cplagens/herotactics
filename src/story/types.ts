@@ -505,13 +505,22 @@ export type BattleDef = {
   // Teaches one thing. Stands in the list of practice battles, in the order of the pack, and needs the text
   // "battle.<id>.lesson"
   readonly practice?: boolean;
+  // To be won by the attackers in the first round, while the defenders only strike back, and without luck. Stands in the list of
+  // puzzles instead. scripts/agent/puzzles.mjs says whether it can be solved. Needs the text "battle.<id>.lesson" as well
+  readonly puzzle?: boolean;
   readonly attacker: BattleSideDef;
   readonly defender: BattleSideDef;
 };
 export type BattleSideDef = {
   readonly faction: string;
   // Units and heroes by id
-  readonly squads: readonly { readonly unit: string; readonly column: number; readonly row: number }[];
+  // health: missing = unhurt
+  readonly squads: readonly {
+    readonly unit: string;
+    readonly column: number;
+    readonly row: number;
+    readonly health?: number;
+  }[];
 };
 
 // Battles one after the other, each harder than the last, without a world map (GAME_DESIGN §6). The player leads one of

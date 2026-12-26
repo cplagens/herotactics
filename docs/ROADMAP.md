@@ -229,6 +229,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Currents that take somebody along, and the rapids (GD §6, D77)
 - [x] A second order for each faction, chosen before the battle (GD §6, D78)
 - [x] Boons between the waves of the onslaught, one of three to choose (GD §6, D79)
+- [x] Puzzles: win in one round, checked by a program (GD §6, D80)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

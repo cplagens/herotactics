@@ -6,7 +6,7 @@ import type { MapDef, StoryPack } from "../story/types.ts";
 import { boardArea } from "./boardArea.ts";
 import { el } from "./el.ts";
 import { fieldPanel } from "./fieldPanel.ts";
-import { practiceBattles } from "./practiceScreen.ts";
+import { openBattles, practiceBattles, puzzlesLink } from "./practiceScreen.ts";
 import { battleHash, ladderHash, practiceHash, saveHash, savesHash, worldHash } from "./route.ts";
 import { type Turn, turnButtons } from "./turnButtons.ts";
 
@@ -48,11 +48,10 @@ export function mapScreen(
       ),
       ...(worldsOf(story).length > 0 ? [link(savesHash(story.id), t("saves.title"))] : []),
       ...(practiceBattles(story).length > 0 ? [link(practiceHash(story.id), t("practice.title"))] : []),
-      ...story.battles
-        .filter(({ practice }) => !practice)
-        .map(({ id }) =>
-          link(battleHash(story.id, id), t("map.battle", { name: storyText(story.texts, `battle.${id}`) })),
-        ),
+      ...puzzlesLink(story),
+      ...openBattles(story).map(({ id }) =>
+        link(battleHash(story.id, id), t("map.battle", { name: storyText(story.texts, `battle.${id}`) })),
+      ),
     ),
     panel.element,
     turnButtons(onTurn),

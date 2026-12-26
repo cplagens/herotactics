@@ -16,6 +16,7 @@ export type Setting =
   | "onslaught"
   | "victories"
   | "badges"
+  | "puzzles"
   | "sound"
   | "music"
   | "soundVolume"

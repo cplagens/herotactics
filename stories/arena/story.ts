@@ -9,6 +9,7 @@ import { models } from "./look/models.ts";
 import { music } from "./look/music.ts";
 import { sounds } from "./look/sounds.ts";
 import { theme } from "./look/theme.ts";
+import { puzzleMaps, puzzles } from "./puzzles.ts";
 import { obstacles, terrain } from "./terrain.ts";
 import { de } from "./texts/de.ts";
 import { en } from "./texts/en.ts";
@@ -30,11 +31,11 @@ export default {
   spells: [],
   heroes: [],
   skills: [],
-  maps,
+  maps: [...maps, ...puzzleMaps],
   boards,
   items,
   boons,
-  battles: lessons,
+  battles: [...lessons, ...puzzles],
   ladders: [ladder],
   outposts: [],
   finds: [],

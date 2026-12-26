@@ -24,6 +24,7 @@ import { eventText } from "./eventText.ts";
 import { type Info, infoOf } from "./infoText.ts";
 import { fullName, type Names } from "./names.ts";
 import { orderBar, type Portraits } from "./orderBar.ts";
+import { puzzleBar } from "./puzzleBar.ts";
 import { waveBar } from "./waveBar.ts";
 
 export type BattleHandlers = {
@@ -72,6 +73,7 @@ export function battleScreen(
     readonly title: string;
     readonly back: HTMLElement;
     readonly done: string;
+    readonly lost?: string;
   },
   letters: ReadonlyMap<string, string>,
   portraits: Portraits,
@@ -90,6 +92,7 @@ export function battleScreen(
   const order = orderBar(story, letters, portraits, handlers.onInspect);
   const circle = circleBar(story);
   const wave = waveBar();
+  const puzzle = puzzleBar();
   const boons = boonPanel(story, handlers.onBoon);
   const heading = el("h2");
   const card = hudCard(heading);
@@ -163,6 +166,7 @@ export function battleScreen(
     ),
     circle.element,
     wave.element,
+    puzzle.element,
     boons.element,
     // In sight: figures hide each other, so this is needed all the time
     turnButtons(handlers.onTurn),
@@ -220,11 +224,15 @@ export function battleScreen(
       order.update(battle);
       circle.update(battle);
       wave.update(battle);
+      puzzle.update(battle);
+      // The AI looks for a good turn and not for the solution: it would only mislead
+      advise.hidden = automatic.hidden = battle.deadline !== null;
       const active = findSquad(battle, battle.active);
       const round = t("battle.round", { round: battle.round });
       heading.textContent = active && !battle.winner ? `${fullName(story, active)} · ${round}` : round;
       drawActions(battle, latest.legal);
       if (battle.winner && !done.isConnected) {
+        if (frame.lost && battle.winner === "defender") done.textContent = frame.lost;
         buttons.replaceChildren(done);
         card.unfold();
         done.focus();

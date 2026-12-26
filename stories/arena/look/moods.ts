@@ -129,6 +129,18 @@ const places = {
 const lent = {
   ...{ "drill-yard": places.yard, "drill-ledge": places.brink, "drill-ice": places.lake },
   ...{ "drill-lever": places.coliseum, "drill-hill": places.heights, "drill-hook": places.powder },
+  "riddle-brink-place": places.brink,
+  "riddle-slide-place": places.lake,
+  "riddle-gate-place": places.portals,
+  "riddle-grate-place": places.coliseum,
+  "riddle-fuse-place": places.powder,
+  "riddle-hexes-place": places.brink,
+  "riddle-hooks-place": places.coliseum,
+  "riddle-thaw-place": places.lake,
+  "riddle-guards-place": places.coliseum,
+  "riddle-ambush-place": places.portals,
+  "riddle-bones-place": places.powder,
+  "riddle-friend-place": places.powder,
 };
 
 export const moods: Readonly<Record<string, MoodDef>> = { ...places, ...lent };

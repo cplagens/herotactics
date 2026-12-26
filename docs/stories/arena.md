@@ -86,6 +86,10 @@ come with the same roles or as a surprise for the same price). Units that are st
 out here. Against drawn armies, 20 battles each, AI on both sides "normal": ten squads with few ranks win 12, drawn ones 8, three
 masters with four beginners 3. So numbers are worth more than ranks, as in the tournament itself; drawn armies have at least seven squads for that reason.
 
+**Puzzles** (`puzzles.ts`): twelve positions on five small grounds, two or three fighters each, from easy to hard. Found by a program that plays through everything a round can bring and then gives the enemies just as much health
+as that takes away (`npm run puzzles -- --find <map> --with squadFell`), chosen by hand. 2 to 53 ways to win, at most 11 % of the first turns are right. A test proves on every check that all can still be
+solved: whoever changes a unit or a rule finds out there, and adapts the puzzle.
+
 **Onslaught** (`onslaught` in `arenas.ts`): from the same places. Eight waves on one of four large boards (ramparts, springs, heights, columns), the first for 12 gems, each further one for 4 more, the last one with a
 leader; every six rounds at the latest; 16 health back for a cleared field. The factions take turns, but all come in the colours of the first. Measured on 2026-12-26 with `npm run onslaught`, the
 army one begins with (46 of 60 gems), player "hard", three battles each: humans, orcs 6 to 7, necromancers 5 to 6, dark elves 4 to 7, demons, dwarves 4 to 5. With a leader in wave 4 every army ended there or one later.

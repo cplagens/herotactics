@@ -39,7 +39,7 @@ const unitsOf = (rules, faction, tier) =>
 
 // Maps made for one lesson would distort the balance
 const openMaps = ({ maps, battles = [] }) => {
-  const lessons = new Set(battles.filter(({ practice }) => practice).map(({ map }) => map));
+  const lessons = new Set(battles.filter(({ practice, puzzle }) => practice || puzzle).map(({ map }) => map));
   return maps.filter(({ id }) => !lessons.has(id));
 };
 

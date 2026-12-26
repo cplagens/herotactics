@@ -46,7 +46,9 @@ export function orderBar(
   return {
     element,
     update(battle) {
-      const { current, next } = turnQueue(story, battle);
+      const { current, next: later } = turnQueue(story, battle);
+      // A puzzle is over by then
+      const next = battle.deadline === battle.round ? [] : later;
       element.replaceChildren(
         ...current.map((squad) => chip(battle, squad, squad.id === battle.active)),
         ...(next.length > 0

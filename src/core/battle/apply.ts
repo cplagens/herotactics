@@ -202,6 +202,10 @@ function nextTurn(
       const squads = battle.squads.map((squad) => ({ ...squad, ...fresh }));
       battle = { ...battle, squads, round: battle.round + 1 };
       events.push({ type: "roundStarted", round: battle.round });
+      if (battle.deadline !== null && battle.round > battle.deadline) {
+        events.push({ type: "battleEnded", winner: "defender" });
+        return { ok: true, battle: { ...battle, winner: "defender" }, events };
+      }
       const counted = countPoint(battle);
       battle = counted.battle;
       events.push(...counted.events);

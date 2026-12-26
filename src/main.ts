@@ -18,6 +18,7 @@ import { startMeter } from "./platform/meter.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
 import { saves } from "./platform/saves.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
+import { openPuzzle, openPuzzles } from "./puzzles.ts";
 import { recommend } from "./recommend.ts";
 import { TIME_LIMITS, timeLimitFrom } from "./session/turnClock.ts";
 import { openSingle } from "./singleBattle.ts";
@@ -48,10 +49,12 @@ import {
   fightFrom,
   freeFrom,
   isPractice,
+  isPuzzles,
   isSaves,
   ladderFrom,
   ladderHash,
   onslaughtFrom,
+  puzzlesHash,
   saveFrom,
   saveHash,
   storyFrom,
@@ -142,6 +145,25 @@ function showStory(story: StoryPack, running: SaveEntry | null): void {
 function showPractice(story: StoryPack): void {
   show(practiceScreen(story), `${t("practice.title")} – Herotactics`);
   setVars(app, themeVars(story.look.theme));
+}
+
+function showPuzzles(story: StoryPack): void {
+  show(openPuzzles(story), `${t("puzzles.title")} – Herotactics`);
+  setVars(app, themeVars(story.look.theme));
+}
+
+function showPuzzle(story: StoryPack, def: BattleDef, models: Models | null): void {
+  const battle = openPuzzle(story, def, {
+    models,
+    onDone: () => {
+      location.hash = puzzlesHash(story.id);
+    },
+    onAgain: () => showPuzzle(story, def, models),
+    onError: failed,
+  });
+  show(battle.element, battleTitle(story, def));
+  setVars(app, themeVars(story.look.theme));
+  leaveScreen = battle.start();
 }
 
 const worldTitle = (story: StoryPack, { id }: Pick<WorldDef, "id">) =>
@@ -375,8 +397,10 @@ async function openAddress(): Promise<void> {
       else if (free?.free) showFree(story, free, models);
       else if (challenge?.free) showChallenge(story, challenge, models, codeFrom(location.hash));
       else if (onslaught?.onslaught) showOnslaught(story, onslaught, models);
+      else if (battle?.puzzle) showPuzzle(story, battle, models);
       else if (battle) showSetup(story, battle, models);
       else if (isPractice(location.hash)) showPractice(story);
+      else if (isPuzzles(location.hash)) showPuzzles(story);
       else if (ladder) showLadder(story, ladder, models);
       else if (world) showWorldSetup(story, world);
       else {
