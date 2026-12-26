@@ -13,13 +13,14 @@ import {
   WebGLRenderer,
 } from "three";
 import type { BattleState } from "../core/battle/state.ts";
+import { gustAt } from "../core/battle/wind.ts";
 import { type Hex, type HexKey, hexKey, neighbours, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { ModelsLook, MoodDef } from "../story/model.ts";
 import type { BattlePicture, BattleSceneOptions } from "../view/BattleScene.ts";
 import { type Frame, IMPACT } from "../view/beats.ts";
 import { hexOn, type Point } from "../view/hexLayout.ts";
-import { arrowsOf, type Flows } from "./currents.ts";
+import { arrowsOf, type Flows, gustArrows } from "./currents.ts";
 import { Effects } from "./effects.ts";
 import { Eye } from "./eye.ts";
 import { Glow } from "./glow.ts";
@@ -125,6 +126,9 @@ export class Board {
     this.ground = groundOf(this.map, { ...theme, colours }, (terrain) => chasms.has(terrain));
     const arrows = arrowsOf(this.map, theme, flows);
     if (arrows) this.ground.add(arrows);
+    const gust = gustOf(this.picture.battle);
+    const wind = gust === null ? null : gustArrows(this.map, gust, chasms);
+    if (wind) this.ground.add(wind);
     this.scene.add(this.ground);
   }
 
@@ -162,7 +166,7 @@ export class Board {
   present(picture: BattlePicture): void {
     const before = this.picture;
     this.picture = picture;
-    if (picture.battle.board !== before.battle.board) {
+    if (picture.battle.board !== before.battle.board || gustOf(picture.battle) !== gustOf(before.battle)) {
       this.map = fieldsOf(picture.battle);
       this.lay();
     }
@@ -305,6 +309,9 @@ export function closeness(time: number): number {
   const part = Math.min(1, time / IMPACT, (1 - time) / 0.3);
   return part * part * (3 - 2 * part);
 }
+
+/** Only in the round at the end of which it blows. */
+const gustOf = (battle: BattleState) => (battle.winner ? null : gustAt(battle, battle.round));
 
 function fieldsOf(battle: BattleState): FieldMap {
   return new Map(Object.entries(battle.board) as [HexKey, Field][]);

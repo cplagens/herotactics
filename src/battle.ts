@@ -12,6 +12,7 @@ import { reachOf } from "./core/battle/reach.ts";
 import { turningAt } from "./core/battle/rhythm.ts";
 import { findSquad, isStanding, type Side } from "./core/battle/state.ts";
 import { strikesAt } from "./core/battle/strikes.ts";
+import { gustPerils } from "./core/battle/wind.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { flat } from "./flat.ts";
@@ -194,6 +195,7 @@ export function openBattle(
             ...ringAt(story, battle, battle.round + 1),
             ...strikesAt(battle, battle.round),
             ...turningAt(story, battle, battle.round).map(({ hex: turning }) => turning),
+            ...gustPerils(story, battle, battle.round),
           ],
       chosen: hex,
       reach,

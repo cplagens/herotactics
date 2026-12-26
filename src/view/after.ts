@@ -130,6 +130,7 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return lose({ ...battle, traps }, event.squad, event);
     }
     case "areaStruck":
+    case "windBlew":
     case "squadRouted":
     case "squadWaited":
       return battle;

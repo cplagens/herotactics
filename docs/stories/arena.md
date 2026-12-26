@@ -141,6 +141,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The throne court | 14 × 10 | Whoever loses their captain has lost: guard one, or hunt the other? |
 | The clockwork | 14 × 10 | Spikes rise and sink every two rounds: count along, and shove somebody to where they come next |
 | The icy river | 14 × 10 | The water carries somebody onto the ice, and the ice carries on |
+| The windy ridge | 14 × 10 | Where will everybody stand after the gust? Behind a wall, or defend and lose the blow |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -185,6 +186,9 @@ stands wrong then loses 8 health at once. Measured on 2026-12-26, battles 5, 7 a
 
 **The icy river** (in place of others in battles 7 and 11, in one battle of each league, and in free battles): currents in the middle with ice beside them, so whoever is carried along slides on. Measured on 2026-12-26,
 battles 5, 7, 9 and 11, both sides "normal": 17 of 24 won, 11 times somebody is carried along in each, 1.4 falls.
+
+**The windy ridge** (in place of others in battles 10 and 11, in one battle of each league, and in free battles): after every second round a gust of two hexes, across the way to the enemy. Measured on 2026-12-26, battles 10 and 11,
+both sides "normal": 16 of 23 won, 2.8 falls in each. In battles 5 and 9 it was too easy (21 of 22), in battle 7 too hard (0 of 6).
 
 **The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
 With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds

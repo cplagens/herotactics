@@ -241,6 +241,19 @@ export const boards = [
       { terrain: "drifts", count: [0, 1], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Gusts over a bare ridge, up and down across the way to the enemy: a wall is worth as much as a turn
+  {
+    id: "storm-ridge",
+    ...{ columns: 14, rows: 10, ground: "heath" },
+    wind: { every: 2, force: 2, blows: [1, 4, 2, 5] },
+    features: [
+      { terrain: "abyss", count: [1, 2], size: [2, 3], columns: [4, 6] },
+      { obstacle: "wall", count: [1, 2], size: [2, 2], columns: [3, 5] },
+      { obstacle: "pillar", count: [1, 2], columns: [4, 6] },
+      { obstacle: "thorn-post", count: [1, 1], columns: [4, 6] },
+      { terrain: "thicket", count: [0, 1], size: [2, 3], columns: [3, 5] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -466,6 +479,7 @@ export const ladder = {
       "throne-court",
       "clockwork",
       "ice-river",
+      "storm-ridge",
     ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
@@ -510,7 +524,7 @@ export const ladder = {
       },
       {
         map: "powder",
-        others: ["rapids", "starfall", "clockwork"],
+        others: ["rapids", "starfall", "clockwork", "storm-ridge"],
         joins: [],
         reward: gems(12),
         foes: [
@@ -612,7 +626,7 @@ export const ladder = {
     },
     {
       map: "walkways",
-      others: ["powder", "portals", "starfall"],
+      others: ["powder", "portals", "starfall", "storm-ridge"],
       joins: [],
       reward: gems(12),
       foes: [
@@ -622,7 +636,7 @@ export const ladder = {
     },
     {
       map: "rapids",
-      others: ["columns", "walkways", "bridges", "ice-river"],
+      others: ["columns", "walkways", "bridges", "ice-river", "storm-ridge"],
       joins: [],
       reward: gems(13),
       foes: [

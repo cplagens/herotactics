@@ -149,6 +149,14 @@ test("no ground changes by itself in a battle of an older save", () => {
   assert.equal(read.save.state.battle?.rhythm, null);
 });
 
+test("it is calm in a battle of an older save", () => {
+  const save = stored(act(yard(), go(yard(), 0, 5)).state) as { state: { battle: Record<string, unknown> } };
+  const { wind: _, ...battle } = save.state.battle;
+  const read = readSave(mini, { ...save, saveVersion: 15, state: { ...save.state, battle } });
+  assert.ok(read.ok);
+  assert.equal(read.save.state.battle?.wind, null);
+});
+
 test("the newest stored save has the shape of today: a change of it needs a new version", () => {
   const today = shapeOf(old(`v${SAVE_VERSION}`));
   const { state } = old(`v${SAVE_VERSION}`) as Save;

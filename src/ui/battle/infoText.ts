@@ -8,6 +8,7 @@ import { orderOf } from "../../core/battle/orders.ts";
 import { turningAt } from "../../core/battle/rhythm.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
+import { gustAt, gustHarm, isSheltered } from "../../core/battle/wind.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { obstacleDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -132,6 +133,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
     ...closingText(story, battle),
     ...strikesText(battle, active),
     ...turningText(story, battle, active),
+    ...windText(story, battle, active),
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
     ...drop(active !== undefined && dropsAt(story, battle, active.hex)),
     ...current(story, battle, driftOf(story, battle)),
@@ -186,6 +188,19 @@ function turningText(story: Told, battle: BattleState, active: Squad | undefined
   return active && turning.some(({ hex }) => sameHex(hex, active.hex))
     ? [el("p", {}, el("strong", {}, t("battle.turned", { harm })))]
     : [el("p", { class: "muted" }, t("battle.turns", { harm }))];
+}
+
+/** Which way it blows only the arrows on the board can say: everybody looks at it from another side. */
+function windText(story: Told, battle: BattleState, active: Squad | undefined): HTMLElement[] {
+  const to = gustAt(battle, battle.round);
+  if (to === null || !battle.wind || !active) return [];
+  const { force } = battle.wind;
+  if (gustHarm(story, battle, active.hex, to) > 0)
+    return [el("p", {}, el("strong", {}, t("battle.gustPeril")))];
+  const text = isSheltered(battle, active.hex, to)
+    ? t("battle.gustSafe")
+    : t("battle.gust", { hexes: force });
+  return [el("p", { class: "muted" }, text)];
 }
 
 const promise = (mends: number): HTMLElement[] =>

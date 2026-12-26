@@ -313,6 +313,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   that everybody can leave, or shove somebody in. What falls later is drawn when the battle begins, and neither the player nor the AI can see it.
 - **Ground that changes by itself** (`rhythm` of a board, `core/battle/rhythm.ts`): after every so many rounds two kinds of ground change places everywhere, as if somebody had pulled a lever. Whoever stands where it hurts
   then pays at once. The hexes that get dangerous are marked in the round before, and a tap on such a hex says what it will be next and when.
+- **Gusts** (`wind` of a board or a law, `core/battle/wind.ts`): after every so many rounds the wind moves everybody some hexes, over ice, into chasms and against stakes, just like a shove. In the round before, arrows on the ground
+  show which way, and the hexes from which it goes wrong are marked. Whoever defends holds their ground, and so does whoever has an obstacle right behind them on the side the wind comes from. Each gust is followed by one the other way.
 - **The edge closes in** (`closing` of a ladder): from a given round on the outermost ring of the board turns into ground that hurts, with each further round the next one, up to the middle. The
   round before, the ring is marked and the card says so. It changes when a round begins and hurts at the end of a turn, so everybody has one turn to leave. In the end there is no safe place: a middle
   that stays only moves a long battle there.

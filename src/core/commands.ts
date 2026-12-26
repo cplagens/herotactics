@@ -220,6 +220,11 @@ export type BattleEvent =
       readonly type: "groundTurned";
       readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
     }
+  /**
+   * `to`: a place in DIRECTIONS. Comes after `roundStarted`, and before a `squadCarried` for everybody who was moved, with what
+   * happened to them there.
+   */
+  | { readonly type: "windBlew"; readonly to: number }
   /** More squads of this side were in the circle when the round ended. Comes after `roundStarted`. */
   | {
       readonly type: "pointWon";
@@ -249,7 +254,7 @@ export type BattleEvent =
       readonly orders: number;
       readonly changed: readonly Squad[];
     }
-  /** By a current. */
+  /** By a current or the wind. */
   | { readonly type: "squadCarried"; readonly squad: SquadId; readonly path: readonly Hex[] }
   /** Shoved against something that hurts. */
   | {

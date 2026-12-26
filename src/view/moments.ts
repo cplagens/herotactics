@@ -179,6 +179,10 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       ))
         add("block", IMPACT, null, hex);
       return;
+    case "windBlew":
+      for (const { hex } of before.squads.filter(({ health }) => health > 0).slice(0, 4))
+        add("roll", 0, null, hex);
+      return;
     case "stonesFell":
       // One after the other, as they would come
       for (const [index, hex] of spread(event.hexes, 4).entries())

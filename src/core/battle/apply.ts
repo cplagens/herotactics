@@ -31,6 +31,7 @@ import {
 import { fallStones } from "./strikes.ts";
 import { breakGround } from "./upheaval.ts";
 import { nextWave } from "./waves.ts";
+import { blow } from "./wind.ts";
 
 type BattleResult =
   | { readonly ok: true; readonly battle: BattleState; readonly events: readonly BattleEvent[] }
@@ -209,7 +210,7 @@ function nextTurn(
         return { ok: true, battle: { ...battle, winner: "defender" }, events };
       }
       // Before points are counted: whoever is gone holds nothing
-      for (const happens of [fallStones, turnGround]) {
+      for (const happens of [fallStones, turnGround, blow]) {
         const done = happens(rules, battle);
         if (done.events.length === 0) continue;
         const cracked = breakGround(rules, battle, done.battle);

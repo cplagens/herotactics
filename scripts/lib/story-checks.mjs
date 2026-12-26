@@ -634,6 +634,23 @@ function checkRhythm({ rhythm, ground, features }, { terrain }) {
   ];
 }
 
+function checkWind(wind) {
+  if (!wind) return [];
+  const { every, force, blows } = wind;
+  const isWay = (to) => Number.isSafeInteger(to) && to >= 0 && to < 6;
+  return [
+    ...([every, force].every((one) => Number.isSafeInteger(one) && one >= 1)
+      ? []
+      : [`wind after ${every} rounds with force ${force}`]),
+    // Otherwise it would help one of the two sides
+    ...(blows.length > 0 &&
+    blows.length % 2 === 0 &&
+    blows.every((to, index) => isWay(to) && (index % 2 === 0 || to === (blows[index - 1] + 3) % 6))
+      ? []
+      : [`wind that is not turned around each time: ${blows}`]),
+  ];
+}
+
 // Such a board never fails, it only becomes emptier than it was meant to be
 function checkBoard(board, pack) {
   const at = `map.${board.id}`;
@@ -652,6 +669,7 @@ function checkBoard(board, pack) {
     problems.push(`${at}: captains with shield ${board.captains.shield}`);
   problems.push(...checkStrikes(board.strikes, pack).map((problem) => `${at}: ${problem}`));
   problems.push(...checkRhythm(board, pack).map((problem) => `${at}: ${problem}`));
+  problems.push(...checkWind(board.wind).map((problem) => `${at}: ${problem}`));
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;
   for (const { terrain, obstacle, height, turned, count, size = [1, 1], columns: where } of features) {

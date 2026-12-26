@@ -289,6 +289,7 @@ export type BoardDef = {
   readonly circle?: { readonly points: number; readonly apart?: true };
   readonly strikes?: StrikesDef;
   readonly rhythm?: RhythmDef;
+  readonly wind?: WindDef;
   // The battle is lost as soon as the captain falls: the strongest of each side, unless the player appoints somebody else.
   // They begin with so much more shield. To be seen on the board only in three dimensions so far
   readonly captains?: { readonly shield: number };
@@ -296,6 +297,10 @@ export type BoardDef = {
 // After every so many rounds one terrain becomes the other everywhere on the board, and the other way round. Both have to be ground
 // that everybody can stand on. Whoever stands where it hurts then pays at once
 export type RhythmDef = { readonly every: number; readonly swap: readonly [string, string] };
+// After every so many rounds a gust moves everybody `force` hexes, unless they defend, are `steady` or stand behind something.
+// blows: the ways it takes, one after the other (0 = east, then on against the clock), each followed by its opposite, because the
+// board is the same for both sides only when it is turned. Which of them comes first is a matter of chance
+export type WindDef = { readonly every: number; readonly force: number; readonly blows: readonly number[] };
 // Stones fall from the sky at the end of each round `from` … `until`: so many pairs of patches, from … to, each of so many
 // hexes. They are announced when the round begins. harm: health it costs whoever is still there, a shield helps, armour does not.
 // The ground turns into `to`, which everybody can stand on
@@ -680,6 +685,8 @@ export type LadderLawDef = {
   readonly closing?: ClosingDef;
   // Not on boards that have stones of their own
   readonly strikes?: StrikesDef;
+  // Not on boards that have a wind of their own
+  readonly wind?: WindDef;
   readonly features?: readonly BoardFeatureDef[];
 };
 // Roles instead of those of the step, in turn and from the highest rank down: as many enemies, but another plan. Text:

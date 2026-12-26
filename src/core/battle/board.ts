@@ -1,6 +1,6 @@
 // Boards that are drawn anew for each battle (GAME_DESIGN §6). Everything comes in pairs, one turned half way around the
 // middle: each side sees the same board from its own edge, so chance never favours one of them.
-import type { BoardDef, BoardFeatureDef, RhythmDef, StrikesDef } from "../../story/types.ts";
+import type { BoardDef, BoardFeatureDef, RhythmDef, StrikesDef, WindDef } from "../../story/types.ts";
 import {
   distance,
   fromOffset,
@@ -26,6 +26,7 @@ export type DrawnBoard = {
   readonly obstacles: Readonly<Record<HexKey, string>>;
   readonly strikes?: Strikes;
   readonly rhythm?: RhythmDef;
+  readonly wind?: WindDef;
   readonly captains?: { readonly shield: number };
   readonly goal?: { readonly hexes: readonly HexKey[]; readonly needed: number };
 };
@@ -60,6 +61,7 @@ export function drawBoard(rules: Rules, def: BoardDef, seed: number): DrawnBoard
     ...(def.strikes && { strikes: strikesOn(def, def.strikes, features, seed) }),
     ...(def.captains && { captains: def.captains }),
     ...(def.rhythm && { rhythm: def.rhythm }),
+    ...(def.wind && { wind: windOn(def.wind, seed) }),
     ...(def.circle && { goal: { hexes: circleOf(def).map(hexKey), needed: def.circle.points } }),
   };
 }
@@ -76,6 +78,12 @@ function strikesOn(def: BoardDef, strikes: StrikesDef, features: Features, seed:
     (key) => neighbours(hexOf(key)).map(hexKey),
     createRng(seedRng(seed, "strikes")),
   );
+}
+
+/** Begins with any of its ways: otherwise the same side would always have it at their back first. */
+function windOn(wind: WindDef, seed: number): WindDef {
+  const first = createRng(seedRng(seed, "wind")).int(wind.blows.length);
+  return { ...wind, blows: [...wind.blows.slice(first), ...wind.blows.slice(0, first)] };
 }
 
 /** The two hexes in the middle and all around them, or the three places instead. The same from both edges. */

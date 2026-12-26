@@ -5,6 +5,7 @@ import { circlesOf } from "../../core/battle/goal.ts";
 import { turnsIn } from "../../core/battle/rhythm.ts";
 import type { BattleState, Side } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
+import { gustAt, gustHarm, isSheltered } from "../../core/battle/wind.ts";
 import { type Hex, hexKey, neighbours } from "../../core/hex.ts";
 import { terrainDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -58,6 +59,7 @@ export function groundAt(story: StoryPack, battle: BattleState, hex: Hex, going 
     ...(moveCost !== null && besideChasm(story, battle, hex) ? [t("field.edge")] : []),
     ...(isStruck(battle, hex) && battle.strikes ? [t("field.strike", { harm: battle.strikes.harm })] : []),
     ...turningNote(story, battle, field.terrain),
+    ...(moveCost === null ? [] : windNote(story, battle, hex)),
     ...closingNote(story, battle, hex),
   ];
   return {
@@ -85,6 +87,14 @@ function turningNote(story: StoryPack, battle: BattleState, terrain: string): st
   if (terrain !== one && terrain !== other) return [];
   const next = storyText(story.texts, `terrain.${terrain === one ? other : one}`);
   return [t("field.turns", { round: battle.round + rounds, terrain: next })];
+}
+
+/** Only while a gust is coming: which hexes are safe changes with each. */
+function windNote(story: StoryPack, battle: BattleState, hex: Hex): string[] {
+  const to = gustAt(battle, battle.round);
+  if (to === null || battle.obstacles[hexKey(hex)]) return [];
+  if (isSheltered(battle, hex, to)) return [t("field.sheltered")];
+  return gustHarm(story, battle, hex, to) > 0 ? [t("field.gust")] : [];
 }
 
 function closingNote(story: StoryPack, battle: BattleState, hex: Hex): string[] {

@@ -154,6 +154,8 @@ export const de = {
     "Vom Himmel fallen Steine. Wo, siehst du eine Runde vorher: Wer dann noch dort steht, verliert {harm} Leben.",
   "ladder.rhythm":
     "Der Boden bewegt sich: Nach jeder {rounds}. Runde tauschen zwei Arten von Boden die Plätze. Wer dann falsch steht, wird verletzt.",
+  "ladder.wind":
+    "Es stürmt: Nach jeder {rounds}. Runde schiebt eine Böe alle bis zu {hexes} Hex weit. Pfeile zeigen vorher, wohin. Wer verteidigt oder im Windschatten steht, bleibt stehen.",
   "ladder.captains":
     "Jede Seite hat einen Hauptmann mit {shield} Schild mehr. Fällt er, ist der Kampf sofort entschieden.",
   "ladder.treasure":
@@ -326,6 +328,10 @@ export const de = {
   "battle.struck": "Hier schlägt am Ende dieser Runde ein Stein ein: −{harm} Leben. Geh weg!",
   "battle.turns": "Leuchtende Felder: Dort wird der Boden am Ende dieser Runde gefährlich ({harm} Leben).",
   "battle.turned": "Hier wird der Boden am Ende dieser Runde gefährlich: −{harm} Leben. Geh weg!",
+  "battle.gust":
+    "Am Ende dieser Runde weht es alle bis zu {hexes} Hex in Pfeilrichtung. Wer verteidigt, bleibt stehen.",
+  "battle.gustSafe": "Am Ende dieser Runde kommt eine Böe. Hier bist du im Windschatten.",
+  "battle.gustPeril": "Die Böe am Ende dieser Runde bläst dich hier ins Verderben. Geh weg oder verteidige!",
   "battle.captains": "Fällt ein Hauptmann, ist der Kampf entschieden.",
   "battle.harm": "Achtung: Wer hier den Zug beendet, verliert {harm} Leben.",
   "battle.carried": "Am Ende des Zuges, in der Strömung:",
@@ -421,6 +427,8 @@ export const de = {
   "field.closes": "Wird in Runde {round} zu: {terrain}.",
   "field.strike": "Einschlag: Am Ende dieser Runde verliert hier jeder {harm} Leben.",
   "field.turns": "Wechselt ab Runde {round} zu: {terrain}",
+  "field.sheltered": "Windschatten: Die nächste Böe weht hier niemanden weg.",
+  "field.gust": "Gefährlich: Die nächste Böe weht von hier in einen Abgrund oder gegen etwas Spitzes.",
   "field.fire": "Feuer: kostet {harm} Leben, wer hier den Zug beendet, bis Ende von Runde {round}",
   "field.trap": "Falle ({side}): Wer als Gegner darauf kommt, bleibt hängen und verliert {harm} Leben.",
   "field.barrier": "Sperre: {side}, bis Ende von Runde {round}",
@@ -530,6 +538,7 @@ export const de = {
   "event.ringClosed": "Der Rand wird gefährlich: {terrain}",
   "event.stonesFell": "Steine schlagen ein. Zurück bleibt: {terrain}",
   "event.groundTurned": "Der Boden bewegt sich, {hexes} Hex ändern sich",
+  "event.windBlew": "Eine Böe fegt über das Feld",
   "event.pointWon": "{side}: ein Punkt, {points} von {needed}",
   "event.squadCrashed": "{squad}: prallt gegen {obstacle}, {damage} Schaden, noch {health}",
   "event.squadHarmed": "{squad}: {damage} Schaden ({terrain}), noch {health}",

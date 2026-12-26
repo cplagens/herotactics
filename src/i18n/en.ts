@@ -149,6 +149,8 @@ export const en = {
     "Stones fall from the sky. You see where a round before: whoever is still there loses {harm} health.",
   "ladder.rhythm":
     "The ground moves: after every {rounds} rounds two kinds of ground change places. Whoever stands wrong then gets hurt.",
+  "ladder.wind":
+    "A storm is blowing: after every {rounds} rounds a gust moves everybody up to {hexes} hexes. Arrows show beforehand which way. Whoever defends or stands behind something stays.",
   "ladder.captains":
     "Each side has a captain with {shield} more shield. If they fall, the battle is decided at once.",
   "ladder.treasure":
@@ -320,6 +322,11 @@ export const en = {
   "battle.struck": "A stone comes down here at the end of this round: −{harm} health. Get away!",
   "battle.turns": "Glowing hexes: the ground there gets dangerous at the end of this round ({harm} health).",
   "battle.turned": "The ground here gets dangerous at the end of this round: −{harm} health. Get away!",
+  "battle.gust":
+    "When this round ends, the wind moves everybody up to {hexes} hexes along the arrows. Whoever defends stays.",
+  "battle.gustSafe": "A gust comes when this round ends. Here you are out of the wind.",
+  "battle.gustPeril":
+    "The gust at the end of this round will blow you to your ruin from here. Leave, or defend!",
   "battle.captains": "When a captain falls, the battle is decided.",
   "battle.harm": "Careful: ending the turn here costs {harm} health.",
   "battle.carried": "At the end of the turn, in the current:",
@@ -413,6 +420,8 @@ export const en = {
   "field.closes": "Turns into this in round {round}: {terrain}.",
   "field.strike": "Impact: at the end of this round everybody here loses {harm} health.",
   "field.turns": "Changes from round {round} on to: {terrain}",
+  "field.sheltered": "Out of the wind: the next gust moves nobody from here.",
+  "field.gust": "Dangerous: from here the next gust blows into a chasm or against something sharp.",
   "field.fire": "Fire: costs {harm} health to end a turn here, until the end of round {round}",
   "field.trap": "Trap ({side}): an enemy who comes here is held and loses {harm} health.",
   "field.barrier": "Barrier: {side}, until the end of round {round}",
@@ -518,6 +527,7 @@ export const en = {
   "event.ringClosed": "The edge gets dangerous: {terrain}",
   "event.stonesFell": "Stones come down. They leave: {terrain}",
   "event.groundTurned": "The ground moves, {hexes} hexes change",
+  "event.windBlew": "A gust sweeps across the field",
   "event.pointWon": "{side}: a point, {points} of {needed}",
   "event.squadCrashed": "{squad}: crashes into {obstacle}, {damage} damage, {health} left",
   "event.squadHarmed": "{squad}: {damage} damage ({terrain}), {health} left",

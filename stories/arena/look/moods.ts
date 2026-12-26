@@ -123,6 +123,13 @@ const places = {
     sky: { above: "#9cb8ec", side: "#f4dcec", below: "#4a6080", strength: 112 },
     air: [mist, flakes],
   },
+  // Low clouds that race over a bare ridge
+  "storm-ridge": {
+    ...{ background: "#1e2a30", haze: "#b8ccd4" },
+    sun: { colour: "#f4e8d0", from: [-16, 18, -8], strength: 88 },
+    sky: { above: "#94a8b8", side: "#d8dcd8", below: "#4c5848", strength: 116 },
+    air: [mist],
+  },
   // Afternoon in an old court, gold on the stones
   "throne-court": {
     ...{ background: "#2a2430", haze: "#ffd890" },

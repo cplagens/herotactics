@@ -11,6 +11,7 @@ import {
   type Squad,
 } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
+import { gustAt, gustHarm, holdsOut } from "../../core/battle/wind.ts";
 import { distance, type Hex, type HexKey, hexKey } from "../../core/hex.ts";
 import { type Rules, terrainDef } from "../../core/rules.ts";
 import type { Distances } from "./distances.ts";
@@ -73,17 +74,21 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   );
   for (const { hex, harm } of turningAt(rules, battle, battle.round))
     harms.set(hexKey(hex), harm + (harms.get(hexKey(hex)) ?? 0));
+  const gust = gustAt(battle, battle.round);
   for (const squad of standing) {
     const { threat, way: toEnemy } = outlook(distances, battle, standing, squad);
     const way = battle.goal && squad.side === side ? toCircle(wanted, squad) : toEnemy;
     const value =
       worth(rules, distances, battle, squad) +
       threat -
-      announced(squad, harms.get(hexKey(squad.hex)) ?? 0) +
+      announced(squad, (harms.get(hexKey(squad.hex)) ?? 0) + blownBy(gust, squad)) +
       (isCaptain(battle, squad) ? CAPTAIN * (squad.health + squad.shield) : 0);
     // Patience ends: otherwise two careful sides could wait for each other forever
     if (squad.side === side) rating += value - way * APPROACH * battle.round;
     else rating -= value;
+  }
+  function blownBy(to: number | null, squad: Squad): number {
+    return to === null || holdsOut(rules, squad) ? 0 : gustHarm(rules, battle, squad.hex, to);
   }
   for (const [key, trap] of Object.entries(battle.traps)) {
     const hex = battle.board[key as HexKey]?.hex;

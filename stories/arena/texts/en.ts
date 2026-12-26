@@ -96,6 +96,7 @@ export const en = {
   "map.throne-court": "The throne court",
   "map.clockwork": "The clockwork",
   "map.ice-river": "The icy river",
+  "map.storm-ridge": "The windy ridge",
   "map.coliseum": "Coliseum",
   "ladder.tournament": "The tournament",
   "free.skirmish": "Skirmish",
