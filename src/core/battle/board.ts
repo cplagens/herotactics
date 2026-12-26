@@ -1,17 +1,7 @@
 // Boards that are drawn anew for each battle (GAME_DESIGN §6). Everything comes in pairs, one turned half way around the
 // middle: each side sees the same board from its own edge, so chance never favours one of them.
 import type { BoardDef, BoardFeatureDef } from "../../story/types.ts";
-import {
-  distance,
-  findPath,
-  fromOffset,
-  type Hex,
-  type HexKey,
-  hexKey,
-  neighbours,
-  reachable,
-  toOffset,
-} from "../hex.ts";
+import { distance, fromOffset, type Hex, type HexKey, hexKey, neighbours, toOffset } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
 import { createRng, type Rng, seedRng } from "../rng.ts";
 import { type Rules, terrainDef } from "../rules.ts";
@@ -124,22 +114,57 @@ const blocks = (rules: Rules, { terrain, obstacle }: BoardFeatureDef): boolean =
 
 /** Nobody is walled in, and no single squad can hold the only way across. */
 function isOpen(rules: Rules, def: BoardDef, features: Features): boolean {
-  const free = new Set(
-    hexesOf(def)
-      .map(hexKey)
-      .filter((key) => {
-        const feature = features.get(key);
-        return !feature || !blocks(rules, feature);
-      }),
-  );
-  const step = (_: Hex, to: Hex) => (free.has(hexKey(to)) ? 1 : null);
-  // The edges are always free
-  const [from, to] = [fromOffset(0, 0), fromOffset(def.columns - 1, def.rows - 1)];
-  if (reachable(from, Number.MAX_SAFE_INTEGER, step).size < free.size) return false;
-  return (findPath(from, to, step)?.hexes ?? []).every((held) => {
-    const { column } = toOffset(held);
-    if (column < ZONE || column >= def.columns - ZONE) return true;
-    const key = hexKey(held);
-    return findPath(from, to, (at, next) => (hexKey(next) === key ? null : step(at, next))) !== null;
+  const { next, inside } = gridOf(def);
+  const free = next.map((_, index) => {
+    const feature = features.get(keyAt(def, index));
+    return !feature || !blocks(rules, feature);
   });
+  const all = free.filter(Boolean).length;
+  // The edges are always free
+  const goal = next.length - 1;
+  if (walk(next, free, goal, -1).count < all) return false;
+  return inside.every((held) => !free[held] || walk(next, free, goal, held).arrived);
+}
+
+/** From the first hex to all that can be reached, or only until `goal` if somebody holds one of them. */
+function walk(
+  next: Grid["next"],
+  free: readonly boolean[],
+  goal: number,
+  held: number,
+): { readonly count: number; readonly arrived: boolean } {
+  const seen = new Uint8Array(next.length);
+  if (held >= 0) seen[held] = 1;
+  seen[0] = 1;
+  const open = [0];
+  for (let at = 0; at < open.length; at++) {
+    for (const to of next[open[at] ?? 0] ?? []) {
+      if (seen[to] || !free[to]) continue;
+      if (to === goal && held >= 0) return { count: open.length, arrived: true };
+      seen[to] = 1;
+      open.push(to);
+    }
+  }
+  return { count: open.length, arrived: seen[goal] === 1 };
+}
+
+/** Hexes as numbers, row by row: each drawing asks many times. `inside`: those where no army stands. */
+type Grid = { readonly next: readonly (readonly number[])[]; readonly inside: readonly number[] };
+const grids = new Map<string, Grid>();
+const keyAt = ({ columns }: BoardDef, index: number) =>
+  hexKey(fromOffset(index % columns, Math.floor(index / columns)));
+
+function gridOf(def: BoardDef): Grid {
+  const size = `${def.columns} ${def.rows}`;
+  const known = grids.get(size);
+  if (known) return known;
+  const numbers = new Map(hexesOf(def).map((hex, index) => [hexKey(hex), index]));
+  const next = hexesOf(def).map((hex) => neighbours(hex).flatMap((to) => numbers.get(hexKey(to)) ?? []));
+  const columnOf = (index: number) => index % def.columns;
+  const inside = [...numbers.values()].filter(
+    (index) => columnOf(index) >= ZONE && columnOf(index) < def.columns - ZONE,
+  );
+  const grid = { next, inside };
+  grids.set(size, grid);
+  return grid;
 }
