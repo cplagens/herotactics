@@ -120,6 +120,30 @@ const grounds = {
       "d0 d0 d0 d0 x0 d0 d0 d0",
     ],
   },
+  // Ways to stand in a line, and a chasm that a bolt flies over
+  range: {
+    legend: { f: "flagstone", x: "abyss", r: "rubble", p: "spikes" },
+    rows: [
+      "f0 f0 f0 f0 f0 p0 f0 f0",
+      "f0 f0 r0 f0 f0 f0 f0 x0",
+      "f0 f0 f0 f0 x0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 x0 f0 p0",
+      "f0 r0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 p0 f0 x0 f0",
+    ],
+  },
+  // All that hangs together burns at once, and somebody stands in it
+  hedges: {
+    legend: { g: "grass", b: "brambles", f: "flagstone", x: "abyss" },
+    rows: [
+      "g0 g0 g0 g0 b0 b0 g0 g0",
+      "g0 g0 g0 b0 b0 g0 g0 f0",
+      "g0 g0 f0 f0 g0 g0 b0 b0",
+      "g0 g0 f0 g0 g0 x0 b0 g0",
+      "g0 g0 g0 b0 b0 g0 g0 g0",
+      "g0 g0 g0 g0 b0 g0 f0 x0",
+    ],
+  },
 } satisfies Readonly<Record<string, Pick<MapDef, "legend" | "rows">>>;
 
 const obstacle = (id: string, column: number, row: number) => ({ obstacle: id, column, row });
@@ -261,6 +285,36 @@ export const puzzleMaps = [
     id: "riddle-threshold-place",
     ...grounds.doors,
     obstacles: [obstacle("barrel", 3, 0), obstacle("thorn-post", 5, 5)],
+  },
+  {
+    id: "riddle-bolt-place",
+    ...grounds.range,
+    obstacles: [obstacle("ballista", 4, 4), obstacle("barrel", 4, 3)],
+  },
+  {
+    id: "riddle-recoil-place",
+    ...grounds.range,
+    obstacles: [obstacle("ballista", 4, 0), obstacle("barrel", 3, 3)],
+  },
+  {
+    id: "riddle-embers-place",
+    ...grounds.hedges,
+    obstacles: [obstacle("barrel", 4, 4), obstacle("ballista-last", 6, 5)],
+  },
+  {
+    id: "riddle-volley-place",
+    ...grounds.range,
+    obstacles: [obstacle("ballista", 2, 3), obstacle("barrel", 6, 3)],
+  },
+  {
+    id: "riddle-tinderbox-place",
+    ...grounds.hedges,
+    obstacles: [obstacle("barrel", 3, 1), obstacle("ballista-last", 4, 2)],
+  },
+  {
+    id: "riddle-blaze-place",
+    ...grounds.hedges,
+    obstacles: [obstacle("barrel", 2, 5), obstacle("ballista-last", 2, 4)],
   },
 ] satisfies MapDef[];
 
@@ -512,6 +566,61 @@ export const puzzles = [
         at("necromancers.reaper", 6, 2),
         hurt("necromancers.plague", 3, 2, 7),
       ],
+    },
+  },
+  // Six more with ballistas and brambles, and again from easy to hard
+  {
+    ...{ id: "riddle-bolt", map: "riddle-bolt-place", puzzle: true },
+    attacker: {
+      faction: "necromancers",
+      squads: [at("necromancers.caller", 1, 0), at("necromancers.wraith", 1, 1)],
+    },
+    defender: {
+      faction: "darkelves",
+      squads: [hurt("darkelves.witch", 7, 4, 12), at("darkelves.nighthunter", 5, 4)],
+    },
+  },
+  {
+    ...{ id: "riddle-recoil", map: "riddle-recoil-place", puzzle: true },
+    attacker: { faction: "darkelves", squads: [at("darkelves.warden", 1, 0), at("darkelves.witch", 3, 2)] },
+    defender: { faction: "humans", squads: [at("humans.guard", 4, 5), hurt("humans.swordsman", 5, 0, 10)] },
+  },
+  {
+    ...{ id: "riddle-embers", map: "riddle-embers-place", puzzle: true },
+    attacker: { faction: "darkelves", squads: [at("darkelves.weaver", 0, 5), at("darkelves.witch", 1, 3)] },
+    defender: {
+      faction: "demons",
+      squads: [hurt("demons.tormentor", 5, 4, 13), hurt("demons.imp", 7, 3, 7)],
+    },
+  },
+  {
+    ...{ id: "riddle-volley", map: "riddle-volley-place", puzzle: true },
+    attacker: { faction: "darkelves", squads: [at("darkelves.weaver", 0, 3), at("darkelves.warden", 2, 4)] },
+    defender: {
+      faction: "orcs",
+      squads: [hurt("orcs.hurler", 7, 4, 13), hurt("orcs.basher", 3, 2, 11), hurt("orcs.brewer", 4, 0, 12)],
+    },
+  },
+  {
+    ...{ id: "riddle-tinderbox", map: "riddle-tinderbox-place", puzzle: true },
+    attacker: {
+      faction: "humans",
+      squads: [at("humans.guard", 0, 4), at("humans.guard", 1, 2), at("humans.priest", 2, 3)],
+    },
+    defender: {
+      faction: "demons",
+      squads: [hurt("demons.warlock", 7, 4, 5), hurt("demons.spitter", 4, 0, 13)],
+    },
+  },
+  {
+    ...{ id: "riddle-blaze", map: "riddle-blaze-place", puzzle: true },
+    attacker: {
+      faction: "demons",
+      squads: [at("demons.tormentor", 0, 4), at("demons.horned", 1, 1), at("demons.horned", 3, 4)],
+    },
+    defender: {
+      faction: "dwarves",
+      squads: [hurt("dwarves.hookman", 6, 1, 6), hurt("dwarves.shieldbearer", 5, 5, 10)],
     },
   },
 ] satisfies BattleDef[];

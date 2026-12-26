@@ -263,6 +263,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Undergrowth that spreads and burns down, and the wild garden (GD §6, D94)
 - [x] Three more plans and three more laws: besiegers, thornkeepers, mirror image; siege, crowned heads, drumbeat
 - [x] Practice: four more lessons for ballistas, brambles, mist and rotten boards
+- [x] Six more puzzles, with ballistas and with brambles that burn
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

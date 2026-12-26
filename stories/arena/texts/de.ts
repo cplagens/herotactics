@@ -271,6 +271,26 @@ export const de = {
   "battle.riddle-threshold": "Drei Wege",
   "battle.riddle-threshold.lesson":
     "Der Schnitter ist unverletzt, aber er steht schlecht. Jeder deiner drei nimmt einen anderen Weg.",
+  "map.riddle-bolt-place": "Rückenwind",
+  "battle.riddle-bolt": "Rückenwind",
+  "battle.riddle-bolt.lesson": "Ein Bolzen und ein Fass, und beide liegen gut. Von welcher Seite?",
+  "map.riddle-recoil-place": "Der lange Weg",
+  "battle.riddle-recoil": "Der lange Weg",
+  "battle.riddle-recoil.lesson":
+    "Der Wächter ist zu zäh für deine Klingen. Aber er steht nicht weit von einer Kante.",
+  "map.riddle-embers-place": "Glut",
+  "battle.riddle-embers": "Glut",
+  "battle.riddle-embers.lesson": "Nicht alles, was hier steht, brauchst du auch.",
+  "map.riddle-volley-place": "Zwei Bolzen",
+  "battle.riddle-volley": "Zwei Bolzen",
+  "battle.riddle-volley.lesson": "Drei Gegner, zwei Bolzen, zwei Richtungen.",
+  "map.riddle-tinderbox-place": "Die Zunderbüchse",
+  "battle.riddle-tinderbox": "Die Zunderbüchse",
+  "battle.riddle-tinderbox.lesson":
+    "Der Speier steht mitten in den Ranken. Dort steht er schlecht, sobald es knallt und einer deiner Leute aus dem Weg ist.",
+  "map.riddle-blaze-place": "Flächenbrand",
+  "battle.riddle-blaze": "Flächenbrand",
+  "battle.riddle-blaze.lesson": "Zuerst muss es brennen. Dann muss jemand hinein, auch wenn es weh tut.",
   "doctrine.trappers": "Fallensteller",
   "doctrine.trappers.info":
     "Sie bringen Stacheln mit und wollen dich hineinstoßen. Halte Abstand, oder stoß zuerst.",
