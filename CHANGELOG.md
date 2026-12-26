@@ -2,6 +2,19 @@
 
 What changes for players, newest version first.
 
+## 0.27.0 – 2026-12-26
+
+The Arena has music now, you choose where your fighters stand, and some enemies remember you.
+
+- Music: each faction has its own piece. It plays in the camp and in battle, and you can turn it off in both places or with J.
+- Line-up: before a battle, drag your fighters to where they should begin. You see the enemies and how far they reach.
+- Rivals: an enemy who beats one of your fighters and gets away comes back with a name, a shield and a price on their head. The gems are yours even if you lose the battle.
+- The heights, a new place with hills. Whoever stands higher than the target hits harder.
+- Badges: 14 goals for one battle, from the first enemy in a chasm to a victory against a much larger army. They stay on your device when you begin anew.
+- Practice: six short battles that show what kegs, chasms, ice, levers, hills and hooks can do.
+- Updates load faster, because only what has changed is loaded again.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.26.0 – 2026-12-26
 
 Two new places with something to fight for, an edge that closes in, and a new battle every day.
