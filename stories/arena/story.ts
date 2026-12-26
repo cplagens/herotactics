@@ -4,6 +4,7 @@ import { boards, items, ladder } from "./arenas.ts";
 import { bosses } from "./factions/bosses.ts";
 import { units } from "./factions/units.ts";
 import { models } from "./look/models.ts";
+import { music } from "./look/music.ts";
 import { sounds } from "./look/sounds.ts";
 import { theme } from "./look/theme.ts";
 import { obstacles, terrain } from "./terrain.ts";
@@ -39,5 +40,5 @@ export default {
   recipes: [],
   modules: [],
   texts: { en, de },
-  look: { theme, assets: {}, models, sounds },
+  look: { theme, assets: {}, models, sounds, music },
 } satisfies StoryPack;

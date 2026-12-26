@@ -38,6 +38,8 @@ export const soundFiles = (sounds) => [
   ),
 ];
 
+export const musicFiles = (music) => Object.values(music ?? {}).map(({ file }) => file);
+
 // Map: path below stories/ → content. The hash covers story.json and all files.
 export async function buildStories(dirs, importModule) {
   const files = new Map();
@@ -45,8 +47,9 @@ export async function buildStories(dirs, importModule) {
   for (const dir of dirs) {
     const pack = await readPack(dir, importModule);
     const own = new Map([["story.json", Buffer.from(JSON.stringify(pack))]]);
-    const { assets, models, sounds } = pack.look;
-    for (const file of [...Object.values(assets), ...(models ? [models.kit] : []), ...soundFiles(sounds)]) {
+    const { assets, models, sounds, music } = pack.look;
+    const kits = models ? [models.kit] : [];
+    for (const file of [...Object.values(assets), ...kits, ...soundFiles(sounds), ...musicFiles(music)]) {
       if (isAbsolute(file) || normalize(file).startsWith(".."))
         throw new Error(`${dir}: ${file} is outside look/`);
       own.set(`look/${file}`, readFileSync(join(dir, "look", file)));

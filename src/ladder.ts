@@ -24,6 +24,7 @@ import { merge } from "./core/ladderMerge.ts";
 import { readLadder } from "./core/ladderRead.ts";
 import { language, t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
+import { hasMusic, musicOn, playMusic, turnMusic } from "./music.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { dateText, today } from "./platform/today.ts";
 import { recommend } from "./recommend.ts";
@@ -166,7 +167,14 @@ export function openCamp(
       change(null);
     },
     recommend,
+    music: hasMusic(story) ? { on: musicOn(), turn: turnMusic } : null,
   });
+}
+
+/** In the camp one's own people play. */
+export function campMusic(story: StoryPack, def: LadderDef): void {
+  const state = running(story, def);
+  if (state) playMusic(story, [state.faction]);
 }
 
 /** The next battle, null if there is no army yet or nothing is left to win. */

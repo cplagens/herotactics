@@ -14,6 +14,7 @@ import { el } from "../el.ts";
 import { hudCard } from "../hudCard.ts";
 import { keyList, withKey } from "../keys.ts";
 import { menu } from "../menu.ts";
+import { type MusicSwitch, musicButton } from "../musicButton.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, commandsOf, sameAction } from "./choice.ts";
 import { circleBar } from "./circleBar.ts";
@@ -70,8 +71,13 @@ export function battleScreen(
   },
   letters: ReadonlyMap<string, string>,
   portraits: Portraits,
-  /** `sound`: null if there is nothing to hear. `detail`: null if there is nothing to choose. */
-  start: { readonly speed: Speed; readonly sound: boolean | null; readonly detail: Detail | null },
+  /** `sound`, `music`: null if there is nothing to hear. `detail`: null if there is nothing to choose. */
+  start: {
+    readonly speed: Speed;
+    readonly sound: boolean | null;
+    readonly music: MusicSwitch | null;
+    readonly detail: Detail | null;
+  },
   handlers: BattleHandlers,
 ): BattleScreen {
   const story = frame.called ? { ...pack, called: frame.called } : pack;
@@ -136,7 +142,14 @@ export function battleScreen(
   };
   drawLooks();
   looks.hidden = start.detail === null;
-  const staying = el("div", { class: "menu-items-stay", attrs: { "data-stay": true } }, pace, sound, looks);
+  const staying = el(
+    "div",
+    { class: "menu-items-stay", attrs: { "data-stay": true } },
+    pace,
+    sound,
+    musicButton(start.music),
+    looks,
+  );
   const buttons = el("div", { class: "battle-buttons" }, next, confirm, takeOver, undo, wait, end);
   const element = el("div", { class: "battle-screen" }, ...board.parts);
   const keys = keyList();

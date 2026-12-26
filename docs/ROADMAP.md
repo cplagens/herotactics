@@ -153,7 +153,7 @@ Then the first story in full:
 - [x] Balance of the factions at the upper levels: the harbourmaster marches 12 instead of 11. League to Deepfolk in 32 games each (seeds 1–32, 50 days):
   normal 12 to 11 (before 11 to 8), hard 8 to 9 (before 7 to 12), hardest 10 to 12 (before 8 to 14)
 - [ ] Final artwork for Ebb (Ebb §5; figures for all three tiers of the first two factions are done), `docs/ASSETS.md`
-- [ ] Sound and music
+- [x] Sound and music (D44, D63)
 - [x] Full keyboard control, contrast, reduced motion (§11)
 
 Then playing together in the LAN (§5.1, GD §4.8):
@@ -208,6 +208,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] The edge of the board closes in from round 8 on (GD §6, D61)
 - [x] Battle of the day, the same for everybody, with a result to pass on (`docs/stories/arena.md` §1, D62)
 - [x] Earlier armies and their best fighters stay in a chronicle (`docs/stories/arena.md` §1)
+- [x] Music, one piece for each faction (D63)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

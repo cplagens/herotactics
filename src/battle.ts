@@ -14,6 +14,7 @@ import { type Hex, sameHex } from "./core/hex.ts";
 import { flat } from "./flat.ts";
 import { knowsHow, movedByHand } from "./handHint.ts";
 import type { Models } from "./models.ts";
+import { hasMusic, musicOn, playMusic, stopMusic, turnMusic } from "./music.ts";
 import { chosenDetail, chosenSpeed, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
 import type { Session } from "./session/session.ts";
@@ -144,6 +145,8 @@ export function openBattle(
   const lookBack = () => {
     const { state, viewer } = shown;
     const { winner, sides } = state.battle ?? {};
+    // Silence for the moment that decides it
+    if (winner) stopMusic();
     if (winner) sounds?.play(sides?.[winner] === viewer ? "win" : "lose");
     const side = state.battle?.sides.attacker === viewer ? "attacker" : "defender";
     const turns = history.turns();
@@ -301,7 +304,12 @@ export function openBattle(
     frameOf,
     letters,
     pictures,
-    { speed, sound: sounds?.on() ?? null, detail: models && chosenDetail() },
+    {
+      speed,
+      sound: sounds?.on() ?? null,
+      music: hasMusic(story) ? { on: musicOn(), turn: turnMusic } : null,
+      detail: models && chosenDetail(),
+    },
     {
       onAction(action) {
         if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
@@ -426,10 +434,14 @@ export function openBattle(
       screen.update(shown);
       choose(NOTHING);
       session.start();
+      // The enemy is heard first: that is what changes from battle to battle
+      const { viewer } = shown;
+      playMusic(story, sides.attacker === viewer ? [sides.defender, viewer] : [sides.attacker, viewer]);
       // A saved battle goes on where it was left
       goOn();
       return () => {
         sounds?.hush();
+        stopMusic();
         board.close();
       };
     },

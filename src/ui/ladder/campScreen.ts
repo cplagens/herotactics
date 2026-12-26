@@ -18,6 +18,7 @@ import { unitName } from "../battle/names.ts";
 import { button, sureButton } from "../button.ts";
 import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
+import { type MusicSwitch, musicButton } from "../musicButton.ts";
 import { fightHash, freeHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
@@ -56,6 +57,8 @@ export function campScreen(
     readonly onRestart: () => void;
     /** For the end, when everything is won. */
     readonly recommend: () => HTMLElement;
+    /** Null if the story has none. */
+    readonly music: MusicSwitch | null;
   },
 ): HTMLElement {
   const step = stepOf(def, state);
@@ -136,6 +139,7 @@ export function campScreen(
       { class: "camp-ways" },
       ...dailyLink(story, def),
       ...freeLink(def, freeHash(story.id, def.id)),
+      musicButton(on.music),
       restart(state, on.onRestart),
     ),
   );

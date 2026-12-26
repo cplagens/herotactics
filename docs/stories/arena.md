@@ -170,6 +170,9 @@ smokes, colossi raise dust, a spark on the barrel says that it can burst. Bubble
 
 **Sound** (`look/sounds.ts`): steel by default; orcs and demons growl, bones rattle, dwarves fire guns, wardens clink with chains, colossi stamp.
 
+**Music** (`look/music.ts`): one piece for each faction. In the camp one's own is heard, in battle first that of the enemy, then one's own, in turn. Silence for the blow that
+decides, so that victory and defeat are heard.
+
 ## 5. Ideas
 
 Bosses larger than one hex (D56 says why they are not)

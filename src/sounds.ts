@@ -27,14 +27,20 @@ export function knowSounds(story: StoryPack, path: string): void {
   folders.set(story.id, path);
 }
 
+/** Address of a file in the look/ folder of the story. */
+export function fileOf(story: StoryPack, file: string): string {
+  const path = folders.get(story.id);
+  if (path === undefined) throw new Error(`Nobody knows where ${story.id} lies`);
+  return `./stories/${path}/look/${file}`;
+}
+
 /** Null if the story is silent. */
 export function openSounds(story: StoryPack): Sounds | null {
   const { sounds } = story.look;
-  const path = folders.get(story.id);
-  if (!sounds || path === undefined) return null;
+  if (!sounds || !folders.has(story.id)) return null;
   mixer ??= createMixer();
   const { play, prepare, hush } = mixer;
-  const urlOf = (file: string) => `./stories/${path}/look/${file}`;
+  const urlOf = (file: string) => fileOf(story, file);
   const all = [sounds.cues, ...Object.values(sounds.units ?? {})].flatMap((defs) => Object.values(defs));
   let on = readSetting("sound") !== "0";
   const load = () => {

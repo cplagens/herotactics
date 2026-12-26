@@ -17,7 +17,7 @@ import { canPay } from "../../src/core/world/economy.ts";
 import { worldGame } from "../../src/core/world/fromStory.ts";
 import { ENGINE_VERSION } from "../../src/story/load.ts";
 import { readKit } from "../../src/view3d/kit.ts";
-import { soundFiles } from "./stories.mjs";
+import { musicFiles, soundFiles } from "./stories.mjs";
 
 const ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
 const COLOUR = /^#[0-9a-f]{6}$/;
@@ -29,6 +29,7 @@ const SOUND_CUES = [
   ...["barrier", "kick", "roll", "burst", "break", "drop", "rout", "retreat", "win", "lose"],
 ];
 const MAX_SOUND_BYTES = 32 * 1024;
+const MAX_MUSIC_BYTES = 1280 * 1024;
 const MAX_HEIGHT = 3;
 const MAX_BOARD = 30;
 const BOARD_SEEDS = 20;
@@ -1146,9 +1147,13 @@ function checkEffects(pack, kit) {
 }
 
 function checkSounds(pack, dir) {
-  const { sounds } = pack.look;
-  if (!sounds) return [];
+  const { sounds = { cues: {} }, music = {} } = pack.look;
   const problems = [];
+  const factions = pack.factions.map(({ id }) => id);
+  for (const [id, { loud = 100 }] of Object.entries(music)) {
+    if (!factions.includes(id)) problems.push(`music: "${id}" is no faction`);
+    if (!(loud > 0 && loud <= 200)) problems.push(`music.${id}: loud ${loud} is not 1 to 200`);
+  }
   const units = [...pack.units, ...pack.heroes].map(({ id }) => id);
   for (const id of Object.keys(sounds.units ?? {})) {
     if (!units.includes(id)) problems.push(`sounds.units: "${id}" is no unit`);
@@ -1162,18 +1167,20 @@ function checkSounds(pack, dir) {
     }
   }
   const look = join(dir, "look");
-  const used = soundFiles(sounds);
+  const pieces = musicFiles(music);
+  const used = [...soundFiles(sounds), ...pieces];
   for (const file of used) {
+    const most = pieces.includes(file) ? MAX_MUSIC_BYTES : MAX_SOUND_BYTES;
     const path = join(look, file);
     if (extname(file) !== ".mp3") problems.push(`sounds: ${file} is not .mp3, which every browser can play`);
     else if (normalize(file).startsWith("..") || !existsSync(path))
       problems.push(`sounds: look/${file} is missing`);
-    else if (statSync(path).size > MAX_SOUND_BYTES)
-      problems.push(`look/${file}: ${statSync(path).size} bytes, allowed: ${MAX_SOUND_BYTES}`);
+    else if (statSync(path).size > most)
+      problems.push(`look/${file}: ${statSync(path).size} bytes, allowed: ${most}`);
   }
   for (const entry of readdirSync(look, { recursive: true })) {
     if (extname(entry) === ".mp3" && !used.includes(entry.replaceAll("\\", "/")))
-      problems.push(`look/${entry} is not in sounds`);
+      problems.push(`look/${entry} is neither in sounds nor in music`);
   }
   return problems;
 }

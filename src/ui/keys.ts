@@ -58,6 +58,7 @@ const KEYS: readonly (readonly [string, TextKey])[] = [
   ["A", "battle.automatic"],
   ["T", "keys.speed"],
   ["M", "battle.sound"],
+  ["J", "music.title"],
   ["Q  E", "keys.turn"],
   ["+  −", "keys.zoom"],
   ["F", "keys.all"],

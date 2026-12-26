@@ -32,6 +32,14 @@ const spawns = (changes) => (p) => {
 };
 const ladder = (change) => (p) => change(p.ladders[0]);
 const broken = {
+  "music for nobody": [
+    (p) => (p.look.music = { pink: { file: "music/pink.mp3" } }),
+    /music: "pink" is no faction/,
+  ],
+  "music without its file": [
+    (p) => (p.look.music = { amber: { file: "music/amber.mp3" } }),
+    /look\/music\/amber\.mp3 is missing/,
+  ],
   "ladder on an unknown map": [
     ladder((l) => (l.steps[1].map = "attic")),
     /ladder\.roster, amber: Unknown map "attic"/,

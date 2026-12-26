@@ -15,6 +15,7 @@ export type Setting =
   | "daily"
   | "victories"
   | "sound"
+  | "music"
   | "detail";
 
 // Browsers can forbid storage, and then the mere access throws

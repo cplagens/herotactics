@@ -7,8 +7,9 @@ import { flat, loadFlat } from "./flat.ts";
 import { openFree, openFreeBattle } from "./freeBattle.ts";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
-import { openCamp, openFight } from "./ladder.ts";
+import { campMusic, openCamp, openFight } from "./ladder.ts";
 import { loadModels, type Models } from "./models.ts";
+import { stopMusic } from "./music.ts";
 import { forgetsSaves, offerFile } from "./platform/files.ts";
 import { startMeter } from "./platform/meter.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
@@ -150,6 +151,8 @@ function showLadder(story: StoryPack, def: LadderDef, models: Models | null): vo
   const redraw = () => keepPlace(app, () => showLadder(story, def, models));
   show(openCamp(story, def, models, redraw), ladderTitle(story, def));
   setVars(app, themeVars(story.look.theme));
+  campMusic(story, def);
+  leaveScreen = stopMusic;
 }
 
 function showFight(story: StoryPack, def: LadderDef, models: Models | null): void {

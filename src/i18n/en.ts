@@ -202,6 +202,7 @@ export const en = {
   "battle.waiting": "The other side is thinking …",
   "battle.skip": "Skip",
   "battle.sound": "Sound",
+  "music.title": "Music",
   "battle.automatic": "Auto",
   "battle.automaticOn": "The AI plays your side.",
   "battle.takeOver": "Take over",

@@ -1,4 +1,5 @@
-// Plays short sounds. Browsers allow that only after the first tap or key, and phones take it away again after a call.
+// Plays short sounds.
+import { audioContext, loadAudio } from "./audio.ts";
 
 export type Mixer = {
   /** Loads it, so that it is there when it is needed. */
@@ -18,46 +19,25 @@ const MOST = 16;
 type Playing = { readonly source: AudioBufferSourceNode; readonly begins: number };
 
 export function createMixer(): Mixer {
-  let context: AudioContext | null = null;
+  const context = audioContext();
   let out: AudioNode | null = null;
   const loaded = new Map<string, AudioBuffer>();
   const asked = new Set<string>();
   const playing = new Set<Playing>();
 
-  try {
-    context = new AudioContext({ latencyHint: "interactive" });
+  if (context) {
     const volume = new GainNode(context, { gain: VOLUME });
     // A row of barrels must not distort
     const limiter = new DynamicsCompressorNode(context, { threshold: -12, ratio: 8, attack: 0.002 });
     volume.connect(limiter).connect(context.destination);
     out = volume;
-  } catch {
-    // Without sound the game is the same
   }
-
-  const wake = () => {
-    if (context && context.state !== "running" && !document.hidden) context.resume().catch(() => {});
-  };
-  for (const name of ["pointerup", "touchend", "click", "keydown"]) {
-    window.addEventListener(name, wake, { capture: true, passive: true });
-  }
-  // A phone in the pocket plays nothing
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) context?.suspend().catch(() => {});
-    else wake();
-  });
 
   return {
     prepare(url) {
       if (!context || asked.has(url)) return;
       asked.add(url);
-      const target = context;
-      fetch(url)
-        .then((response) => {
-          if (!response.ok) throw new Error(`${url}: ${response.status}`);
-          return response.arrayBuffer();
-        })
-        .then((bytes) => target.decodeAudioData(bytes))
+      loadAudio(context, url)
         .then((buffer) => loaded.set(url, buffer))
         // Another try with the next battle
         .catch(() => asked.delete(url));

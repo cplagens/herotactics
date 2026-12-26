@@ -2,7 +2,7 @@
 // Grows with the rules: victory conditions get their types together with the code using them.
 import type { FigureDef } from "./figure.ts";
 import type { ModelsLook } from "./model.ts";
-import type { SoundsLook } from "./sound.ts";
+import type { MusicLook, SoundsLook } from "./sound.ts";
 
 // Raise it when old packs no longer load. The loader accepts exactly this number.
 export type EngineVersion = 1;
@@ -563,6 +563,8 @@ export type StoryLook = {
   readonly models?: ModelsLook;
   // Without them battles are silent
   readonly sounds?: SoundsLook;
+  // Without it there is no music
+  readonly music?: MusicLook;
 };
 
 // Colours as "#rrggbb": CSS and Phaser both read them

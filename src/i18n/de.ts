@@ -204,6 +204,7 @@ export const de = {
   "battle.waiting": "Die andere Seite überlegt …",
   "battle.skip": "Überspringen",
   "battle.sound": "Ton",
+  "music.title": "Musik",
   "battle.automatic": "Auto",
   "battle.automaticOn": "Die KI führt deine Seite.",
   "battle.takeOver": "Selbst spielen",

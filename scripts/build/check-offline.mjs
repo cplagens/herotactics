@@ -5,7 +5,7 @@
 // Needs an installed Chrome, Chromium or Edge (or CHROME_PATH). Works on a copy of dist/ in tmp/.
 //
 // Usage:   npm run build && npm run offline
-import { appendFileSync, cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { withPage } from "../lib/browser.mjs";
@@ -30,9 +30,11 @@ const TYPES = {
   webmanifest: "application/manifest+json",
 };
 let online = true;
+const asked = [];
 const server = createServer((request, response) => {
   if (!online) return request.socket.destroy();
   const path = new URL(request.url, "http://localhost").pathname.slice(BASE.length) || "index.html";
+  asked.push(path);
   if (!listFiles(site).includes(path)) return response.writeHead(404).end();
   response.setHeader("Content-Type", TYPES[path.split(".").pop()] ?? "application/octet-stream");
   response.end(readFileSync(join(site, path)));
@@ -128,6 +130,14 @@ try {
 
     online = true;
     appendFileSync(join(site, "index.html"), "<!-- next version -->\n");
+    // One story changes too, but only its text: the rest must come from what is stored
+    const changed = stories.at(0);
+    const next = `${changed.id}/next`;
+    renameSync(join(site, "stories", changed.path), join(site, "stories", next));
+    appendFileSync(join(site, "stories", next, "story.json"), "\n");
+    const index = stories.map((entry) => (entry === changed ? { ...entry, path: next } : entry));
+    writeFileSync(join(site, "stories/index.json"), JSON.stringify(index));
+    asked.length = 0;
     const { version } = stampDist(site, "99.0.0");
     await send("Page.navigate", { url: "about:blank" });
     await send("Page.navigate", { url });
@@ -136,11 +146,17 @@ try {
     await evaluate(`window.old = true; document.querySelector(".update button").click()`);
     await until(`!window.old && ${CARDS} && ${STORED}`);
     const after = await evaluate("caches.keys()");
+    const renamed = {
+      [`herotactics-story-${changed.path}`]: `herotactics-story-${next}`,
+    };
     const expected = before.map((name) =>
-      name.startsWith("herotactics-shell-") ? `herotactics-shell-${version}` : name,
+      name.startsWith("herotactics-shell-") ? `herotactics-shell-${version}` : (renamed[name] ?? name),
     );
     if (after.sort().join() !== expected.sort().join()) throw new Error(`Caches after the update: ${after}`);
     done("update on request with its number, old files removed, stories kept");
+    const loaded = asked.filter((path) => path.startsWith("stories/") && path !== "stories/index.json");
+    if (loaded.join() !== `stories/${next}/story.json`) throw new Error(`Loaded again: ${loaded}`);
+    done("files of a story that did not change are not loaded again");
   });
 } catch (error) {
   problems.push(error.message);

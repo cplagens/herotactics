@@ -40,3 +40,15 @@ export type SoundsLook = {
   // By unit id, instead of the usual ones
   readonly units?: Readonly<Record<string, SoundDefs>>;
 };
+
+// One piece for each faction, by faction id. Files are made by `npm run music`
+export type MusicLook = Readonly<
+  Record<
+    string,
+    {
+      readonly file: string;
+      // Percent. Missing = 100
+      readonly loud?: number;
+    }
+  >
+>;
