@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.36.0 – 2026-12-26
+
+Ballistas to fire, and brambles that take over the field.
+
+- The arsenal, a new place: ballistas stand between the armies. Whoever is beside one can fire it instead of attacking. The bolt flies straight away from them and hits everybody in the line, friend and foe. Each has two bolts.
+- The wild garden, a new place: brambles grow over the grass after every second round and hurt whoever stands in them. The hexes glow beforehand, stone paths stay free, and fire burns down all brambles that hang together.
+- Three more plans of your enemies: the besiegers bring ballistas, the thornkeepers bring brambles, and the mirror image comes with the same roles as you.
+- Three more laws: siege (a ballista for each army), crowned heads (captains everywhere) and drumbeat (grates and spikes that change places).
+- Four more practice battles: a ballista, a hedge, shooters in the mist and old boards.
+- Six more puzzles, with ballistas and brambles.
+- A tournament you have begun goes on. Its next battles may take place somewhere else than before, and a league may get another law.
+
 ## 0.35.0 – 2026-12-26
 
 Captives to free, mist that hides you, and wood that burns.
