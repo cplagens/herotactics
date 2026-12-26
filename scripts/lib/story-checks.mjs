@@ -764,12 +764,16 @@ function checkLadder(ladder, pack) {
       if (!fits(pack, ladder, faction, [{ role: 0, rank: 1 }], first))
         problems.push(`${at}: onslaught: nobody of ${faction} comes for the first wave`);
   }
-  for (const { id, shield, orders, closing, strikes, features } of ladder.laws ?? []) {
+  for (const { id, shield, orders, wounds, silence, closing, strikes, features } of ladder.laws ?? []) {
     problems.push(...checkStrikes(strikes, pack).map((problem) => `${at}: law ${id}: ${problem}`));
-    if (!shield && !orders && !closing && !strikes && !features?.length)
+    if (!shield && !orders && !wounds && !silence && !closing && !strikes && !features?.length)
       problems.push(`${at}: law ${id} changes nothing`);
     if (shield !== undefined && !(Number.isSafeInteger(shield) && shield > 0))
       problems.push(`${at}: law ${id}: shield ${shield}`);
+    if (wounds !== undefined && !(Number.isSafeInteger(wounds) && wounds > 0 && wounds < 100))
+      problems.push(`${at}: law ${id}: wounds ${wounds}`);
+    if (silence !== undefined && !(Number.isSafeInteger(silence) && silence > 0))
+      problems.push(`${at}: law ${id}: silence ${silence}`);
     if (orders !== undefined && !(Number.isSafeInteger(orders) && orders > 0 && ladder.orders))
       problems.push(`${at}: law ${id}: orders ${orders}`);
     if (closing && !(closing.from >= 1 && pack.terrain.find((one) => one.id === closing.to)?.harm))
@@ -785,7 +789,8 @@ function checkLadder(ladder, pack) {
       problems.push(`${at}: ${name} never come`);
   }
   if (ladder.twists && !ladder.laws?.length) problems.push(`${at}: twists without laws`);
-  for (const { id, roles } of ladder.doctrines?.kinds ?? []) {
+  for (const { id, roles, features } of ladder.doctrines?.kinds ?? []) {
+    if (features?.length) problems.push(...checkBoard(roomFor(`doctrine ${id}`, features), pack));
     if (roles.length < 2) problems.push(`${at}: doctrine ${id} has fewer than two roles`);
     for (const [faction, army] of Object.entries(ladder.armies))
       if (roles.some((role) => !army[role])) problems.push(`${at}: doctrine ${id}: ${faction} lacks a role`);

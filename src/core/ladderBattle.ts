@@ -11,7 +11,7 @@ import type {
 import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle, type Waves } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, takeBack, usual } from "./ladder.ts";
-import { lawsOf, rolesOf } from "./ladderChance.ts";
+import { doctrineOf, lawsOf, rolesOf } from "./ladderChance.ts";
 import { armedUnit } from "./ladderGear.ts";
 import { foeOrder, orderChoice, ordersIn } from "./ladderOrders.ts";
 import { otherWay, usualFoe } from "./ladderWays.ts";
@@ -185,6 +185,7 @@ export function battleOn(
     closing: ordinary,
     laws = [],
     treasure = [],
+    planned = [],
     orders = 0,
     waves = null,
     ...drawn
@@ -197,11 +198,13 @@ export function battleOn(
     readonly closing: ClosingDef | undefined;
     readonly laws?: readonly LadderLawDef[];
     readonly treasure?: readonly BoardFeatureDef[];
+    /** What the plan of the enemies puts on the board. */
+    readonly planned?: readonly BoardFeatureDef[];
     readonly orders?: number;
     readonly waves?: Waves | null;
   },
 ): GameState {
-  const more = [...laws.flatMap(({ features = [] }) => features), ...treasure];
+  const more = [...laws.flatMap(({ features = [] }) => features), ...planned, ...treasure];
   const [stones] = laws.flatMap(({ strikes }) => strikes ?? []);
   const { board, obstacles, goal, strikes, captains, facing } = groundOf(rules, place, drawn, more, stones);
   // The earliest counts
@@ -209,13 +212,18 @@ export function battleOn(
     .flatMap((one) => one ?? [])
     .toSorted((a, b) => a.from - b.from);
   const sum = (of: "shield" | "orders") => laws.reduce((all, law) => all + (law[of] ?? 0), 0);
+  const most = (of: "wounds" | "silence") => Math.max(0, ...laws.map((law) => law[of] ?? 0));
+  const [wounds, silence] = [most("wounds"), most("silence")];
   const free = new Map([...board].filter(([key]) => !Object.hasOwn(obstacles, key)));
   const stand = ({ faction, squads, order }: Army, put: (army: Fresh) => Placement[]) => {
-    const fresh = squads.map(({ id, unit }) => ({ id, unit, health: unitDef(rules, unit).health }));
+    const fresh = squads.map(({ id, unit }) => {
+      const { health } = unitDef(rules, unit);
+      return { id, unit, health: health - Math.floor((health * wounds) / 100) };
+    });
     const shields = new Map(squads.map(({ id, shield = 0 }) => [id, shield + sum("shield")]));
     const placed = put(fresh).map((squad) => {
       const shield = shields.get(squad.id) ?? 0;
-      return shield > 0 ? { ...squad, shield } : squad;
+      return { ...squad, ...(shield > 0 && { shield }), ...(silence > 0 && { silence }) };
     });
     return { faction, squads: placed, order };
   };
@@ -252,6 +260,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
     ...{ place: stepOf(def, state)?.map, seed: state.seed, fought: state.fought, closing: def.closing },
     laws: lawsOf(def, state),
     treasure: treasureOf(def, state),
+    planned: doctrineOf(def, state)?.features ?? [],
     orders: ordersIn(def, state),
     attacker: {
       ...{

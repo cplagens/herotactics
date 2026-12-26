@@ -133,6 +133,8 @@ export type Placement = {
   readonly health?: number;
   /** To begin with, missing = none. */
   readonly shield?: number;
+  /** Turns without abilities to begin with, missing = none. */
+  readonly silence?: number;
   /** Spell power on top of the usual. */
   readonly power?: number;
 };
@@ -168,7 +170,7 @@ export type BattleSetup = {
 };
 
 /** Somebody who has just come onto the board. */
-export const squadOf = (rules: Rules, side: Side, squad: Placement): Squad => ({
+export const squadOf = (rules: Rules, side: Side, { silence = 0, ...squad }: Placement): Squad => ({
   ...squad,
   side,
   health: squad.health ?? unitDef(rules, squad.unit).health,
@@ -178,7 +180,7 @@ export const squadOf = (rules: Rules, side: Side, squad: Placement): Squad => ({
   countered: false,
   shield: squad.shield ?? 0,
   poison: null,
-  reload: (unitDef(rules, squad.unit).abilities ?? []).map(() => 0),
+  reload: (unitDef(rules, squad.unit).abilities ?? []).map(() => (silence > 0 ? silence + 1 : 0)),
   power: (heroDef(rules, squad.unit)?.power ?? 0) + (squad.power ?? 0),
 });
 
@@ -236,7 +238,10 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     calls: { attacker: attacker.order ?? null, defender: defender.order ?? null },
     waves: setup.waves ?? null,
     deadline: puzzle ? 1 : null,
-    squads,
+    // Its first turn has begun already, so everything it can do is one turn nearer (startTurn() in effects.ts)
+    squads: squads.map((squad) =>
+      squad === first ? { ...squad, reload: squad.reload.map((turns) => Math.max(0, turns - 1)) } : squad,
+    ),
     round: 1,
     active: first.id,
     moved: false,

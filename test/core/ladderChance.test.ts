@@ -67,6 +67,18 @@ test("a doctrine changes the roles of the enemies, not how many there are", () =
   assert.equal(doctrineOf(def, army({ won: 2 })), null);
 });
 
+test("a doctrine can bring something onto the board", () => {
+  const features = [{ terrain: "grease", count: [2, 2], size: [2, 2], columns: [3, 5] }] as const;
+  const kinds = [{ id: "ranged", roles: [1, 0], features }];
+  const slippery: LadderDef = { ...def, doctrines: { from: 2, chance: 100, kinds } };
+  const greasy = (rules: LadderDef) =>
+    Object.values(ladderBattle(mini, rules, army()).battle?.board ?? {}).filter(
+      ({ terrain }) => terrain === "grease",
+    ).length;
+  assert.equal(greasy(def), 0);
+  assert.equal(greasy(slippery), 8);
+});
+
 test("the other way has a chance of its own", () => {
   const wide: LadderDef = {
     ...def,

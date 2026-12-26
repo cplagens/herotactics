@@ -49,10 +49,12 @@ colossus 82.
 springs), rot (planks that hold once), flood (currents), gold rush (one or two more pairs of chests), war cries (two orders for each side), falling stars (stones from the sky, §2). To try out in free battles; the battle of the day has one on most days. Measured on 2026-12-26, league 1, battles 1, 3, 4 and 5, both sides "normal", 48
 battles: 35 won, about as many as without laws. The last three on the same day, battles 1, 3 and 5, 18 battles each (`--law`): flood 12 won, 20 times somebody is carried along in each; gold rush 13, 4.7 chests
 opened instead of 2; war cries 11 of 15, 3.7 orders given.
+Since 0.33.0 also weariness (everybody begins with a quarter less health), hush (no abilities in the first two turns) and palisades (more walls and spiked posts). Measured on 2026-12-26, league 1, battles 3 and 5, both sides "normal":
+weariness 10 of 21 won, hush 14 of 22, palisades 8 of 10 after 8 rounds, 2.5 times somebody is shoved against a post. With up to two walls and two posts for each side these battles took 12 rounds, which was too long.
 
 **Never the same tournament twice.** The maintainer asked on 2026-12-26 that battles do not become the same from some point on. Four things are drawn for each game, each league and each battle:
 - **Places** (`others` of a step): from battle 3 on and in the leagues each battle has two to five places it can be fought at. Measured on 2026-12-26, battles 3, 4, 5, 7, 9 and 11, both sides "normal": 27 of 36 won.
-- **Plans of the enemies** (`doctrines`): from battle 5 on in 60 of 100 battles, never against leaders: volley (shooters), phalanx (guards), hunt (fast ones), coven (casters), giants. The camp names the plan beforehand,
+- **Plans of the enemies** (`doctrines`): from battle 5 on in 60 of 100 battles, never against leaders: volley (shooters), phalanx (guards), hunt (fast ones), coven (casters), giants, and since 0.33.0 storm (hard fighters), sappers (they bring kegs) and fortress (shooters who bring walls). The camp names the plan beforehand,
   so that an army can be made ready for it.
 - **A law for one battle** (`twists`): from battle 4 on in 35 of 100 battles, one of the laws of the leagues. Plans and laws together, battles 5, 7, 9, 10 and 11, both sides "normal": 17 of 30 won.
 - **Another way to win**: circles, altars, and captains (§2).

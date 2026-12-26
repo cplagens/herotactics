@@ -201,6 +201,15 @@ export const de = {
   "doctrine.giants": "Riesen",
   "doctrine.giants.info":
     "Kolosse halten viel aus, sind aber langsam. Triff sie aus der Ferne, und weich ihnen aus.",
+  "doctrine.storm": "Sturmtrupp",
+  "doctrine.storm.info":
+    "Harte Nahkämpfer, kaum Schützen. Halte sie auf Abstand, und schlag zu, bevor sie es tun.",
+  "doctrine.sappers": "Sprengmeister",
+  "doctrine.sappers.info":
+    "Sie bringen zusätzliche Pulverfässer mit. Bleib weg davon, oder zünde sie zuerst.",
+  "doctrine.fortress": "Festung",
+  "doctrine.fortress.info":
+    "Schützen hinter zusätzlichen Mauern. Geh um die Mauern herum, oder nimm sie selbst in Besitz.",
   "law.frost": "Frost",
   "law.frost.info": "Auf jedem Brett liegt zusätzlich Eis. Wer gestoßen wird, rutscht.",
   "law.gunpowder": "Pulvertage",
@@ -221,6 +230,12 @@ export const de = {
   "law.gold-rush.info": "Auf jedem Brett stehen mehr Truhen. Den Inhalt behält, wer siegt.",
   "law.falling-stars": "Sternschnuppen",
   "law.falling-stars.info": "Überall schlagen Steine ein. Wo, siehst du eine Runde vorher.",
+  "law.weariness": "Erschöpfung",
+  "law.weariness.info": "Alle beginnen jeden Kampf mit einem Viertel weniger Leben.",
+  "law.hush": "Stille",
+  "law.hush.info": "In den ersten zwei Zügen kann niemand eine Fähigkeit einsetzen.",
+  "law.palisades": "Palisaden",
+  "law.palisades.info": "Überall stehen mehr Mauern und Stachelpfosten.",
   "law.war-cries": "Schlachtrufe",
   "law.war-cries.info": "Jede Seite kann ihren Befehl zweimal geben.",
   "badge.deep-end": "Mit Aussicht",

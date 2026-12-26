@@ -335,6 +335,17 @@ export const ladder = {
     // On top of the usual chests, for whoever wins
     { id: "gold-rush", features: [{ obstacle: "chest", count: [1, 2], columns: [4, 6] }] },
     { id: "war-cries", orders: 1 },
+    // Whoever can heal is worth more, and no first blow is too weak
+    { id: "weariness", wounds: 25 },
+    // Two turns in which only blades, bows and feet count: get into the right place meanwhile
+    { id: "hush", silence: 2 },
+    {
+      id: "palisades",
+      features: [
+        { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
+        { obstacle: "thorn-post", count: [1, 2], columns: [4, 6] },
+      ],
+    },
     {
       id: "falling-stars",
       strikes: { from: 2, until: 12, count: [1, 2], size: [1, 3], harm: 8, to: "crater" },
@@ -351,6 +362,18 @@ export const ladder = {
       { id: "hunt", roles: [SKIRMISHER, CHAMPION, FIGHTER, SKIRMISHER, FIGHTER, SKIRMISHER, SHOOTER] },
       { id: "coven", roles: [CASTER, SPECIALIST, GUARD, CASTER, FIGHTER, SPECIALIST, GUARD] },
       { id: "giants", roles: [COLOSSUS, FIGHTER, SHOOTER, COLOSSUS, SPECIALIST, FIGHTER, SHOOTER] },
+      { id: "storm", roles: [CHAMPION, FIGHTER, CHAMPION, CASTER, FIGHTER, CHAMPION, GUARD] },
+      // Two that bring what they need: it lies there for both sides
+      {
+        id: "sappers",
+        roles: [SPECIALIST, SKIRMISHER, FIGHTER, SHOOTER, SPECIALIST, GUARD, SKIRMISHER],
+        features: [{ obstacle: "barrel", count: [2, 2], columns: [4, 6] }],
+      },
+      {
+        id: "fortress",
+        roles: [GUARD, SHOOTER, FAR_SHOOTER, GUARD, CASTER, FIGHTER, GUARD],
+        features: [{ obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 4], upright: true }],
+      },
     ],
   },
   // The same roles for both sides. Here everything is there from the start, also the leaders: nothing can be won

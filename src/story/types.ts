@@ -669,14 +669,23 @@ export type LadderLawDef = {
   readonly shield?: number;
   /** So many more orders for each side, wherever there are any. */
   readonly orders?: number;
+  /** Everybody begins without so many percent of their health. */
+  readonly wounds?: number;
+  /** Nobody can use an ability in their first turns, so many. */
+  readonly silence?: number;
   readonly closing?: ClosingDef;
   // Not on boards that have stones of their own
   readonly strikes?: StrikesDef;
   readonly features?: readonly BoardFeatureDef[];
 };
 // Roles instead of those of the step, in turn and from the highest rank down: as many enemies, but another plan. Text:
-// "doctrine.<id>" and "doctrine.<id>.info", which says what helps against it
-export type LadderDoctrineDef = { readonly id: string; readonly roles: readonly number[] };
+// "doctrine.<id>" and "doctrine.<id>.info", which says what helps against it. features: what the plan needs on the board, on
+// top of its own things and in pairs like those
+export type LadderDoctrineDef = {
+  readonly id: string;
+  readonly roles: readonly number[];
+  readonly features?: readonly BoardFeatureDef[];
+};
 // Two squads of different roles, both at least on the rank `from`, become one of `role` on the rank `to`. Only where that
 // role can be recruited as well, and never with one that has it already
 export type LadderMergeDef = {

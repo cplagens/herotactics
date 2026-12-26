@@ -65,6 +65,25 @@ test("it can give both sides more orders, but only where there are any", () => {
   assert.deepEqual(ordersWith({ ...rules, laws: [] }), { attacker: 1, defender: 1 });
 });
 
+test("everybody can begin hurt, or without their abilities", () => {
+  const fight = (law: NonNullable<LadderDef["laws"]>[number]) =>
+    ladderBattle(mini, { ...def, laws: [law] }, army(1)).battle ?? assert.fail();
+  const whole = fight({ id: "padded", shield: 6 });
+  const weary = fight({ id: "weary", wounds: 25 });
+  assert.deepEqual(
+    weary.squads.map(({ health }) => health),
+    whole.squads.map(({ health }) => health - Math.floor(health / 4)),
+  );
+  const quiet = fight({ id: "quiet", silence: 2 });
+  assert.ok(quiet.squads.some(({ reload }) => reload.length > 0));
+  for (const { id, reload } of quiet.squads) {
+    // Counted down when a turn begins, and the first one has begun
+    assert.ok(reload.every((turns) => turns === (id === quiet.active ? 2 : 3)));
+    assert.ok(!("silence" in (quiet.squads[0] ?? {})));
+  }
+  assert.ok(whole.squads.every(({ reload }) => reload.every((turns) => turns === 0)));
+});
+
 test("a free battle can have one as well", () => {
   const choice = readFreeChoice(mini, def, { law: "padded" });
   assert.equal(choice.law, "padded");
