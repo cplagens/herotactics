@@ -10,6 +10,7 @@ import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
 import { campMusic, openCamp, openFight } from "./ladder.ts";
 import { loadModels, type Models } from "./models.ts";
 import { stopMusic } from "./music.ts";
+import { openOnslaught, openOnslaughtBattle } from "./onslaught.ts";
 import { forgetsSaves, offerFile } from "./platform/files.ts";
 import { startMeter } from "./platform/meter.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
@@ -46,6 +47,7 @@ import {
   isSaves,
   ladderFrom,
   ladderHash,
+  onslaughtFrom,
   saveFrom,
   saveHash,
   storyFrom,
@@ -194,6 +196,19 @@ function showDaily(story: StoryPack, def: LadderDef, models: Models | null): voi
   setVars(app, themeVars(story.look.theme));
 }
 
+function showOnslaught(story: StoryPack, def: LadderDef, models: Models | null): void {
+  const heading = `${t("onslaught.title")} – Herotactics`;
+  const back = () => showOnslaught(story, def, models);
+  const fight = () => {
+    const battle = openOnslaughtBattle(story, def, models, { back, error: failed });
+    show(battle.element, heading);
+    setVars(app, themeVars(story.look.theme));
+    leaveScreen = battle.start();
+  };
+  show(openOnslaught(story, def, models, { redraw: () => keepPlace(app, back), onStart: fight }), heading);
+  setVars(app, themeVars(story.look.theme));
+}
+
 function showSetup(story: StoryPack, def: BattleDef, models: Models | null): void {
   // A lesson starts with the easiest opponent and leaves the remembered one alone
   const chosen = def.practice ? "easy" : opponentFrom(readSetting("opponent"));
@@ -330,6 +345,7 @@ async function openAddress(): Promise<void> {
       const fight = ladderOf(fightFrom(location.hash));
       const daily = ladderOf(dailyFrom(location.hash));
       const free = ladderOf(freeFrom(location.hash));
+      const onslaught = ladderOf(onslaughtFrom(location.hash));
       const ladder = ladderOf(ladderFrom(location.hash)) ?? ladderOnly(story);
       const save = saveFrom(location.hash);
       if (save) await openSave(story, save);
@@ -337,6 +353,7 @@ async function openAddress(): Promise<void> {
       else if (fight) showFight(story, fight, models);
       else if (daily?.free) showDaily(story, daily, models);
       else if (free?.free) showFree(story, free, models);
+      else if (onslaught?.onslaught) showOnslaught(story, onslaught, models);
       else if (battle) showSetup(story, battle, models);
       else if (isPractice(location.hash)) showPractice(story);
       else if (ladder) showLadder(story, ladder, models);

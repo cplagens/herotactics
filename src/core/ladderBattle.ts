@@ -8,7 +8,7 @@ import type {
   LadderStepDef,
 } from "../story/types.ts";
 import { drawBoard, turned } from "./battle/board.ts";
-import { type Placement, startBattle } from "./battle/state.ts";
+import { type Placement, startBattle, type Waves } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, stepsOf, takeBack, usual } from "./ladder.ts";
 import { armedUnit } from "./ladderGear.ts";
 import { otherWay, usualFoe } from "./ladderWays.ts";
@@ -184,6 +184,7 @@ export function battleOn(
     law,
     treasure = [],
     orders = 0,
+    waves = null,
     ...drawn
   }: Drawn & {
     readonly place: string | undefined;
@@ -195,6 +196,7 @@ export function battleOn(
     readonly law?: LadderLawDef | null | undefined;
     readonly treasure?: readonly BoardFeatureDef[];
     readonly orders?: number;
+    readonly waves?: Waves | null;
   },
 ): GameState {
   const { board, obstacles, goal, facing } = groundOf(rules, place, drawn, [
@@ -213,7 +215,7 @@ export function battleOn(
     return { faction, squads: placed };
   };
   const battle = startBattle(rules, {
-    ...{ board, obstacles, goal, closing, orders },
+    ...{ board, obstacles, goal, closing, orders, waves },
     sides: {
       attacker: stand(attacker, (army) => deploy(rules, free, "attacker", army)),
       defender: stand(defender, (army) => facing(free, army)),

@@ -102,6 +102,9 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       add("kick", 0, event.squad, event.hex);
       add("block", IMPACT, null, event.hex);
       return;
+    case "waveCame":
+      for (const { id, hex } of event.squads.slice(0, 3)) add("cast", IMPACT, id, hex);
+      return;
     case "orderGiven":
       add("cast", 0, event.squad, hexOf(event.squad));
       for (const id of event.ready) add("shield", IMPACT / 2, id, hexOf(id));

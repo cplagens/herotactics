@@ -35,6 +35,7 @@
     "battle": "node scripts/agent/battle-text.mjs",
     "replay": "node scripts/agent/replay.mjs",
     "ladder": "node scripts/agent/ladder.mjs",
+    "onslaught": "node scripts/agent/onslaught.mjs",
     "lessons": "node scripts/agent/lessons.mjs",
     "sim": "node scripts/agent/sim.mjs",
     "world": "node scripts/agent/world.mjs",

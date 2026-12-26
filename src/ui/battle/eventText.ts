@@ -103,6 +103,8 @@ export function eventText(
         obstacle: obstacle(event.obstacle),
         hexes: event.changed.length,
       });
+    case "waveCame":
+      return t("event.waveCame", { number: event.number, count: event.squads.length });
     case "orderGiven":
       return t("event.orderGiven", {
         order: storyText(story.texts, `order.${orderOf(story, battle, event.side)?.id}`),

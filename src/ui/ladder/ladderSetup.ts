@@ -15,6 +15,7 @@ import { badgeSection } from "./badgeCards.ts";
 import { chronicleSection, farthestText } from "./chronicle.ts";
 import { dailyLink } from "./dailyScreen.ts";
 import { freeLink } from "./freeSetup.ts";
+import { onslaughtLink } from "./onslaughtScreen.ts";
 
 export type LadderChoice = { readonly faction: FactionId; readonly level: Difficulty };
 
@@ -91,6 +92,7 @@ export function ladderSetup(
       { class: "camp-ways" },
       ...dailyLink(story, def),
       ...freeLink(def, freeHash(story.id, def.id)),
+      ...onslaughtLink(story, def),
       ...practiceLink(story),
     ),
     ...(victories > 0 ? [el("p", { class: "muted" }, victoriesText(def, victories))] : []),

@@ -54,6 +54,20 @@ export type Goal = {
   readonly points: Readonly<Record<Side, number>>;
 };
 
+/** Enemies who are still to come, see waves.ts. */
+export type Waves = {
+  /** How many there are with the first one, which stands on the board from the beginning. */
+  readonly all: number;
+  /** After so many rounds the next one comes, whoever is left of the last. */
+  readonly every: number;
+  /** The round in which the last one has come. */
+  readonly since: number;
+  /** For whoever has cleared the field: health for each squad, and how many orders they can give then. */
+  readonly rest: number;
+  readonly orders: number;
+  readonly coming: readonly (readonly { readonly id: SquadId; readonly unit: string }[])[];
+};
+
 export type Obstacles = Readonly<Record<HexKey, string>>;
 
 export type BattleState = {
@@ -76,6 +90,8 @@ export type BattleState = {
   readonly spoils: Readonly<Record<Side, Amounts>>;
   /** How many orders each side can still give. */
   readonly orders: Readonly<Record<Side, number>>;
+  /** Null: everybody is there from the beginning. */
+  readonly waves: Waves | null;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -108,27 +124,32 @@ export type BattleSetup = {
   readonly goal?: Pick<Goal, "hexes" | "needed"> | undefined;
   /** For each side. Missing = none. */
   readonly orders?: number;
+  /** Missing = nobody else comes. */
+  readonly waves?: Waves | null;
   readonly sides: Readonly<
     Record<Side, { readonly faction: FactionId; readonly squads: readonly Placement[] }>
   >;
 };
 
+/** Somebody who has just come onto the board. */
+export const squadOf = (rules: Rules, side: Side, squad: Placement): Squad => ({
+  ...squad,
+  side,
+  health: squad.health ?? unitDef(rules, squad.unit).health,
+  acted: false,
+  waited: false,
+  defending: false,
+  countered: false,
+  shield: squad.shield ?? 0,
+  poison: null,
+  reload: (unitDef(rules, squad.unit).abilities ?? []).map(() => 0),
+  power: (heroDef(rules, squad.unit)?.power ?? 0) + (squad.power ?? 0),
+});
+
 /** The first turn has begun. Throws on an impossible setup: that is a mistake of the caller, not of a player. */
 export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
   const { attacker, defender } = setup.sides;
-  const place = (side: Side) => (squad: Placement) => ({
-    ...squad,
-    side,
-    health: squad.health ?? unitDef(rules, squad.unit).health,
-    acted: false,
-    waited: false,
-    defending: false,
-    countered: false,
-    shield: squad.shield ?? 0,
-    poison: null,
-    reload: (unitDef(rules, squad.unit).abilities ?? []).map(() => 0),
-    power: (heroDef(rules, squad.unit)?.power ?? 0) + (squad.power ?? 0),
-  });
+  const place = (side: Side) => (squad: Placement) => squadOf(rules, side, squad);
   const obstacles = setup.obstacles ?? {};
   const squads: Squad[] = [
     ...attacker.squads.map(place("attacker")),
@@ -160,6 +181,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     closing: setup.closing ?? null,
     spoils: { attacker: {}, defender: {} },
     orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },
+    waves: setup.waves ?? null,
     squads,
     round: 1,
     active: first.id,

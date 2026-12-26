@@ -23,6 +23,7 @@ import { eventText } from "./eventText.ts";
 import { type Info, infoOf } from "./infoText.ts";
 import { fullName, type Names } from "./names.ts";
 import { orderBar, type Portraits } from "./orderBar.ts";
+import { waveBar } from "./waveBar.ts";
 
 export type BattleHandlers = {
   readonly onAction: (action: Action) => void;
@@ -85,6 +86,7 @@ export function battleScreen(
   const board = boardArea(t("battle.board"));
   const order = orderBar(story, letters, portraits, handlers.onInspect);
   const circle = circleBar(story);
+  const wave = waveBar();
   const heading = el("h2");
   const card = hudCard(heading);
   const next = withKey(button(t("battle.next"), handlers.onNext, "by-key"), "N");
@@ -156,6 +158,7 @@ export function battleScreen(
       order.element,
     ),
     circle.element,
+    wave.element,
     // In sight: figures hide each other, so this is needed all the time
     turnButtons(handlers.onTurn),
     el("div", { class: "hud-bottom" }, card.element, buttons),
@@ -211,6 +214,7 @@ export function battleScreen(
       if (!battle) return;
       order.update(battle);
       circle.update(battle);
+      wave.update(battle);
       const active = findSquad(battle, battle.active);
       const round = t("battle.round", { round: battle.round });
       heading.textContent = active && !battle.winner ? `${fullName(story, active)} · ${round}` : round;

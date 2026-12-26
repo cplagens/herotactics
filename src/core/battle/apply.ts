@@ -26,6 +26,7 @@ import {
   type Squad,
 } from "./state.ts";
 import { breakGround } from "./upheaval.ts";
+import { nextWave } from "./waves.ts";
 
 type BattleResult =
   | { readonly ok: true; readonly battle: BattleState; readonly events: readonly BattleEvent[] }
@@ -89,8 +90,9 @@ export function applyBattle(
       const given = giveOrder(rules, battle, squad);
       if (typeof given === "string") return illegal(given);
       const broken = breakGround(rules, battle, given.battle);
-      const after = broken.battle;
-      const events = [...given.events, ...broken.events];
+      const came = nextWave(rules, broken.battle, false);
+      const after = came?.battle ?? broken.battle;
+      const events = [...given.events, ...broken.events, ...(came?.events ?? [])];
       const winner = winnerOf(after);
       if (winner)
         return {
@@ -172,6 +174,11 @@ function nextTurn(
 
   // More than once only if poison routs the squad whose turn begins
   for (;;) {
+    const cleared = nextWave(rules, battle, false);
+    if (cleared) {
+      battle = cleared.battle;
+      events.push(...cleared.events);
+    }
     const winner = winnerOf(battle);
     if (winner) {
       events.push({ type: "battleEnded", winner });
@@ -190,6 +197,11 @@ function nextTurn(
       if (counted.winner) {
         events.push({ type: "battleEnded", winner: counted.winner });
         return { ok: true, battle: { ...battle, winner: counted.winner }, events };
+      }
+      const late = nextWave(rules, battle, true);
+      if (late) {
+        battle = late.battle;
+        events.push(...late.events);
       }
       const closed = closeRing(rules, battle);
       battle = closed.battle;
@@ -215,6 +227,7 @@ function winnerOf(battle: BattleState): Side | null {
   const stands = (side: Side) => battle.squads.some((squad) => squad.side === side && isStanding(squad));
   const [attacker, defender] = [stands("attacker"), stands("defender")];
   // A chain of blasts can take the last ones of both sides: then it is the victory of whoever set it off
+  if (!attacker && !defender && battle.waves?.coming.length) return "defender";
   if (!attacker && !defender) return findSquad(battle, battle.active)?.side ?? "attacker";
   if (!defender) return "attacker";
   return attacker ? null : "defender";

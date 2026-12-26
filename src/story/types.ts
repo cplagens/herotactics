@@ -537,6 +537,19 @@ export type LadderDef = {
     readonly chance: number;
     readonly features: readonly BoardFeatureDef[];
   };
+  // One battle against wave after wave, with an army for the budget of `custom`. The next one comes when the last one is beaten, and
+  // after `every` rounds in any case. rest: health for everybody who has cleared the field. first, more: what the first wave
+  // costs, and each further one more. boss: every so many waves a leader comes too. places: one of them by chance. Needs `custom`
+  // and `bosses`. Missing = none
+  readonly onslaught?: {
+    readonly waves: number;
+    readonly every: number;
+    readonly rest: number;
+    readonly first: Amounts;
+    readonly more: Amounts;
+    readonly boss: number;
+    readonly places: readonly string[];
+  };
   // Factions can give their orders, once in each battle, from battle `from` on (1 = the first), in every division and in free
   // battles. Needs an order for every faction. Missing = never
   readonly orders?: { readonly from: number };

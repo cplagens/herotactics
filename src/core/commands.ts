@@ -1,6 +1,6 @@
 // Everything that can be asked of the game and everything it can answer (ARCHITECTURE §5).
 import type { Amounts } from "../story/types.ts";
-import type { Side, SquadId } from "./battle/state.ts";
+import type { Side, Squad, SquadId } from "./battle/state.ts";
 import type { Hex } from "./hex.ts";
 import type { GameState } from "./state.ts";
 import type { WorldCommand, WorldEvent } from "./world/commands.ts";
@@ -149,6 +149,17 @@ export type BattleEvent =
       readonly obstacle: string;
       readonly hex: Hex;
       readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
+    }
+  /**
+   * More enemies are on the board, the wave `number`. `orders`: how many the other side can give now, null if that stays as it
+   * is. A `squadHealed` follows for everybody who gets a rest.
+   */
+  | {
+      readonly type: "waveCame";
+      readonly side: Side;
+      readonly squads: readonly Squad[];
+      readonly number: number;
+      readonly orders: number | null;
     }
   /** What it does follows as events of its own, besides `ready`: squads whose abilities have all reloaded. */
   | {

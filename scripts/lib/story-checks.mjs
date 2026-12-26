@@ -707,6 +707,21 @@ function checkLadder(ladder, pack) {
         problems.push(`${at}: free.${id}: ${faction} cannot begin with these squads`);
     }
   }
+  if (ladder.onslaught) {
+    const { waves, every, rest, first, more, boss, places } = ladder.onslaught;
+    rewards["onslaught.first"] = first;
+    rewards["onslaught.more"] = more;
+    if (!ladder.custom || !ladder.bosses) problems.push(`${at}: onslaught without custom or bosses`);
+    if (![waves, every, rest, boss].every((one) => Number.isSafeInteger(one) && one >= 1))
+      problems.push(`${at}: onslaught: waves ${waves}, every ${every}, rest ${rest}, boss ${boss}`);
+    if (places.length === 0) problems.push(`${at}: onslaught: no place`);
+    for (const map of places)
+      if (![...pack.maps, ...(pack.boards ?? [])].some(({ id }) => id === map))
+        problems.push(`${at}: onslaught in unknown map "${map}"`);
+    for (const faction of Object.keys(ladder.armies))
+      if (!fits(pack, ladder, faction, [{ role: 0, rank: 1 }], first))
+        problems.push(`${at}: onslaught: nobody of ${faction} comes for the first wave`);
+  }
   for (const { id, shield, closing, features } of ladder.laws ?? []) {
     if (!shield && !closing && !features?.length) problems.push(`${at}: law ${id} changes nothing`);
     if (shield !== undefined && !(Number.isSafeInteger(shield) && shield > 0))

@@ -25,13 +25,18 @@ export function ranksOf(rules: Rules, def: LadderDef, faction: FactionId, role: 
 }
 
 /** Whether somebody can join, or the whole army is too much already. */
-export function fits(rules: Rules, def: LadderDef, faction: FactionId, army: Army): boolean {
-  const { custom } = def;
-  if (!custom || army.length > def.limit) return false;
+export function fits(
+  rules: Rules,
+  def: LadderDef,
+  faction: FactionId,
+  army: Army,
+  budget = def.custom?.budget,
+): boolean {
+  if (!budget || army.length > def.limit) return false;
   const known = army.every(({ role, rank }) => {
     return Number.isSafeInteger(rank) && rank >= 1 && rank <= ranksOf(rules, def, faction, role);
   });
-  return known && canPay(custom.budget, armyWorth(rules, def, faction, army));
+  return known && canPay(budget, armyWorth(rules, def, faction, army));
 }
 
 /** For the other side. A faction may have a role with fewer ranks. */
@@ -42,14 +47,20 @@ export const sameRoles = (rules: Rules, def: LadderDef, faction: FactionId, army
  * Many squads first, then ranks, and at last whoever still fits. For the same price many beginners beat a few masters, so
  * an army of half the size would be an easy victory.
  */
-export function drawArmy(rules: Rules, def: LadderDef, faction: FactionId, rng: Rng): Army {
+export function drawArmy(
+  rules: Rules,
+  def: LadderDef,
+  faction: FactionId,
+  rng: Rng,
+  budget = def.custom?.budget,
+): Army {
   const roles = (def.armies[faction] ?? []).map((_, role) => role);
   let army: Army = [];
   const hire = (most: number) => {
     while (army.length < most) {
       const open = roles
         .map((role) => [...army, { role, rank: 1 }])
-        .filter((one) => fits(rules, def, faction, one));
+        .filter((one) => fits(rules, def, faction, one, budget));
       if (open.length === 0) return;
       army = rng.pick(open);
     }
@@ -58,7 +69,7 @@ export function drawArmy(rules: Rules, def: LadderDef, faction: FactionId, rng: 
   for (;;) {
     const raised = army
       .map((_, index) => army.map((one, at) => (at === index ? { ...one, rank: one.rank + 1 } : one)))
-      .filter((one) => fits(rules, def, faction, one));
+      .filter((one) => fits(rules, def, faction, one, budget));
     if (raised.length === 0) break;
     army = rng.pick(raised);
   }

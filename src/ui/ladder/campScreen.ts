@@ -29,6 +29,7 @@ import { freeLink } from "./freeSetup.ts";
 import { gearSection, type OnGear } from "./gearCards.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
 import { mergeSection, type OnMerge } from "./mergeCards.ts";
+import { onslaughtLink } from "./onslaughtScreen.ts";
 import { lawText } from "./placeInfo.ts";
 import { calledText, priced, squadCard, unitCard } from "./unitCards.ts";
 
@@ -152,6 +153,7 @@ export function campScreen(
       { class: "camp-ways" },
       ...dailyLink(story, def),
       ...freeLink(def, freeHash(story.id, def.id)),
+      ...onslaughtLink(story, def),
       ...practiceLink(story),
       restart(state, on.onRestart),
     ),

@@ -13,6 +13,7 @@ export type Setting =
   | "chronicle"
   | "free"
   | "daily"
+  | "onslaught"
   | "victories"
   | "badges"
   | "sound"

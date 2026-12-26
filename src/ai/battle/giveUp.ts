@@ -11,6 +11,8 @@ const HOPELESS = 3;
 export function givesUp(rules: Rules, battle: BattleState): boolean {
   const side = findSquad(battle, battle.active)?.side;
   if (!side || retreatRefusal(battle)) return false;
+  // Help is on the way
+  if (side === "defender" && battle.waves?.coming.length) return false;
   // A few can still win by points
   const { goal } = battle;
   if (goal && (holderOf(battle) === side || goal.points[side] > goal.points[otherSide(side)])) return false;

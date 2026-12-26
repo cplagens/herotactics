@@ -6,6 +6,8 @@ import type { GameState } from "../state.ts";
 import { applyBattle } from "./apply.ts";
 import type { Luck } from "./luck.ts";
 
+const FOLLOWS: ReadonlySet<BattleEvent["type"]> = new Set(["roundStarted", "turnStarted", "waveCame"]);
+
 /** Smallest and largest possible value. */
 export type Span = readonly [number, number];
 
@@ -53,9 +55,9 @@ export function foresee(rules: Rules, state: GameState, command: BattleCommand):
   };
 }
 
-/** Without what follows on its own, such as the poison of whoever acts next: that is not the doing of the command. */
+/** Without what follows on its own, such as the poison of whoever acts next or more enemies: that is not the doing of the command. */
 function ownEvents(events: readonly BattleEvent[]): readonly BattleEvent[] {
-  const end = events.findIndex(({ type }) => type === "roundStarted" || type === "turnStarted");
+  const end = events.findIndex(({ type }) => FOLLOWS.has(type));
   return end < 0 ? events : events.slice(0, end);
 }
 

@@ -265,6 +265,11 @@ export const ladder = {
     ...{ id: "own-army", budget: gems(60) },
     squads: foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION),
   },
+  // For the 60 gems of one's own army. Both edges must have room when a wave comes while the last one still stands
+  onslaught: {
+    ...{ waves: 8, every: 6, rest: 16, first: gems(12), more: gems(4), boss: 8 },
+    places: ["ramparts", "springs", "heights", "columns"],
+  },
   // From what happens by itself to what has to be planned. Each points at something the boards or the ladder offer
   badges: [
     { id: "deep-end", goal: { of: "chasm", count: 1 } },

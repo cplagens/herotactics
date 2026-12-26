@@ -272,6 +272,14 @@ const broken = {
     (p) => (p.obstacles.find(({ loot }) => loot).loot = {}),
     /obstacle\.safe: the chest is empty/,
   ],
+  "onslaught without an army": [
+    (p) =>
+      (p.ladders[0].onslaught = {
+        ...{ waves: 0, every: 3, rest: 5, first: { credits: 0 }, more: {}, boss: 2 },
+        places: ["nowhere"],
+      }),
+    /onslaught without custom or bosses[\s\S]*waves 0[\s\S]*unknown map "nowhere"[\s\S]*nobody of amber/,
+  ],
   "treasure without a chest": [
     (p) =>
       (p.ladders[0].treasure = {

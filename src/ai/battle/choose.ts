@@ -34,11 +34,14 @@ const FEAR = 2000;
 /** What the active squad should do next. After a move, ask again for its action. */
 export function chooseBattleCommand(
   rules: Rules,
-  battle: BattleState,
+  now: BattleState,
   { budget, mistakes, ahead = 1 }: Skill,
   random: RngState,
 ): BattleCommand {
-  if (ordersNow(rules, battle)) return { type: "giveOrder", squad: battle.active };
+  if (ordersNow(rules, now)) return { type: "giveOrder", squad: now.active };
+  // Whoever is still to come does not count: to beat those who are here is always right, and to place a wave in every
+  // branch of the search would take seconds
+  const battle: BattleState = now.waves ? { ...now, waves: null } : now;
   const distances = distancesOf(rules, battle.board);
   let rated = 0;
 
@@ -73,12 +76,12 @@ export function chooseBattleCommand(
 
   /** After the next turns of the enemy, own squads in between included. Everyone plays what looks best at once. */
   const afterReply = (start: BattleState, side: Side): number => {
-    let now = start;
-    for (let left = ahead; left > 0 && !now.winner; ) {
-      if (activeSide(now) !== side) left--;
-      now = best(plansOf(now)).battle;
+    let then = start;
+    for (let left = ahead; left > 0 && !then.winner; ) {
+      if (activeSide(then) !== side) left--;
+      then = best(plansOf(then)).battle;
     }
-    return rate(rules, distances, now, side);
+    return rate(rules, distances, then, side);
   };
 
   const side = activeSide(battle);
