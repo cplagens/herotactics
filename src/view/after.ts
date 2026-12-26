@@ -141,6 +141,7 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
     }
     case "areaStruck":
     case "windBlew":
+    case "mistMoved":
     case "squadRouted":
     case "squadWaited":
       return battle;

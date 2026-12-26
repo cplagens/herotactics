@@ -148,6 +148,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The windy ridge | 14 × 10 | Where will everybody stand after the gust? Behind a wall, or defend and lose the blow |
 | The crossroads | 14 × 10 | The fastest come in round 3, between the armies: strike before that, or wait for the own ones? |
 | The dungeons | 14 × 10 | One fighter more, or one blow more? And who gets to the second cage first? |
+| The misty moor | 14 × 10 | Two rounds in which archers rule, then two in which they do not: when to come close? |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -203,6 +204,9 @@ both sides "normal": 16 of 23 won, 2.8 falls in each. In battles 5 and 9 it was 
 
 **The dungeons** (in place of others in battles 5 and 9, in two battles of each league, and in free battles): two cages in the middle. Whoever opens one has a champion of the first rank of their own people with 60 % health from the next round on.
 Measured on 2026-12-26, battles 5, 7 and 9, both sides "normal": 20 of 36 won after 7.8 rounds, and both cages are opened in every battle.
+
+**The misty moor** (in place of others in battles 7 and 9, in one battle of each league, and in free battles): after two clear rounds mist for two, in which nobody reaches further than 2 hexes, then clear again. Measured on 2026-12-26, battles 5, 7,
+9 and 11, both sides "normal": 26 of 41 won; in battle 11 it took 11.4 rounds, too long, so it is not used there.
 
 **The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
 With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds

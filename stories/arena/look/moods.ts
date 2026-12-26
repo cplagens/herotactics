@@ -116,6 +116,13 @@ const places = {
     sky: { above: "#c8b490", side: "#ffc888", below: "#5c4030", strength: 116 },
     air: [sand],
   },
+  // A moor before sunrise
+  moor: {
+    ...{ background: "#1c2a2c", haze: "#b8d0cc" },
+    sun: { colour: "#ffe4c4", from: [18, 18, 10], strength: 92 },
+    sky: { above: "#9cbcc0", side: "#e8e0cc", below: "#46564a", strength: 114 },
+    air: [{ ...mist, thick: 6 }],
+  },
   // Below the arena: torches, and little of the day
   dungeon: {
     ...{ background: "#1c1a26", haze: "#c89a70" },

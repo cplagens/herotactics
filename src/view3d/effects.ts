@@ -11,6 +11,7 @@ import {
   RingGeometry,
   Vector3,
 } from "three";
+import { sightNow } from "../core/battle/mist.ts";
 import { type BattleState, isStanding } from "../core/battle/state.ts";
 import type { Hex, HexKey } from "../core/hex.ts";
 import { kindOf } from "../core/rules.ts";
@@ -135,7 +136,8 @@ export class Effects {
   /** What is there all the time. */
   private linger({ battle, frame, clock }: Scenery): void {
     const { look, heightOf, air, middle, radius, flows } = this.options;
-    for (const def of air) {
+    const misty = Number.isFinite(sightNow(battle));
+    for (const def of misty ? [...air, ...(look?.mist ?? [])] : air) {
       const [wide, high] = def.from ?? [1, 0];
       this.addAll(driftAt({ ...def, from: [wide * radius, high] }, clock, {}, this.share), middle);
     }

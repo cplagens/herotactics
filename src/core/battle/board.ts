@@ -3,6 +3,7 @@
 import type {
   BoardDef,
   BoardFeatureDef,
+  MistDef,
   ReservesDef,
   RhythmDef,
   StrikesDef,
@@ -34,6 +35,7 @@ export type DrawnBoard = {
   readonly strikes?: Strikes;
   readonly rhythm?: RhythmDef;
   readonly wind?: WindDef;
+  readonly mist?: MistDef;
   readonly reserves?: ReservesDef;
   readonly captains?: { readonly shield: number };
   readonly goal?: { readonly hexes: readonly HexKey[]; readonly needed: number };
@@ -70,6 +72,7 @@ export function drawBoard(rules: Rules, def: BoardDef, seed: number): DrawnBoard
     ...(def.captains && { captains: def.captains }),
     ...(def.rhythm && { rhythm: def.rhythm }),
     ...(def.wind && { wind: windOn(def.wind, seed) }),
+    ...(def.mist && { mist: def.mist }),
     ...(def.reserves && { reserves: def.reserves }),
     ...(def.circle && { goal: { hexes: circleOf(def).map(hexKey), needed: def.circle.points } }),
   };

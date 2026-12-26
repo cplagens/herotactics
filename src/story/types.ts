@@ -293,6 +293,7 @@ export type BoardDef = {
   readonly strikes?: StrikesDef;
   readonly rhythm?: RhythmDef;
   readonly wind?: WindDef;
+  readonly mist?: MistDef;
   // Not together with captains: the strongest could be on their way
   readonly reserves?: ReservesDef;
   // The battle is lost as soon as the captain falls: the strongest of each side, unless the player appoints somebody else.
@@ -306,6 +307,9 @@ export type RhythmDef = { readonly every: number; readonly swap: readonly [strin
 // blows: the ways it takes, one after the other (0 = east, then on against the clock), each followed by its opposite, because the
 // board is the same for both sides only when it is turned. Which of them comes first is a matter of chance
 export type WindDef = { readonly every: number; readonly force: number; readonly blows: readonly number[] };
+// The air is clear for so many rounds, then mist lies there for as many, and so on. While it does, no attack, ability or spell
+// goes further than `sight` hexes, not even from high ground
+export type MistDef = { readonly every: number; readonly sight: number };
 // Of each side one of every `part` squads, the fastest, comes only when round `from` begins, in the middle of a long edge: the
 // attackers at the one, the defenders at the other
 export type ReservesDef = { readonly from: number; readonly part: number };
@@ -544,6 +548,9 @@ export type BattleDef = {
   readonly puzzle?: boolean;
   // As in BoardDef
   readonly captains?: { readonly shield: number };
+  readonly rhythm?: RhythmDef;
+  readonly wind?: WindDef;
+  readonly mist?: MistDef;
   readonly attacker: BattleSideDef;
   readonly defender: BattleSideDef;
 };
@@ -697,6 +704,8 @@ export type LadderLawDef = {
   readonly strikes?: StrikesDef;
   // Not on boards that have a wind of their own
   readonly wind?: WindDef;
+  // Not on boards that have mist of their own
+  readonly mist?: MistDef;
   // Not on boards with captains or with reserves of their own
   readonly reserves?: ReservesDef;
   readonly features?: readonly BoardFeatureDef[];

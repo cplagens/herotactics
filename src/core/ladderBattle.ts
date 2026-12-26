@@ -169,10 +169,12 @@ export function battleOn(
   const more = [...laws.flatMap(({ features = [] }) => features), ...planned, ...treasure];
   const [stones] = laws.flatMap((law) => law.strikes ?? []);
   const [gusts] = laws.flatMap((law) => law.wind ?? []);
+  const [fog] = laws.flatMap((law) => law.mist ?? []);
   const [riders] = laws.flatMap((law) => law.reserves ?? []);
   const { facing, ...ground } = groundOf(rules, place, drawn, more, {
     ...(stones && { strikes: stones }),
     ...(gusts && { wind: gusts }),
+    ...(fog && { mist: fog }),
     ...(riders && { reserves: riders }),
   });
   const { board, obstacles } = ground;

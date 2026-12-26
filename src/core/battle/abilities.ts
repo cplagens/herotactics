@@ -8,6 +8,7 @@ import { blastDamageOf } from "./attack.ts";
 import { barrier } from "./barrier.ts";
 import { shoveOn } from "./current.ts";
 import { evenLuck, type Luck } from "./luck.ts";
+import { sightNow } from "./mist.ts";
 import { explode, hexesAround } from "./obstacles.ts";
 import { type BattleState, changeSquad, isStanding, type Squad } from "./state.ts";
 import { setTrap } from "./trap.ts";
@@ -45,7 +46,7 @@ export function applyEffect(
   luck: Luck,
 ): Effect | RuleError {
   if (!battle.board[hexKey(hex)]) return "noTarget";
-  if (distance(squad.hex, hex) > (ability.range ?? unitDef(rules, squad.unit).range)) return "outOfRange";
+  if (distance(squad.hex, hex) > farOf(rules, battle, squad, ability)) return "outOfRange";
 
   if (ability.use === "changeTerrain") return changeTerrain(rules, battle, squad, ability, hex);
   if (ability.use === "barrier") return barrier(battle, squad, ability, hex);
@@ -83,9 +84,12 @@ export function abilityTargets(
   );
 }
 
+const farOf = (rules: Rules, battle: BattleState, { unit }: Squad, { range }: AbilityDef): number =>
+  Math.min(range ?? unitDef(rules, unit).range, sightNow(battle));
+
 /** Where trying an ability or a spell is worth it at all: the AI asks for every state it looks at. */
 export function hexesInRange(rules: Rules, battle: BattleState, squad: Squad, ability: AbilityDef): Hex[] {
-  const range = ability.range ?? unitDef(rules, squad.unit).range;
+  const range = farOf(rules, battle, squad, ability);
   return Object.values(battle.board)
     .map(({ hex }) => hex)
     .filter((hex) => distance(squad.hex, hex) <= range);

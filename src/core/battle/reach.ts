@@ -4,6 +4,7 @@ import { distance, type Hex } from "../hex.ts";
 import { heroDef, type Rules, spellDef, unitDef } from "../rules.ts";
 import { rangeFrom } from "./attack.ts";
 import { farEnd } from "./gate.ts";
+import { sightIn } from "./mist.ts";
 import { moveTargets } from "./move.ts";
 import { type BattleState, heightAt, type Squad } from "./state.ts";
 
@@ -24,7 +25,9 @@ export function reachOf(rules: Rules, battle: BattleState, squad: Squad): Reach 
   const spells = (heroDef(rules, squad.unit)?.spells ?? [])
     .map((id) => spellDef(rules, id))
     .filter(({ cost }) => cost <= squad.power);
-  const far = furthest(range, [...ready, ...spells]);
+  // Whoever has had their turn has the next one in the next round
+  const sight = sightIn(battle, squad.acted ? battle.round + 1 : battle.round);
+  const far = furthest(range, [...ready, ...spells], sight);
   const stands = [squad.hex, ...moves.map((hex) => farEnd(rules, battle, hex) ?? hex)];
   const strikes = Object.values(battle.board)
     .map(({ hex }) => hex)
@@ -32,7 +35,7 @@ export function reachOf(rules: Rules, battle: BattleState, squad: Squad): Reach 
       stands.some((stand) => {
         const steps = distance(stand, hex);
         const shot = rangeFrom(range, heightAt(battle, stand), heightAt(battle, hex));
-        return steps > 0 && steps <= Math.max(far, shot);
+        return steps > 0 && steps <= Math.max(far, Math.min(shot, sight));
       }),
     );
   return { moves, strikes };
@@ -50,13 +53,13 @@ export function strikePower(rules: Rules, unit: string): number {
   return Math.max(attack, ...abilities.map((ability) => (ability.use === "blast" ? ability.attack : 0)));
 }
 
-function furthest(range: number, effects: readonly AbilityDef[]): number {
-  return Math.max(range, ...effects.map((effect) => hurtsUpTo(effect, range)));
+function furthest(range: number, effects: readonly AbilityDef[], sight = Number.POSITIVE_INFINITY): number {
+  return Math.max(Math.min(range, sight), ...effects.map((effect) => hurtsUpTo(effect, range, sight)));
 }
 
 /** 0 for whatever does no damage of its own. */
-function hurtsUpTo(effect: AbilityDef, ownRange: number): number {
-  const range = effect.range ?? ownRange;
+function hurtsUpTo(effect: AbilityDef, ownRange: number, sight: number): number {
+  const range = Math.min(effect.range ?? ownRange, sight);
   if (effect.use === "blast") return range + effect.radius;
   return effect.use === "poison" ? range : 0;
 }

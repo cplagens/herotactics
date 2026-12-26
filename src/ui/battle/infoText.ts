@@ -5,6 +5,7 @@ import { ringAt } from "../../core/battle/closing.ts";
 import { driftOf } from "../../core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
+import { mistTurnsIn, sightNow } from "../../core/battle/mist.ts";
 import { orderOf } from "../../core/battle/orders.ts";
 import { awaits } from "../../core/battle/reserves.ts";
 import { turningAt } from "../../core/battle/rhythm.ts";
@@ -139,6 +140,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
     ...strikesText(battle, active),
     ...turningText(story, battle, active),
     ...windText(story, battle, active),
+    ...mistText(battle),
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
     ...drop(active !== undefined && dropsAt(story, battle, active.hex)),
     ...current(story, battle, driftOf(story, battle)),
@@ -209,6 +211,16 @@ function turningText(story: Told, battle: BattleState, active: Squad | undefined
   return active && turning.some(({ hex }) => sameHex(hex, active.hex))
     ? [el("p", {}, el("strong", {}, t("battle.turned", { harm })))]
     : [el("p", { class: "muted" }, t("battle.turns", { harm }))];
+}
+
+/** While it lies there, and in the round before: then there is still time for a last long shot. */
+function mistText(battle: BattleState): HTMLElement[] {
+  const { mist, round } = battle;
+  const rounds = mistTurnsIn(battle);
+  if (!mist || rounds === null) return [];
+  if (Number.isFinite(sightNow(battle)))
+    return [el("p", {}, t("battle.mist", { hexes: mist.sight, round: round + rounds }))];
+  return rounds === 1 ? [el("p", { class: "muted" }, t("battle.mistComes", { hexes: mist.sight }))] : [];
 }
 
 /** Which way it blows only the arrows on the board can say: everybody looks at it from another side. */

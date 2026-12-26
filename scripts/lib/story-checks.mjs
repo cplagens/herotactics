@@ -658,6 +658,17 @@ function checkReserves(reserves) {
     : [`one of ${part} comes in round ${from}`];
 }
 
+function checkMist(mist) {
+  // With a sight of 1 nobody could use what needs a distance, such as a blast
+  return !mist ||
+    (Number.isSafeInteger(mist.every) &&
+      mist.every >= 1 &&
+      Number.isSafeInteger(mist.sight) &&
+      mist.sight >= 2)
+    ? []
+    : [`mist after ${mist.every} rounds with a sight of ${mist.sight}`];
+}
+
 function checkWind(wind) {
   if (!wind) return [];
   const { every, force, blows } = wind;
@@ -696,6 +707,7 @@ function checkBoard(board, pack) {
   problems.push(...checkReserves(board.reserves).map((problem) => `${at}: ${problem}`));
   if (board.reserves && board.captains) problems.push(`${at}: captains could be among the reserves`);
   problems.push(...checkWind(board.wind).map((problem) => `${at}: ${problem}`));
+  problems.push(...checkMist(board.mist).map((problem) => `${at}: ${problem}`));
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;
   for (const { terrain, obstacle, height, turned, count, size = [1, 1], columns: where } of features) {
@@ -824,8 +836,13 @@ function checkLadder(ladder, pack) {
   }
   for (const law of ladder.laws ?? []) {
     const { id, features, ...rules } = law;
-    const { shield, orders, wounds, silence, closing, strikes, wind, reserves } = rules;
-    const weather = [...checkStrikes(strikes, pack), ...checkWind(wind), ...checkReserves(reserves)];
+    const { shield, orders, wounds, silence, closing, strikes, wind, mist, reserves } = rules;
+    const weather = [
+      ...checkStrikes(strikes, pack),
+      ...checkWind(wind),
+      ...checkMist(mist),
+      ...checkReserves(reserves),
+    ];
     problems.push(...weather.map((problem) => `${at}: law ${id}: ${problem}`));
     if (!Object.values(rules).some(Boolean) && !features?.length)
       problems.push(`${at}: law ${id} changes nothing`);

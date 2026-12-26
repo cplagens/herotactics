@@ -279,6 +279,19 @@ export const boards = [
       { terrain: "rubble", count: [1, 2], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Two rounds of clear air, then two in which nobody shoots further than two hexes: get close under its cover, or hold out
+  {
+    id: "moor",
+    ...{ columns: 14, rows: 10, ground: "moss" },
+    mist: { every: 2, sight: 2 },
+    features: [
+      { terrain: "mud", count: [2, 2], size: [2, 4], columns: [4, 6] },
+      { terrain: "thicket", count: [1, 2], size: [2, 3], columns: [3, 6] },
+      { terrain: "abyss", count: [0, 1], size: [1, 2], columns: [4, 6] },
+      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 6] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -530,6 +543,7 @@ export const ladder = {
       "storm-ridge",
       "crossroads",
       "dungeon",
+      "moor",
     ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
@@ -574,7 +588,7 @@ export const ladder = {
       },
       {
         map: "powder",
-        others: ["rapids", "starfall", "clockwork", "storm-ridge"],
+        others: ["rapids", "starfall", "clockwork", "storm-ridge", "moor"],
         joins: [],
         reward: gems(12),
         foes: [
@@ -646,7 +660,7 @@ export const ladder = {
     },
     {
       map: "heights",
-      others: ["ramparts", "bridges", "starfall", "ice-river"],
+      others: ["ramparts", "bridges", "starfall", "ice-river", "moor"],
       joins: [],
       reward: gems(9),
       foes: [
@@ -666,7 +680,7 @@ export const ladder = {
     },
     {
       map: "springs",
-      others: ["columns", "heights", "throne-court", "clockwork", "crossroads", "dungeon"],
+      others: ["columns", "heights", "throne-court", "clockwork", "crossroads", "dungeon", "moor"],
       joins: [],
       reward: gems(12),
       foes: [

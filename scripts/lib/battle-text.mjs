@@ -154,6 +154,8 @@ export function eventText(event) {
       return `the edge turns into ${event.to}: ${event.hexes.length} hexes`;
     case "reservesCame":
       return `reserves for ${event.side}: ${event.squads.map(({ id, unit, hex }) => `${id} ${unit} at ${place(hex)}`).join(", ")}`;
+    case "mistMoved":
+      return event.sight === null ? "the mist lifts" : `mist: ${event.sight} hexes of sight`;
     case "windBlew":
       return `the wind blows: way ${event.to}`;
     case "pointWon":

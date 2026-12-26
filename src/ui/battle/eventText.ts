@@ -147,6 +147,8 @@ export function eventText(
       return t("event.ringClosed", { terrain: terrain(event.to) });
     case "groundTurned":
       return t("event.groundTurned", { hexes: event.changed.length });
+    case "mistMoved":
+      return event.sight === null ? t("event.mistLifted") : t("event.mistCame", { hexes: event.sight });
     case "windBlew":
       return t("event.windBlew");
     case "stonesFell":

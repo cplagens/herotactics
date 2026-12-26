@@ -1,5 +1,5 @@
 // State of a battle and how one begins (GAME_DESIGN §6).
-import type { Amounts, ClosingDef, ReservesDef, RhythmDef, WindDef } from "../../story/types.ts";
+import type { Amounts, ClosingDef, MistDef, ReservesDef, RhythmDef, WindDef } from "../../story/types.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
 import { heroDef, moveCostOf, type Rules, unitDef } from "../rules.ts";
@@ -109,6 +109,8 @@ export type BattleState = {
   readonly rhythm: RhythmDef | null;
   /** Null: it is calm. */
   readonly wind: WindDef | null;
+  /** Null: the air is always clear. */
+  readonly mist: MistDef | null;
   /** Of both sides, there when round `from` begins, see reserves.ts. Null: nobody is still to come. */
   readonly reserves: { readonly from: number; readonly squads: readonly Squad[] } | null;
   /** What each side has taken out of chests. */
@@ -159,6 +161,8 @@ export type BattleSetup = {
   readonly rhythm?: RhythmDef | undefined;
   /** Missing = calm. */
   readonly wind?: WindDef | undefined;
+  /** Missing = never. */
+  readonly mist?: MistDef | undefined;
   /** Missing = everybody is there from the beginning. */
   readonly reserves?: ReservesDef | undefined;
   /** The strongest of each side begins as captain, with so much more shield. Missing = there are none. */
@@ -251,6 +255,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     strikes: setup.strikes ?? null,
     rhythm: setup.rhythm ?? null,
     wind: setup.wind ?? null,
+    mist: setup.mist ?? null,
     reserves: setup.reserves && riders.size > 0 ? { from: setup.reserves.from, squads: [...riders] } : null,
     spoils: { attacker: {}, defender: {} },
     orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },

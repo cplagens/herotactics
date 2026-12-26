@@ -1,5 +1,5 @@
 // The place of a battle of a ladder: drawn anew if it is a board, always the same if it is a map.
-import type { BoardFeatureDef, ReservesDef, StrikesDef, WindDef } from "../story/types.ts";
+import type { BoardFeatureDef, MistDef, ReservesDef, StrikesDef, WindDef } from "../story/types.ts";
 import { drawBoard, turned } from "./battle/board.ts";
 import type { Placement } from "./battle/state.ts";
 import type { LadderState } from "./ladder.ts";
@@ -17,6 +17,7 @@ export type Drawn = Pick<LadderState, "seed" | "fought">;
 type Weather = {
   readonly strikes?: StrikesDef;
   readonly wind?: WindDef;
+  readonly mist?: MistDef;
   readonly reserves?: ReservesDef;
 };
 
@@ -26,6 +27,7 @@ const PLAIN = {
   strikes: undefined,
   rhythm: undefined,
   wind: undefined,
+  mist: undefined,
   reserves: undefined,
   captains: undefined,
 };
@@ -36,12 +38,13 @@ export function groundOf(
   place: string | undefined,
   { seed, fought }: Drawn,
   more: readonly BoardFeatureDef[] = [],
-  { strikes: stones, wind: gusts, reserves: riders }: Weather = {},
+  { strikes: stones, wind: gusts, mist: fog, reserves: riders }: Weather = {},
 ) {
   const found = rules.boards?.find(({ id }) => id === place);
   if (found) {
     const strikes = found.strikes ?? stones;
     const wind = found.wind ?? gusts;
+    const mist = found.mist ?? fog;
     const features = [...found.features, ...more];
     // The captain could be among those who come later
     const reserves = found.reserves ?? (found.captains ? undefined : riders);
@@ -49,6 +52,7 @@ export function groundOf(
       ...{ ...found, features },
       ...(strikes && { strikes }),
       ...(wind && { wind }),
+      ...(mist && { mist }),
       ...(reserves && { reserves }),
     };
     // After a defeat another one, but whoever leaves a battle halfway finds the same again

@@ -39,6 +39,9 @@ export function battleGame(
     obstacles: readObstacles(map),
     puzzle: def.puzzle,
     captains: def.captains,
+    rhythm: def.rhythm,
+    wind: def.wind,
+    mist: def.mist,
     sides: { attacker: side(def.attacker, "a"), defender: side(def.defender, "d") },
   });
   return {

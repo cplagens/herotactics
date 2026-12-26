@@ -239,6 +239,13 @@ export const effects: EffectsLook = {
       ...{ thick: 90, from: [0.92, 0.15], ring: true, up: 0.4, turns: 0.5 },
     },
   ],
+  // Low banks that drift over the whole field, thin enough to look through
+  mist: [
+    {
+      ...{ many: 26, colours: ["#e4ecf4", "#ccd8e6"], size: [4, 7], lasts: 14000, thick: 22 },
+      ...{ from: [1, 0.3], up: 0.4, turns: 0.1 },
+    },
+  ],
   // Low enough that a figure in it can still be told apart
   burning: [
     {

@@ -317,6 +317,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   then pays at once. The hexes that get dangerous are marked in the round before, and a tap on such a hex says what it will be next and when.
 - **Gusts** (`wind` of a board or a law, `core/battle/wind.ts`): after every so many rounds the wind moves everybody some hexes, over ice, into chasms and against stakes, just like a shove. In the round before, arrows on the ground
   show which way, and the hexes from which it goes wrong are marked. Whoever defends holds their ground, and so does whoever has an obstacle right behind them on the side the wind comes from. Each gust is followed by one the other way.
+- **Mist** (`mist` of a board or a law, `core/battle/mist.ts`): the air is clear for some rounds, then mist lies there for as many, and so on. While it does, attacks, abilities and spells reach only as far as everybody can see, also from high ground. It is
+  announced a round before, and blasts still reach as far around their middle as always.
 - **Reserves** (`reserves` of a board, `core/battle/reserves.ts`): the fastest of each side, one of so many, are missing at first. When their round begins they come onto the board in the middle of a long edge, one side at each, and
   can act at once. Who and where is said and marked from the line-up on. Whoever stands in the door only sends them a hex further. A side that has nobody else left calls them early, so nobody loses while help is on the way.
 - **The edge closes in** (`closing` of a ladder): from a given round on the outermost ring of the board turns into ground that hurts, with each further round the next one, up to the middle. The

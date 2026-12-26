@@ -38,6 +38,7 @@ export class Light {
   /** Instead of the surroundings, where they cost too much. */
   private readonly plain = new HemisphereLight();
   private readonly haze: Fog;
+  private misty = false;
   private readonly around: WebGLRenderTarget;
   private readonly corners: readonly Vector3[];
 
@@ -94,6 +95,14 @@ export class Light {
     CONTACT.visible = extras;
   }
 
+  /** Thicker than haze, but whoever stands at the far edge can still be told apart. */
+  setMist(misty: boolean): void {
+    if (misty === this.misty) return;
+    this.misty = misty;
+    const { background, haze } = this.mood;
+    this.haze.color.set(background).lerp(new Color(haze), misty ? 0.8 : 0.45);
+  }
+
   /**
    * The haze begins in the middle of the field and stays thin at its far edge (about a sixth), however far away and from
    * whatever side it is seen: whoever stands there must be as clear as the others.
@@ -102,8 +111,10 @@ export class Light {
     camera.getWorldDirection(AHEAD);
     const depths = this.corners.map((corner) => AWAY.copy(corner).sub(camera.position).dot(AHEAD));
     const [nearest, furthest] = [Math.min(...depths), Math.max(...depths)];
-    this.haze.near = (nearest + furthest) / 2;
-    this.haze.far = this.haze.near + 4 * Math.max(1, furthest - this.haze.near);
+    const middle = (nearest + furthest) / 2;
+    const half = Math.max(1, furthest - middle);
+    this.haze.near = this.misty ? middle - 2 * half : middle;
+    this.haze.far = middle + (this.misty ? 5 : 4) * half;
   }
 
   close(): void {

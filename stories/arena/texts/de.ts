@@ -99,6 +99,7 @@ export const de = {
   "map.throne-court": "Der Thronhof",
   "map.clockwork": "Das Uhrwerk",
   "map.ice-river": "Der Eisfluss",
+  "map.moor": "Das Nebelmoor",
   "map.dungeon": "Die Kerker",
   "map.storm-ridge": "Der Sturmgrat",
   "map.crossroads": "Die Wegkreuzung",

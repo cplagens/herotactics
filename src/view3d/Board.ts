@@ -12,6 +12,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { sightNow } from "../core/battle/mist.ts";
 import type { BattleState } from "../core/battle/state.ts";
 import { gustAt } from "../core/battle/wind.ts";
 import { type Hex, type HexKey, hexKey, neighbours, sameHex } from "../core/hex.ts";
@@ -209,6 +210,7 @@ export class Board {
       }),
     );
     this.pointAt(motion ? null : this.active(), still);
+    this.light.setMist(Number.isFinite(sightNow(battle)));
     this.light.follow(this.eye.camera);
     this.renderer.render(this.scene, this.eye.camera);
     this.glow?.render();

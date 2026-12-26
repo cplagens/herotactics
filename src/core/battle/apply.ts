@@ -12,6 +12,7 @@ import { endFires } from "./fire.ts";
 import { arrive } from "./gate.ts";
 import { countPoint } from "./goal.ts";
 import { evenLuck, type Luck } from "./luck.ts";
+import { rollIn } from "./mist.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { hitObstacle, obstacleTargets } from "./obstacles.ts";
 import { turnQueue } from "./order.ts";
@@ -215,7 +216,7 @@ function nextTurn(
         return { ok: true, battle: { ...battle, winner: "defender" }, events };
       }
       // Before points are counted: whoever is gone holds nothing
-      for (const happens of [fallStones, turnGround, blow]) {
+      for (const happens of [fallStones, turnGround, blow, rollIn]) {
         const done = happens(rules, battle);
         if (done.events.length === 0) continue;
         const cracked = breakGround(rules, battle, done.battle);

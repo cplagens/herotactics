@@ -231,6 +231,8 @@ export type BattleEvent =
       readonly type: "groundTurned";
       readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
     }
+  /** It lies there now, or has lifted (`sight` null). Comes after `roundStarted`. */
+  | { readonly type: "mistMoved"; readonly sight: number | null }
   /**
    * `to`: a place in DIRECTIONS. Comes after `roundStarted`, and before a `squadCarried` for everybody who was moved, with what
    * happened to them there.

@@ -55,6 +55,8 @@ export type EffectsLook = {
   readonly shielded?: readonly PuffDef[];
   // All the time, on each hex that burns
   readonly burning?: readonly PuffDef[];
+  // All over the field, while mist lies there. In `from` 1 is the edge of the field
+  readonly mist?: readonly PuffDef[];
   // All the time, by id of the obstacle
   readonly obstacles?: Readonly<Record<string, readonly PuffDef[]>>;
   // All the time, by id of the terrain

@@ -22,6 +22,7 @@ export function placeInfo({ boards = [], terrain, obstacles = [] }: StoryPack, p
     ...(board?.strikes ? [t("ladder.strikes", { harm: board.strikes.harm })] : []),
     ...(board?.rhythm ? [t("ladder.rhythm", { rounds: board.rhythm.every })] : []),
     ...(board?.reserves ? [t("ladder.reserves", { round: board.reserves.from })] : []),
+    ...(board?.mist ? [t("ladder.mist", { rounds: board.mist.every, hexes: board.mist.sight })] : []),
     ...(board?.wind ? [t("ladder.wind", { rounds: board.wind.every, hexes: board.wind.force })] : []),
     ...(board?.features.some((one) => one.obstacle && holding.has(one.obstacle))
       ? [t("ladder.captives")]

@@ -4,6 +4,7 @@ import { distance, type Hex, hexKey, line } from "../hex.ts";
 import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { hurt, routed } from "./effects.ts";
 import { type Luck, withLuck } from "./luck.ts";
+import { sightNow } from "./mist.ts";
 import { type BattleState, changeSquad, findSquad, heightAt, isStanding, type Squad } from "./state.ts";
 
 /** Percent. */
@@ -25,7 +26,7 @@ export function shootsTo(rules: Rules, battle: BattleState, squad: Squad, hex: H
     heightAt(battle, squad.hex),
     heightAt(battle, hex),
   );
-  return distance(squad.hex, hex) <= range;
+  return distance(squad.hex, hex) <= Math.min(range, sightNow(battle));
 }
 
 export const canReach = (rules: Rules, battle: BattleState, squad: Squad, target: Squad): boolean =>
