@@ -14,8 +14,10 @@ export function menu(frame: HTMLElement, ...items: readonly HTMLElement[]): Menu
     if (panel.contains(document.activeElement)) opener.focus();
     element.open = false;
   };
-  panel.addEventListener("click", ({ target }) => {
-    if (target instanceof Element && target.closest(".button") && !target.closest("[data-stay]")) close();
+  panel.addEventListener("click", (event) => {
+    // The way of the click and not `closest()`: a button that asks back has already replaced itself by now
+    const way = event.composedPath().filter((one) => one instanceof Element);
+    if (way.some((one) => one.matches(".button")) && !way.some((one) => one.matches("[data-stay]"))) close();
   });
   element.addEventListener("keydown", ({ key }) => {
     if (key === "Escape") close();
