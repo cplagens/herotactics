@@ -95,6 +95,7 @@ export const de = {
   "map.altars": "Die drei Altäre",
   "map.stone-circle": "Der Steinkreis",
   "map.starfall": "Der Sternenfall",
+  "map.throne-court": "Der Thronhof",
   "map.coliseum": "Kolosseum",
   "ladder.tournament": "Das Turnier",
   "free.skirmish": "Geplänkel",

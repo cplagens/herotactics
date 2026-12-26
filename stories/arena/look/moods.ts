@@ -109,6 +109,13 @@ const places = {
     sky: { above: "#8a8ae0", side: "#ffa878", below: "#5a4068", strength: 122 },
     air: [embers],
   },
+  // Afternoon in an old court, gold on the stones
+  "throne-court": {
+    ...{ background: "#2a2430", haze: "#ffd890" },
+    sun: { colour: "#ffe2a8", from: [-16, 22, 10], strength: 108 },
+    sky: { above: "#b4bce8", side: "#ffdca0", below: "#5c5048", strength: 112 },
+    air: [pollen],
+  },
   // High noon in the desert
   columns: {
     ...{ background: "#2c2a2e", haze: "#ffe0a4" },

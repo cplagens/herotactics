@@ -147,6 +147,8 @@ export const en = {
     "Brittle ground: it holds whoever ends a turn there once. After that, whoever stays or is pushed there falls.",
   "ladder.strikes":
     "Stones fall from the sky. You see where a round before: whoever is still there loses {harm} health.",
+  "ladder.captains":
+    "Each side has a captain with {shield} more shield. If they fall, the battle is decided at once.",
   "ladder.treasure":
     "Chests on the board: a figure beside one can open it instead of attacking. Whoever wins keeps what is inside. Enemies open them too.",
   "ladder.found": "From chests: {loot}",
@@ -314,6 +316,7 @@ export const en = {
   "battle.mends": "Ending the turn here heals {amount} health.",
   "battle.strikes": "Glowing hexes: stones come down there at the end of this round ({harm} health).",
   "battle.struck": "A stone comes down here at the end of this round: −{harm} health. Get away!",
+  "battle.captains": "When a captain falls, the battle is decided.",
   "battle.harm": "Careful: ending the turn here costs {harm} health.",
   "battle.carried": "At the end of the turn, in the current:",
   "battle.drops": "Careful: this ground will not hold again. Whoever ends the turn here falls.",
@@ -338,6 +341,8 @@ export const en = {
   "arrange.title": "Line-up",
   "arrange.hint": "Drag your figures into place. Tap enemies to see how far they get.",
   "arrange.where": "Tap a bright hex, or another figure to change places.",
+  "arrange.captain": "If your captain (♛) falls, you have lost. Tap another figure to appoint it.",
+  "arrange.appoint": "Make captain ♛",
   "arrange.reset": "Reset",
   "battle.sound": "Sound",
   "music.title": "Music",
@@ -378,6 +383,8 @@ export const en = {
   "report.good": "good for {side}",
   "report.missed": "a missed chance",
   "report.instead": "Better would have been:",
+  "squad.captain": "captain",
+  "squad.captainInfo": "♛ Captain: if they fall, their side has lost at once.",
   "squad.reach": "Coloured hexes: where it can go next turn. Line: how far it can strike then.",
   "squad.ranged": "Ranged",
   "squad.melee": "Melee",

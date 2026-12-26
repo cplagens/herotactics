@@ -4,6 +4,7 @@ import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
 import { heroDef, moveCostOf, type Rules, unitDef } from "../rules.ts";
 import type { FactionId } from "../state.ts";
+import { strongestOf } from "./captain.ts";
 import { LUCK } from "./luck.ts";
 import { turnOrder } from "./order.ts";
 
@@ -54,6 +55,9 @@ export type Goal = {
   readonly points: Readonly<Record<Side, number>>;
 };
 
+/** Whose fall decides the battle, see captain.ts. `shield`: with which they began, on top of their own. */
+export type Captains = { readonly shield: number; readonly ids: Readonly<Record<Side, SquadId>> };
+
 /** What falls from the sky, see strikes.ts. `plan`: the hexes for each round, the first one first. */
 export type Strikes = {
   readonly harm: number;
@@ -96,6 +100,8 @@ export type BattleState = {
   readonly goal: Goal | null;
   /** Null: the edge stays as it is. */
   readonly closing: ClosingDef | null;
+  /** Null: nobody counts more than the others. */
+  readonly captains: Captains | null;
   /** Null: nothing falls from the sky. */
   readonly strikes: Strikes | null;
   /** What each side has taken out of chests. */
@@ -140,6 +146,8 @@ export type BattleSetup = {
   readonly goal?: Pick<Goal, "hexes" | "needed"> | undefined;
   /** Missing = none. */
   readonly strikes?: Strikes | undefined;
+  /** The strongest of each side begins as captain, with so much more shield. Missing = there are none. */
+  readonly captains?: { readonly shield: number } | undefined;
   /** For each side. Missing = none. */
   readonly orders?: number;
   /** Missing = nobody else comes. */
@@ -180,11 +188,21 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
   const place = (side: Side) => (squad: Placement) => squadOf(rules, side, squad);
   const obstacles = setup.obstacles ?? {};
   const { puzzle = false } = setup;
-  const squads: Squad[] = [
+  const all: Squad[] = [
     ...attacker.squads.map(place("attacker")),
     ...defender.squads.map(place("defender")).map((squad) => ({ ...squad, acted: puzzle })),
   ];
   if (attacker.squads.length === 0 || defender.squads.length === 0) throw new Error("A side has no squads");
+  const captains = setup.captains && {
+    shield: setup.captains.shield,
+    ids: {
+      attacker: strongestOf(rules, all, "attacker").id,
+      defender: strongestOf(rules, all, "defender").id,
+    },
+  };
+  const squads = all.map((squad) =>
+    captains?.ids[squad.side] === squad.id ? { ...squad, shield: squad.shield + captains.shield } : squad,
+  );
 
   squads.forEach((squad, index) => {
     const field = setup.board.get(hexKey(squad.hex));
@@ -211,6 +229,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     traps: {},
     goal: setup.goal ? { ...setup.goal, points: { attacker: 0, defender: 0 } } : null,
     closing: setup.closing ?? null,
+    captains: captains ?? null,
     strikes: setup.strikes ?? null,
     spoils: { attacker: {}, defender: {} },
     orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },

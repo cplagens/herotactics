@@ -196,6 +196,19 @@ export const boards = [
       { terrain: "abyss", count: [0, 1], size: [1, 2], columns: [5, 6] },
     ],
   },
+  // Two captains, and whoever loses theirs loses the battle: guard one, or hunt the other?
+  {
+    id: "throne-court",
+    ...{ columns: 14, rows: 10, ground: "flagstone" },
+    captains: { shield: 36 },
+    features: [
+      { obstacle: "wall", count: [2, 2], size: [2, 2], columns: [3, 5], upright: true },
+      { obstacle: "pillar", count: [1, 2], columns: [4, 6] },
+      { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
+      { terrain: "abyss", count: [1, 1], size: [1, 2], columns: [5, 6] },
+      { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [4, 6] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -395,6 +408,7 @@ export const ladder = {
       "columns",
       "rapids",
       "starfall",
+      "throne-court",
     ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
@@ -418,7 +432,7 @@ export const ladder = {
     steps: [
       {
         map: "ramparts",
-        others: ["heights", "springs", "walkways"],
+        others: ["heights", "springs", "throne-court"],
         joins: [],
         reward: gems(11),
         foes: [
@@ -428,7 +442,7 @@ export const ladder = {
       },
       {
         map: "stone-circle",
-        others: ["altars"],
+        others: ["altars", "throne-court"],
         joins: [],
         reward: gems(11),
         foes: [
@@ -449,7 +463,7 @@ export const ladder = {
       },
       {
         map: "altars",
-        others: ["stone-circle"],
+        others: ["stone-circle", "throne-court"],
         joins: [],
         reward: gems(12),
         foes: [
@@ -496,7 +510,7 @@ export const ladder = {
     },
     {
       map: "portals",
-      others: ["bridges", "lake", "springs", "starfall"],
+      others: ["bridges", "lake", "throne-court", "starfall"],
       joins: [],
       reward: gems(7),
       foes: foes(1, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER),
@@ -521,7 +535,7 @@ export const ladder = {
     },
     {
       map: "stone-circle",
-      others: ["altars"],
+      others: ["altars", "throne-court"],
       joins: [],
       reward: gems(11),
       foes: [
@@ -531,7 +545,7 @@ export const ladder = {
     },
     {
       map: "springs",
-      others: ["columns", "heights", "bridges"],
+      others: ["columns", "heights", "throne-court"],
       joins: [],
       reward: gems(12),
       foes: [

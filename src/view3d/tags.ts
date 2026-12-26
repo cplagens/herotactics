@@ -1,4 +1,5 @@
 // What stands above the head of a squad: health, signs, and what the chosen command would do to it.
+import { isCaptain } from "../core/battle/captain.ts";
 import type { Squad } from "../core/battle/state.ts";
 import type { Theme } from "../story/types.ts";
 import type { BattlePicture } from "../view/BattleScene.ts";
@@ -15,6 +16,7 @@ export function tagText(
 ): TagText {
   const most = units.get(squad.unit)?.health ?? squad.health;
   const signs = [
+    isCaptain(battle, squad) ? "♛" : "",
     squad.shield > 0 ? `⛨${squad.shield}` : "",
     squad.poison ? "☠" : "",
     squad.defending ? "⛊" : "",

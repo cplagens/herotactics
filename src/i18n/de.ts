@@ -152,6 +152,8 @@ export const de = {
     "Brüchiger Boden: Er hält einmal, wenn dort jemand den Zug beendet. Wer danach stehen bleibt oder hineingestoßen wird, stürzt ab.",
   "ladder.strikes":
     "Vom Himmel fallen Steine. Wo, siehst du eine Runde vorher: Wer dann noch dort steht, verliert {harm} Leben.",
+  "ladder.captains":
+    "Jede Seite hat einen Hauptmann mit {shield} Schild mehr. Fällt er, ist der Kampf sofort entschieden.",
   "ladder.treasure":
     "Truhen auf dem Brett: Eine Figur daneben kann sie öffnen, statt anzugreifen. Den Inhalt behält, wer siegt. Gegner öffnen sie auch.",
   "ladder.found": "Aus Truhen: {loot}",
@@ -320,6 +322,7 @@ export const de = {
   "battle.mends": "Wer hier den Zug beendet, bekommt {amount} Leben zurück.",
   "battle.strikes": "Leuchtende Felder: Dort schlagen am Ende dieser Runde Steine ein ({harm} Leben).",
   "battle.struck": "Hier schlägt am Ende dieser Runde ein Stein ein: −{harm} Leben. Geh weg!",
+  "battle.captains": "Fällt ein Hauptmann, ist der Kampf entschieden.",
   "battle.harm": "Achtung: Wer hier den Zug beendet, verliert {harm} Leben.",
   "battle.carried": "Am Ende des Zuges, in der Strömung:",
   "battle.drops": "Achtung: Dieser Boden hält nicht noch einmal. Wer hier den Zug beendet, stürzt ab.",
@@ -344,6 +347,9 @@ export const de = {
   "arrange.title": "Aufstellung",
   "arrange.hint": "Zieh deine Figuren an ihren Platz. Tipp Gegner an, um ihre Reichweite zu sehen.",
   "arrange.where": "Tipp auf ein helles Feld, oder auf eine andere Figur zum Tauschen.",
+  "arrange.captain":
+    "Fällt dein Hauptmann (♛), hast du verloren. Tipp eine andere Figur an, um sie zu ernennen.",
+  "arrange.appoint": "Zum Hauptmann ♛",
   "arrange.reset": "Zurücksetzen",
   "battle.sound": "Ton",
   "music.title": "Musik",
@@ -385,6 +391,8 @@ export const de = {
   "report.good": "gut für {side}",
   "report.missed": "verpasste Chance",
   "report.instead": "Besser wäre gewesen:",
+  "squad.captain": "Hauptmann",
+  "squad.captainInfo": "♛ Hauptmann: Fällt er, hat seine Seite sofort verloren.",
   "squad.reach": "Gefärbte Felder: Dorthin kann er im nächsten Zug. Linie: So weit trifft er dann.",
   "squad.ranged": "Fernkämpfer",
   "squad.melee": "Nahkämpfer",

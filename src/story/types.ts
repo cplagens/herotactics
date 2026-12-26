@@ -288,6 +288,9 @@ export type BoardDef = {
   // gets the point. Needs ten rows
   readonly circle?: { readonly points: number; readonly apart?: true };
   readonly strikes?: StrikesDef;
+  // The battle is lost as soon as the captain falls: the strongest of each side, unless the player appoints somebody else.
+  // They begin with so much more shield. To be seen on the board only in three dimensions so far
+  readonly captains?: { readonly shield: number };
 };
 // Stones fall from the sky at the end of each round `from` … `until`: so many pairs of patches, from … to, each of so many
 // hexes. They are announced when the round begins. harm: health it costs whoever is still there, a shield helps, armour does not.

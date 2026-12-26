@@ -5,14 +5,24 @@
   "storyVersion": "1.0.0",
   "state": {
     "story": "mini",
-    "controllers": { "amber": "human", "violet": "ai" },
-    "difficulty": { "battle": "normal", "world": "normal" },
+    "controllers": {
+      "amber": "human",
+      "violet": "ai"
+    },
+    "difficulty": {
+      "battle": "normal",
+      "world": "normal"
+    },
     "random": [2448597832, 4016331569, 1143693838, 17],
     "world": {
       "id": "drift",
       "drawn": {
         "id": "drift",
-        "legend": { "a": "bulkhead", "b": "deck", "c": "rubble" },
+        "legend": {
+          "a": "bulkhead",
+          "b": "deck",
+          "c": "rubble"
+        },
         "rows": [
           "c0 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1",
           "c0 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1 b1",
@@ -25,7 +35,10 @@
           "c0 b0 b0 b0 b0 b0 b0 a0 a0 a0 a0 c0 c0 c0 a0 a0",
           "b0 b0 b0 b0 b0 b0 b0 a0 a0 a0 a0 a0 c0 a0 a0 a0"
         ],
-        "grounds": { "deck": "hangar", "rubble": "hangar" },
+        "grounds": {
+          "deck": "hangar",
+          "rubble": "hangar"
+        },
         "starts": [
           {
             "faction": "amber",
@@ -55,31 +68,57 @@
           "id": "s1",
           "unit": "foreman",
           "faction": "amber",
-          "hex": { "q": 4, "r": 3 },
+          "hex": {
+            "q": 4,
+            "r": 3
+          },
           "moves": 6,
           "health": 24,
           "experience": 0,
           "skills": [],
           "squads": [
-            { "id": "s2", "unit": "welder", "health": 20, "experience": 0 },
-            { "id": "s3", "unit": "slinger", "health": 12, "experience": 0 }
+            {
+              "id": "s2",
+              "unit": "welder",
+              "health": 20,
+              "experience": 0
+            },
+            {
+              "id": "s3",
+              "unit": "slinger",
+              "health": 12,
+              "experience": 0
+            }
           ]
         },
         {
           "id": "s4",
           "unit": "pilot",
           "faction": "violet",
-          "hex": { "q": 10, "r": 3 },
+          "hex": {
+            "q": 10,
+            "r": 3
+          },
           "moves": 8,
           "health": 18,
           "experience": 0,
           "skills": [],
-          "squads": [{ "id": "s5", "unit": "welder", "health": 20, "experience": 0 }]
+          "squads": [
+            {
+              "id": "s5",
+              "unit": "welder",
+              "health": 20,
+              "experience": 0
+            }
+          ]
         }
       ],
       "cities": [
         {
-          "hex": { "q": 4, "r": 3 },
+          "hex": {
+            "q": 4,
+            "r": 3
+          },
           "faction": "amber",
           "slots": 3,
           "buildings": ["berths"],
@@ -87,7 +126,10 @@
           "recruited": false
         },
         {
-          "hex": { "q": 9, "r": 3 },
+          "hex": {
+            "q": 9,
+            "r": 3
+          },
           "faction": "violet",
           "slots": 2,
           "buildings": [],
@@ -96,22 +138,61 @@
         }
       ],
       "outposts": [
-        { "outpost": "workshop", "hex": { "q": 1, "r": 2 }, "owner": null },
-        { "outpost": "workshop", "hex": { "q": 14, "r": 1 }, "owner": null }
+        {
+          "outpost": "workshop",
+          "hex": {
+            "q": 1,
+            "r": 2
+          },
+          "owner": null
+        },
+        {
+          "outpost": "workshop",
+          "hex": {
+            "q": 14,
+            "r": 1
+          },
+          "owner": null
+        }
       ],
       "guards": [
         {
           "id": "s6",
           "faction": "strays",
-          "hex": { "q": 3, "r": 7 },
-          "squads": [{ "id": "s7", "unit": "welder", "health": 20, "experience": 0 }],
-          "reward": { "credits": 5 },
+          "hex": {
+            "q": 3,
+            "r": 7
+          },
+          "squads": [
+            {
+              "id": "s7",
+              "unit": "welder",
+              "health": 20,
+              "experience": 0
+            }
+          ],
+          "reward": {
+            "credits": 5
+          },
           "match": 0
         }
       ],
-      "finds": [{ "id": "s8", "hex": { "q": 3, "r": 7 }, "find": "crate", "passing": false }],
+      "finds": [
+        {
+          "id": "s8",
+          "hex": {
+            "q": 3,
+            "r": 7
+          },
+          "find": "crate",
+          "passing": false
+        }
+      ],
       "away": [],
-      "exile": { "violet": 0, "amber": 0 },
+      "exile": {
+        "violet": 0,
+        "amber": 0
+      },
       "ritual": {},
       "treaties": [],
       "offers": [],
@@ -119,7 +200,16 @@
       "gifts": [],
       "winner": null,
       "clash": null,
-      "purses": { "amber": { "credits": 34, "parts": 4 }, "violet": { "credits": 29, "parts": 2 } },
+      "purses": {
+        "amber": {
+          "credits": 34,
+          "parts": 4
+        },
+        "violet": {
+          "credits": 29,
+          "parts": 2
+        }
+      },
       "explored": {
         "amber": [
           "3,0",
@@ -250,7 +340,10 @@
         "amber": {
           "cities": [
             {
-              "hex": { "q": 4, "r": 3 },
+              "hex": {
+                "q": 4,
+                "r": 3
+              },
               "faction": "amber",
               "slots": 3,
               "buildings": [],
@@ -258,23 +351,57 @@
               "recruited": false
             }
           ],
-          "outposts": [{ "outpost": "workshop", "hex": { "q": 1, "r": 2 }, "owner": null }],
+          "outposts": [
+            {
+              "outpost": "workshop",
+              "hex": {
+                "q": 1,
+                "r": 2
+              },
+              "owner": null
+            }
+          ],
           "guards": [
             {
               "id": "s6",
               "faction": "strays",
-              "hex": { "q": 3, "r": 7 },
-              "squads": [{ "id": "s7", "unit": "welder", "health": 20, "experience": 0 }],
-              "reward": { "credits": 5 },
+              "hex": {
+                "q": 3,
+                "r": 7
+              },
+              "squads": [
+                {
+                  "id": "s7",
+                  "unit": "welder",
+                  "health": 20,
+                  "experience": 0
+                }
+              ],
+              "reward": {
+                "credits": 5
+              },
               "match": 0
             }
           ],
-          "finds": [{ "id": "s8", "hex": { "q": 3, "r": 7 }, "find": "crate", "passing": false }]
+          "finds": [
+            {
+              "id": "s8",
+              "hex": {
+                "q": 3,
+                "r": 7
+              },
+              "find": "crate",
+              "passing": false
+            }
+          ]
         },
         "violet": {
           "cities": [
             {
-              "hex": { "q": 9, "r": 3 },
+              "hex": {
+                "q": 9,
+                "r": 3
+              },
               "faction": "violet",
               "slots": 2,
               "buildings": [],
@@ -282,7 +409,16 @@
               "recruited": false
             }
           ],
-          "outposts": [{ "outpost": "workshop", "hex": { "q": 14, "r": 1 }, "owner": null }],
+          "outposts": [
+            {
+              "outpost": "workshop",
+              "hex": {
+                "q": 14,
+                "r": 1
+              },
+              "owner": null
+            }
+          ],
           "guards": [],
           "finds": []
         }

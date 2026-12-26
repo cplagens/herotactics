@@ -1,4 +1,5 @@
 // How good a battle looks for one side: health, threat, position (ARCHITECTURE §6). Integers only.
+import { isCaptain } from "../../core/battle/captain.ts";
 import { balanceOf, type Circle, circlesOf, leaderOf } from "../../core/battle/goal.ts";
 import {
   type BattleState,
@@ -46,6 +47,10 @@ const APPROACH = 2;
 const POINT = 500;
 /** Percent of the harm of a stone that is about to fall, for whoever can still get away from below it. */
 const ESCAPES = 40;
+/** One point of health or shield of a captain, on top of what it is worth anyway. */
+const CAPTAIN = 15;
+/** Could rout a captain with its next turn. */
+const THREAT_CAPTAIN = 400;
 /** To have more squads in it now. Less than a point: the round is not over yet. */
 const HOLDS = 300;
 /** One circle of several. */
@@ -69,7 +74,8 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
     const value =
       worth(rules, distances, battle, squad) +
       threat -
-      (struck.has(hexKey(squad.hex)) ? stoneOn(battle, squad) : 0);
+      (struck.has(hexKey(squad.hex)) ? stoneOn(battle, squad) : 0) +
+      (isCaptain(battle, squad) ? CAPTAIN * (squad.health + squad.shield) : 0);
     // Patience ends: otherwise two careful sides could wait for each other forever
     if (squad.side === side) rating += value - way * APPROACH * battle.round;
     else rating -= value;
@@ -175,7 +181,8 @@ function outlook(
     if (cost > speed) continue;
     const left = target.health + target.shield;
     const damage = Math.max(1, attack - distances.profile(target.unit).armour);
-    threat = Math.max(threat, THREAT * Math.min(damage, left) + (damage >= left ? THREAT_ROUT : 0));
+    const rout = isCaptain(battle, target) ? THREAT_CAPTAIN : THREAT_ROUT;
+    threat = Math.max(threat, THREAT * Math.min(damage, left) + (damage >= left ? rout : 0));
   }
   return { threat, way };
 }

@@ -150,12 +150,19 @@ function groundOf(
     // As if they came from the left as well, then turned: so equal armies stand equally
     const facing = (free: FieldMap, army: Fresh): Placement[] =>
       deploy(rules, free, "attacker", army).map((one) => ({ ...one, hex: turned(def, one.hex) }));
-    return { goal: undefined, strikes: undefined, ...drawn, facing };
+    return { goal: undefined, strikes: undefined, captains: undefined, ...drawn, facing };
   }
   const map = rules.maps.find(({ id }) => id === place);
   if (!map) throw new Error(`Unknown map "${place}"`);
   const facing = (free: FieldMap, army: Fresh) => deploy(rules, free, "defender", army);
-  return { board: readMap(map), obstacles: readObstacles(map), goal: undefined, strikes: undefined, facing };
+  return {
+    board: readMap(map),
+    obstacles: readObstacles(map),
+    goal: undefined,
+    strikes: undefined,
+    captains: undefined,
+    facing,
+  };
 }
 
 type Army = {
@@ -196,7 +203,7 @@ export function battleOn(
 ): GameState {
   const more = [...laws.flatMap(({ features = [] }) => features), ...treasure];
   const [stones] = laws.flatMap(({ strikes }) => strikes ?? []);
-  const { board, obstacles, goal, strikes, facing } = groundOf(rules, place, drawn, more, stones);
+  const { board, obstacles, goal, strikes, captains, facing } = groundOf(rules, place, drawn, more, stones);
   // The earliest counts
   const [closing] = [ordinary, ...laws.map((law) => law.closing)]
     .flatMap((one) => one ?? [])
@@ -213,7 +220,16 @@ export function battleOn(
     return { faction, squads: placed, order };
   };
   const battle = startBattle(rules, {
-    ...{ board, obstacles, goal, strikes, closing, waves, orders: orders > 0 ? orders + sum("orders") : 0 },
+    ...{
+      board,
+      obstacles,
+      goal,
+      strikes,
+      captains,
+      closing,
+      waves,
+      orders: orders > 0 ? orders + sum("orders") : 0,
+    },
     sides: {
       attacker: stand(attacker, (army) => deploy(rules, free, "attacker", army)),
       defender: stand(defender, (army) => facing(free, army)),

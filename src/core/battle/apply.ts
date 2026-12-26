@@ -253,7 +253,10 @@ function nextTurn(
 }
 
 function winnerOf(battle: BattleState): Side | null {
-  const stands = (side: Side) => battle.squads.some((squad) => squad.side === side && isStanding(squad));
+  const { captains } = battle;
+  const counts = ({ id, side }: Squad) => !captains || captains.ids[side] === id;
+  const stands = (side: Side) =>
+    battle.squads.some((squad) => squad.side === side && isStanding(squad) && counts(squad));
   const [attacker, defender] = [stands("attacker"), stands("defender")];
   // A chain of blasts can take the last ones of both sides: then it is the victory of whoever set it off
   if (!attacker && !defender && battle.waves?.coming.length) return "defender";

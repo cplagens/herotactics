@@ -25,6 +25,7 @@ export type DrawnBoard = {
   readonly board: FieldMap;
   readonly obstacles: Readonly<Record<HexKey, string>>;
   readonly strikes?: Strikes;
+  readonly captains?: { readonly shield: number };
   readonly goal?: { readonly hexes: readonly HexKey[]; readonly needed: number };
 };
 /** What was put on the ground, by hex. */
@@ -56,6 +57,7 @@ export function drawBoard(rules: Rules, def: BoardDef, seed: number): DrawnBoard
   return {
     ...{ board, obstacles },
     ...(def.strikes && { strikes: strikesOn(def, def.strikes, features, seed) }),
+    ...(def.captains && { captains: def.captains }),
     ...(def.circle && { goal: { hexes: circleOf(def).map(hexKey), needed: def.circle.points } }),
   };
 }

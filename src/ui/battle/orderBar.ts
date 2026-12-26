@@ -1,4 +1,5 @@
 // Who acts when: the rest of this round and the whole next one. Tapping a squad shows its values.
+import { isCaptain } from "../../core/battle/captain.ts";
 import { turnQueue } from "../../core/battle/order.ts";
 import type { BattleState, Side, Squad } from "../../core/battle/state.ts";
 import type { Hex } from "../../core/hex.ts";
@@ -23,8 +24,14 @@ export function orderBar(
 
   const chip = (battle: BattleState, squad: Squad, active: boolean) => {
     const { health } = unitDef(story, squad.unit);
+    const leads = isCaptain(battle, squad);
     const values = t("squad.health", { health: squad.health, most: health });
-    const name = [unitName(story, squad.unit), values, ...(active ? [t("battle.active")] : [])].join(", ");
+    const name = [
+      unitName(story, squad.unit),
+      values,
+      ...(active ? [t("battle.active")] : []),
+      ...(leads ? [t("squad.captain")] : []),
+    ].join(", ");
     const colour = story.look.theme.factions[battle.sides[squad.side]]?.colour;
     return el(
       "li",
@@ -32,7 +39,7 @@ export function orderBar(
       el(
         "button",
         {
-          class: `order-chip ${squad.side}${active ? " active" : ""}`,
+          class: `order-chip ${squad.side}${active ? " active" : ""}${leads ? " captain" : ""}`,
           vars: colour ? { "--faction": colour } : {},
           attrs: { type: "button", "aria-label": name, title: name },
           on: { click: () => onInspect(squad.hex) },

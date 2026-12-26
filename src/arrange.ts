@@ -3,6 +3,7 @@
 import type { BattleFrame, OpenBattle } from "./battle.ts";
 import { looksInBattle, portraits, unitLooks } from "./battleLooks.ts";
 import { arrange, zoneOf } from "./core/battle/arrange.ts";
+import { appoint } from "./core/battle/captain.ts";
 import { reachOf } from "./core/battle/reach.ts";
 import type { BattleState, Side, Squad } from "./core/battle/state.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
@@ -56,7 +57,8 @@ export function openArrange(
     draw(picture());
     // Where the own squads stand the ground says nothing that matters now, and the card would lie on the figures
     const about = asked && (at(asked) || (!held && !isMine(asked))) ? asked : null;
-    screen.update({ battle, asked: about, held: held !== null, changed: battle !== before });
+    const canLead = held !== null && appoint(battle, held.id) !== null;
+    screen.update({ battle, asked: about, held: held !== null, canLead, changed: battle !== before });
   };
   /** Whether the held squad could go there. */
   const put = (hex: Hex): boolean => {
@@ -82,6 +84,10 @@ export function openArrange(
   const told = { ...story, ...(called && { called }), ...(note && { note }) };
   const screen = arrangeScreen(told, { title, back }, letters, pictures, {
     inspect: ask,
+    appoint() {
+      battle = (held && appoint(battle, held.id)) ?? battle;
+      ask(null);
+    },
     reset() {
       battle = before;
       ask(null);

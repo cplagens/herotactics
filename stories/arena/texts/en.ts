@@ -93,6 +93,7 @@ export const en = {
   "map.altars": "The three altars",
   "map.stone-circle": "The stone circle",
   "map.starfall": "The starfall",
+  "map.throne-court": "The throne court",
   "map.coliseum": "Coliseum",
   "ladder.tournament": "The tournament",
   "free.skirmish": "Skirmish",

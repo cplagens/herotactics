@@ -635,6 +635,8 @@ function checkBoard(board, pack) {
   if (circle && !(Number.isSafeInteger(circle.points) && circle.points > 0))
     problems.push(`${at}: circle with ${circle.points} points`);
   if (circle?.apart && rows < 10) problems.push(`${at}: three circles need ten rows`);
+  if (board.captains && !(Number.isSafeInteger(board.captains.shield) && board.captains.shield >= 0))
+    problems.push(`${at}: captains with shield ${board.captains.shield}`);
   problems.push(...checkStrikes(board.strikes, pack).map((problem) => `${at}: ${problem}`));
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;

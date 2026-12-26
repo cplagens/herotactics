@@ -214,10 +214,10 @@ function withCalls(state: Json): Json {
   };
 }
 
-/** 13 → 14: stones can fall on the board of a battle. */
+/** 13 → 14: stones can fall on the board of a battle, and the fall of a captain can decide it. */
 function withStrikes(state: Json): Json {
   const battle = state.battle as Json | null;
-  return battle ? { ...state, battle: { ...battle, strikes: null } } : state;
+  return battle ? { ...state, battle: { ...battle, strikes: null, captains: null } } : state;
 }
 
 const isObject = (value: unknown): value is Json =>

@@ -1,4 +1,5 @@
 // What the panel beside the board explains: the preview, a hex with its squad, or what to do next.
+import { isCaptain } from "../../core/battle/captain.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { driftOf } from "../../core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
@@ -94,7 +95,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
       ...(followUp && followUp.length > 0 ? [el("p", {}, t("battle.then")), told(followUp)] : []),
       ...(ends === "now" ? [] : [el("p", { class: "muted" }, t(`battle.by.${by}`))]),
       ...goalInfo(story, battle, to),
-      ...(target ? [el("div", { class: MORE }, ...squadInfo(story, target))] : []),
+      ...(target ? [el("div", { class: MORE }, ...squadInfo(story, battle, target))] : []),
     ];
   }
   if (shown.kind === "hex") {
@@ -204,9 +205,10 @@ const facts = (list: readonly string[]): HTMLElement =>
   el("ul", { class: "facts" }, ...list.map((fact) => el("li", {}, fact)));
 
 /** Values, what it can do, and what the marks on the board mean. */
-function squadInfo(story: Told, squad: Squad): Node[] {
+function squadInfo(story: Told, battle: BattleState, squad: Squad): Node[] {
   return [
     el("p", {}, el("strong", {}, fullName(story, squad))),
+    ...(isCaptain(battle, squad) ? [el("p", {}, t("squad.captainInfo"))] : []),
     facts(squadFacts(story, squad)),
     lines(skillTexts(story, squad.unit)),
     el("p", { class: `muted ${MORE}` }, t("squad.reach")),
@@ -242,7 +244,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
   // Beside a squad the ground is a minor matter
   const minor = Boolean(squad || obstacle);
   return [
-    ...(squad ? squadInfo(story, squad) : []),
+    ...(squad ? squadInfo(story, battle, squad) : []),
     ...(obstacle ? obstacleInfo(story, obstacle) : []),
     ...(minor ? paragraphs(ground.notes) : []),
     el("div", { class: minor ? MORE : "" }, el("p", {}, el("strong", {}, ground.name)), facts(ground.facts)),

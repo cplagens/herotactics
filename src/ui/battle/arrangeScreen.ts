@@ -17,6 +17,8 @@ export type Arranging = {
   readonly battle: BattleState;
   readonly asked: Hex | null;
   readonly held: boolean;
+  /** Whoever is held could become captain. */
+  readonly canLead: boolean;
   readonly changed: boolean;
 };
 export type ArrangeScreen = {
@@ -35,6 +37,8 @@ export function arrangeScreen(
   on: {
     readonly inspect: (hex: Hex) => void;
     readonly reset: () => void;
+    /** The held figure becomes captain. */
+    readonly appoint: () => void;
     readonly begin: () => void;
     readonly turn: (by: Turn) => void;
   },
@@ -43,6 +47,8 @@ export function arrangeScreen(
   const order = orderBar(story, letters, portraits, on.inspect);
   const card = hudCard(el("h2", {}, t("arrange.title")));
   const reset = withKey(button(t("arrange.reset"), on.reset), "Z");
+  const lead = button(t("arrange.appoint"), on.appoint);
+  lead.hidden = true;
   const begin = withKey(button(t("ladder.fight"), on.begin, "primary"), "S");
   const element = el("div", { class: "battle-screen" }, ...board.parts);
   element.append(
@@ -54,15 +60,22 @@ export function arrangeScreen(
       order.element,
     ),
     turnButtons(on.turn),
-    el("div", { class: "hud-bottom" }, card.element, el("div", { class: "battle-buttons" }, reset, begin)),
+    el(
+      "div",
+      { class: "hud-bottom" },
+      card.element,
+      el("div", { class: "battle-buttons" }, lead, reset, begin),
+    ),
   );
   return {
     element,
     boardArea: board.area,
-    update({ battle, asked, held, changed }) {
+    update({ battle, asked, held, canLead, changed }) {
+      lead.hidden = !canLead;
       order.update(battle);
       enable(reset, changed);
       const hint = [
+        ...(battle.captains ? [el("p", {}, el("strong", {}, t("arrange.captain")))] : []),
         ...(story.note ? [el("p", {}, story.note)] : []),
         el("p", { class: "muted" }, t(held ? "arrange.where" : "arrange.hint")),
       ];
