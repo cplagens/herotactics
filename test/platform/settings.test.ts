@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chosenVolume, usualSpeed } from "../../src/platform/settings.ts";
+import { chosenSpeed, chosenVolume } from "../../src/platform/settings.ts";
 
-test("figures begin at half speed on a computer and at full speed on a phone, however it is held", () => {
-  assert.equal(usualSpeed(390), 1);
-  assert.equal(usualSpeed(860), 0.5);
-  assert.equal(usualSpeed(2160), 0.5);
+test("figures move at full speed, until somebody has chosen another one or the device asks for calm", () => {
+  let stored: string | null = null;
+  let calm = false;
+  const define = (name: string, value: unknown) =>
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+  define("localStorage", { getItem: () => stored });
+  define("matchMedia", () => ({ matches: calm }));
+  assert.equal(chosenSpeed(), 1);
+  calm = true;
+  assert.equal(chosenSpeed(), 0);
+  stored = "0.5";
+  assert.equal(chosenSpeed(), 0.5);
 });
 
 test("a volume is as loud as the story asks for, until somebody has chosen another one", () => {

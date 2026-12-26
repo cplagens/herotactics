@@ -61,9 +61,5 @@ export function chosenSpeed(): Speed {
   const stored = readSetting("speed");
   const chosen = SPEEDS.find((speed) => String(speed) === stored);
   if (chosen !== undefined) return chosen;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
-  return usualSpeed(Math.min(innerWidth, innerHeight));
+  return matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
 }
-
-/** On a large screen the same step crosses three times as many pixels, which looks hectic. `side`: the shorter one. */
-export const usualSpeed = (side: number): Speed => (side < 600 ? 1 : 0.5);
