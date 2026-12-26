@@ -137,6 +137,8 @@ export const en = {
     "Chests on the board: a figure beside one can open it instead of attacking. Whoever wins keeps what is inside. Enemies open them too.",
   "ladder.found": "From chests: {loot}",
   "ladder.order": "{faction} can call “{order}” once in the battle. {info}",
+  "ladder.currents":
+    "Currents: whoever ends a turn in one or is pushed into it drifts on, over an edge if there is one. The arrows show where to.",
   "ladder.gates":
     "Gates: whoever stops on one or is pushed into it comes out of the other one of the same colour at once. If somebody stands there, it is shut.",
   "law.title": "Does a law hold?",
@@ -271,6 +273,7 @@ export const en = {
   "battle.closing": "Watch the edge! In round {round} the marked hexes turn into: {terrain}.",
   "battle.mends": "Ending the turn here heals {amount} health.",
   "battle.harm": "Careful: ending the turn here costs {harm} health.",
+  "battle.carried": "At the end of the turn, in the current:",
   "battle.drops": "Careful: this ground will not hold again. Whoever ends the turn here falls.",
   "battle.hintHeal": "To heal: drag the figure onto a wounded squad (+), or tap that squad twice.",
   "battle.pickTarget": "Tap a marked target twice.",
@@ -361,6 +364,8 @@ export const en = {
     "Circle: whoever has more figures in it at the end of a round gets a point. {needed} points are the victory.",
   "field.gives": "Holds once: whoever ends a turn here or is pushed here cracks it. The next one falls.",
   "field.drops": "Cracked: whoever ends a turn here or is pushed here falls and is lost.",
+  "field.flows":
+    "Current: whoever ends a turn here or is pushed here drifts {hexes} hexes the way the arrows point. Before that one can still attack.",
   "field.leads":
     "Gate: whoever stops here or is pushed here comes out of the other one at once, if it is free. After that one can still attack.",
   "field.slippery":
@@ -430,6 +435,7 @@ export const en = {
   "event.lootTaken": "{squad} opens {obstacle}: {loot}",
   "event.waveCame": "Wave {number}! New enemies: {count}",
   "event.orderGiven": "Order: {order}!",
+  "event.squadCarried": "{squad} drifts {steps} hexes",
   "event.squadPassed": "{squad} passes through the gate",
   "event.fireSpread": "{hexes} hexes burn until the end of round {round}",
   "event.firesOut": "The fire on {hexes} hexes is out",

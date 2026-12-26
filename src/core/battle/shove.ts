@@ -12,7 +12,7 @@ import { isTrapped } from "./trap.ts";
 /** Health lost per level of a fall. */
 const FALL_DAMAGE = 3;
 /** Longer than any board: how far somebody can slide at most. */
-const SLIDE = 40;
+export const SLIDE = 40;
 
 type Step = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
 type Shove = Extract<AbilityDef, { use: "pull" | "push" }>;

@@ -1,6 +1,7 @@
 // What the panel beside the board explains: the preview, a hex with its squad, or what to do next.
 import { HIGH_GROUND } from "../../core/battle/attack.ts";
 import { ringAt } from "../../core/battle/closing.ts";
+import { driftOf } from "../../core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
 import { orderOf } from "../../core/battle/orders.ts";
@@ -53,6 +54,8 @@ export type Info =
       readonly mends: number;
       /** The ground there does not hold any more: whoever ends the turn on it is lost. */
       readonly drops: boolean;
+      /** Where a current takes the squad at the end of the turn, and what happens there. */
+      readonly flow: readonly Foreseen[];
       /** How the player gets it done from here. */
       readonly by: Confirming;
     }
@@ -73,9 +76,8 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
     ];
   }
   if (shown.kind === "preview") {
-    const told = (events: readonly Foreseen[]) =>
-      lines(events.map((event) => foreseenText(story, battle, event)));
-    const { events, followUp, target, ends, harm, mends, drops, by } = shown;
+    const told = (events: readonly Foreseen[]) => foretold(story, battle, events);
+    const { events, followUp, target, ends, harm, mends, drops, flow, by } = shown;
     const order =
       by === "press" && orderOf(story, battle, findSquad(battle, battle.active)?.side ?? "attacker");
     return [
@@ -85,6 +87,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
       ...(ends ? [el("p", {}, el("strong", {}, t(`battle.ends.${ends}`)))] : []),
       ...warning(harm),
       ...drop(drops),
+      ...current(story, battle, flow),
       ...promise(mends),
       ...(followUp && followUp.length > 0 ? [el("p", {}, t("battle.then")), told(followUp)] : []),
       ...(ends === "now" ? [] : [el("p", { class: "muted" }, t(`battle.by.${by}`))]),
@@ -124,6 +127,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
     ...closingText(story, battle),
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
     ...drop(active !== undefined && dropsAt(story, battle, active.hex)),
+    ...current(story, battle, driftOf(story, battle)),
     ...promise(active ? mendAt(story, battle, active.hex, active) : 0),
     // A healer comes up now and then: said every time
     ...(healingOf(story, battle) === null ? [] : [el("p", {}, t("battle.hintHeal"))]),
@@ -140,6 +144,14 @@ const warning = (harm: number): HTMLElement[] =>
 
 const drop = (drops: boolean): HTMLElement[] =>
   drops ? [el("p", {}, el("strong", {}, t("battle.drops")))] : [];
+
+const foretold = (story: Told, battle: BattleState, events: readonly Foreseen[]): HTMLElement =>
+  lines(events.map((event) => foreseenText(story, battle, event)));
+
+const current = (story: Told, battle: BattleState, flow: readonly Foreseen[]): HTMLElement[] =>
+  flow.length === 0
+    ? []
+    : [el("p", {}, el("strong", {}, t("battle.carried"))), foretold(story, battle, flow)];
 
 /** Said a round before, while there is still time to leave. */
 function closingText(story: StoryPack, battle: BattleState): HTMLElement[] {
@@ -215,7 +227,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
   const obstacle = battle.obstacles[hexKey(hex)];
   const fire = battle.fires[hexKey(hex)];
   const trap = battle.traps[hexKey(hex)];
-  const { chasm: deep, harm, slippery, mends, gives, leads } = terrainDef(story, field.terrain);
+  const { chasm: deep, harm, slippery, mends, gives, leads, flows } = terrainDef(story, field.terrain);
   const nameOf = (side: Side) => storyText(story.texts, `faction.${battle.sides[side]}`);
   const side = barrier && nameOf(barrier.side);
   return [
@@ -232,6 +244,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
     ...(mends ? [el("p", {}, t("field.mends", { amount: mends.amount }))] : []),
     ...(gives ? [el("p", {}, t(terrainDef(story, gives).chasm ? "field.drops" : "field.gives"))] : []),
     ...(leads ? [el("p", {}, t("field.leads"))] : []),
+    ...(flows ? [el("p", {}, t("field.flows", { hexes: flows.distance }))] : []),
     ...(slippery ? [el("p", {}, t("field.slippery"))] : []),
     ...(field.height > 0 ? [el("p", {}, t("field.high", { percent: HIGH_GROUND }))] : []),
     el(

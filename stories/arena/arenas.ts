@@ -139,6 +139,26 @@ export const boards = [
       { obstacle: "spike-lever", count: [1, 1], columns: [3, 6] },
     ],
   },
+  // A river that takes along whoever stays in it: a fast way for oneself, and a shove that goes on by itself
+  {
+    id: "rapids",
+    ...{ columns: 15, rows: 10, ground: "moss" },
+    features: [
+      {
+        terrain: "stream-up",
+        turned: "stream-down",
+        count: [2, 2],
+        size: [3, 5],
+        columns: [5, 7],
+        upright: true,
+      },
+      { terrain: "stream-east", turned: "stream-west", count: [1, 1], size: [3, 4], columns: [4, 6] },
+      { terrain: "abyss", count: [1, 2], size: [1, 2], columns: [5, 7] },
+      { obstacle: "thorn-post", count: [1, 2], columns: [4, 7] },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 6] },
+      { terrain: "thicket", count: [0, 1], size: [2, 3], columns: [3, 5] },
+    ],
+  },
   // Not about routing everybody: whoever has more in the circle of stones when a round ends gets a point
   {
     id: "stone-circle",
@@ -292,7 +312,7 @@ export const ladder = {
   // Only large places, because up to ten stand on each side. Not the circle: there heads count
   ways: {
     from: 5,
-    maps: ["ramparts", "bridges", "portals", "heights", "springs", "powder", "walkways", "columns"],
+    maps: ["ramparts", "bridges", "portals", "heights", "springs", "powder", "walkways", "columns", "rapids"],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
   wagers: {
@@ -423,7 +443,7 @@ export const ladder = {
       ],
     },
     {
-      map: "columns",
+      map: "rapids",
       joins: [],
       reward: gems(13),
       foes: [

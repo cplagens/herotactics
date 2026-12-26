@@ -30,6 +30,11 @@ export const terrain = [
   // Two kinds, so that everybody sees which belong together
   { id: "moon-gate", moveCost: 1, leads: true },
   { id: "sun-gate", moveCost: 1, leads: true },
+  // Four ways, so that a river can wind. Whoever ends a turn in it is taken along: closer to the enemy, or over an edge
+  { id: "stream-east", moveCost: 1, flows: { to: 0, distance: 2 } },
+  { id: "stream-west", moveCost: 1, flows: { to: 3, distance: 2 } },
+  { id: "stream-up", moveCost: 1, flows: { to: 1, distance: 2 } },
+  { id: "stream-down", moveCost: 1, flows: { to: 4, distance: 2 } },
   // Where the arena closes in (`closing` in arenas.ts)
   { id: "lava", moveCost: 1, harm: 7 },
   // Only around a leader who is nearly beaten (factions/bosses.ts)

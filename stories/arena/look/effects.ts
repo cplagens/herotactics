@@ -17,6 +17,13 @@ const smoke: PuffDef = {
   ...{ many: 5, colours: ["#c9c4bb", "#77736e"], size: [0.5, 1.3], lasts: 420, thick: 45 },
   ...{ from: [0.1, 1.35], out: 0.2, up: 0.6, along: 1.1 },
 };
+// Foam that drifts the way the water flows
+const foam: PuffDef[] = [
+  {
+    ...{ many: 7, colours: ["#ffffff", "#d4f0ff", "#8ccbe8"], size: [0.14, 0.3], lasts: 1500, thick: 55 },
+    ...{ from: [0.75, 0.08], along: 1.5 },
+  },
+];
 const gate = (colours: readonly Colour[]): PuffDef[] => [
   {
     ...{ many: 16, colours, size: [0.32, 0.08], lasts: 1500, glows: true },
@@ -245,6 +252,7 @@ export const effects: EffectsLook = {
   ],
   // Light that rises from the ring and turns: seen from every side that this is a way
   grounds: {
+    ...{ "stream-east": foam, "stream-west": foam, "stream-up": foam, "stream-down": foam },
     "moon-gate": gate(["#efe6ff", "#a184ff", "#5a3fd0"]),
     "sun-gate": gate(["#fff6d8", "#ffc04a", "#e0701e"]),
   },

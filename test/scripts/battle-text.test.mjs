@@ -19,7 +19,7 @@ test("the board shows terrain, height, squads and the order", () => {
       " 2  d0      d0      d1      d0      d0",
       " 3      d0      b0      r1      b0      d0",
       " 4  d0      d0      r0      d0      d0:d2",
-      "    d deck, r rubble, b bulkhead, s shaft, w wires, g grease, p pad, h hatch, l loose, i lift; digit = height, * = active, [ ] = barrier of attacker, defender, v w = traps of them, ! = fire, o = circle, # = obstacle",
+      "    d deck, r rubble, b bulkhead, s shaft, w wires, g grease, p pad, h hatch, l loose, i lift, e belt, t return-belt; digit = height, * = active, [ ] = barrier of attacker, defender, v w = traps of them, ! = fire, o = circle, # = obstacle",
       "a1 welder amber 5/20 at 0,1",
       "d1 slinger violet 12/12 at 2,1",
       "d2 welder violet 20/20 at 4,4",

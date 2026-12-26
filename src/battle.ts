@@ -5,6 +5,7 @@ import { looksInBattle, portraits, unitLooks } from "./battleLooks.ts";
 import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
 import { ringAt } from "./core/battle/closing.ts";
+import { driftOf } from "./core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "./core/battle/effects.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
@@ -213,6 +214,8 @@ export function openBattle(
     const goes = command.type === "moveSquad" && rests ? { to: rests.hex, squad: mover } : null;
     const lasts = command.type === "moveSquad" && !onlyEnd(legalCommands(story, result.state, shown.viewer));
     const ends = ending ? "now" : command.type !== "moveSquad" || lasts ? null : "then";
+    // What the current does with it at the end of the turn, as far as nobody changes anything before
+    const flow = goes && result.state.battle ? driftOf(story, result.state.battle) : [];
     return {
       info: {
         kind: "preview",
@@ -223,9 +226,10 @@ export function openBattle(
         harm: goes ? harmAt(story, battle, goes.to) : 0,
         mends: goes ? mendAt(story, battle, goes.to, goes.squad) : 0,
         drops: goes !== null && dropsAt(story, battle, goes.to),
+        flow,
         by: command.type === "giveOrder" ? "press" : carried ? "drop" : passing ? "click" : "tap",
       },
-      picture: { ...picture, preview: previewMarks(battle, events) },
+      picture: { ...picture, preview: previewMarks(battle, [...events, ...flow]) },
     };
   };
 

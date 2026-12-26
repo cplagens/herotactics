@@ -17,6 +17,7 @@ import { kindOf } from "../core/rules.ts";
 import type { EffectCue, EffectsLook, PuffDef, ShotDef } from "../story/effect.ts";
 import { type Beat, type Frame, IMPACT } from "../view/beats.ts";
 import { type Moment, momentsOf } from "../view/moments.ts";
+import { type Flows, flowOf } from "./currents.ts";
 import { driftAt, lengthOf, type Particle, Particles, puffAt, towardsOf } from "./particles.ts";
 import { spaceAt, spaceOf } from "./space.ts";
 
@@ -41,6 +42,7 @@ export type Scenery = {
 
 export type EffectsOptions = {
   readonly look: EffectsLook | null;
+  readonly flows: Flows;
   readonly heightOf: (hex: Hex) => number;
   /** What hangs in the air over the whole field, and how far that goes. */
   readonly air: readonly PuffDef[];
@@ -132,14 +134,19 @@ export class Effects {
 
   /** What is there all the time. */
   private linger({ battle, frame, clock }: Scenery): void {
-    const { look, heightOf, air, middle, radius } = this.options;
+    const { look, heightOf, air, middle, radius, flows } = this.options;
     for (const def of air) {
       const [wide, high] = def.from ?? [1, 0];
       this.addAll(driftAt({ ...def, from: [wide * radius, high] }, clock, {}, this.share), middle);
     }
     if (!look) return;
-    const drift = (defs: readonly PuffDef[] | undefined, place: Vector3, seed: number) => {
-      for (const def of defs ?? []) this.addAll(driftAt(def, clock, { seed }, this.share), place);
+    const drift = (
+      defs: readonly PuffDef[] | undefined,
+      place: Vector3,
+      seed: number,
+      towards: readonly [number, number] = [0, 0],
+    ) => {
+      for (const def of defs ?? []) this.addAll(driftAt(def, clock, { seed, towards }, this.share), place);
     };
     battle.squads.forEach((squad, index) => {
       if (!isStanding(squad) || (!squad.poison && squad.shield <= 0)) return;
@@ -153,8 +160,11 @@ export class Effects {
       if (hex) drift(look.burning, spaceAt(hex, heightOf(hex)), hex.q * 17 + hex.r);
     }
     if (look.grounds) {
-      for (const { hex, terrain } of Object.values(battle.board))
-        drift(look.grounds[terrain], spaceAt(hex, heightOf(hex)), hex.q * 23 + hex.r);
+      for (const { hex, terrain } of Object.values(battle.board)) {
+        const to = flows.get(terrain);
+        const way = to === undefined ? undefined : flowOf(hex, to);
+        drift(look.grounds[terrain], spaceAt(hex, heightOf(hex)), hex.q * 23 + hex.r, way);
+      }
     }
     const rolls = frame?.rolling;
     for (const [key, id] of Object.entries(battle.obstacles)) {

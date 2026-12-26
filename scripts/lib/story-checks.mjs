@@ -161,6 +161,14 @@ function checkValues(pack) {
     if (leads && (moveCost === null || more.harm || more.mends || more.gives || more.slippery))
       problems.push(`terrain.${id}: a gate does nothing else, and everybody can enter it`);
   }
+  for (const { id, moveCost, flows, ...more } of terrain) {
+    if (!flows) continue;
+    if (moveCost === null || more.harm || more.mends || more.gives || more.slippery || more.leads)
+      problems.push(`terrain.${id}: a current does nothing else, and everybody can enter it`);
+    const { to, distance } = flows;
+    if (!(Number.isSafeInteger(to) && to >= 0 && to < 6 && Number.isSafeInteger(distance) && distance > 0))
+      problems.push(`terrain.${id}: flows ${distance} hexes to ${to}`);
+  }
   for (const { id, moveCost, chasm } of terrain) {
     if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
   }
@@ -604,7 +612,8 @@ function checkBoard(board, pack) {
   if (circle && !(Number.isSafeInteger(circle.points) && circle.points > 0))
     problems.push(`${at}: circle with ${circle.points} points`);
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
-  for (const { terrain, obstacle, height, count, size = [1, 1], columns: where } of features) {
+  const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;
+  for (const { terrain, obstacle, height, turned, count, size = [1, 1], columns: where } of features) {
     const name = `${at}: ${terrain ?? obstacle}`;
     const known = terrain ? cost(terrain) !== undefined : pack.obstacles?.some(({ id }) => id === obstacle);
     if (!known) problems.push(`${name} is unknown`);
@@ -615,6 +624,10 @@ function checkBoard(board, pack) {
       if (all.length > 1 || count[1] > 1 || size[1] > 1)
         problems.push(`${name}: more than two gates of a kind`);
     }
+    // The other side sees the board turned half around: what flows forward for one has to do so for the other
+    const [one, other] = [flowsOf(terrain), flowsOf(turned)];
+    if ((one || turned) && !(one && other?.to === (one.to + 3) % 6 && other.distance === one.distance))
+      problems.push(`${name}: "${turned}" is not the same current turned around`);
     if (!isRange(count, 0, MAX_BOARD)) problems.push(`${name}: count ${count}`);
     if (!isRange(size, 1, MAX_BOARD)) problems.push(`${name}: size ${size}`);
     // Closer to the edge the armies stand
@@ -622,6 +635,7 @@ function checkBoard(board, pack) {
   }
   if (problems.length > 0) return problems;
   const kinds = new Set(features.map(({ terrain, obstacle }) => terrain ?? obstacle));
+  const turnedOf = new Map(features.map(({ terrain, turned }) => [terrain, turned]));
   for (let seed = 0; seed < BOARD_SEEDS; seed++) {
     const drawn = drawBoard(pack, board, seed);
     const there = [
@@ -632,7 +646,7 @@ function checkBoard(board, pack) {
       const least = features
         .filter(({ terrain, obstacle }) => (terrain ?? obstacle) === kind)
         .reduce((sum, { count, size = [1, 1] }) => sum + 2 * count[0] * size[0], 0);
-      if (there.filter((id) => id === kind).length < least)
+      if (there.filter((id) => id === kind || id === turnedOf.get(kind)).length < least)
         problems.push(`${at}: too little room for ${kind} (seed ${seed})`);
     }
   }

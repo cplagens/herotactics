@@ -165,6 +165,7 @@ function durationOf(event: BattleEvent): number {
     case "squadMoved":
       return PER_STEP * Math.max(1, event.path.length - 1);
     case "squadShoved":
+    case "squadCarried":
       return Math.max(DEED, PER_STEP * (event.path.length - 1));
     case "obstacleRolled":
       return PER_ROLL * (event.path.length - 1) + (event.lost ? DEED : 0);
@@ -252,6 +253,10 @@ export function frameOf(beat: Beat, time: number): Frame {
         squads.set(event.target, { at: along(event.path.map(placeOf), 1 - (1 - time) ** 2), alpha: 1 });
         cast(event.squad, hexOf(before, event.target));
         acts.set(event.target, { clip: "hurt", time, towards: null });
+        break;
+      case "squadCarried":
+        squads.set(event.squad, { at: along(event.path.map(placeOf), time), alpha: 1 });
+        acts.set(event.squad, { clip: "hurt", time, towards: null });
         break;
       case "waveCame":
         area.push(...event.squads.map(({ hex }) => hex));

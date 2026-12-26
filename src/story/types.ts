@@ -65,6 +65,9 @@ export type TerrainDef = {
   // A gate: there are two hexes of it on the board, and whoever comes to rest on one comes out of the other, if that is free. It
   // does nothing else, and not with moveCost null
   readonly leads?: true;
+  // A current: whoever ends a turn here or is shoved here is taken along, so many hexes. `to`: 0 = east, then counter-clockwise
+  // in steps of 60 degrees. It does nothing else, and not with moveCost null. To be seen only in three dimensions so far
+  readonly flows?: { readonly to: number; readonly distance: number };
 };
 
 // The ground that a blast has struck is on fire: it does the same harm as `harm` of a terrain, the higher one counts.
@@ -281,8 +284,19 @@ export type BoardFeatureDef = {
   // One hex in each row, across the way to the enemy. Missing = in any direction
   readonly upright?: true;
 } & (
-  | { readonly terrain: string; readonly height?: 1; readonly obstacle?: undefined }
-  | { readonly obstacle: string; readonly terrain?: undefined; readonly height?: undefined }
+  | {
+      readonly terrain: string;
+      readonly height?: 1;
+      readonly obstacle?: undefined;
+      // For currents: the terrain of the other half, which flows the other way
+      readonly turned?: string;
+    }
+  | {
+      readonly obstacle: string;
+      readonly terrain?: undefined;
+      readonly height?: undefined;
+      readonly turned?: undefined;
+    }
 );
 
 // A kind of place on the world map that can be taken by entering it

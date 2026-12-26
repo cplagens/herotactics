@@ -136,6 +136,10 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       if (event.deep) add("drop", 0, event.squad, hexOf(event.squad));
       else add("strike", IMPACT, null, hexOf(event.squad));
       return;
+    case "squadCarried":
+      add("step", 0, null, event.path[0] ?? null);
+      add("roll", 0.1, null, event.path[0] ?? null);
+      return;
     case "squadCrashed":
       if (event.by) add("push", 0.05, event.by, hexOf(event.squad), hexOf(event.by) ?? undefined);
       add("block", IMPACT, null, event.hex);

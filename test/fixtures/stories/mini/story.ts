@@ -23,6 +23,8 @@ export default {
     { id: "hatch", moveCost: 1, gives: "loose" },
     { id: "loose", moveCost: 1, gives: "shaft" },
     { id: "lift", moveCost: 1, leads: true },
+    { id: "belt", moveCost: 1, flows: { to: 0, distance: 2 } },
+    { id: "return-belt", moveCost: 1, flows: { to: 3, distance: 2 } },
   ],
   // One for each value of the catalogue
   obstacles: [
@@ -442,6 +444,8 @@ export default {
       "terrain.wires": "Live wires",
       "terrain.grease": "Grease",
       "terrain.lift": "Lift",
+      "terrain.belt": "Conveyor belt",
+      "terrain.return-belt": "Conveyor belt",
       "terrain.pad": "Repair pad",
       "terrain.hatch": "Floor hatch",
       "terrain.loose": "Loose hatch",
@@ -519,6 +523,8 @@ export default {
       "terrain.wires": "Blanke Kabel",
       "terrain.grease": "Schmierfett",
       "terrain.lift": "Aufzug",
+      "terrain.belt": "Förderband",
+      "terrain.return-belt": "Förderband",
       "terrain.pad": "Werkstattmatte",
       "terrain.hatch": "Bodenluke",
       "terrain.loose": "Lose Luke",

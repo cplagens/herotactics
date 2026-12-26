@@ -223,6 +223,8 @@ export type BattleEvent =
       readonly absorbed: number;
       readonly health: number;
     }
+  /** By a current. */
+  | { readonly type: "squadCarried"; readonly squad: SquadId; readonly path: readonly Hex[] }
   /** Shoved against something that hurts. */
   | {
       readonly type: "squadCrashed";

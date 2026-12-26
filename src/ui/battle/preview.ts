@@ -23,6 +23,7 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
   for (const { event, certain, span } of foreseen) {
     switch (event.type) {
       case "squadMoved":
+      case "squadCarried":
         paths.push({ squad: event.squad, hexes: event.path });
         break;
       case "squadShoved":

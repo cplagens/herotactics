@@ -14,6 +14,7 @@ export type Label = { readonly hex: Hex; readonly text: string };
 export function afterEvent(battle: BattleState, event: BattleEvent): BattleState {
   switch (event.type) {
     case "squadMoved":
+    case "squadCarried":
       return changeSquad(battle, event.squad, { hex: event.path.at(-1) as Hex });
     case "squadShoved":
       return changeSquad(battle, event.target, { hex: event.path.at(-1) as Hex });

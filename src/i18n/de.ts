@@ -142,6 +142,8 @@ export const de = {
     "Truhen auf dem Brett: Eine Figur daneben kann sie öffnen, statt anzugreifen. Den Inhalt behält, wer siegt. Gegner öffnen sie auch.",
   "ladder.found": "Aus Truhen: {loot}",
   "ladder.order": "{faction} können einmal im Kampf „{order}“ rufen. {info}",
+  "ladder.currents":
+    "Strömung: Wer darin seinen Zug beendet oder hineingestoßen wird, treibt weiter, notfalls in den Abgrund. Die Pfeile zeigen wohin.",
   "ladder.gates":
     "Tore: Wer auf einem stehen bleibt oder hineingestoßen wird, kommt sofort aus dem anderen mit derselben Farbe heraus. Steht dort jemand, ist es zu.",
   "law.title": "Gilt ein Gesetz?",
@@ -276,6 +278,7 @@ export const de = {
   "battle.closing": "Achtung, der Rand! In Runde {round} werden die markierten Felder zu: {terrain}.",
   "battle.mends": "Wer hier den Zug beendet, bekommt {amount} Leben zurück.",
   "battle.harm": "Achtung: Wer hier den Zug beendet, verliert {harm} Leben.",
+  "battle.carried": "Am Ende des Zuges, in der Strömung:",
   "battle.drops": "Achtung: Dieser Boden hält nicht noch einmal. Wer hier den Zug beendet, stürzt ab.",
   "battle.hintHeal": "Heilen: Zieh die Figur auf einen verletzten Trupp (+), oder tippe ihn zweimal an.",
   "battle.pickTarget": "Tippe ein markiertes Ziel zweimal an.",
@@ -368,6 +371,8 @@ export const de = {
   "field.gives":
     "Hält einmal: Wer hier den Zug beendet oder hierher gestoßen wird, bringt ihn zum Reißen. Der Nächste stürzt ab.",
   "field.drops": "Rissig: Wer hier den Zug beendet oder hierher gestoßen wird, stürzt ab und ist verloren.",
+  "field.flows":
+    "Strömung: Wer hier seinen Zug beendet oder hierher gestoßen wird, treibt {hexes} Hex in Richtung der Pfeile. Vorher kann man noch angreifen.",
   "field.leads":
     "Tor: Wer hier stehen bleibt oder hierher gestoßen wird, kommt sofort aus dem anderen heraus, wenn es frei ist. Danach kann man noch angreifen.",
   "field.slippery":
@@ -439,6 +444,7 @@ export const de = {
   "event.lootTaken": "{squad} öffnet {obstacle}: {loot}",
   "event.waveCame": "Welle {number}! Neue Gegner: {count}",
   "event.orderGiven": "Befehl: {order}!",
+  "event.squadCarried": "{squad} treibt {steps} Hex weit",
   "event.squadPassed": "{squad} geht durch das Tor",
   "event.fireSpread": "{hexes} Hex brennen bis Ende von Runde {round}",
   "event.firesOut": "Das Feuer auf {hexes} Hex ist aus",

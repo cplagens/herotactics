@@ -13,7 +13,7 @@
 //          --count    types of events, how often each happens in a battle
 //          --wagers   how often each wager that is possible is won by somebody who does not try
 //          --way      always take the other way, where there is one
-//          --boards   only show the boards as text, nothing is played: . ground, ^ hill, ~ slow, = slippery, + heals, % gives way, @ gate, o circle, x closed, a d squads, capitals obstacles
+//          --boards   only show the boards as text, nothing is played: . ground, ^ hill, ~ slow, = slippery, + heals, % gives way, @ gate, > current, o circle, x closed, a d squads, capitals obstacles
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
 // Output:  one line per battle: won, rounds, the longest, squads left, slowest command; one line per faction

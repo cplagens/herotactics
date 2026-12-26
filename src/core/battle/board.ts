@@ -73,7 +73,8 @@ function withPair(
     const hexes = grown(def, before, feature, size, rng);
     if (!hexes) continue;
     const after = new Map(before);
-    for (const hex of hexes) after.set(hexKey(hex), feature).set(hexKey(turned(def, hex)), feature);
+    const other = feature.turned === undefined ? feature : { ...feature, terrain: feature.turned };
+    for (const hex of hexes) after.set(hexKey(hex), feature).set(hexKey(turned(def, hex)), other);
     if (!blocks(rules, feature) || isOpen(rules, def, after)) return after;
   }
   return before;

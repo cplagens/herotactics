@@ -6,10 +6,11 @@ import { distance, type Hex, hexKey, sameHex } from "../hex.ts";
 import { moveCostOf, type Rules, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
 import { barrier } from "./barrier.ts";
+import { carry } from "./current.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { explode, hexesAround } from "./obstacles.ts";
 import { shove } from "./shove.ts";
-import { type BattleState, changeSquad, isStanding, type Squad } from "./state.ts";
+import { type BattleState, changeSquad, findSquad, isStanding, type Squad } from "./state.ts";
 import { setTrap } from "./trap.ts";
 
 export type Effect = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
@@ -58,7 +59,8 @@ export function applyEffect(
     case "pull":
     case "push":
       if (target.id === squad.id) return "noTarget";
-      return unitDef(rules, target.unit).steady ? "steady" : shove(rules, battle, squad, target, ability);
+      if (unitDef(rules, target.unit).steady) return "steady";
+      return withCurrent(rules, target, shove(rules, battle, squad, target, ability));
     case "shield":
       return target.side === squad.side ? shield(battle, squad, target, ability) : "noTarget";
     case "heal":
@@ -66,6 +68,14 @@ export function applyEffect(
     case "poison":
       return target.side === squad.side ? "noTarget" : poison(battle, squad, target, ability);
   }
+}
+
+/** Shoved into a current, it goes on from there. */
+function withCurrent(rules: Rules, { id, hex }: Squad, shoved: Effect | RuleError): Effect | RuleError {
+  if (typeof shoved === "string") return shoved;
+  const there = findSquad(shoved.battle, id);
+  const carried = there && !sameHex(there.hex, hex) ? carry(rules, shoved.battle, id) : null;
+  return carried ? { battle: carried.battle, events: [...shoved.events, ...carried.events] } : shoved;
 }
 
 /** Every way to use an ability that has an effect, in a fixed order. */

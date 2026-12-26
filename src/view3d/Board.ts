@@ -19,6 +19,7 @@ import type { ModelsLook, MoodDef } from "../story/model.ts";
 import type { BattlePicture, BattleSceneOptions } from "../view/BattleScene.ts";
 import { type Frame, IMPACT } from "../view/beats.ts";
 import { hexOn, type Point } from "../view/hexLayout.ts";
+import { arrowsOf, type Flows } from "./currents.ts";
 import { Effects } from "./effects.ts";
 import { Eye } from "./eye.ts";
 import { Glow } from "./glow.ts";
@@ -37,6 +38,7 @@ export type BoardOptions = Omit<BattleSceneOptions, "pixelRatio"> & {
   readonly models: ModelsLook;
   /** Ids of terrain without a floor. */
   readonly chasms: ReadonlySet<string>;
+  readonly flows: Flows;
 };
 
 /** Without one of the story. */
@@ -101,7 +103,7 @@ export class Board {
     });
     const field = new Box3().setFromPoints(this.corners()).getBoundingSphere(new Sphere());
     this.effects = new Effects({
-      ...{ look: models.effects ?? null, heightOf: this.heightOf },
+      ...{ look: models.effects ?? null, heightOf: this.heightOf, flows: options.flows },
       ...{ air: this.mood.air ?? [], middle: field.center.setY(0), radius: field.radius },
     });
     this.arrow = new Mesh(
@@ -118,9 +120,11 @@ export class Board {
 
   private lay(): void {
     if (this.ground) this.scene.remove(this.ground);
-    const { theme, chasms } = this.options;
+    const { theme, chasms, flows } = this.options;
     const colours = { ...theme.colours, background: this.mood.background };
     this.ground = groundOf(this.map, { ...theme, colours }, (terrain) => chasms.has(terrain));
+    const arrows = arrowsOf(this.map, theme, flows);
+    if (arrows) this.ground.add(arrows);
     this.scene.add(this.ground);
   }
 

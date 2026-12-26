@@ -141,6 +141,8 @@ export function eventText(
       const terrain = storyText(story.texts, `terrain.${event.terrain}`);
       return t("event.squadHarmed", { ...values, terrain });
     }
+    case "squadCarried":
+      return t("event.squadCarried", { squad: name(event.squad), steps: event.path.length - 1 });
     case "squadCrashed": {
       const { damage, absorbed, health } = event;
       const values = { squad: name(event.squad), obstacle: obstacle(event.obstacle), damage, health };

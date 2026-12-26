@@ -19,6 +19,8 @@ export const theme = {
     wires: { fill: "#2a2440", line: "#f2e14b", texture: "barbs" },
     grease: { fill: "#5a5640", line: "#2f2c1e", shiny: true },
     lift: { fill: "#3d5a78", line: "#b8d4ee" },
+    belt: { fill: "#4a4a52", line: "#f2c14e" },
+    "return-belt": { fill: "#4a4a52", line: "#f2c14e" },
     pad: { fill: "#1f4a3c", line: "#7dffb0" },
     hatch: { fill: "#4a4a52", line: "#26262c" },
     loose: { fill: "#3a3a40", line: "#c0a040", texture: "cracks" },

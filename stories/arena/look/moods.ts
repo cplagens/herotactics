@@ -46,6 +46,13 @@ const places = {
     sky: { above: "#8fbcf2", side: "#d4e6fa", below: "#4c6482", strength: 105 },
     air: [flakes],
   },
+  // After the rain, early in the day: the water is the brightest thing
+  rapids: {
+    ...{ background: "#14283a", haze: "#9ce0e8" },
+    sun: { colour: "#fff0d0", from: [16, 22, 12], strength: 100 },
+    sky: { above: "#a0d4f0", side: "#e8f0dc", below: "#45624e", strength: 108 },
+    air: [{ ...mist, thick: 6 }],
+  },
   // The sun is going down behind the walls
   ramparts: {
     ...{ background: "#2a2038", haze: "#ff9a78" },

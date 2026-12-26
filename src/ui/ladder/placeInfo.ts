@@ -12,10 +12,12 @@ export function placeInfo({ boards = [], terrain }: StoryPack, place: string): s
   const board = boards.find(({ id }) => id === place);
   const leading = new Set(terrain.filter(({ leads }) => leads).map(({ id }) => id));
   const brittle = new Set(terrain.filter(({ gives }) => gives).map(({ id }) => id));
+  const flowing = new Set(terrain.filter(({ flows }) => flows).map(({ id }) => id));
   return [
     ...(board?.circle ? [t("ladder.circle", { needed: board.circle.points })] : []),
     ...(board?.features.some(({ height }) => height) ? [t("ladder.hills", { percent: HIGH_GROUND })] : []),
     ...(board?.features.some((one) => one.terrain && brittle.has(one.terrain)) ? [t("ladder.brittle")] : []),
     ...(board?.features.some((one) => one.terrain && leading.has(one.terrain)) ? [t("ladder.gates")] : []),
+    ...(board?.features.some((one) => one.terrain && flowing.has(one.terrain)) ? [t("ladder.currents")] : []),
   ];
 }

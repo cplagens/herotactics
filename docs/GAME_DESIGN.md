@@ -275,6 +275,9 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Gates** (`leads`): two hexes that belong together. Whoever stops on one, or is shoved into it, comes out of the other one at once, and the shove ends with that. Passing over does nothing, and while somebody or something
   is at the other end the gate is shut. After a move through a gate the action is still to come. So a gate is a short way into the back of the enemy, a way to send somebody far from their own, and a place to guard.
   Barrels roll over them.
+- **Currents** (`flows`): whoever ends a turn in one is taken along, so many hexes in the direction of its arrows, and so is whoever is shoved into one, at once. It is a shove by nobody: it ends at the same things, leads over
+  the same edges and crashes into the same posts. One can still attack before it. Walking through does nothing, waiting neither, and each time only one current takes somebody along. Whoever cannot be shoved stays. So a current is
+  a fast way for oneself, a blow with a way back, and a shove that goes on by itself. The preview says where it leads.
 - **Fire:** a blast can leave the ground it struck burning (`burn`) until the end of a later round. It hurts like ground that hurts, friend and foe; of several only the
   strongest counts. Whoever is caught in a blast has one turn to get out, or stays and pays. Nothing burns in a chasm. A barrel kicked into fire goes off there.
 - **Chasms:** whoever is shoved into one and cannot stand there is lost, whatever health and shield they have. Nobody walks in by themselves.
