@@ -307,10 +307,15 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   The board is always free there. The score is always in sight. The AI does not give up while it holds the circle or leads by points.
   Instead of one there can be three smaller ones (`apart`), in a line between the two sides: each belongs to whoever has more squads in it, and the point goes to whoever holds more of them. So the
   question is how to share out an army, and one squad in the right place outweighs a crowd in the wrong one.
+- **Captains** (`captains` of a board, `core/battle/captain.ts`): each side has one, and the battle is over as soon as one of them falls, whoever still stands. It is the strongest squad, with more shield than usual; before the
+  first turn the player can appoint somebody else, and the shield goes along. A crown marks both, and their health is always in sight. The AI guards its own and goes for the other, and does not give up while one blow can decide it.
+- **Stones from the sky** (`strikes` of a board or a law, `core/battle/strikes.ts`): when a round ends, stones fall on some hexes, hurt whoever stands there and leave other ground. The hexes are marked a round before, so
+  that everybody can leave, or shove somebody in. What falls later is drawn when the battle begins, and neither the player nor the AI can see it.
 - **The edge closes in** (`closing` of a ladder): from a given round on the outermost ring of the board turns into ground that hurts, with each further round the next one, up to the middle. The
   round before, the ring is marked and the card says so. It changes when a round begins and hurts at the end of a turn, so everybody has one turn to leave. In the end there is no safe place: a middle
   that stays only moves a long battle there.
 - **Goals other than wiping out**, not built yet: break through, save someone, hold out until a given round.
+- **Ask the ground:** a tap on a free hex tells its height, what a step costs, cover, harm, and what will happen there soon.
 - **Target:** 5–8 rounds, 3–8 minutes.
 - **Automatic:** during a battle anyone can hand their side to the AI and take it back at any time. It plays at the battle
   level of the game, as well as the opponent does: convenient, but not better than thinking for yourself.
@@ -348,6 +353,8 @@ show what is possible, and nobody has to have them. Only battles of the ladder c
 more order for each side, or an edge that closes in earlier. All laws come before one comes again. So the endless part asks for another army each time, and not only for a stronger one. A free battle can have a law too.
 **Choosing an order** (`orders`, `core/ladderOrders.ts`): at first everybody has the first order of their faction, from a later battle on the player picks one before each battle, and the enemies come with any of theirs.
 The camp says which, so both can be thought about together. In free battles and in the onslaught there is a choice at once.
+**A different battle each time** (`core/ladderWays.ts`, `core/ladderChance.ts`): the place of a battle is one of several (`others`), the enemies can come with a plan (`doctrines`: many of one kind, named in the camp), and a law can hold
+in a single battle (`twists`). All of it follows from the seed of the game, so looking again changes nothing, and the camp says it beforehand: a surprise one can prepare for.
 **Two ways** (`ways`, `core/ladderWays.ts`): the next battle can offer a second place with another faction, as many enemies and the same reward. It asks what the own army is good at, and whoever
 is stuck at one place tries the other. The choice is open again after each battle, and never where a boss is waiting.
 **Wagers** (`wagers`, `core/ladderWager.ts`): before a battle the player can stake a little on doing more than winning, with the same goals as the badges. Only what this very board and these

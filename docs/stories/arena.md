@@ -46,9 +46,16 @@ colossus 82.
 **After the twelfth battle** the team goes on into the leagues (§6).
 
 **Laws of the leagues** (`laws` in `arenas.ts`): frost (more ice), powder days (more kegs), iron skin (8 shield for everybody), closing in (lava from round 7 on), thorns (more spikes), wells (more
-springs), rot (planks that hold once), flood (currents), gold rush (one or two more pairs of chests), war cries (two orders for each side). To try out in free battles; the battle of the day has one on most days. Measured on 2026-12-26, league 1, battles 1, 3, 4 and 5, both sides "normal", 48
+springs), rot (planks that hold once), flood (currents), gold rush (one or two more pairs of chests), war cries (two orders for each side), falling stars (stones from the sky, §2). To try out in free battles; the battle of the day has one on most days. Measured on 2026-12-26, league 1, battles 1, 3, 4 and 5, both sides "normal", 48
 battles: 35 won, about as many as without laws. The last three on the same day, battles 1, 3 and 5, 18 battles each (`--law`): flood 12 won, 20 times somebody is carried along in each; gold rush 13, 4.7 chests
 opened instead of 2; war cries 11 of 15, 3.7 orders given.
+
+**Never the same tournament twice.** The maintainer asked on 2026-12-26 that battles do not become the same from some point on. Four things are drawn for each game, each league and each battle:
+- **Places** (`others` of a step): from battle 3 on and in the leagues each battle has two to five places it can be fought at. Measured on 2026-12-26, battles 3, 4, 5, 7, 9 and 11, both sides "normal": 27 of 36 won.
+- **Plans of the enemies** (`doctrines`): from battle 5 on in 60 of 100 battles, never against leaders: volley (shooters), phalanx (guards), hunt (fast ones), coven (casters), giants. The camp names the plan beforehand,
+  so that an army can be made ready for it.
+- **A law for one battle** (`twists`): from battle 4 on in 35 of 100 battles, one of the laws of the leagues. Plans and laws together, battles 5, 7, 9, 10 and 11, both sides "normal": 17 of 30 won.
+- **Another way to win**: circles, altars, and captains (§2).
 
 **Two ways** (`ways` in `arenas.ts`): from battle 5 on and in every league, except against leaders. Measured on 2026-12-26, battles 5, 7, 8, 9 and 11, both sides "normal", 60 battles each: 33 won
 on the usual way and 33 on the other (`npm run ladder -- --way`).
@@ -128,6 +135,8 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | Field of pillars | 16 × 10 | Long ways, slow ground that gives cover |
 | The stone circle | 14 × 10 | Not everybody has to fall: four points for the middle win |
 | The three altars | 14 × 10 | Never enough fighters for all three places, but two are enough |
+| The starfall | 14 × 10 | The mark on the ground says where not to be when the round ends, and where to shove somebody |
+| The throne court | 14 × 10 | Whoever loses their captain has lost: guard one, or hunt the other? |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -159,6 +168,13 @@ In the circle heads count: in league 1 the player won 18 of 18 with ten against 
 **The three altars** (fourth battle of each league, and in free battles): three circles in a line between the armies, the one in the middle smaller. Whoever holds more of them when a round ends gets a point, four
 win. Measured on 2026-12-26, league 1, battle 4, both sides "normal", 18 battles, ten against ten: 9 won after 6.8 rounds, 4.9 points in each, so the other side nearly always gets some too. The bridges, which were
 here before, stay in the leagues as the other way.
+
+**The starfall** (in place of others from battle 5 on, in the leagues, and in free battles): stones fall when a round ends, on hexes that are marked a round before, and leave craters. Measured on 2026-12-26,
+battles 5, 7, 9 and 10, both sides "normal", 24 battles: 17 won, 7.9 stones and 5.3 squads hurt in each.
+
+**The throne court** (in place of others in battles 5, 8 and 9, in three battles of each league, and in free battles): captains with 36 more shield. Measured on 2026-12-26, battles 5, 7, 8 and 9, both sides "normal": with 12
+more shield 8 of 24 won, with 24 more 21 of 48, with 36 more 25 of 48 after 4 to 8 rounds. In battles 5, 8 and 9 alone, where it takes place, 21 of 36; battle 7 is harder there (4 of 12) and has the place only as the other of two ways. The AI never appoints
+anybody else, so a person has one more choice than was measured.
 
 **The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
 With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds

@@ -168,7 +168,7 @@ Then playing together in the LAN (§5.1, GD §4.8):
 
 ## Phase 5b – The Arena: nothing but battles → v0.16
 
-Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playable, but gets nothing new until the battles are fun.
+Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playable, but gets nothing new until the battles are fun. Since 0.32.0 it is out of the game (D83).
 
 - [x] Obstacles (barrels to kick, walls against shots, crates, pillars) and chasms to push enemies into (GD §6)
 - [x] Battles in three dimensions with free models (D40, D41)
@@ -236,6 +236,12 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] The three altars: a place with three circles to hold (GD §6, D81)
 - [x] Three more laws for the leagues: flood, gold rush, war cries
 - [x] Six more puzzles, with a river and with rotten planks
+- [x] The world map is out of the game, asked for by the maintainer (D83)
+- [x] A tap on a free hex tells what its ground is like, asked for by the maintainer (GD §6)
+- [x] The place of a battle is drawn for each game and league (GD §6, D84)
+- [x] Enemies with a plan, and laws for a single battle (GD §6, D84)
+- [x] Stones that fall from the sky, the starfall and a law with them (GD §6, D85)
+- [x] Captains whose fall decides the battle, and the throne court (GD §6, D86)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

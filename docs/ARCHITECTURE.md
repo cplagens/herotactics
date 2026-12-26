@@ -539,6 +539,9 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D81 | A goal stays a list of hexes (`goal.hexes`); those that hang together are one circle, found in `goal.ts` | Several circles without a new field in the state and without a new save version; one circle counts as before |
 | D82 | What was decided in the camp is taken back by keeping the former armies in memory (`before` in `src/ladder.ts`), not in storage | The state between two battles is small and plain, and nothing is drawn by chance there. A reload keeps the army and forgets the history |
 | D83 | The world map is out of the game, not out of the repository: `WORLDS` in `scripts/lib/modes.mjs` is off, so packs are shipped without worlds and recipes, and `src/worldScreens.ts` is not in the build. Rules, AI and tests stay | The maintainer wants to work on battles only and does not know whether the world map comes back. Games saved there stay in the browser, unreachable. The last version with it is v0.31.0 |
+| D84 | Places, plans of the enemies and laws of a single battle are worked out from the seed of the ladder and the number of the battle, and are not kept in its state | No new field in what the browser keeps, nothing to migrate, and a reload cannot draw again. New entries in the pack can change the next battle of a tournament that has begun |
+| D85 | All stones of a battle are drawn when it begins and lie in the state (`strikes.plan`, save version 14); `viewFor()` leaves only those already marked | No draw within the battle, so replay, preview and "undo" stay simple, and nobody sees what comes later, the AI included |
+| D86 | Captains are ids in the state of a battle (`captains`, also save version 14), not a mark on the squad | Whoever is captain is a matter of the battle. An own squad can be appointed in the line-up, before the first command, so replays need no new command |
 
 ## 16. Open questions for the maintainer
 

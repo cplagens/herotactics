@@ -1,7 +1,7 @@
 # AGENTS.md – Herotactics
 
-Offline-capable, turn-based strategy game for the browser (PWA): world map with active AI rivals plus tactical hex
-battles. **The program is an engine; every story is a data pack** with its own factions, units and look. TypeScript, Phaser 4, HTML menus, GitHub Pages. Name prefix for storage and caches: `herotactics-`.
+Offline-capable, turn-based strategy game for the browser (PWA): tactical hex battles. A world map
+with AI rivals is in the repository but switched off (`scripts/lib/modes.mjs`, D83). **The program is an engine; every story is a data pack** with its own factions, units and look. TypeScript, Phaser 4, HTML menus, GitHub Pages. Name prefix for storage and caches: `herotactics-`.
 
 | Doc | Content |
 |---|---|

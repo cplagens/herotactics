@@ -2,6 +2,19 @@
 
 What changes for players, newest version first.
 
+## 0.32.0 – 2026-12-26
+
+No two tournaments are the same any more, and there are two new ways for a battle to turn. The world map is gone for now.
+
+- Places: from battle 3 on and in the leagues, each battle can take place somewhere else in every new game.
+- Enemies with a plan: from battle 5 on they often come as a volley of shooters, a phalanx, a hunt, a coven or as giants. The camp tells you beforehand.
+- Laws for a single battle: from battle 4 on, one of the laws of the leagues can hold for just one battle.
+- The starfall, a new place: stones fall from the sky when a round ends. The ground shows a round before where they will hit. There is a law with them too.
+- The throne court, a new place: each side has a captain, and whoever loses theirs has lost. Before the battle you can choose who it is.
+- Tap a free hex to learn about it: height, cost, cover, harm, and what will happen there soon.
+- The world map is out of the game, so that all work goes into the battles. Games you have saved there stay in your browser, but cannot be opened. Single battles and practice of the Great Ebb are still there.
+- A tournament you have begun goes on. Its next battles may take place somewhere else than before.
+
 ## 0.31.0 – 2026-12-26
 
 The camp is tidy now: a menu instead of one long page, and a page for each fighter.
