@@ -157,6 +157,19 @@ export const ladder = {
       from: 6,
     })),
   ],
+  // The same roles for both sides. Here everything is there from the start, also the leaders: nothing can be won
+  free: [
+    { id: "skirmish", squads: foes(1, FIGHTER, SHOOTER, GUARD) },
+    { id: "fray", squads: foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION) },
+    { id: "leaders", squads: foes(2, FIGHTER, SHOOTER, GUARD, CASTER), boss: true },
+    {
+      id: "great-battle",
+      squads: [
+        ...foes(3, FIGHTER, SHOOTER, CASTER, COLOSSUS),
+        ...foes(2, SKIRMISHER, GUARD, CHAMPION, SPECIALIST, FAR_SHOOTER),
+      ],
+    },
+  ],
   // Only for whoever is on the third rank: something to spend gems on in the leagues
   levels: { experience: 60, cost: gems(3), shield: 2, most: 5 },
   division: {

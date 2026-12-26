@@ -3,6 +3,7 @@ import "./style.css";
 import "./hud.css";
 import { worldsOf } from "./core/rules.ts";
 import { flat, loadFlat } from "./flat.ts";
+import { openFree, openFreeBattle } from "./freeBattle.ts";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
 import { openCamp, openFight } from "./ladder.ts";
@@ -37,6 +38,7 @@ import { practiceScreen } from "./ui/practiceScreen.ts";
 import {
   battleFrom,
   fightFrom,
+  freeFrom,
   isPractice,
   isSaves,
   ladderFrom,
@@ -157,6 +159,21 @@ function showFight(story: StoryPack, def: LadderDef, models: Models | null): voi
   show(battle.element, ladderTitle(story, def));
   setVars(app, themeVars(story.look.theme));
   leaveScreen = battle.start();
+}
+
+function showFree(story: StoryPack, def: LadderDef, models: Models | null): void {
+  const heading = `${t("free.title")} – Herotactics`;
+  const choose = () => showFree(story, def, models);
+  const fight = () => {
+    const on = { again: fight, back: choose, error: failed };
+    const battle = openFreeBattle(story, def, models, on);
+    show(battle.element, heading);
+    setVars(app, themeVars(story.look.theme));
+    leaveScreen = battle.start();
+  };
+  const redraw = () => keepPlace(app, choose);
+  show(openFree(story, def, models, { redraw, onStart: fight }), heading);
+  setVars(app, themeVars(story.look.theme));
 }
 
 function showSetup(story: StoryPack, def: BattleDef, models: Models | null): void {
@@ -293,11 +310,13 @@ async function openAddress(): Promise<void> {
       const world = worldsOf(story).find(({ id }) => id === worldFrom(location.hash));
       const ladderOf = (id: string | null) => story.ladders?.find((one) => one.id === id);
       const fight = ladderOf(fightFrom(location.hash));
+      const free = ladderOf(freeFrom(location.hash));
       const ladder = ladderOf(ladderFrom(location.hash)) ?? ladderOnly(story);
       const save = saveFrom(location.hash);
       if (save) await openSave(story, save);
       else if (isSaves(location.hash)) await showSaves(story);
       else if (fight) showFight(story, fight, models);
+      else if (free?.free) showFree(story, free, models);
       else if (battle) showSetup(story, battle, models);
       else if (ladder) showLadder(story, ladder, models);
       else if (world) showWorldSetup(story, world);

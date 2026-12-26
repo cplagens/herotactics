@@ -18,9 +18,10 @@ import { unitName } from "../battle/names.ts";
 import { button, sureButton } from "../button.ts";
 import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
-import { fightHash } from "../route.ts";
+import { fightHash, freeHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { freeLink } from "./freeSetup.ts";
 import { gearSection, type OnGear } from "./gearCards.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
 import { mergeSection, type OnMerge } from "./mergeCards.ts";
@@ -128,7 +129,12 @@ export function campScreen(
       : []),
     ...(step ? [foes(story, def, state, step.map, picture, on.onChallenge)] : []),
     ...locked(def, state, victories, picture),
-    el("div", {}, restart(state, on.onRestart)),
+    el(
+      "div",
+      { class: "camp-ways" },
+      ...freeLink(def, freeHash(story.id, def.id)),
+      restart(state, on.onRestart),
+    ),
   );
 }
 

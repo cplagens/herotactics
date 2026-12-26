@@ -1,0 +1,98 @@
+// Before a free battle: who against whom, how many, where, and who plays the other side.
+import { type FreeChoice, freePlaces, unitsOf } from "../../core/ladderFree.ts";
+import { DIFFICULTIES } from "../../core/state.ts";
+import { storyText, t } from "../../i18n/i18n.ts";
+import type { LadderDef, StoryPack } from "../../story/types.ts";
+import { opponentName } from "../battle/setupScreen.ts";
+import { choiceCards } from "../choiceCards.ts";
+import { el } from "../el.ts";
+import { ladderHash } from "../route.ts";
+import type { UnitPicture } from "../world/worldInfo.ts";
+
+/** Out of the way of the ladder, but easy to find. Nothing if the story has no free battles. */
+export const freeLink = (def: LadderDef, href: string): HTMLElement[] =>
+  def.free ? [el("a", { class: "button", attrs: { href } }, t("free.title"))] : [];
+
+/** `onChange`: draws it anew, because one answer changes the others. */
+export function freeSetup(
+  story: StoryPack,
+  def: LadderDef,
+  choice: FreeChoice,
+  picture: UnitPicture,
+  { onChange, onStart }: { onChange: (choice: FreeChoice) => void; onStart: () => void },
+): HTMLElement {
+  const text = (key: string) => storyText(story.texts, key);
+  const sizes = def.free ?? [];
+  const size = sizes.find(({ id }) => id === choice.size);
+  // Drawn once for each question: a picture can only be in one place
+  const factions = () =>
+    Object.keys(def.armies).map((faction) => ({
+      value: faction,
+      title: text(`faction.${faction}`),
+      text: text(`faction.${faction}.intro`),
+      pictures: size
+        ? unitsOf(story, def, faction, size).flatMap((unit) => picture(unit, faction) ?? [])
+        : [],
+    }));
+  const opponents = ([...DIFFICULTIES, "human"] as const).map((value) => ({
+    value,
+    title: opponentName(story, value),
+    text: t(`opponentInfo.${value}`),
+  }));
+  return el(
+    "form",
+    {
+      class: "setup-screen",
+      on: {
+        submit: (event) => {
+          event.preventDefault();
+          onStart();
+        },
+      },
+    },
+    el(
+      "header",
+      { class: "setup-header" },
+      el("a", { class: "button", attrs: { href: ladderHash(story.id, def.id) } }, t("ladder.back")),
+      el("h1", {}, t("free.title")),
+      el("button", { class: "button primary", attrs: { type: "submit" } }, t("setup.start")),
+    ),
+    el("p", {}, t("free.info")),
+    choiceCards("own", t("ladder.faction"), factions(), choice.own, (own) =>
+      // Whoever takes over the other side leaves their own to it
+      onChange({ ...choice, own, other: own === choice.other ? choice.own : choice.other }),
+    ),
+    choiceCards(
+      "other",
+      t("free.other"),
+      factions().filter(({ value }) => value !== choice.own),
+      choice.other,
+      (other) => onChange({ ...choice, other }),
+    ),
+    choiceCards(
+      "size",
+      t("free.size"),
+      sizes.map((one) => ({
+        value: one.id,
+        title: text(`free.${one.id}`),
+        text: t("free.sizeInfo", { count: unitsOf(story, def, choice.own, one).length }),
+      })),
+      choice.size,
+      (id) => onChange({ ...choice, size: id }),
+    ),
+    choiceCards(
+      "place",
+      t("free.place"),
+      freePlaces(def).map((place) => ({
+        value: place,
+        title: text(`map.${place}`),
+        text: story.boards?.some(({ id }) => id === place) ? t("free.placeInfo") : "",
+      })),
+      choice.place,
+      (place) => onChange({ ...choice, place }),
+    ),
+    choiceCards("opponent", t("setup.opponent"), opponents, choice.opponent, (opponent) =>
+      onChange({ ...choice, opponent }),
+    ),
+  );
+}

@@ -6,6 +6,7 @@ import { drawBoard } from "../../src/core/battle/board.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
 import { costOf, recruit, recruitsOf, startLadder, stepsOf } from "../../src/core/ladder.ts";
 import { challenge, challengesOf, foesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
+import { freeBattle, freePlaces, readFreeChoice } from "../../src/core/ladderFree.ts";
 import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
 import { DEFENDERS } from "../../src/core/world/city.ts";
@@ -54,6 +55,7 @@ export function contentIds(pack) {
     battle: ids(pack.battles),
     ladder: ids(pack.ladders ?? []),
     challenge: [...new Set((pack.ladders ?? []).flatMap(({ challenges }) => ids(challenges)))],
+    free: [...new Set((pack.ladders ?? []).flatMap(({ free = [] }) => ids(free)))],
     item: ids(pack.items ?? []),
     talent: [...new Set(pack.units.flatMap(({ talent }) => talent ?? []))],
     building: ids(pack.buildings),
@@ -676,6 +678,13 @@ function checkLadder(ladder, pack) {
           const next = challenge(pack, ladder, state, id);
           if (foesOf(pack, ladder, next).length === 0) throw new Error(`battle ${index + 1} has no enemies`);
           ladderBattle(pack, ladder, next);
+        }
+      }
+      for (const { id } of ladder.free ?? []) {
+        for (const place of freePlaces(ladder)) {
+          const own = { ...readFreeChoice(ladder, { own: faction }), size: id, place };
+          if (freeBattle(pack, ladder, own, 0).battle.squads.length < 2)
+            throw new Error(`free.${id} is empty`);
         }
       }
     } catch (error) {

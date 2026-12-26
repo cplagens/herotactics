@@ -87,6 +87,13 @@ function running(story: StoryPack, def: LadderDef): LadderState | null {
   return kept.state?.ladder === def.id ? kept.state : null;
 }
 
+/** Whole figures for the cards. */
+export function ladderPicture(story: StoryPack, models: Models | null) {
+  const drawn = models ? null : unitPictures(story, unitLooks(story, unitLetters(story)));
+  return (unit: string, faction: string) =>
+    models ? models.picture(unit, faction, true) : (drawn?.(unit, faction) ?? null);
+}
+
 /** Army and next enemy, or the choice of a faction if nothing has begun. `redraw` shows this anew. */
 export function openCamp(
   story: StoryPack,
@@ -94,9 +101,7 @@ export function openCamp(
   models: Models | null,
   redraw: () => void,
 ): HTMLElement {
-  const drawn = models ? null : unitPictures(story, unitLooks(story, unitLetters(story)));
-  const picture = (unit: string, faction: string) =>
-    models ? models.picture(unit, faction, true) : (drawn?.(unit, faction) ?? null);
+  const picture = ladderPicture(story, models);
   const state = running(story, def);
   const won = wonSoFar(story, def);
   const change = (next: LadderState | null) => {

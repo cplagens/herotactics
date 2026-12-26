@@ -232,6 +232,15 @@ export default {
   ladders: [
     {
       id: "roster",
+      free: [
+        {
+          id: "pair",
+          squads: [
+            { role: 0, rank: 1 },
+            { role: 1, rank: 1 },
+          ],
+        },
+      ],
       gear: [
         { item: "clamp", from: 1 },
         { item: "scope", from: 2 },
@@ -473,6 +482,7 @@ export default {
       "item.scope": "Scope",
       "item.coil": "Coil",
       "ladder.roster": "Duty roster",
+      "free.pair": "Two each",
       "challenge.routine": "Plain",
       "challenge.rough": "Rough",
     },
@@ -541,6 +551,7 @@ export default {
       "item.scope": "Zielfernrohr",
       "item.coil": "Spule",
       "ladder.roster": "Dienstplan",
+      "free.pair": "Zu zweien",
       "challenge.routine": "Normal",
       "challenge.rough": "Rau",
     },

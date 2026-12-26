@@ -485,6 +485,14 @@ export type LadderDef = {
   readonly levels?: LadderLevelsDef;
   // What comes after the last battle, again and again with the same army. Missing = nothing
   readonly division?: LadderDivisionDef;
+  // Battles outside of the ladder, by size: any faction against any other, everywhere the ladder leads. Missing = none
+  readonly free?: readonly LadderFreeDef[];
+};
+// Both sides come with these, each with its own units, and with their leaders if `boss`. Text: "free.<id>"
+export type LadderFreeDef = {
+  readonly id: string;
+  readonly squads: LadderStepDef["foes"];
+  readonly boss?: true;
 };
 // Two squads of different roles, both at least on the rank `from`, become one of `role` on the rank `to`. Only where that
 // role can be recruited as well, and never with one that has it already

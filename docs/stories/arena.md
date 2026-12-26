@@ -45,6 +45,10 @@ colossus 82.
 
 **After the twelfth battle** the team goes on into the leagues (§6).
 
+**Free battle** (`free` in `arenas.ts`): from the camp and the choice of a faction. Skirmish (three each, first rank), fray (six, second rank), with the leaders (four and the
+leader of each faction, the only way to lead one oneself) and great battle (nine, four of them of the third rank). Units that are still locked in the tournament can be tried
+out here.
+
 ## 2. Boards
 
 Asked for by the maintainer on 2026-12-25: every battle has a new board, fair for both sides. The place of a battle says what can lie there
