@@ -2,6 +2,19 @@
 
 What changes for players, newest version first.
 
+## 0.34.0 – 2026-12-26
+
+The land looks alive, the wind blows, and help comes from the flank. More to practise and more to puzzle over, too.
+
+- A richer landscape: grass, sand, flagstones, ice and ash each have a surface of their own, with patches of colour, flowers and pebbles. Bushes and snowdrifts are much higher.
+- The windy ridge, a new place: after every second round a gust moves everybody who does not defend or stand behind something. Arrows show where it will blow.
+- The crossroads, a new place: part of each army only arrives in round 3, from the flank. You see beforehand who comes and where.
+- Three more plans of your enemies: the trappers bring spikes, the swarm comes in greater numbers but with more beginners, and the old guard comes with fewer but better fighters.
+- Three more laws: gale (gusts everywhere), late riders (the fastest arrive later) and hill country (more hills).
+- Four more practice battles: spiked posts, currents, gates and captains.
+- Six more puzzles, with two pairs of gates, water under the ice and a lever behind a gate.
+- A tournament you have begun goes on. Its next battles may take place somewhere else than before, and a league may get another law.
+
 ## 0.33.0 – 2026-12-26
 
 Two new places, three new plans of your enemies and three new laws. Herotactics is all about the Arena now.
