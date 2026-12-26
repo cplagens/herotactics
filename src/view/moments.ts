@@ -172,6 +172,13 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       for (const part of [0, 1, 2])
         add("break", IMPACT, null, event.hexes[Math.floor((event.hexes.length * part) / 3)] ?? null);
       return;
+    case "groundTurned":
+      for (const hex of spread(
+        event.changed.map((one) => one.hex),
+        3,
+      ))
+        add("block", IMPACT, null, hex);
+      return;
     case "stonesFell":
       // One after the other, as they would come
       for (const [index, hex] of spread(event.hexes, 4).entries())

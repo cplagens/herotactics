@@ -5,6 +5,7 @@ import { cleared, withFire } from "../core/battle/fire.ts";
 import { circlesOf, leaderOf } from "../core/battle/goal.ts";
 import { afterLoot } from "../core/battle/loot.ts";
 import { afterOrder } from "../core/battle/orders.ts";
+import type { Changed } from "../core/battle/rhythm.ts";
 import { type BattleState, changeSquad, findSquad, type Side, type SquadId } from "../core/battle/state.ts";
 import { afterWave } from "../core/battle/waves.ts";
 import type { BattleEvent } from "../core/commands.ts";
@@ -60,14 +61,11 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return { ...battle, board: withTerrain(battle.board, event.hexes, event.to) };
     case "stonesFell":
       return { ...battle, board: withTerrain(battle.board, event.changed, event.to) };
+    case "groundTurned":
+      return { ...battle, board: withChanges(battle.board, event.changed) };
     case "leverPulled": {
-      const board = { ...battle.board };
-      for (const { hex, to } of event.changed) {
-        const field = board[hexKey(hex)];
-        if (field) board[hexKey(hex)] = { ...field, terrain: to };
-      }
       const { [hexKey(event.hex)]: _, ...others } = battle.obstacles;
-      return { ...battle, board, obstacles: others };
+      return { ...battle, board: withChanges(battle.board, event.changed), obstacles: others };
     }
     case "lootTaken":
       return afterLoot(battle, event);
@@ -191,4 +189,10 @@ export function labelsOf(battle: BattleState, events: readonly BattleEvent[]): L
     }
     return event.type === "squadHealed" ? label(event.target, `+${event.amount}`) : [];
   });
+}
+
+function withChanges(before: BattleState["board"], changed: Changed): BattleState["board"] {
+  let board = before;
+  for (const { hex, to } of changed) board = withTerrain(board, [hex], to);
+  return board;
 }

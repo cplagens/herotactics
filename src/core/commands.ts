@@ -215,6 +215,11 @@ export type BattleEvent =
       readonly changed: readonly Hex[];
       readonly to: string;
     }
+  /** One kind of ground has become the other by itself. Comes after `roundStarted`, and before a `squadHarmed` for each squad there. */
+  | {
+      readonly type: "groundTurned";
+      readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
+    }
   /** More squads of this side were in the circle when the round ended. Comes after `roundStarted`. */
   | {
       readonly type: "pointWon";

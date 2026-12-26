@@ -209,6 +209,38 @@ export const boards = [
       { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [4, 6] },
     ],
   },
+  // Spikes that rise and sink by themselves, in turn with others: whoever counts along knows where to shove somebody next
+  {
+    id: "clockwork",
+    ...{ columns: 14, rows: 10, ground: "flagstone" },
+    rhythm: { every: 2, swap: ["grate", "spikes"] },
+    features: [
+      { terrain: "grate", count: [2, 2], size: [3, 4], columns: [4, 6] },
+      { terrain: "spikes", count: [2, 2], size: [2, 3], columns: [4, 6] },
+      { obstacle: "pillar", count: [1, 2], columns: [4, 6] },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 6] },
+    ],
+  },
+  // Water that carries somebody onto ice, and the ice carries on: a small shove can be a long journey
+  {
+    id: "ice-river",
+    ...{ columns: 14, rows: 10, ground: "snow" },
+    features: [
+      {
+        terrain: "stream-up",
+        turned: "stream-down",
+        count: [2, 2],
+        size: [2, 4],
+        columns: [5, 6],
+        upright: true,
+      },
+      { terrain: "ice", count: [2, 3], size: [3, 5], columns: [3, 6] },
+      { terrain: "abyss", count: [1, 1], size: [1, 2], columns: [4, 6] },
+      { obstacle: "thorn-post", count: [0, 1], columns: [4, 6] },
+      { obstacle: "crates", count: [1, 1], columns: [3, 5] },
+      { terrain: "drifts", count: [0, 1], size: [2, 3], columns: [3, 5] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -432,6 +464,8 @@ export const ladder = {
       "rapids",
       "starfall",
       "throne-court",
+      "clockwork",
+      "ice-river",
     ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
@@ -455,7 +489,7 @@ export const ladder = {
     steps: [
       {
         map: "ramparts",
-        others: ["heights", "springs", "throne-court"],
+        others: ["heights", "springs", "throne-court", "ice-river"],
         joins: [],
         reward: gems(11),
         foes: [
@@ -476,7 +510,7 @@ export const ladder = {
       },
       {
         map: "powder",
-        others: ["rapids", "starfall"],
+        others: ["rapids", "starfall", "clockwork"],
         joins: [],
         reward: gems(12),
         foes: [
@@ -497,7 +531,7 @@ export const ladder = {
       },
       {
         map: "columns",
-        others: ["bridges", "portals", "rapids"],
+        others: ["bridges", "portals", "rapids", "clockwork"],
         joins: [],
         reward: gems(13),
         foes: [
@@ -533,7 +567,7 @@ export const ladder = {
     },
     {
       map: "portals",
-      others: ["bridges", "lake", "throne-court", "starfall"],
+      others: ["bridges", "lake", "throne-court", "starfall", "clockwork"],
       joins: [],
       reward: gems(7),
       foes: foes(1, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER),
@@ -548,7 +582,7 @@ export const ladder = {
     },
     {
       map: "heights",
-      others: ["ramparts", "bridges", "starfall"],
+      others: ["ramparts", "bridges", "starfall", "ice-river"],
       joins: [],
       reward: gems(9),
       foes: [
@@ -568,7 +602,7 @@ export const ladder = {
     },
     {
       map: "springs",
-      others: ["columns", "heights", "throne-court"],
+      others: ["columns", "heights", "throne-court", "clockwork"],
       joins: [],
       reward: gems(12),
       foes: [
@@ -588,7 +622,7 @@ export const ladder = {
     },
     {
       map: "rapids",
-      others: ["columns", "walkways", "bridges"],
+      others: ["columns", "walkways", "bridges", "ice-river"],
       joins: [],
       reward: gems(13),
       foes: [

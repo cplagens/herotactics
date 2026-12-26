@@ -17,6 +17,7 @@ import { hitObstacle, obstacleTargets } from "./obstacles.ts";
 import { turnQueue } from "./order.ts";
 import { giveOrder, orderRefusal } from "./orders.ts";
 import { retreat, retreatRefusal } from "./retreat.ts";
+import { turnGround } from "./rhythm.ts";
 import { castSpell, spellTargets } from "./spells.ts";
 import {
   type BattleState,
@@ -208,11 +209,12 @@ function nextTurn(
         return { ok: true, battle: { ...battle, winner: "defender" }, events };
       }
       // Before points are counted: whoever is gone holds nothing
-      const fell = fallStones(rules, battle);
-      if (fell.events.length > 0) {
-        const cracked = breakGround(rules, battle, fell.battle);
+      for (const happens of [fallStones, turnGround]) {
+        const done = happens(rules, battle);
+        if (done.events.length === 0) continue;
+        const cracked = breakGround(rules, battle, done.battle);
         battle = cracked.battle;
-        events.push(...fell.events, ...cracked.events);
+        events.push(...done.events, ...cracked.events);
         const last = winnerOf(battle);
         // Whoever has beaten a wave is not done with the others
         if (last && !(last === "attacker" && battle.waves?.coming.length)) {

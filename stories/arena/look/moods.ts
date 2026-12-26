@@ -109,6 +109,20 @@ const places = {
     sky: { above: "#8a8ae0", side: "#ffa878", below: "#5a4068", strength: 122 },
     air: [embers],
   },
+  // A hall of brass, warm light through dust
+  clockwork: {
+    ...{ background: "#2a2018", haze: "#ffc070" },
+    sun: { colour: "#ffdca0", from: [10, 26, 12], strength: 106 },
+    sky: { above: "#c8b490", side: "#ffc888", below: "#5c4030", strength: 116 },
+    air: [sand],
+  },
+  // Early morning, and the river smokes in the cold
+  "ice-river": {
+    ...{ background: "#1c2c44", haze: "#c4dcff" },
+    sun: { colour: "#ffd8d0", from: [18, 16, 8], strength: 90 },
+    sky: { above: "#9cb8ec", side: "#f4dcec", below: "#4a6080", strength: 112 },
+    air: [mist, flakes],
+  },
   // Afternoon in an old court, gold on the stones
   "throne-court": {
     ...{ background: "#2a2430", haze: "#ffd890" },

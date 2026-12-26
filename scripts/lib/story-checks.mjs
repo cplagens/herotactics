@@ -621,6 +621,19 @@ function checkStrikes(strikes, { terrain }) {
   ];
 }
 
+function checkRhythm({ rhythm, ground, features }, { terrain }) {
+  if (!rhythm) return [];
+  const { every, swap } = rhythm;
+  const there = [ground, ...features.flatMap((one) => [one.terrain, one.turned])];
+  return [
+    ...(Number.isSafeInteger(every) && every >= 1 ? [] : [`changes after ${every} rounds`]),
+    ...(swap[0] !== swap[1] && swap.every((id) => terrain.find((one) => one.id === id)?.moveCost)
+      ? []
+      : [`"${swap[0]}" and "${swap[1]}" cannot change places`]),
+    ...(swap.some((id) => there.includes(id)) ? [] : ["nothing on it can change"]),
+  ];
+}
+
 // Such a board never fails, it only becomes emptier than it was meant to be
 function checkBoard(board, pack) {
   const at = `map.${board.id}`;
@@ -638,6 +651,7 @@ function checkBoard(board, pack) {
   if (board.captains && !(Number.isSafeInteger(board.captains.shield) && board.captains.shield >= 0))
     problems.push(`${at}: captains with shield ${board.captains.shield}`);
   problems.push(...checkStrikes(board.strikes, pack).map((problem) => `${at}: ${problem}`));
+  problems.push(...checkRhythm(board, pack).map((problem) => `${at}: ${problem}`));
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;
   for (const { terrain, obstacle, height, turned, count, size = [1, 1], columns: where } of features) {

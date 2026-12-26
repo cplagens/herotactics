@@ -5,6 +5,7 @@ import { driftOf } from "../../core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
 import { orderOf } from "../../core/battle/orders.ts";
+import { turningAt } from "../../core/battle/rhythm.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
@@ -130,6 +131,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
     ...(story.note ? [el("p", {}, story.note)] : []),
     ...closingText(story, battle),
     ...strikesText(battle, active),
+    ...turningText(story, battle, active),
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
     ...drop(active !== undefined && dropsAt(story, battle, active.hex)),
     ...current(story, battle, driftOf(story, battle)),
@@ -174,6 +176,16 @@ function strikesText(battle: BattleState, active: Squad | undefined): HTMLElemen
   return active && isStruck(battle, active.hex)
     ? [el("p", {}, el("strong", {}, t("battle.struck", { harm })))]
     : [el("p", { class: "muted" }, t("battle.strikes", { harm }))];
+}
+
+/** The same for ground that is about to change. */
+function turningText(story: Told, battle: BattleState, active: Squad | undefined): HTMLElement[] {
+  const turning = turningAt(story, battle, battle.round);
+  const harm = turning[0]?.harm;
+  if (harm === undefined) return [];
+  return active && turning.some(({ hex }) => sameHex(hex, active.hex))
+    ? [el("p", {}, el("strong", {}, t("battle.turned", { harm })))]
+    : [el("p", { class: "muted" }, t("battle.turns", { harm }))];
 }
 
 const promise = (mends: number): HTMLElement[] =>

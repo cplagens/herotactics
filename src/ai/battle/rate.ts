@@ -1,6 +1,7 @@
 // How good a battle looks for one side: health, threat, position (ARCHITECTURE §6). Integers only.
 import { isCaptain } from "../../core/battle/captain.ts";
 import { balanceOf, type Circle, circlesOf, leaderOf } from "../../core/battle/goal.ts";
+import { turningAt } from "../../core/battle/rhythm.ts";
 import {
   type BattleState,
   heightAt,
@@ -45,7 +46,7 @@ const LOOT = 25;
 const APPROACH = 2;
 /** Each point for the circle is worth so much more than the one before: the last one wins. */
 const POINT = 500;
-/** Percent of the harm of a stone that is about to fall, for whoever can still get away from below it. */
+/** Percent of the harm that is about to come at the end of the round, for whoever can still get away from it. */
 const ESCAPES = 40;
 /** One point of health or shield of a captain, on top of what it is worth anyway. */
 const CAPTAIN = 15;
@@ -67,14 +68,18 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   const wanted = wantedBy(battle, circles, side);
   let rating = battle.goal ? chances(battle, circles, side) : 0;
   rating += LOOT * (piecesOf(battle.spoils[side]) - piecesOf(battle.spoils[otherSide(side)]));
-  const struck = new Set(strikesAt(battle, battle.round).map(hexKey));
+  const harms = new Map(
+    strikesAt(battle, battle.round).map((hex) => [hexKey(hex), battle.strikes?.harm ?? 0]),
+  );
+  for (const { hex, harm } of turningAt(rules, battle, battle.round))
+    harms.set(hexKey(hex), harm + (harms.get(hexKey(hex)) ?? 0));
   for (const squad of standing) {
     const { threat, way: toEnemy } = outlook(distances, battle, standing, squad);
     const way = battle.goal && squad.side === side ? toCircle(wanted, squad) : toEnemy;
     const value =
       worth(rules, distances, battle, squad) +
       threat -
-      (struck.has(hexKey(squad.hex)) ? stoneOn(battle, squad) : 0) +
+      announced(squad, harms.get(hexKey(squad.hex)) ?? 0) +
       (isCaptain(battle, squad) ? CAPTAIN * (squad.health + squad.shield) : 0);
     // Patience ends: otherwise two careful sides could wait for each other forever
     if (squad.side === side) rating += value - way * APPROACH * battle.round;
@@ -88,9 +93,10 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   return rating;
 }
 
-/** What a stone would take. As if it were lost already for whoever has had their turn. */
-function stoneOn({ strikes }: BattleState, { health, shield, acted }: Squad): number {
-  const harm = Math.min(strikes?.harm ?? 0, health + shield);
+/** What the end of the round would take. As if it were lost already for whoever has had their turn. */
+function announced({ health, shield, acted }: Squad, coming: number): number {
+  const harm = Math.min(coming, health + shield);
+  if (harm === 0) return 0;
   const loss = harm * HEALTH + (harm >= health + shield ? PRESENCE : 0);
   return acted ? loss : Math.floor((loss * ESCAPES) / 100);
 }

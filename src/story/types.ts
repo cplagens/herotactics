@@ -288,10 +288,14 @@ export type BoardDef = {
   // gets the point. Needs ten rows
   readonly circle?: { readonly points: number; readonly apart?: true };
   readonly strikes?: StrikesDef;
+  readonly rhythm?: RhythmDef;
   // The battle is lost as soon as the captain falls: the strongest of each side, unless the player appoints somebody else.
   // They begin with so much more shield. To be seen on the board only in three dimensions so far
   readonly captains?: { readonly shield: number };
 };
+// After every so many rounds one terrain becomes the other everywhere on the board, and the other way round. Both have to be ground
+// that everybody can stand on. Whoever stands where it hurts then pays at once
+export type RhythmDef = { readonly every: number; readonly swap: readonly [string, string] };
 // Stones fall from the sky at the end of each round `from` … `until`: so many pairs of patches, from … to, each of so many
 // hexes. They are announced when the round begins. harm: health it costs whoever is still there, a shield helps, armour does not.
 // The ground turns into `to`, which everybody can stand on

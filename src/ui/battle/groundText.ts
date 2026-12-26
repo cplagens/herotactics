@@ -2,6 +2,7 @@
 import { HIGH_GROUND } from "../../core/battle/attack.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { circlesOf } from "../../core/battle/goal.ts";
+import { turnsIn } from "../../core/battle/rhythm.ts";
 import type { BattleState, Side } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
 import { type Hex, hexKey, neighbours } from "../../core/hex.ts";
@@ -56,6 +57,7 @@ export function groundAt(story: StoryPack, battle: BattleState, hex: Hex, going 
     ...(field.height > 0 ? [t("field.high", { percent: HIGH_GROUND })] : []),
     ...(moveCost !== null && besideChasm(story, battle, hex) ? [t("field.edge")] : []),
     ...(isStruck(battle, hex) && battle.strikes ? [t("field.strike", { harm: battle.strikes.harm })] : []),
+    ...turningNote(story, battle, field.terrain),
     ...closingNote(story, battle, hex),
   ];
   return {
@@ -74,6 +76,16 @@ const besideChasm = (story: StoryPack, { board }: BattleState, hex: Hex): boolea
     const field = board[hexKey(next)];
     return field !== undefined && terrainDef(story, field.terrain).chasm === true;
   });
+
+/** What this ground will be next, and when. */
+function turningNote(story: StoryPack, battle: BattleState, terrain: string): string[] {
+  const rounds = turnsIn(battle);
+  if (!battle.rhythm || rounds === null) return [];
+  const [one, other] = battle.rhythm.swap;
+  if (terrain !== one && terrain !== other) return [];
+  const next = storyText(story.texts, `terrain.${terrain === one ? other : one}`);
+  return [t("field.turns", { round: battle.round + rounds, terrain: next })];
+}
 
 function closingNote(story: StoryPack, battle: BattleState, hex: Hex): string[] {
   if (!battle.closing) return [];

@@ -150,7 +150,7 @@ function groundOf(
     // As if they came from the left as well, then turned: so equal armies stand equally
     const facing = (free: FieldMap, army: Fresh): Placement[] =>
       deploy(rules, free, "attacker", army).map((one) => ({ ...one, hex: turned(def, one.hex) }));
-    return { goal: undefined, strikes: undefined, captains: undefined, ...drawn, facing };
+    return { goal: undefined, strikes: undefined, rhythm: undefined, captains: undefined, ...drawn, facing };
   }
   const map = rules.maps.find(({ id }) => id === place);
   if (!map) throw new Error(`Unknown map "${place}"`);
@@ -160,6 +160,7 @@ function groundOf(
     obstacles: readObstacles(map),
     goal: undefined,
     strikes: undefined,
+    rhythm: undefined,
     captains: undefined,
     facing,
   };
@@ -206,7 +207,13 @@ export function battleOn(
 ): GameState {
   const more = [...laws.flatMap(({ features = [] }) => features), ...planned, ...treasure];
   const [stones] = laws.flatMap(({ strikes }) => strikes ?? []);
-  const { board, obstacles, goal, strikes, captains, facing } = groundOf(rules, place, drawn, more, stones);
+  const { board, obstacles, goal, strikes, rhythm, captains, facing } = groundOf(
+    rules,
+    place,
+    drawn,
+    more,
+    stones,
+  );
   // The earliest counts
   const [closing] = [ordinary, ...laws.map((law) => law.closing)]
     .flatMap((one) => one ?? [])
@@ -233,6 +240,7 @@ export function battleOn(
       obstacles,
       goal,
       strikes,
+      rhythm,
       captains,
       closing,
       waves,

@@ -153,7 +153,8 @@ function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   if (lead.type === "waveCame") return next?.type === "squadHealed";
   if (lead.type === "orderGiven" || lead.type === "boonTaken")
     return next !== undefined && OF_ORDERS.has(next.type);
-  if (lead.type === "leverPulled" || lead.type === "stonesFell") return next?.type === "squadHarmed";
+  if (lead.type === "leverPulled" || lead.type === "stonesFell" || lead.type === "groundTurned")
+    return next?.type === "squadHarmed";
   if (lead.type === "groundBroke") return next?.type === "squadHarmed" || next?.type === "fireSpread";
   if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
   return (
@@ -319,6 +320,9 @@ export function frameOf(beat: Beat, time: number): Frame {
         area.push(...event.hexes);
         acts.set(event.squad, { clip: "cast", time, towards: null });
         if (landed) bursts.push({ at: centreOf(event.squad), part: since });
+        break;
+      case "groundTurned":
+        area.push(...event.changed.map(({ hex }) => hex));
         break;
       case "leverPulled":
         area.push(...event.changed.map(({ hex }) => hex));

@@ -134,6 +134,8 @@ export function eventText(
       return t("event.firesOut", { hexes: event.hexes.length });
     case "ringClosed":
       return t("event.ringClosed", { terrain: terrain(event.to) });
+    case "groundTurned":
+      return t("event.groundTurned", { hexes: event.changed.length });
     case "stonesFell":
       return t("event.stonesFell", { terrain: terrain(event.to) });
     case "pointWon":

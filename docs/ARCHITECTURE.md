@@ -544,6 +544,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D85 | All stones of a battle are drawn when it begins and lie in the state (`strikes.plan`, save version 14); `viewFor()` leaves only those already marked | No draw within the battle, so replay, preview and "undo" stay simple, and nobody sees what comes later, the AI included |
 | D86 | Captains are ids in the state of a battle (`captains`, also save version 14), not a mark on the squad | Whoever is captain is a matter of the battle. An own squad can be appointed in the line-up, before the first command, so replays need no new command |
 | D87 | The Great Ebb rests: `RESTING` in `scripts/lib/modes.mjs` names stories that stay in the repository, with their tests and on the dev server, but are not in the built game. `DRAWN` is off with it, so Phaser is not in the build either | The maintainer wants no single battles and no practice of this story; with the world map gone (D83) nothing else was left of it. Drawn in 3D it can come back. The last version with it is v0.32.0 |
+| D88 | Ground that changes by itself (`rhythm` of a board, `core/battle/rhythm.ts`) follows only from the number of the round, and lies in the state of a battle (save version 15). It shares the change with levers | Nothing is drawn, so everybody can count along, and the AI and the preview see the same as the player |
 
 ## 16. Open questions for the maintainer
 

@@ -311,6 +311,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   first turn the player can appoint somebody else, and the shield goes along. A crown marks both, and their health is always in sight. The AI guards its own and goes for the other, and does not give up while one blow can decide it.
 - **Stones from the sky** (`strikes` of a board or a law, `core/battle/strikes.ts`): when a round ends, stones fall on some hexes, hurt whoever stands there and leave other ground. The hexes are marked a round before, so
   that everybody can leave, or shove somebody in. What falls later is drawn when the battle begins, and neither the player nor the AI can see it.
+- **Ground that changes by itself** (`rhythm` of a board, `core/battle/rhythm.ts`): after every so many rounds two kinds of ground change places everywhere, as if somebody had pulled a lever. Whoever stands where it hurts
+  then pays at once. The hexes that get dangerous are marked in the round before, and a tap on such a hex says what it will be next and when.
 - **The edge closes in** (`closing` of a ladder): from a given round on the outermost ring of the board turns into ground that hurts, with each further round the next one, up to the middle. The
   round before, the ring is marked and the card says so. It changes when a round begins and hurts at the end of a turn, so everybody has one turn to leave. In the end there is no safe place: a middle
   that stays only moves a long battle there.

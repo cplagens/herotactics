@@ -9,6 +9,7 @@ import { driftOf } from "./core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "./core/battle/effects.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
+import { turningAt } from "./core/battle/rhythm.ts";
 import { findSquad, isStanding, type Side } from "./core/battle/state.ts";
 import { strikesAt } from "./core/battle/strikes.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
@@ -189,7 +190,11 @@ export function openBattle(
       healed: reach ? [] : healed,
       closing: battle.winner
         ? []
-        : [...ringAt(story, battle, battle.round + 1), ...strikesAt(battle, battle.round)],
+        : [
+            ...ringAt(story, battle, battle.round + 1),
+            ...strikesAt(battle, battle.round),
+            ...turningAt(story, battle, battle.round).map(({ hex: turning }) => turning),
+          ],
       chosen: hex,
       reach,
       preview: null,

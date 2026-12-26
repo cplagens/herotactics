@@ -96,6 +96,8 @@ export const de = {
   "map.stone-circle": "Der Steinkreis",
   "map.starfall": "Der Sternenfall",
   "map.throne-court": "Der Thronhof",
+  "map.clockwork": "Das Uhrwerk",
+  "map.ice-river": "Der Eisfluss",
   "map.coliseum": "Kolosseum",
   "ladder.tournament": "Das Turnier",
   "free.skirmish": "Geplänkel",

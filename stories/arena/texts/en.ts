@@ -94,6 +94,8 @@ export const en = {
   "map.stone-circle": "The stone circle",
   "map.starfall": "The starfall",
   "map.throne-court": "The throne court",
+  "map.clockwork": "The clockwork",
+  "map.ice-river": "The icy river",
   "map.coliseum": "Coliseum",
   "ladder.tournament": "The tournament",
   "free.skirmish": "Skirmish",

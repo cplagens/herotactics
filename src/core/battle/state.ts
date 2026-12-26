@@ -1,5 +1,5 @@
 // State of a battle and how one begins (GAME_DESIGN §6).
-import type { Amounts, ClosingDef } from "../../story/types.ts";
+import type { Amounts, ClosingDef, RhythmDef } from "../../story/types.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
 import { heroDef, moveCostOf, type Rules, unitDef } from "../rules.ts";
@@ -104,6 +104,8 @@ export type BattleState = {
   readonly captains: Captains | null;
   /** Null: nothing falls from the sky. */
   readonly strikes: Strikes | null;
+  /** Null: no ground changes by itself. */
+  readonly rhythm: RhythmDef | null;
   /** What each side has taken out of chests. */
   readonly spoils: Readonly<Record<Side, Amounts>>;
   /** How many orders each side can still give. */
@@ -148,6 +150,8 @@ export type BattleSetup = {
   readonly goal?: Pick<Goal, "hexes" | "needed"> | undefined;
   /** Missing = none. */
   readonly strikes?: Strikes | undefined;
+  /** Missing = never. */
+  readonly rhythm?: RhythmDef | undefined;
   /** The strongest of each side begins as captain, with so much more shield. Missing = there are none. */
   readonly captains?: { readonly shield: number } | undefined;
   /** For each side. Missing = none. */
@@ -233,6 +237,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     closing: setup.closing ?? null,
     captains: captains ?? null,
     strikes: setup.strikes ?? null,
+    rhythm: setup.rhythm ?? null,
     spoils: { attacker: {}, defender: {} },
     orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },
     calls: { attacker: attacker.order ?? null, defender: defender.order ?? null },
