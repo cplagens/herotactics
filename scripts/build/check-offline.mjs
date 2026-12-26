@@ -95,7 +95,7 @@ try {
       await until(`Boolean(document.querySelector(".setup-screen canvas"))`);
       await evaluate(`document.querySelector(".setup-screen [type=submit]").click()`);
       await evaluate(`document.querySelector(".unit-card button").click()`);
-      await evaluate(`document.querySelector(".setup-header .primary").click()`);
+      await evaluate(`document.querySelector(".camp-header .primary").click()`);
       await until(`document.querySelectorAll(".board-area canvas, .board-tag").length === 3`);
       done("ladder opens offline, in three dimensions");
     }
