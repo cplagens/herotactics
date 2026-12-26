@@ -218,6 +218,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 
 - **Board:** 11 × 8 hexes, built from the terrain of the world hex, including height and water. A 2-row setup zone per side.
   So far a story names a ready-made board for each terrain, and the squads line up by themselves: fighters in front, shooters behind.
+- **Line-up:** before a battle of a ladder, of the day or a free one against the AI the player sees the board and can move the own squads within the three columns at their edge, or let two change places.
+  The enemies already stand, and a tap shows how far each gets. Whoever is happy with the proposal begins at once; one squad alone is not asked. Not for two people at one device: the second would know more.
 - **Order:** by initiative, the queue for this and the next round is always visible. **Wait** puts the turn off
   until everyone else has acted, once per round and only before the move. It stays the same turn: poison and reloading count once.
   With equal initiative the sides alternate, the attacker first.

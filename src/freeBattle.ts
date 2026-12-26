@@ -50,7 +50,7 @@ export function openFreeBattle(
 ): OpenBattle {
   const choice = choiceOf(def);
   const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
-  return playBattle(story, freeBattle(story, def, choice, seed), {
+  const frame = {
     title: `${t("free.title")}: ${storyText(story.texts, `map.${choice.place}`)}`,
     back: button(t("free.back"), on.back),
     done: t("battle.again"),
@@ -58,5 +58,8 @@ export function openFreeBattle(
     models,
     place: choice.place,
     onError: on.error,
-  });
+  };
+  // Two people see the same screen: whoever arranged second would know where the other one stands
+  const together = choice.opponent === "human";
+  return playBattle(story, freeBattle(story, def, choice, seed), frame, () => {}, together);
 }

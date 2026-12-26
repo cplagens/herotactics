@@ -209,6 +209,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Battle of the day, the same for everybody, with a result to pass on (`docs/stories/arena.md` §1, D62)
 - [x] Earlier armies and their best fighters stay in a chronicle (`docs/stories/arena.md` §1)
 - [x] Music, one piece for each faction (D63)
+- [x] Line-up: the player puts the own squads in place before a battle (GD §6, D64)
 - [x] Hills on the boards, and the heights (`docs/stories/arena.md` §2)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look

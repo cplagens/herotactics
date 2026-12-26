@@ -1,4 +1,9 @@
 /* Map and battlefield fill the screen. Buttons and texts lie over the edges, and the gaps belong to the map. */
+/* Around the screens before and during a battle */
+.battle-stage {
+  height: 100%;
+}
+
 .battle-screen {
   position: relative;
   height: 100%;
