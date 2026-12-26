@@ -653,6 +653,19 @@ function checkLadder(ladder, pack) {
     };
     if (cannot[goal.of]) problems.push(`${at}: nobody can get badge ${id}`);
   }
+  if (ladder.wagers) {
+    const { from, offers, stake, goals } = ladder.wagers;
+    rewards["wagers.stake"] = stake;
+    if (!(from >= 1 && offers >= 1 && goals.length >= offers)) problems.push(`${at}: wagers offer nothing`);
+    for (const [index, { id, goal, prize }] of goals.entries()) {
+      rewards[`wager ${id}`] = prize;
+      if (goals.findIndex((other) => other.id === id) !== index) problems.push(`${at}: wager ${id} twice`);
+      if (goal.of === "outnumbered" || goal.of === "finish")
+        problems.push(`${at}: wager ${id}: nobody offers it`);
+      if (!Object.entries(stake).every(([resource, amount]) => prize[resource] > amount))
+        problems.push(`${at}: wager ${id} brings no more than its stake`);
+    }
+  }
   if (levels) {
     rewards.levels = levels.cost;
     for (const name of ["experience", "shield", "most"])

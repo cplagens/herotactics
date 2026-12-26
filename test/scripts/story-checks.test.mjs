@@ -59,6 +59,13 @@ const broken = {
     ladder((l) => (l.steps[0].joins = [7])),
     /ladder\.roster, amber: nobody can join before battle 1/,
   ],
+  "wagers nobody would take": [
+    ladder((l) => {
+      const goals = [{ id: "all", goal: { of: "finish", division: 0 }, prize: { credits: 2 } }];
+      l.wagers = { from: 1, offers: 2, stake: { credits: 2 }, goals };
+    }),
+    /wagers offer nothing\n.*wager all: nobody offers it\n.*wager all brings no more than its stake/,
+  ],
   "ladder with a rank too high": [
     ladder((l) => (l.steps[0].foes = [{ role: 1, rank: 2 }])),
     /"slinger" has no rank 2/,

@@ -5,14 +5,14 @@ import type { BadgeDef, LadderDef, StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
 
 /** What has to be done, in one sentence. */
-export function goalText({ goal }: BadgeDef): string {
+export function goalText({ goal }: Pick<BadgeDef, "goal">): string {
   switch (goal.of) {
     case "chasm":
     case "blast":
     case "lever":
     case "ground":
     case "routed":
-      return t(goal.count === 1 && goal.of === "chasm" ? "badge.chasmOne" : `badge.${goal.of}`, goal);
+      return goal.count === 1 ? t(`badge.${goal.of}One`) : t(`badge.${goal.of}`, goal);
     case "leader":
     case "circle":
       return t(`badge.${goal.of}`);

@@ -106,6 +106,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   }
   const active = findSquad(battle, battle.active);
   return [
+    ...(story.note ? [el("p", {}, story.note)] : []),
     ...closingText(story, battle),
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
     ...drop(active !== undefined && dropsAt(story, battle, active.hex)),

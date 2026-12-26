@@ -500,6 +500,8 @@ export type LadderDef = {
   readonly names?: Readonly<Record<string, readonly string[]>>;
   // Goals that a battle can fulfil, each once. They bring nothing else. Text: "badge.<id>". Missing = none
   readonly badges?: readonly BadgeDef[];
+  // What the player can stake something on before a battle. Missing = nothing
+  readonly wagers?: LadderWagersDef;
   // What comes after the last battle, again and again with the same army. Missing = nothing
   readonly division?: LadderDivisionDef;
   // From this round on the edge of every board changes, ring by ring. Missing = never
@@ -523,6 +525,15 @@ export type BadgeDef = {
     // Win the last battle of the series (0) or of this division
     | { readonly of: "finish"; readonly division: number };
 };
+// Offered from battle `from` on (1 = the first), so many at once, drawn from those that the board and the enemies allow. The
+// prize is all that comes back, so more than the stake. Without "outnumbered" and "finish"
+export type LadderWagersDef = {
+  readonly from: number;
+  readonly offers: number;
+  readonly stake: Amounts;
+  readonly goals: readonly LadderWagerDef[];
+};
+export type LadderWagerDef = BadgeDef & { readonly prize: Amounts };
 // When the round `from` begins, the outermost ring of the board turns into `to`, with each further round the next one,
 // up to the middle. `to` has `harm`, and everybody can stand on it
 export type ClosingDef = { readonly from: number; readonly to: string };

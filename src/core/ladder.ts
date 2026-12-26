@@ -39,6 +39,8 @@ export type LadderState = {
   readonly squads: readonly LadderSquad[];
   /** What was bought, and which squad carries it. Null: nobody. Missing = nothing. */
   readonly gear?: Readonly<Record<string, string | null>>;
+  /** What the player has staked something on in the next battle, by id. Missing = nothing. */
+  readonly wager?: string;
 };
 
 /** What became of the army in a battle, in the order of the army. */
@@ -47,6 +49,8 @@ export type LadderReport = {
   readonly earned: Amounts;
   /** Who has done most, null if nobody has. */
   readonly best: (Feat & { readonly id: string }) | null;
+  /** Missing: nothing was staked. */
+  readonly wager?: { readonly id: string; readonly won: boolean };
   readonly squads: readonly {
     readonly id: string;
     readonly unit: string;
@@ -260,9 +264,11 @@ export function afterBattle(
     return { squad: { ...squad, experience }, learned, ready };
   });
   const earned = won ? rewardOf(def, state, state.challenge) : def.consolation;
+  // A wager is for one battle
+  const { wager: _, ...rest } = state;
   return {
     state: {
-      ...state,
+      ...rest,
       won: state.won + (won ? 1 : 0),
       fought: state.fought + 1,
       purse: sumOf(state.purse, earned),

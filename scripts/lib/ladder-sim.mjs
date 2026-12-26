@@ -20,9 +20,12 @@ import {
   stepsOf,
   train,
 } from "../../src/core/ladder.ts";
+import { achievedIn, fulfils } from "../../src/core/ladderBadges.ts";
 import { challengesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
+import { tally } from "../../src/core/ladderDeeds.ts";
 import { buy, canCarry, give, waresOf } from "../../src/core/ladderGear.ts";
 import { merge, mergedForms, mergersOf } from "../../src/core/ladderMerge.ts";
+import { wagersOf } from "../../src/core/ladderWager.ts";
 import { terrainDef, unitDef } from "../../src/core/rules.ts";
 import { canPay, sumOf } from "../../src/core/world/economy.ts";
 
@@ -184,8 +187,11 @@ const ableTo = (rules, squads, item) => squads.filter(({ unit }) => canCarry(rul
 export function playStep(rules, def, { player, ...options }) {
   const { faction, step, level } = options;
   let game = ladderBattle(rules, def, armyAt(rules, def, options));
+  const { battle: start } = game;
+  const army = armyAt(rules, def, options);
   let slowest = 0;
   const events = {};
+  const all = [];
   while (!game.battle.winner && game.battle.round <= MAX_ROUNDS) {
     const { battle } = game;
     const { side } = findSquad(battle, battle.active);
@@ -196,11 +202,20 @@ export function playStep(rules, def, { player, ...options }) {
     const result = apply(rules, game, command);
     if (!result.ok) throw new Error(`${command.type}: ${result.reason}`);
     game = result.state;
+    all.push(...result.events);
     for (const { type } of result.events) events[type] = (events[type] ?? 0) + 1;
   }
   const { winner, round, squads } = game.battle;
   const left = squads.filter(({ side, health }) => side === "attacker" && health > 0).length;
-  return { faction, step, won: winner === "attacker", round, left, slowest, events };
+  const wagers = {};
+  if (def.wagers && winner) {
+    const around = { before: army, steps: stepsOf(def, army).length };
+    const done = achievedIn(start, game.battle, all, tally(start, all, def), around);
+    // All that could be on offer here, not only what is drawn
+    const every = { ...def, wagers: { ...def.wagers, offers: def.wagers.goals.length } };
+    for (const wager of wagersOf(rules, every, army)) wagers[wager.id] = fulfils(wager, done);
+  }
+  return { faction, step, won: winner === "attacker", round, left, slowest, events, wagers };
 }
 
 /** One sign for each hex: `.` ground, `a` and `d` squads, `~` slow, `=` slippery, `+` heals, `%` gives way, `o` circle, `x` closed, capitals obstacles. */
@@ -221,8 +236,8 @@ export function boardText(rules, { board, obstacles, squads, goal }) {
   return rows.map((signs, row) => `${row % 2 ? " " : ""}${signs.join(" ")}`).join("\n");
 }
 
-/** `count`: types of events, how often each happens in a battle. */
-export function ladderText(results, count = []) {
+/** `count`: types of events, how often each happens in a battle. `wagers`: how often each is won by nobody trying. */
+export function ladderText(results, count = [], wagers = false) {
   const played = results.filter(Boolean);
   const mean = (values) => (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1);
   const lines = ["battle   won  rounds  longest  left  slowest command"];
@@ -246,6 +261,10 @@ export function ladderText(results, count = []) {
   lines.push(`all: ${played.filter(({ won }) => won).length} of ${played.length}`);
   for (const type of count)
     lines.push(`${type}: ${mean(played.map(({ events }) => events[type] ?? 0))} per battle`);
+  for (const id of wagers ? new Set(played.flatMap((one) => Object.keys(one.wagers))) : []) {
+    const offered = played.filter((one) => id in one.wagers);
+    lines.push(`${id}: ${offered.filter((one) => one.wagers[id]).length} of ${offered.length}`);
+  }
   const missing = results.length - played.length;
   if (missing > 0) lines.push(`${missing} battles not played for lack of time`);
   return lines.join("\n");

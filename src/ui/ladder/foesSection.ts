@@ -2,6 +2,8 @@
 import type { LadderState } from "../../core/ladder.ts";
 import { rewardOf } from "../../core/ladder.ts";
 import { bossOf, challengesOf, foeLevelOf, foeOf, foesOf } from "../../core/ladderBattle.ts";
+import { wagersOf } from "../../core/ladderWager.ts";
+import { canPay } from "../../core/world/economy.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
@@ -9,6 +11,7 @@ import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { goalText } from "./badgeCards.ts";
 import { placeInfo } from "./placeInfo.ts";
 import { levelText, unitCard } from "./unitCards.ts";
 
@@ -19,7 +22,7 @@ export function foes(
   state: LadderState,
   map: string,
   picture: UnitPicture,
-  onChallenge: (id: string) => void,
+  on: { readonly onChallenge: (id: string) => void; readonly onWager: (id: string | null) => void },
 ): HTMLElement {
   const challenges = challengesOf(story, def, state).map(({ id, raised }) => {
     const reward = t("ladder.reward", { reward: amountsText(story, rewardOf(def, state, id)) });
@@ -39,8 +42,9 @@ export function foes(
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
     ...placeInfo(story, map).map((text) => el("p", {}, el("strong", {}, text))),
     ...(challenges.length > 1
-      ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, onChallenge)]
+      ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, on.onChallenge)]
       : []),
+    ...wagers(story, def, state, on.onWager),
     // With everything it can do: whoever knows that can prepare
     ...(boss
       ? [
@@ -66,4 +70,27 @@ export function foes(
       ),
     ),
   );
+}
+
+/** Something to do besides winning. Nothing if there is nothing to choose, or too little to stake. */
+function wagers(
+  story: StoryPack,
+  def: LadderDef,
+  state: LadderState,
+  onWager: (id: string | null) => void,
+): HTMLElement[] {
+  const offers = wagersOf(story, def, state);
+  const { wagers: rules } = def;
+  if (!rules || offers.length === 0) return [];
+  const stake = amountsText(story, rules.stake);
+  if (state.wager === undefined && !canPay(state.purse, rules.stake))
+    return [el("p", { class: "muted" }, t("wager.poor", { stake }))];
+  const cards = offers.map((wager) => {
+    const text = t("wager.prize", { stake, prize: amountsText(story, wager.prize) });
+    return { value: wager.id, title: goalText(wager), text };
+  });
+  const none = { value: "", title: t("wager.none"), text: t("wager.noneText") };
+  return [
+    choiceCards("wager", t("wager.title"), [none, ...cards], state.wager ?? "", (id) => onWager(id || null)),
+  ];
 }

@@ -84,6 +84,8 @@ export type BattleFrame = {
   readonly onDone: () => void;
   /** Squads with a name of their own, by id. */
   readonly called?: ReadonlyMap<string, string>;
+  /** What the player wants to keep in mind. */
+  readonly note?: string;
   /** Shows the battle in three dimensions. */
   readonly models?: Models | null;
   /** Id of the map. */

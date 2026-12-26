@@ -24,7 +24,7 @@ export const canArrange = ({ battle }: GameState): boolean =>
 export function openArrange(
   story: StoryPack,
   state: GameState,
-  { models = null, place, called, title, back }: BattleFrame,
+  { models = null, place, called, note, title, back }: BattleFrame,
   onBegin: (state: GameState) => void,
 ): OpenBattle {
   const { battle: before } = state;
@@ -78,7 +78,8 @@ export function openArrange(
   const pictures = models
     ? (unit: string, side: Side) => models.picture(unit, sides[side])
     : portraits(story, sides, looks);
-  const screen = arrangeScreen(called ? { ...story, called } : story, { title, back }, letters, pictures, {
+  const told = { ...story, ...(called && { called }), ...(note && { note }) };
+  const screen = arrangeScreen(told, { title, back }, letters, pictures, {
     inspect: ask,
     reset() {
       battle = before;

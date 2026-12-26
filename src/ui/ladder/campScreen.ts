@@ -60,6 +60,8 @@ export function campScreen(
     /** On to the next division with the same army. */
     readonly onGoOn: () => void;
     readonly onChallenge: (id: string) => void;
+    /** Null: on nothing. */
+    readonly onWager: (id: string | null) => void;
     readonly onRestart: () => void;
     /** For the end, when everything is won. */
     readonly recommend: () => HTMLElement;
@@ -139,7 +141,7 @@ export function campScreen(
           ),
         ]
       : []),
-    ...(step ? [foes(story, def, state, step.map, picture, on.onChallenge)] : []),
+    ...(step ? [foes(story, def, state, step.map, picture, on)] : []),
     ...locked(def, state, victories, picture),
     ...badgeSection(story, def, badges),
     el(
@@ -217,10 +219,16 @@ function locked(
   ];
 }
 
+function wagerText(story: StoryPack, def: LadderDef, wager: LadderReport["wager"]): string[] {
+  const staked = def.wagers?.goals.find(({ id }) => id === wager?.id);
+  if (!wager || !staked) return [];
+  return [wager.won ? t("wager.won", { prize: amountsText(story, staked.prize, true) }) : t("wager.lost")];
+}
+
 function reportOf(
   story: StoryPack,
   def: LadderDef,
-  { won, earned, best, squads }: LadderReport,
+  { won, earned, best, squads, wager }: LadderReport,
   state: LadderState,
 ): HTMLElement {
   // Not those that have risen since
@@ -234,6 +242,7 @@ function reportOf(
   const hero = best && squads.find(({ id }) => id === best.id);
   const lines = [
     amountsText(story, earned, true),
+    ...wagerText(story, def, wager),
     ...(hero ? [t("ladder.best", { ...best, name: called(hero.id, hero.unit) })] : []),
     ...(hero && best.leaders > 0 ? [t("ladder.bestLeader", { name: called(hero.id, hero.unit) })] : []),
     ...squads.flatMap(({ id, unit, ready }) =>

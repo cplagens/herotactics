@@ -25,6 +25,7 @@ import { nameOf, tally } from "./core/ladderDeeds.ts";
 import { buy, give } from "./core/ladderGear.ts";
 import { merge } from "./core/ladderMerge.ts";
 import { readLadder } from "./core/ladderRead.ts";
+import { settleWager, stake } from "./core/ladderWager.ts";
 import { language, t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
 import { musicChannel, playMusic } from "./music.ts";
@@ -36,6 +37,7 @@ import { openSounds } from "./sounds.ts";
 import type { BadgeDef, LadderDef, StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
+import { goalText } from "./ui/ladder/badgeCards.ts";
 import { battleText, campScreen } from "./ui/ladder/campScreen.ts";
 import { ladderSetup } from "./ui/ladder/ladderSetup.ts";
 import { ladderHash } from "./ui/route.ts";
@@ -170,6 +172,7 @@ export function openCamp(
       change(nextDivision(def, state));
     },
     onChallenge: (id) => change(challenge(story, def, state, id)),
+    onWager: (id) => change(stake(story, def, state, id)),
     onRestart: () => {
       news = null;
       letGo(story, def, state);
@@ -205,11 +208,13 @@ export function openFight(
       return name === null ? [] : [[squad.id, name]];
     }),
   );
+  const staked = def.wagers?.goals.find(({ id }) => id === state.wager);
   return playBattle(
     story,
     begun,
     {
       called,
+      ...(staked && { note: t("wager.note", { goal: goalText(staked) }) }),
       title: battleText(def, state),
       back: el("a", { class: "button", attrs: { href: camp } }, t("ladder.back")),
       done: t("ladder.done"),
@@ -227,13 +232,14 @@ export function openFight(
       const after = afterBattle(story, def, state, battle, feats);
       const around = { before: state, steps: stepsOf(def, state).length };
       const done = achievedIn(start, battle, events, feats, around);
+      const settled = settleWager(def, state, after, done);
       const badges = newBadges(def, badgesOf(story, def), done);
       keepBadges(story, def, badges);
       const before = rosterOf(def, state.faction, wonSoFar(story, def)).open;
       const now = after.report.won ? winOne(story, def) : wonSoFar(story, def);
       const { open } = rosterOf(def, state.faction, now);
-      news = { report: after.report, unlocked: open.filter((unit) => !before.includes(unit)), badges };
-      keep(story.id, after.state);
+      news = { report: settled.report, unlocked: open.filter((unit) => !before.includes(unit)), badges };
+      keep(story.id, settled.state);
     },
   );
 }

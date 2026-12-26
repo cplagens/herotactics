@@ -4,8 +4,11 @@ import { kindOf } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 
-/** `called`: squads with a name of their own, by id. */
-export type Names = Pick<StoryPack, "heroes" | "texts"> & { readonly called?: ReadonlyMap<SquadId, string> };
+/** `called`: squads with a name of their own, by id. `note`: what the player wants to keep in mind in this battle. */
+export type Names = Pick<StoryPack, "heroes" | "texts"> & {
+  readonly called?: ReadonlyMap<SquadId, string>;
+  readonly note?: string;
+};
 
 /** What it carries is not part of its name. */
 export function unitName(story: Pick<StoryPack, "heroes" | "texts">, id: string): string {

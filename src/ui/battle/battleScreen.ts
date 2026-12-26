@@ -63,7 +63,7 @@ export type BattleScreen = {
 
 export function battleScreen(
   pack: StoryPack,
-  frame: Pick<Names, "called"> & {
+  frame: Pick<Names, "called" | "note"> & {
     readonly title: string;
     readonly back: HTMLElement;
     readonly done: string;
@@ -79,7 +79,8 @@ export function battleScreen(
   },
   handlers: BattleHandlers,
 ): BattleScreen {
-  const story = frame.called ? { ...pack, called: frame.called } : pack;
+  const { called, note } = frame;
+  const story = { ...pack, ...(called && { called }), ...(note && { note }) };
   const board = boardArea(t("battle.board"));
   const order = orderBar(story, letters, portraits, handlers.onInspect);
   const circle = circleBar(story);

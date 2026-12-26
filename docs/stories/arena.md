@@ -45,6 +45,10 @@ colossus 82.
 
 **After the twelfth battle** the team goes on into the leagues (§6).
 
+**Wagers** (`wagers` in `arenas.ts`): from battle 3 on, two of eight are on offer, for a stake of 1 gem. Measured on 2026-12-26, battles 3, 5, 7, 9 and 11, both sides "normal", nobody aiming at
+them, 60 battles (`npm run ladder -- --wagers`): an enemy in a chasm 12 of 24, two 4 of 24, a lever that hurts 9 of 24, an enemy routed by the ground 9 of 24, three beaten by one fighter 21 of
+60, two in one blast 7, by round 6 6, no loss 4. The prizes (2 to 7 gems) follow that, so that by chance a wager brings about as much as it costs, and more for whoever goes for it.
+
 **Badges** (`badges` in `arenas.ts`): 13, from the first enemy in a chasm to the victory in league 1. Measured on 2026-12-26, strong AI against normal, which does not aim at them, battles 3 to 12, 42 battles:
 an enemy in a chasm 8, two hurt by a lever 2, four beaten by one fighter 2, no loss 1; three in chasms, three in one blast or a quick victory (then by round 5, now 6) never. So most have to be planned.
 

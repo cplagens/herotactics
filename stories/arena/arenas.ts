@@ -250,6 +250,20 @@ export const ladder = {
     { id: "champion", goal: { of: "finish", division: 0 } },
     { id: "league-winner", goal: { of: "finish", division: 1 } },
   ],
+  // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
+  wagers: {
+    ...{ from: 3, offers: 2, stake: gems(1) },
+    goals: [
+      { id: "wager-chasm", goal: { of: "chasm", count: 1 }, prize: gems(2) },
+      { id: "wager-chasms", goal: { of: "chasm", count: 2 }, prize: gems(5) },
+      { id: "wager-blast", goal: { of: "blast", count: 2 }, prize: gems(4) },
+      { id: "wager-lever", goal: { of: "lever", count: 1 }, prize: gems(3) },
+      { id: "wager-ground", goal: { of: "ground", count: 1 }, prize: gems(3) },
+      { id: "wager-hero", goal: { of: "routed", count: 3 }, prize: gems(3) },
+      { id: "wager-fast", goal: { of: "fast", rounds: 6, foes: 3 }, prize: gems(5) },
+      { id: "wager-unhurt", goal: { of: "unhurt", foes: 3 }, prize: gems(7) },
+    ],
+  },
   // Only for whoever is on the third rank: something to spend gems on in the leagues
   levels: { experience: 60, cost: gems(3), shield: 2, most: 5 },
   division: {

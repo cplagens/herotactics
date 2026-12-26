@@ -62,12 +62,15 @@ export function arrangeScreen(
     update({ battle, asked, held, changed }) {
       order.update(battle);
       enable(reset, changed);
-      const hint = el("p", { class: "muted" }, t(held ? "arrange.where" : "arrange.hint"));
+      const hint = [
+        ...(story.note ? [el("p", {}, story.note)] : []),
+        el("p", { class: "muted" }, t(held ? "arrange.where" : "arrange.hint")),
+      ];
       const about =
         asked && !held
           ? infoOf(story, battle, { kind: "basic" }, { kind: "hex", hex: asked, refusal: null })
           : [];
-      card.show(...(about.length > 0 ? about : [hint]));
+      card.show(...(about.length > 0 ? about : hint));
     },
     focus: () => begin.focus({ preventScroll: true }),
   };
