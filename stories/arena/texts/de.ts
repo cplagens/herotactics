@@ -161,6 +161,10 @@ export const de = {
   "map.drill-clock": "Der Stachelboden",
   "map.drill-cage": "Der Kerkerhof",
   "map.drill-fence": "Der Holzzaun",
+  "map.drill-range": "Der Schießstand",
+  "map.drill-thorns": "Die Hecke",
+  "map.drill-murk": "Die offene Heide",
+  "map.drill-boards": "Die alten Bohlen",
   "battle.windblown": "Der Windstoß",
   "battle.windblown.lesson":
     "Nach jeder zweiten Runde weht der Wind alle zwei Felder zum Abgrund. Stoß die Zwerge vorher nah an die Kante. Wer verteidigt oder im Schutz der Säule steht, bleibt stehen.",
@@ -170,6 +174,18 @@ export const de = {
   "battle.jailbreak": "Der Gefangene",
   "battle.jailbreak.lesson":
     "Allein seid ihr zu schwach. Lauf zum Käfig und öffne ihn, statt anzugreifen: Der Gefangene kämpft ab der nächsten Runde für dich. Bist du zu langsam, befreien die Zwerge einen von ihren Leuten.",
+  "battle.broadside": "In einer Reihe",
+  "battle.broadside.lesson":
+    "Stell dich so neben die Balliste, dass sie zwischen dir und den Orks steht, und tipp sie an: Der Bolzen fliegt gerade von dir weg und trifft alle in der Reihe.",
+  "battle.hedge-fire": "Die Hecke",
+  "battle.hedge-fire.lesson":
+    "Nach jeder zweiten Runde wuchern die Ranken ein Feld weiter, und wer darin steht, verliert Leben. Warte, bis die Untoten mittendrin sind, dann setz mit dem Feuer deiner Speier alles auf einmal in Brand.",
+  "battle.murk": "Im Nebel",
+  "battle.murk.lesson":
+    "Zwei Schützen auf freiem Feld: Bleib zwei Runden außer Reichweite. Dann kommt der Nebel, und niemand trifft weiter als zwei Felder. Das ist dein Moment.",
+  "battle.old-boards": "Alte Bohlen",
+  "battle.old-boards.lesson":
+    "Jede Bohle trägt nur einmal jemanden, der darauf stehen bleibt. Beim zweiten Mal bricht sie. Lass die Untoten kommen, oder stoß sie auf die angebrochenen.",
   "battle.tinder": "Zunder",
   "battle.tinder.lesson":
     "Hinter dem Holzzaun treffen Schüsse nur halb so hart. Wirf Feuer darauf: Der Zaun brennt ab, steckt seine Nachbarn an, und auch wer direkt dahinter steht, steht im Feuer.",

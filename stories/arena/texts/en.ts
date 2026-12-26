@@ -159,6 +159,10 @@ export const en = {
   "map.drill-clock": "The spiked floor",
   "map.drill-cage": "The dungeon yard",
   "map.drill-fence": "The wooden fence",
+  "map.drill-range": "The shooting range",
+  "map.drill-thorns": "The hedge",
+  "map.drill-murk": "The open heath",
+  "map.drill-boards": "The old boards",
   "battle.windblown": "The gust",
   "battle.windblown.lesson":
     "After every second round the wind blows everybody two hexes towards the chasm. Push the dwarves close to the edge before that. Whoever defends or stands in the lee of the pillar stays put.",
@@ -168,6 +172,18 @@ export const en = {
   "battle.jailbreak": "The captive",
   "battle.jailbreak.lesson":
     "On your own you are too weak. Run to the cage and open it instead of attacking: the captive fights for you from the next round on. If you are too slow, the dwarves free one of their own.",
+  "battle.broadside": "All in a row",
+  "battle.broadside.lesson":
+    "Stand beside the ballista so that it is between you and the orcs, and tap it: the bolt flies straight away from you and hits everybody in the row.",
+  "battle.hedge-fire": "The hedge",
+  "battle.hedge-fire.lesson":
+    "After every second round the brambles grow one hex further, and whoever stands in them loses health. Wait until the undead are in the middle of them, then set all of it on fire at once with your spitters.",
+  "battle.murk": "In the mist",
+  "battle.murk.lesson":
+    "Two shooters on an open field: stay out of their range for two rounds. Then the mist comes, and nobody hits further than two hexes. That is your moment.",
+  "battle.old-boards": "Old boards",
+  "battle.old-boards.lesson":
+    "Each board carries somebody who stops on it only once. The second time it breaks. Let the undead come, or shove them onto the cracked ones.",
   "battle.tinder": "Tinder",
   "battle.tinder.lesson":
     "Behind the wooden fence shots do only half their damage. Throw fire at it: the fence burns down, sets its neighbours alight, and whoever stands right behind it stands in the fire as well.",

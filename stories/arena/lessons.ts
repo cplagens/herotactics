@@ -4,6 +4,7 @@ import type { BattleDef, MapDef } from "../../src/story/types.ts";
 
 const legend = { g: "grass", s: "snow", i: "ice", x: "abyss", f: "flagstone", h: "heath", m: "moss" };
 const more = { d: "sand", p: "spikes", r: "grate", u: "dunes", o: "moon-gate", w: "stream-up" };
+const latest = { b: "brambles", k: "planks", t: "thicket" };
 
 export const maps = [
   {
@@ -203,6 +204,57 @@ export const maps = [
       { obstacle: "palisade", column: 5, row: 4 },
     ],
   },
+  // A ballista, and a whole row in front of it
+  {
+    id: "drill-range",
+    legend: { f: legend.f },
+    rows: [
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+    ],
+    obstacles: [{ obstacle: "ballista", column: 3, row: 2 }],
+  },
+  // A hedge that grows on both sides
+  {
+    id: "drill-thorns",
+    legend: { g: legend.g, f: legend.f, b: latest.b },
+    rows: [
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "g0 g0 g0 g0 b0 b0 g0 g0 g0",
+      "g0 g0 g0 g0 b0 b0 g0 g0 g0",
+      "g0 g0 g0 g0 b0 b0 g0 g0 g0",
+      "g0 g0 g0 g0 b0 b0 g0 g0 g0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+    ],
+  },
+  // Wide and open, so that shooters see everybody
+  {
+    id: "drill-murk",
+    legend: { m: legend.m, t: latest.t },
+    rows: [
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 t0 m0 m0 m0 t0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 t0 m0 m0 m0 t0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0 m0 m0",
+    ],
+  },
+  // Over the chasm only on old boards
+  {
+    id: "drill-boards",
+    legend: { f: legend.f, x: legend.x, k: latest.k },
+    rows: [
+      "f0 f0 f0 f0 x0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 k0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 k0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 k0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 x0 f0 f0 f0 f0",
+    ],
+  },
 ] satisfies MapDef[];
 
 const at = (unit: string, column: number, row: number) => ({ unit, column, row });
@@ -384,6 +436,59 @@ export const lessons = [
     defender: {
       faction: "humans",
       squads: [at("humans.crossbow", 6, 1), at("humans.crossbow", 6, 2), at("humans.priest", 6, 3)],
+    },
+  },
+  {
+    ...{ id: "broadside", map: "drill-range", practice: true },
+    attacker: {
+      faction: "darkelves",
+      squads: [at("darkelves.blade", 1, 2), at("darkelves.archer", 1, 3), at("darkelves.warden", 2, 1)],
+    },
+    defender: {
+      faction: "orcs",
+      squads: [at("orcs.brawler", 5, 2), at("orcs.thrower", 6, 2), at("orcs.brawler", 7, 2)],
+    },
+  },
+  {
+    ...{ id: "hedge-fire", map: "drill-thorns", practice: true },
+    attacker: {
+      faction: "demons",
+      squads: [at("demons.spitter", 1, 2), at("demons.spitter", 1, 3), at("demons.imp", 2, 1)],
+    },
+    defender: {
+      faction: "necromancers",
+      squads: [
+        at("necromancers.skeleton", 6, 1),
+        at("necromancers.skeleton", 6, 2),
+        at("necromancers.skeleton", 6, 3),
+      ],
+    },
+  },
+  {
+    ...{ id: "murk", map: "drill-murk", practice: true, mist: { every: 2, sight: 2 } },
+    attacker: {
+      faction: "orcs",
+      squads: [at("orcs.brawler", 0, 1), at("orcs.brawler", 0, 2), at("orcs.brawler", 0, 4)],
+    },
+    defender: {
+      faction: "humans",
+      squads: [at("humans.crossbow", 9, 1), at("humans.crossbow", 9, 4), at("humans.guard", 8, 2)],
+    },
+  },
+  {
+    ...{ id: "old-boards", map: "drill-boards", practice: true },
+    attacker: {
+      faction: "orcs",
+      squads: [at("orcs.thrower", 1, 1), at("orcs.basher", 2, 2), at("orcs.thrower", 1, 3)],
+    },
+    defender: {
+      faction: "necromancers",
+      squads: [
+        at("necromancers.skeleton", 6, 1),
+        at("necromancers.skeleton", 6, 2),
+        at("necromancers.skeleton", 6, 3),
+        at("necromancers.reaper", 7, 2),
+      ],
     },
   },
 ] satisfies BattleDef[];
