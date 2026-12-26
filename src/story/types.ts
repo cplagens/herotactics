@@ -786,9 +786,34 @@ export type TerrainLook = {
   readonly line: Colour;
   // Missing = smooth
   readonly texture?: GroundTexture;
-  // Mirrors the sky, only in three dimensions
+  // The rest only in three dimensions. Mirrors the sky
   readonly shiny?: true;
+  // What it looks like from close by. Missing = grains and blotches
+  readonly surface?: Surface;
+  // A second colour, in wide patches that run over several hexes. Missing = a little of `line`
+  readonly other?: Colour;
+  // Small things on it. Missing = those of the texture
+  readonly grows?: readonly Growth[];
+  // Colours of flowers
+  readonly bloom?: readonly Colour[];
 };
+// Catalogue in view3d/surfaces.ts
+export type Surface =
+  | "plain"
+  | "blades"
+  | "clumps"
+  | "slabs"
+  | "cobbles"
+  | "crust"
+  | "embers"
+  | "floes"
+  | "drifted"
+  | "soft"
+  | "boards"
+  | "mesh";
+// Catalogue in view3d/growth.ts
+export type Growth =
+  "reeds" | "tufts" | "flowers" | "stones" | "pebbles" | "barbs" | "branches" | "bushes" | "mounds";
 export type Theme = ThemeBasics & {
   // By terrain id and faction id
   readonly terrain: Readonly<Record<string, TerrainLook>>;

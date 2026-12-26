@@ -49,6 +49,12 @@ The plan for the battles in 3D. Decided on 2026-12-25 (D46): the engine stays, t
 - By brightness alone sunny sand would glow. White light counts a third of coloured light.
 - **Open, only the maintainer can say:** does it clearly beat the halos on the phone, at 40 pictures per second in the last battle? If not: delete `glow.ts` and `glow` in `quality.ts`.
 
+**L6 is built** (`src/view3d/surfaces.ts`, `growth.ts`): each terrain names its `surface`, a second colour (`other`) and what grows on it (`grows`, `bloom`). Learned on the way:
+- Surfaces are drawn once by the program, as pictures in grey; the colour comes from the terrain. Nothing to download.
+- Joints and cracks have to stay fainter than the edges of the hexes, or nobody can count hexes.
+- Drifts made of round heaps look like eggs. They have to be long, flat, and all lie the same way.
+- What is high stands at the edge of the hex, so that figure, ring and marks stay visible.
+
 **Order:** L1 changes the most for the least. L3 and L4 are what one feels in play. L5 last, because it may turn out to be unnecessary.
 
 ## 3. Not planned

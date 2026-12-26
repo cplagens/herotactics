@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { figureGeometry } from "../../src/view3d/figure.ts";
-import { noiseOf } from "../../src/view3d/ground.ts";
 import { readKit } from "../../src/view3d/kit.ts";
 import { metalTest } from "../../src/view3d/material.ts";
+import { noiseOf } from "../../src/view3d/surfaces.ts";
 import arena from "../../stories/arena/story.ts";
 
 const file = readFileSync(new URL("../../stories/arena/look/kit.bin", import.meta.url));

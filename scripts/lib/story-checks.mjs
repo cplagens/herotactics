@@ -1207,8 +1207,10 @@ function checkTheme(pack) {
     ...sameKeys("theme.factions", Object.keys(factions), ids.faction),
   ];
   const groups = { colours };
-  for (const [id, { texture, shiny: _, ...value }] of Object.entries(terrain)) {
-    groups[`terrain.${id}`] = value;
+  for (const [id, look] of Object.entries(terrain)) {
+    // What only three dimensions show is a matter of types, besides its colours
+    const { texture, shiny: _, surface: __, grows: ___, bloom = [], ...value } = look;
+    groups[`terrain.${id}`] = { ...value, ...bloom };
     if (texture !== undefined && !TEXTURES.includes(texture)) {
       problems.push(`theme.terrain.${id}: unknown texture "${texture}"`);
     }

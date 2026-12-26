@@ -249,6 +249,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Gusts that move everybody, and the windy ridge (GD §6, D89)
 - [x] Reserves that come from the flank, and the crossroads (GD §6, D90)
 - [x] Three more plans and three more laws: trappers, swarm, old guard; gale, late riders, hill country
+- [x] Grounds with a surface of their own, patches of colour, flowers, high bushes and drifts, asked for by the maintainer (LOOK §2, L6)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 
