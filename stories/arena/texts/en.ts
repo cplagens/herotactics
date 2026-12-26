@@ -108,7 +108,7 @@ export const en = {
   "law.iron-skin": "Iron skin",
   "law.iron-skin.info": "Everybody begins each battle with 8 more shield.",
   "law.narrowing": "Closing in",
-  "law.narrowing.info": "The edge turns into lava from round 5 on.",
+  "law.narrowing.info": "The edge turns into lava from round 7 on.",
   "law.thorns": "Thorns",
   "law.thorns.info": "More spikes stick out of the ground everywhere.",
   "law.wells": "Wells",

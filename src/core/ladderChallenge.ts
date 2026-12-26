@@ -56,12 +56,12 @@ export function readChallenge(
   return { ...challenge, same: printOf(rules, def, challenge) === print };
 }
 
-/** Who stands where on which ground, and what they can do. */
+/** Who stands where on which ground, what they can do, and when the edge closes in. */
 function printOf(rules: Rules, def: LadderDef, { choice, seed }: Pick<Challenge, "choice" | "seed">): string {
   const { battle } = freeBattle(rules, def, choice, seed);
   const squads = battle?.squads.map(({ unit, hex }) => [hex, unitDef(rules, unit)]);
   let print = 0;
-  for (const letter of JSON.stringify([squads, battle?.board, battle?.obstacles]))
+  for (const letter of JSON.stringify([squads, battle?.board, battle?.obstacles, battle?.closing]))
     print = (Math.imul(print, 31) + letter.charCodeAt(0)) >>> 0;
   return print.toString(36);
 }

@@ -45,7 +45,7 @@ colossus 82.
 
 **After the twelfth battle** the team goes on into the leagues (§6).
 
-**Laws of the leagues** (`laws` in `arenas.ts`): frost (more ice), powder days (more kegs), iron skin (8 shield for everybody), closing in (lava from round 5 on), thorns (more spikes), wells (more
+**Laws of the leagues** (`laws` in `arenas.ts`): frost (more ice), powder days (more kegs), iron skin (8 shield for everybody), closing in (lava from round 7 on), thorns (more spikes), wells (more
 springs), rot (planks that hold once). To try out in free battles; the battle of the day has one on most days. Measured on 2026-12-26, league 1, battles 1, 3, 4 and 5, both sides "normal", 48
 battles: 35 won, about as many as without laws.
 
@@ -142,7 +142,8 @@ With small patches and one enemy less 19 won, and 4.4 fell.
 20 won after 4.9 rounds, most of them without a point for the other side; with four 16 won after 6.4 rounds. No battle ended with somebody giving up.
 In the circle heads count: in league 1 the player won 18 of 18 with ten against eight, 13 of 18 since there are ten on both sides.
 
-**The edge** turns into lava from round 8 on (7 health), ring by ring. Measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds
+**The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
+With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds
 instead of 15 and 17, and as many were won (12). With a middle that stays safe battles took as long as before, also when it began in round 6.
 
 **Levers and spike grates** in the same three places: a lever beside each army brings up the spikes of every grate and lets those down that are up. Each works once. Measured on 2026-12-25,

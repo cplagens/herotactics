@@ -110,7 +110,7 @@ export const de = {
   "law.iron-skin": "Eisenhaut",
   "law.iron-skin.info": "Alle beginnen jeden Kampf mit 8 Schild mehr.",
   "law.narrowing": "Enge",
-  "law.narrowing.info": "Der Rand wird schon ab Runde 5 zu Lava.",
+  "law.narrowing.info": "Der Rand wird schon ab Runde 7 zu Lava.",
   "law.thorns": "Dornen",
   "law.thorns.info": "Überall ragen mehr Stacheln aus dem Boden.",
   "law.wells": "Quellen",
