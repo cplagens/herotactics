@@ -150,6 +150,8 @@ export function eventText(event) {
       return `fire is out: ${event.hexes.map(place).join(" ")}`;
     case "ringClosed":
       return `the edge turns into ${event.to}: ${event.hexes.length} hexes`;
+    case "reservesCame":
+      return `reserves for ${event.side}: ${event.squads.map(({ id, unit, hex }) => `${id} ${unit} at ${place(hex)}`).join(", ")}`;
     case "windBlew":
       return `the wind blows: way ${event.to}`;
     case "pointWon":

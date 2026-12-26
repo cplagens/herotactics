@@ -669,6 +669,13 @@ function checkBoard(board, pack) {
     problems.push(`${at}: captains with shield ${board.captains.shield}`);
   problems.push(...checkStrikes(board.strikes, pack).map((problem) => `${at}: ${problem}`));
   problems.push(...checkRhythm(board, pack).map((problem) => `${at}: ${problem}`));
+  if (board.reserves) {
+    const { from, part } = board.reserves;
+    if (![from, part].every((one) => Number.isSafeInteger(one) && one >= 2) || board.captains)
+      problems.push(
+        `${at}: one of ${part} comes in round ${from}${board.captains ? ", besides captains" : ""}`,
+      );
+  }
   problems.push(...checkWind(board.wind).map((problem) => `${at}: ${problem}`));
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;

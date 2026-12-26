@@ -1,6 +1,7 @@
 // Wagers (GAME_DESIGN §6): before a battle of a ladder the player can stake something on doing more than winning. What is on
 // offer can be done in this very battle, and it counts whether or not the battle is won.
 import type { Amounts, LadderDef, LadderWagerDef } from "../story/types.ts";
+import { everybody } from "./battle/reserves.ts";
 import type { BattleState } from "./battle/state.ts";
 import { type LadderReport, type LadderState, pay, stepOf, takeBack } from "./ladder.ts";
 import { type Achieved, fulfils } from "./ladderBadges.ts";
@@ -25,7 +26,7 @@ export function wagersOf(rules: Rules, def: LadderDef, state: LadderState): read
 
 /** Whether the board and the enemies have what the goal needs. */
 function canHappen(rules: Rules, battle: BattleState, { goal }: LadderWagerDef, led: boolean): boolean {
-  const foes = battle.squads.filter(({ side }) => side === "defender");
+  const foes = everybody(battle).filter(({ side }) => side === "defender");
   const ground = Object.values(battle.board).map(({ terrain }) => terrainDef(rules, terrain));
   const things = Object.values(battle.obstacles).map((id) => obstacleDef(rules, id));
   switch (goal.of) {

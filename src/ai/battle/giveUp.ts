@@ -1,5 +1,6 @@
 // When a side should leave the field (GAME_DESIGN §6). Without this, every won battle ends in a hunt for the last squads.
 import { holderOf } from "../../core/battle/goal.ts";
+import { everybody } from "../../core/battle/reserves.ts";
 import { retreatRefusal } from "../../core/battle/retreat.ts";
 import { type BattleState, findSquad, isStanding, otherSide, type Side } from "../../core/battle/state.ts";
 import type { Rules } from "../../core/rules.ts";
@@ -23,7 +24,7 @@ export function givesUp(rules: Rules, battle: BattleState): boolean {
 
 function strengthOf(rules: Rules, battle: BattleState, side: Side): number {
   const { profile } = distancesOf(rules, battle.board);
-  return battle.squads
+  return everybody(battle)
     .filter((squad) => squad.side === side && isStanding(squad))
     .reduce((sum, { unit, health }) => sum + health * profile(unit).attack, 0);
 }

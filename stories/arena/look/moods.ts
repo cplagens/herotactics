@@ -123,6 +123,13 @@ const places = {
     sky: { above: "#9cb8ec", side: "#f4dcec", below: "#4a6080", strength: 112 },
     air: [mist, flakes],
   },
+  // Late light on the roads, dust in the distance
+  crossroads: {
+    ...{ background: "#262a38", haze: "#ffc890" },
+    sun: { colour: "#ffd8a0", from: [-20, 12, 10], strength: 112 },
+    sky: { above: "#a0a8dc", side: "#ffd0a0", below: "#5c5038", strength: 108 },
+    air: [pollen],
+  },
   // Low clouds that race over a bare ridge
   "storm-ridge": {
     ...{ background: "#1e2a30", haze: "#b8ccd4" },

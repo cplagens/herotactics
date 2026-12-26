@@ -99,6 +99,7 @@ export const de = {
   "map.clockwork": "Das Uhrwerk",
   "map.ice-river": "Der Eisfluss",
   "map.storm-ridge": "Der Sturmgrat",
+  "map.crossroads": "Die Wegkreuzung",
   "map.coliseum": "Kolosseum",
   "ladder.tournament": "Das Turnier",
   "free.skirmish": "Geplänkel",

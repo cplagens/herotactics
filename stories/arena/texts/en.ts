@@ -97,6 +97,7 @@ export const en = {
   "map.clockwork": "The clockwork",
   "map.ice-river": "The icy river",
   "map.storm-ridge": "The windy ridge",
+  "map.crossroads": "The crossroads",
   "map.coliseum": "Coliseum",
   "ladder.tournament": "The tournament",
   "free.skirmish": "Skirmish",

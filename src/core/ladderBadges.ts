@@ -1,6 +1,7 @@
 // Badges (GAME_DESIGN §6): goals for a battle of a ladder that show what is possible. They bring nothing but themselves, so
 // nobody has to have them.
 import type { BadgeDef, LadderDef } from "../story/types.ts";
+import { everybody } from "./battle/reserves.ts";
 import type { BattleState, Side, SquadId } from "./battle/state.ts";
 import type { BattleEvent } from "./commands.ts";
 import type { LadderState } from "./ladder.ts";
@@ -41,9 +42,10 @@ export function achievedIn(
   feats: ReadonlyMap<SquadId, Feat>,
   { before, steps }: { before: LadderState; steps: number },
 ): Achieved {
-  const sides = new Map(start.squads.map(({ id, side }) => [id, side]));
+  const sides = new Map(everybody(start).map(({ id, side }) => [id, side]));
   const isFoe = (id: SquadId) => sides.get(id) !== PLAYER;
-  const own = end.squads.filter(({ side }) => side === PLAYER);
+  const all = everybody(end);
+  const own = all.filter(({ side }) => side === PLAYER);
   const mine = own.flatMap(({ id }) => feats.get(id) ?? []);
   const won = end.winner === PLAYER;
   let acting = start.active;
@@ -87,7 +89,7 @@ export function achievedIn(
     ...{ won, chasm, blast, lever, ground },
     rounds: end.round,
     own: own.length,
-    foes: end.squads.length - own.length,
+    foes: all.length - own.length,
     lost: own.filter(({ health }) => health === 0).length,
     routed: Math.max(0, ...mine.map(({ routed }) => routed)),
     leaders: mine.reduce((sum, { leaders }) => sum + leaders, 0),

@@ -156,6 +156,8 @@ export const de = {
     "Der Boden bewegt sich: Nach jeder {rounds}. Runde tauschen zwei Arten von Boden die Plätze. Wer dann falsch steht, wird verletzt.",
   "ladder.wind":
     "Es stürmt: Nach jeder {rounds}. Runde schiebt eine Böe alle bis zu {hexes} Hex weit. Pfeile zeigen vorher, wohin. Wer verteidigt oder im Windschatten steht, bleibt stehen.",
+  "ladder.reserves":
+    "Die Schnellsten beider Seiten reiten außen herum: Sie fehlen am Anfang und kommen in Runde {round} von der Flanke. Wo, ist markiert.",
   "ladder.captains":
     "Jede Seite hat einen Hauptmann mit {shield} Schild mehr. Fällt er, ist der Kampf sofort entschieden.",
   "ladder.treasure":
@@ -332,6 +334,7 @@ export const de = {
     "Am Ende dieser Runde weht es alle bis zu {hexes} Hex in Pfeilrichtung. Wer verteidigt, bleibt stehen.",
   "battle.gustSafe": "Am Ende dieser Runde kommt eine Böe. Hier bist du im Windschatten.",
   "battle.gustPeril": "Die Böe am Ende dieser Runde bläst dich hier ins Verderben. Geh weg oder verteidige!",
+  "battle.reserves": "Kommt in Runde {round} für {side}: {squads}",
   "battle.captains": "Fällt ein Hauptmann, ist der Kampf entschieden.",
   "battle.harm": "Achtung: Wer hier den Zug beendet, verliert {harm} Leben.",
   "battle.carried": "Am Ende des Zuges, in der Strömung:",
@@ -528,6 +531,7 @@ export const de = {
   "event.waveCame": "Welle {number}! Neue Gegner: {count}",
   "event.orderGiven": "Befehl: {order}!",
   "event.boonTaken": "{squad} nimmt die Gabe: {boon}",
+  "event.reservesCame": "Verstärkung für {side}: {squads}",
   "event.squadCarried": "{squad} treibt {steps} Hex weit",
   "event.squadPassed": "{squad} geht durch das Tor",
   "event.fireSpread": "{hexes} Hex brennen bis Ende von Runde {round}",

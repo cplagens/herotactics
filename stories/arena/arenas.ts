@@ -254,6 +254,19 @@ export const boards = [
       { terrain: "thicket", count: [0, 1], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // The fastest third of each side comes later, between the two armies: strike before they are there, or wait for the own ones?
+  {
+    id: "crossroads",
+    ...{ columns: 14, rows: 10, ground: "sand" },
+    reserves: { from: 3, part: 3 },
+    features: [
+      { obstacle: "wall", count: [1, 2], size: [2, 2], columns: [3, 5], upright: true },
+      { terrain: "moss", height: 1, count: [0, 1], size: [2, 4], columns: [4, 6] },
+      { terrain: "abyss", count: [0, 1], size: [1, 2], columns: [4, 6] },
+      { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
+      { terrain: "dunes", count: [1, 2], size: [2, 3], columns: [3, 6] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -480,6 +493,7 @@ export const ladder = {
       "clockwork",
       "ice-river",
       "storm-ridge",
+      "crossroads",
     ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
@@ -503,7 +517,7 @@ export const ladder = {
     steps: [
       {
         map: "ramparts",
-        others: ["heights", "springs", "throne-court", "ice-river"],
+        others: ["heights", "springs", "throne-court", "ice-river", "crossroads"],
         joins: [],
         reward: gems(11),
         foes: [
@@ -545,7 +559,7 @@ export const ladder = {
       },
       {
         map: "columns",
-        others: ["bridges", "portals", "rapids", "clockwork"],
+        others: ["bridges", "portals", "rapids", "clockwork", "crossroads"],
         joins: [],
         reward: gems(13),
         foes: [
@@ -581,7 +595,7 @@ export const ladder = {
     },
     {
       map: "portals",
-      others: ["bridges", "lake", "throne-court", "starfall", "clockwork"],
+      others: ["bridges", "lake", "throne-court", "starfall", "clockwork", "crossroads"],
       joins: [],
       reward: gems(7),
       foes: foes(1, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER),
@@ -616,7 +630,7 @@ export const ladder = {
     },
     {
       map: "springs",
-      others: ["columns", "heights", "throne-court", "clockwork"],
+      others: ["columns", "heights", "throne-court", "clockwork", "crossroads"],
       joins: [],
       reward: gems(12),
       foes: [
@@ -626,7 +640,7 @@ export const ladder = {
     },
     {
       map: "walkways",
-      others: ["powder", "portals", "starfall", "storm-ridge"],
+      others: ["powder", "portals", "starfall", "storm-ridge", "crossroads"],
       joins: [],
       reward: gems(12),
       foes: [

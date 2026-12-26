@@ -5,6 +5,7 @@ import { looksInBattle, portraits, unitLooks } from "./battleLooks.ts";
 import { arrange, zoneOf } from "./core/battle/arrange.ts";
 import { appoint } from "./core/battle/captain.ts";
 import { reachOf } from "./core/battle/reach.ts";
+import { everybody, landingsOf } from "./core/battle/reserves.ts";
 import type { BattleState, Side, Squad } from "./core/battle/state.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import type { GameState } from "./core/state.ts";
@@ -31,7 +32,7 @@ export function openArrange(
   const { battle: before } = state;
   if (!before) throw new Error("Nothing to arrange without a battle");
   const letters = unitLetters(story);
-  const looks = looksInBattle(story, unitLooks(story, letters), before.squads);
+  const looks = looksInBattle(story, unitLooks(story, letters), everybody(before));
   const { sides } = before;
   let battle: BattleState = before;
   /** Whose new place is being chosen. */
@@ -51,7 +52,8 @@ export function openArrange(
     const reach = foe ? { ...reachOf(story, battle, foe), faction: sides[foe.side] } : null;
     // A squad on a marked hex would look like somebody to attack
     const zone = reach ? [] : zoneOf(story, battle, SIDE).filter((hex) => !at(hex));
-    return { battle, targets: zone, healed: [], chosen: asked, reach, preview: null, motion: null };
+    const landings = landingsOf(story, battle).map(({ hex, squad }) => ({ hex, faction: sides[squad.side] }));
+    return { battle, targets: zone, healed: [], landings, chosen: asked, reach, preview: null, motion: null };
   };
   const show = () => {
     draw(picture());

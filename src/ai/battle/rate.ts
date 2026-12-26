@@ -90,6 +90,9 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   function blownBy(to: number | null, squad: Squad): number {
     return to === null || holdsOut(rules, squad) ? 0 : gustHarm(rules, battle, squad.hex, to);
   }
+  // Or nobody would dare to rout the last one here, because others come then
+  for (const squad of battle.reserves?.squads ?? [])
+    rating += (squad.side === side ? 1 : -1) * worth(rules, distances, battle, squad);
   for (const [key, trap] of Object.entries(battle.traps)) {
     const hex = battle.board[key as HexKey]?.hex;
     const near = ({ side: of, hex: at }: Squad) => of !== trap.side && hex && distance(at, hex) <= TRAP_NEAR;

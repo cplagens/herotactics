@@ -163,6 +163,8 @@ export type BattleEvent =
       readonly number: number;
       readonly orders: number | null;
     }
+  /** Whoever was still on the way is on the board now. */
+  | { readonly type: "reservesCame"; readonly side: Side; readonly squads: readonly Squad[] }
   /** What it does follows as events of its own, besides `ready`: squads whose abilities have all reloaded. */
   | {
       readonly type: "orderGiven";

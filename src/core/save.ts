@@ -228,10 +228,10 @@ function withRhythm(state: Json): Json {
   return battle ? { ...state, battle: { ...battle, rhythm: null } } : state;
 }
 
-/** 15 → 16: the wind blows. */
+/** 15 → 16: the wind blows, and some squads come later. */
 function withWind(state: Json): Json {
   const battle = state.battle as Json | null;
-  return battle ? { ...state, battle: { ...battle, wind: null } } : state;
+  return battle ? { ...state, battle: { ...battle, wind: null, reserves: null } } : state;
 }
 
 const isObject = (value: unknown): value is Json =>

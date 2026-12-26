@@ -9,7 +9,7 @@ import { hudCard } from "../hudCard.ts";
 import { withKey } from "../keys.ts";
 import { menu } from "../menu.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
-import { infoOf, type Told } from "./infoText.ts";
+import { infoOf, reservesText, type Told } from "./infoText.ts";
 import { orderBar, type Portraits } from "./orderBar.ts";
 
 /** `asked`: where somebody stands whom the player wants to know about. `held`: a figure waits for its new place. */
@@ -76,6 +76,7 @@ export function arrangeScreen(
       enable(reset, changed);
       const hint = [
         ...(battle.captains ? [el("p", {}, el("strong", {}, t("arrange.captain")))] : []),
+        ...reservesText(story, battle),
         ...(story.note ? [el("p", {}, story.note)] : []),
         el("p", { class: "muted" }, t(held ? "arrange.where" : "arrange.hint")),
       ];

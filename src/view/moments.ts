@@ -103,6 +103,7 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       add("block", IMPACT, null, event.hex);
       return;
     case "waveCame":
+    case "reservesCame":
       for (const { id, hex } of event.squads.slice(0, 3)) add("cast", IMPACT, id, hex);
       return;
     case "boonTaken":

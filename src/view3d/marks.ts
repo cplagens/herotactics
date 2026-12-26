@@ -139,12 +139,16 @@ export function markPicture(
   theme: Theme,
   { active, hovered }: { readonly active: Hex | null; readonly hovered: Hex | null },
 ): void {
-  const { battle, targets, chosen, reach, preview, motion, closing = [] } = picture;
+  const { battle, targets, chosen, reach, preview, motion, closing = [], landings = [] } = picture;
   const { accent, text, highlight } = theme.colours;
   const factionColour = (id: string) => theme.factions[id]?.colour ?? accent;
   marks.clear();
   // Smaller than burning ground: this is only what is about to come
   for (const hex of closing) marks.ring(hex, FIRE, 0.75, 0.5, 0.72);
+  for (const { hex, faction } of landings) {
+    marks.tile(hex, factionColour(faction), 0.35, 0.5);
+    marks.ring(hex, factionColour(faction), 0.95, 0.62, 0.78);
+  }
   for (const { hexes, holder } of circlePlaces(battle)) {
     for (const hex of hexes) marks.tile(hex, holder ? factionColour(battle.sides[holder]) : text, 0.16, 0.97);
     marks.border(hexes, holder ? factionColour(battle.sides[holder]) : highlight);

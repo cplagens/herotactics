@@ -1,6 +1,7 @@
 // The battle of the day (GAME_DESIGN §6): the date draws a free battle, so everybody in the world has the same one. As
 // often as one likes, the best result counts. Nothing is sent anywhere: whoever wants to compare passes on a text.
 import type { LadderDef } from "../story/types.ts";
+import { everybody } from "./battle/reserves.ts";
 import { type BattleState, isStanding, type Side } from "./battle/state.ts";
 import { type FreeChoice, freeBattle, freePlaces } from "./ladderFree.ts";
 import { createRng, seedRng } from "./rng.ts";
@@ -44,8 +45,9 @@ export function dailyChoice(def: LadderDef, day: number): FreeChoice {
 export const dailyBattle = (rules: Rules, def: LadderDef, day: number): GameState =>
   freeBattle(rules, def, dailyChoice(def, day), day);
 
-export function resultOf(rules: Rules, { squads, winner, round }: BattleState, side: Side): DailyResult {
-  const own = squads.filter((squad) => squad.side === side);
+export function resultOf(rules: Rules, battle: BattleState, side: Side): DailyResult {
+  const { winner, round } = battle;
+  const own = everybody(battle).filter((squad) => squad.side === side);
   const whole = own.reduce((sum, { unit }) => sum + unitDef(rules, unit).health, 0);
   const now = own.reduce((sum, { health }) => sum + health, 0);
   return {

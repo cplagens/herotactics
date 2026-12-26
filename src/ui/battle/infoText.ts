@@ -5,6 +5,7 @@ import { driftOf } from "../../core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
 import { orderOf } from "../../core/battle/orders.ts";
+import { awaits } from "../../core/battle/reserves.ts";
 import { turningAt } from "../../core/battle/rhythm.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
@@ -130,6 +131,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   const active = findSquad(battle, battle.active);
   return [
     ...(story.note ? [el("p", {}, story.note)] : []),
+    ...reservesText(story, battle),
     ...closingText(story, battle),
     ...strikesText(battle, active),
     ...turningText(story, battle, active),
@@ -161,6 +163,22 @@ const current = (story: Told, battle: BattleState, flow: readonly Foreseen[]): H
   flow.length === 0
     ? []
     : [el("p", {}, el("strong", {}, t("battle.carried"))), foretold(story, battle, flow)];
+
+/** Who is still to come, one line for each side. Also for the line-up. */
+export function reservesText(story: Told, battle: BattleState): HTMLElement[] {
+  const { reserves } = battle;
+  if (!reserves) return [];
+  const sides = (["attacker", "defender"] as const).filter((side) => awaits(battle, side));
+  return sides.map((side) => {
+    const squads = reserves.squads.filter((one) => one.side === side).map((one) => fullName(story, one));
+    const faction = storyText(story.texts, `faction.${battle.sides[side]}`);
+    return el(
+      "p",
+      {},
+      t("battle.reserves", { round: reserves.from, side: faction, squads: squads.join(", ") }),
+    );
+  });
+}
 
 /** Said a round before, while there is still time to leave. */
 function closingText(story: StoryPack, battle: BattleState): HTMLElement[] {

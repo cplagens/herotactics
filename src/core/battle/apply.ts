@@ -16,6 +16,7 @@ import { movePath, moveTargets } from "./move.ts";
 import { hitObstacle, obstacleTargets } from "./obstacles.ts";
 import { turnQueue } from "./order.ts";
 import { giveOrder, orderRefusal } from "./orders.ts";
+import { awaits, callReserves } from "./reserves.ts";
 import { retreat, retreatRefusal } from "./retreat.ts";
 import { turnGround } from "./rhythm.ts";
 import { castSpell, spellTargets } from "./spells.ts";
@@ -96,8 +97,9 @@ export function applyBattle(
       if (typeof given === "string") return illegal(given);
       const broken = breakGround(rules, battle, given.battle);
       const came = nextWave(rules, broken.battle, false);
-      const after = came?.battle ?? broken.battle;
-      const events = [...given.events, ...broken.events, ...(came?.events ?? [])];
+      const called = callReserves(rules, came?.battle ?? broken.battle, false);
+      const after = called.battle;
+      const events = [...given.events, ...broken.events, ...(came?.events ?? []), ...called.events];
       const winner = winnerOf(after);
       if (winner)
         return {
@@ -193,6 +195,9 @@ function nextTurn(
       battle = cleared.battle;
       events.push(...cleared.events);
     }
+    const called = callReserves(rules, battle, false);
+    battle = called.battle;
+    events.push(...called.events);
     const winner = winnerOf(battle);
     if (winner) {
       events.push({ type: "battleEnded", winner });
@@ -235,6 +240,9 @@ function nextTurn(
         battle = late.battle;
         events.push(...late.events);
       }
+      const riders = callReserves(rules, battle, true);
+      battle = riders.battle;
+      events.push(...riders.events);
       const closed = closeRing(rules, battle);
       battle = closed.battle;
       events.push(...closed.events);
@@ -259,6 +267,8 @@ function winnerOf(battle: BattleState): Side | null {
   const { captains } = battle;
   const counts = ({ id, side }: Squad) => !captains || captains.ids[side] === id;
   const stands = (side: Side) =>
+    // Whoever is still to come goes on fighting
+    awaits(battle, side) ||
     battle.squads.some((squad) => squad.side === side && isStanding(squad) && counts(squad));
   const [attacker, defender] = [stands("attacker"), stands("defender")];
   // A chain of blasts can take the last ones of both sides: then it is the victory of whoever set it off

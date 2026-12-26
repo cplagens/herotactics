@@ -290,6 +290,8 @@ export type BoardDef = {
   readonly strikes?: StrikesDef;
   readonly rhythm?: RhythmDef;
   readonly wind?: WindDef;
+  // Not together with captains: the strongest could be on their way
+  readonly reserves?: ReservesDef;
   // The battle is lost as soon as the captain falls: the strongest of each side, unless the player appoints somebody else.
   // They begin with so much more shield. To be seen on the board only in three dimensions so far
   readonly captains?: { readonly shield: number };
@@ -301,6 +303,9 @@ export type RhythmDef = { readonly every: number; readonly swap: readonly [strin
 // blows: the ways it takes, one after the other (0 = east, then on against the clock), each followed by its opposite, because the
 // board is the same for both sides only when it is turned. Which of them comes first is a matter of chance
 export type WindDef = { readonly every: number; readonly force: number; readonly blows: readonly number[] };
+// Of each side one of every `part` squads, the fastest, comes only when round `from` begins, in the middle of a long edge: the
+// attackers at the one, the defenders at the other
+export type ReservesDef = { readonly from: number; readonly part: number };
 // Stones fall from the sky at the end of each round `from` … `until`: so many pairs of patches, from … to, each of so many
 // hexes. They are announced when the round begins. harm: health it costs whoever is still there, a shield helps, armour does not.
 // The ground turns into `to`, which everybody can stand on

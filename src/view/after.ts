@@ -5,6 +5,7 @@ import { cleared, withFire } from "../core/battle/fire.ts";
 import { circlesOf, leaderOf } from "../core/battle/goal.ts";
 import { afterLoot } from "../core/battle/loot.ts";
 import { afterOrder } from "../core/battle/orders.ts";
+import { afterReserves } from "../core/battle/reserves.ts";
 import type { Changed } from "../core/battle/rhythm.ts";
 import { type BattleState, changeSquad, findSquad, type Side, type SquadId } from "../core/battle/state.ts";
 import { afterWave } from "../core/battle/waves.ts";
@@ -73,6 +74,8 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return afterOrder(battle, event);
     case "waveCame":
       return afterWave(battle, event);
+    case "reservesCame":
+      return afterReserves(battle, event);
     case "boonTaken":
       return afterBoon(battle, event);
     case "barrierRaised": {

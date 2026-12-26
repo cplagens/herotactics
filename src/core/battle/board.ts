@@ -1,6 +1,13 @@
 // Boards that are drawn anew for each battle (GAME_DESIGN §6). Everything comes in pairs, one turned half way around the
 // middle: each side sees the same board from its own edge, so chance never favours one of them.
-import type { BoardDef, BoardFeatureDef, RhythmDef, StrikesDef, WindDef } from "../../story/types.ts";
+import type {
+  BoardDef,
+  BoardFeatureDef,
+  ReservesDef,
+  RhythmDef,
+  StrikesDef,
+  WindDef,
+} from "../../story/types.ts";
 import {
   distance,
   fromOffset,
@@ -27,6 +34,7 @@ export type DrawnBoard = {
   readonly strikes?: Strikes;
   readonly rhythm?: RhythmDef;
   readonly wind?: WindDef;
+  readonly reserves?: ReservesDef;
   readonly captains?: { readonly shield: number };
   readonly goal?: { readonly hexes: readonly HexKey[]; readonly needed: number };
 };
@@ -62,6 +70,7 @@ export function drawBoard(rules: Rules, def: BoardDef, seed: number): DrawnBoard
     ...(def.captains && { captains: def.captains }),
     ...(def.rhythm && { rhythm: def.rhythm }),
     ...(def.wind && { wind: windOn(def.wind, seed) }),
+    ...(def.reserves && { reserves: def.reserves }),
     ...(def.circle && { goal: { hexes: circleOf(def).map(hexKey), needed: def.circle.points } }),
   };
 }

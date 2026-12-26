@@ -140,6 +140,7 @@ const PLAIN = {
   strikes: undefined,
   rhythm: undefined,
   wind: undefined,
+  reserves: undefined,
   captains: undefined,
 };
 

@@ -247,6 +247,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Stones that fall from the sky, the starfall and a law with them (GD §6, D85)
 - [x] Captains whose fall decides the battle, and the throne court (GD §6, D86)
 - [x] Gusts that move everybody, and the windy ridge (GD §6, D89)
+- [x] Reserves that come from the flank, and the crossroads (GD §6, D90)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

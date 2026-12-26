@@ -27,6 +27,8 @@ export type BattlePicture = {
   readonly healed: readonly Hex[];
   /** The edge that gets dangerous when the next round begins. */
   readonly closing?: readonly Hex[];
+  /** Where squads will come that are still on their way. */
+  readonly landings?: readonly { readonly hex: Hex; readonly faction: FactionId }[];
   /** The hex the player is asking about. */
   readonly chosen: Hex | null;
   /** What the squad asked about could do in its next turn. */

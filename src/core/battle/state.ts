@@ -1,5 +1,5 @@
 // State of a battle and how one begins (GAME_DESIGN §6).
-import type { Amounts, ClosingDef, RhythmDef, WindDef } from "../../story/types.ts";
+import type { Amounts, ClosingDef, ReservesDef, RhythmDef, WindDef } from "../../story/types.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
 import { heroDef, moveCostOf, type Rules, unitDef } from "../rules.ts";
@@ -7,6 +7,7 @@ import type { FactionId } from "../state.ts";
 import { strongestOf } from "./captain.ts";
 import { LUCK } from "./luck.ts";
 import { turnOrder } from "./order.ts";
+import { ridersOf } from "./reserves.ts";
 
 export type Side = "attacker" | "defender";
 export type SquadId = string;
@@ -108,6 +109,8 @@ export type BattleState = {
   readonly rhythm: RhythmDef | null;
   /** Null: it is calm. */
   readonly wind: WindDef | null;
+  /** Of both sides, there when round `from` begins, see reserves.ts. Null: nobody is still to come. */
+  readonly reserves: { readonly from: number; readonly squads: readonly Squad[] } | null;
   /** What each side has taken out of chests. */
   readonly spoils: Readonly<Record<Side, Amounts>>;
   /** How many orders each side can still give. */
@@ -156,6 +159,8 @@ export type BattleSetup = {
   readonly rhythm?: RhythmDef | undefined;
   /** Missing = calm. */
   readonly wind?: WindDef | undefined;
+  /** Missing = everybody is there from the beginning. */
+  readonly reserves?: ReservesDef | undefined;
   /** The strongest of each side begins as captain, with so much more shield. Missing = there are none. */
   readonly captains?: { readonly shield: number } | undefined;
   /** For each side. Missing = none. */
@@ -210,9 +215,12 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
       defender: strongestOf(rules, all, "defender").id,
     },
   };
-  const squads = all.map((squad) =>
-    captains?.ids[squad.side] === squad.id ? { ...squad, shield: squad.shield + captains.shield } : squad,
-  );
+  const riders = setup.reserves ? ridersOf(rules, all, setup.reserves) : new Set<Squad>();
+  const squads = all
+    .filter((squad) => !riders.has(squad))
+    .map((squad) =>
+      captains?.ids[squad.side] === squad.id ? { ...squad, shield: squad.shield + captains.shield } : squad,
+    );
 
   squads.forEach((squad, index) => {
     const field = setup.board.get(hexKey(squad.hex));
@@ -243,6 +251,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     strikes: setup.strikes ?? null,
     rhythm: setup.rhythm ?? null,
     wind: setup.wind ?? null,
+    reserves: setup.reserves && riders.size > 0 ? { from: setup.reserves.from, squads: [...riders] } : null,
     spoils: { attacker: {}, defender: {} },
     orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },
     calls: { attacker: attacker.order ?? null, defender: defender.order ?? null },

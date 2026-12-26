@@ -1,6 +1,7 @@
 // A series of battles with an army that grows (GAME_DESIGN §6): victories fill a purse, and before each battle the player
 // decides whether somebody new joins or somebody experienced rises. The battles themselves know nothing of it.
 import type { Amounts, LadderChallengeDef, LadderDef, LadderStepDef } from "../story/types.ts";
+import { everybody } from "./battle/reserves.ts";
 import type { BattleState } from "./battle/state.ts";
 import { addDeeds, bestOf, type Deeds, type Feat, freshName } from "./ladderDeeds.ts";
 import { putAway } from "./ladderGear.ts";
@@ -267,7 +268,11 @@ export function afterBattle(
 ): { readonly state: LadderState; readonly report: LadderReport } {
   if (!battle.winner) throw new Error("The battle is not decided");
   const won = battle.winner === "attacker";
-  const stood = new Set(battle.squads.filter(({ health }) => health > 0).map(({ id }) => id));
+  const stood = new Set(
+    everybody(battle)
+      .filter(({ health }) => health > 0)
+      .map(({ id }) => id),
+  );
   const after = state.squads.map((before) => {
     const feat = { ...feats.get(before.id), battles: 1 };
     const squad = def.names ? { ...before, deeds: addDeeds(before.deeds, feat) } : before;

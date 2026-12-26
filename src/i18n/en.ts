@@ -151,6 +151,8 @@ export const en = {
     "The ground moves: after every {rounds} rounds two kinds of ground change places. Whoever stands wrong then gets hurt.",
   "ladder.wind":
     "A storm is blowing: after every {rounds} rounds a gust moves everybody up to {hexes} hexes. Arrows show beforehand which way. Whoever defends or stands behind something stays.",
+  "ladder.reserves":
+    "The fastest of both sides ride around the field: they are missing at first and come from the flank in round {round}. Marks show where.",
   "ladder.captains":
     "Each side has a captain with {shield} more shield. If they fall, the battle is decided at once.",
   "ladder.treasure":
@@ -327,6 +329,7 @@ export const en = {
   "battle.gustSafe": "A gust comes when this round ends. Here you are out of the wind.",
   "battle.gustPeril":
     "The gust at the end of this round will blow you to your ruin from here. Leave, or defend!",
+  "battle.reserves": "Coming in round {round} for {side}: {squads}",
   "battle.captains": "When a captain falls, the battle is decided.",
   "battle.harm": "Careful: ending the turn here costs {harm} health.",
   "battle.carried": "At the end of the turn, in the current:",
@@ -517,6 +520,7 @@ export const en = {
   "event.waveCame": "Wave {number}! New enemies: {count}",
   "event.orderGiven": "Order: {order}!",
   "event.boonTaken": "{squad} takes the boon: {boon}",
+  "event.reservesCame": "Reserves for {side}: {squads}",
   "event.squadCarried": "{squad} drifts {steps} hexes",
   "event.squadPassed": "{squad} passes through the gate",
   "event.fireSpread": "{hexes} hexes burn until the end of round {round}",

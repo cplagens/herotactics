@@ -1,4 +1,5 @@
 // Names of what fights in a battle, in the words of the story.
+import { everybody } from "../../core/battle/reserves.ts";
 import type { BattleState, Squad, SquadId } from "../../core/battle/state.ts";
 import { kindOf } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -20,7 +21,7 @@ export function unitName(story: Pick<StoryPack, "heroes" | "texts">, id: string)
 export function squadName(story: Names, battle: BattleState, id: SquadId): string {
   const own = story.called?.get(id);
   if (own !== undefined) return own;
-  const squad = battle.squads.find((candidate) => candidate.id === id);
+  const squad = everybody(battle).find((candidate) => candidate.id === id);
   return squad ? unitName(story, squad.unit) : id;
 }
 

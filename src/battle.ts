@@ -9,6 +9,7 @@ import { driftOf } from "./core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "./core/battle/effects.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
+import { everybody, landingsOf } from "./core/battle/reserves.ts";
 import { turningAt } from "./core/battle/rhythm.ts";
 import { findSquad, isStanding, type Side } from "./core/battle/state.ts";
 import { strikesAt } from "./core/battle/strikes.ts";
@@ -107,7 +108,8 @@ export function openBattle(
   { onDone, onError, models = null, place, ...frameOf }: BattleFrame,
 ): OpenBattle {
   const letters = unitLetters(story);
-  const looks = looksInBattle(story, unitLooks(story, letters), session.view().state.battle?.squads ?? []);
+  const { battle: first } = session.view().state;
+  const looks = looksInBattle(story, unitLooks(story, letters), first ? everybody(first) : []);
   let choice = NOTHING;
   const history = createHistory(session.view());
   let report: readonly ReportEntry[] | null = null;
@@ -197,6 +199,9 @@ export function openBattle(
             ...turningAt(story, battle, battle.round).map(({ hex: turning }) => turning),
             ...gustPerils(story, battle, battle.round),
           ],
+      landings: battle.winner
+        ? []
+        : landingsOf(story, battle).map((one) => ({ hex: one.hex, faction: battle.sides[one.squad.side] })),
       chosen: hex,
       reach,
       preview: null,

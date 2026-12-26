@@ -105,6 +105,11 @@ export function eventText(
       });
     case "waveCame":
       return t("event.waveCame", { number: event.number, count: event.squads.length });
+    case "reservesCame":
+      return t("event.reservesCame", {
+        side: storyText(story.texts, `faction.${battle.sides[event.side]}`),
+        squads: event.squads.map(({ id }) => name(id)).join(", "),
+      });
     case "boonTaken":
       return t("event.boonTaken", {
         squad: name(event.squad),

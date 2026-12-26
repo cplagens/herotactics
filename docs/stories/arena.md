@@ -142,6 +142,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The clockwork | 14 × 10 | Spikes rise and sink every two rounds: count along, and shove somebody to where they come next |
 | The icy river | 14 × 10 | The water carries somebody onto the ice, and the ice carries on |
 | The windy ridge | 14 × 10 | Where will everybody stand after the gust? Behind a wall, or defend and lose the blow |
+| The crossroads | 14 × 10 | The fastest come in round 3, between the armies: strike before that, or wait for the own ones? |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -189,6 +190,9 @@ battles 5, 7, 9 and 11, both sides "normal": 17 of 24 won, 11 times somebody is 
 
 **The windy ridge** (in place of others in battles 10 and 11, in one battle of each league, and in free battles): after every second round a gust of two hexes, across the way to the enemy. Measured on 2026-12-26, battles 10 and 11,
 both sides "normal": 16 of 23 won, 2.8 falls in each. In battles 5 and 9 it was too easy (21 of 22), in battle 7 too hard (0 of 6).
+
+**The crossroads** (in place of others in battles 5, 9 and 10, in two battles of each league, and in free battles): the fastest third of each side comes in round 3. Measured on 2026-12-26, battles 5, 7, 9 and 10, both sides "normal":
+31 of 48 won after 9 rounds.
 
 **The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
 With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds

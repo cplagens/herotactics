@@ -180,6 +180,7 @@ function durationOf(event: BattleEvent): number {
     case "stonesFell":
     case "orderGiven":
     case "waveCame":
+    case "reservesCame":
     case "boonTaken":
       return BLAST;
     case "sideRetreated":
@@ -273,6 +274,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         acts.set(event.squad, { clip: "hurt", time, towards: null });
         break;
       case "waveCame":
+      case "reservesCame":
         area.push(...event.squads.map(({ hex }) => hex));
         if (landed)
           for (const { id, hex } of event.squads) squads.set(id, { at: placeOf(hex), alpha: since });
