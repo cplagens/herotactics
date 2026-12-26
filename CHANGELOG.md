@@ -2,6 +2,20 @@
 
 What changes for players, newest version first.
 
+## 0.35.0 – 2026-12-26
+
+Captives to free, mist that hides you, and wood that burns.
+
+- The dungeons, a new place: captives wait in cages. Whoever stands beside a cage can open it instead of attacking, and a fighter of their own people joins them from the next round on.
+- The misty moor, a new place: mist comes and lifts again. While it lies there, nobody reaches further than two hexes.
+- Wood burns: palisades, crates and spiked posts burn down as soon as fire reaches them, and set fire to everything around them.
+- From high ground, attacks at a distance go one hex further.
+- Chests now say what is in them: before you open one, on the hex, and when you take it.
+- Three more plans of your enemies: the lookout wants the hills, the raiders are after the chests, and the jailers bring cages.
+- Three more laws: fog, captives and machinery (grates everywhere, and a lever beside each army).
+- Four more practice battles: wind, spikes that rise in turn, a captive and a wooden fence.
+- A tournament you have begun goes on. Its next battles may take place somewhere else than before, and a league may get another law.
+
 ## 0.34.0 – 2026-12-26
 
 The land looks alive, the wind blows, and help comes from the flank. More to practise and more to puzzle over, too.
