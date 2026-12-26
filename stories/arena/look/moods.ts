@@ -194,6 +194,8 @@ const lent = {
   ...{ "drill-lever": places.coliseum, "drill-hill": places.heights, "drill-hook": places.powder },
   ...{ "drill-gates": places.portals, "drill-river": places.rapids },
   ...{ "drill-posts": places.coliseum, "drill-throne": places["throne-court"] },
+  ...{ "drill-ridge": places["storm-ridge"], "drill-clock": places.clockwork },
+  ...{ "drill-cage": places.dungeon, "drill-fence": places.moor },
   "riddle-brink-place": places.brink,
   "riddle-slide-place": places.lake,
   "riddle-gate-place": places.portals,

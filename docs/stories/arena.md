@@ -94,8 +94,8 @@ Measured on 2026-12-26, battles 3, 5, 6, 7 and 9, both sides "normal", 120 battl
 **Badges** (`badges` in `arenas.ts`): 13, from the first enemy in a chasm to the victory in league 1. Measured on 2026-12-26, strong AI against normal, which does not aim at them, battles 3 to 12, 42 battles:
 an enemy in a chasm 8, two hurt by a lever 2, four beaten by one fighter 2, no loss 1; three in chasms, three in one blast or a quick victory (then by round 5, now 6) never. So most have to be planned.
 
-**Practice** (`lessons.ts`): ten small battles on boards of their own that never change, against the easiest AI: kick a keg, push into a chasm, over the ice, pull the lever, shoot from a hill, hook through spikes; since 0.34.0 also against a spiked post, into a current, through a gate, and after the captain. Measured with
-`npm run lessons`, 20 battles each: a strong learner wins 19 or 20, a weak one 10 (keg) to 20 (hook), and the four new ones 15 to 19. They bring no victories, gems or badges.
+**Practice** (`lessons.ts`): fourteen small battles on boards of their own that never change, against the easiest AI: kick a keg, push into a chasm, over the ice, pull the lever, shoot from a hill, hook through spikes; since 0.34.0 also against a spiked post, into a current, through a gate, and after the captain; since 0.35.0 in the wind, on spikes that rise in turn, with a captive, and with fire against a wooden fence. Measured with
+`npm run lessons`, 20 battles each: a strong learner wins 19 or 20, a weak one 10 (keg) to 20 (hook), and the four of 0.34.0 15 to 19. The four of 0.35.0 (2026-12-26), strong and weak learner: wind and spikes 17 to 20, captive 16 and 11 (strong one without the cage: 1), fence 17 and 15. They bring no victories, gems or badges.
 
 **Free battle** (`free` in `arenas.ts`): from the camp and the choice of a faction. Skirmish (three each, first rank), fray (six, second rank), with the leaders (four and the
 leader of each faction, the only way to lead one oneself), great battle (nine, four of them of the third rank) and an army of your own (up to ten for 60 gems, ranks included; the enemies

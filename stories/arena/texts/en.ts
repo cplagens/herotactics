@@ -149,6 +149,22 @@ export const en = {
   "battle.crowned": "Only the captain counts",
   "battle.crowned.lesson":
     "The skeletons only hold you up. If their captain falls, the battle is won: run past them. Your own captain must not fall either.",
+  "map.drill-ridge": "The bare ridge",
+  "map.drill-clock": "The spiked floor",
+  "map.drill-cage": "The dungeon yard",
+  "map.drill-fence": "The wooden fence",
+  "battle.windblown": "The gust",
+  "battle.windblown.lesson":
+    "After every second round the wind blows everybody two hexes towards the chasm. Push the dwarves close to the edge before that. Whoever defends or stands in the lee of the pillar stays put.",
+  "battle.in-time": "In time",
+  "battle.in-time.lesson":
+    "After every second round the spikes come up through the grates, and after two more they are gone again. Count along: cross while they are down, and push the enemies in before they rise.",
+  "battle.jailbreak": "The captive",
+  "battle.jailbreak.lesson":
+    "On your own you are too weak. Run to the cage and open it instead of attacking: the captive fights for you from the next round on. If you are too slow, the dwarves free one of their own.",
+  "battle.tinder": "Tinder",
+  "battle.tinder.lesson":
+    "Behind the wooden fence shots do only half their damage. Throw fire at it: the fence burns down, sets its neighbours alight, and whoever stands right behind it stands in the fire as well.",
   "map.riddle-brink-place": "On the brink",
   "battle.riddle-brink": "On the brink",
   "battle.riddle-brink.lesson":

@@ -146,6 +146,63 @@ export const maps = [
       { obstacle: "wall", column: 5, row: 3 },
     ],
   },
+  // The wind blows up here, over the edge
+  {
+    id: "drill-ridge",
+    legend: { h: legend.h, x: legend.x },
+    rows: [
+      "h0 h0 h0 x0 x0 x0 x0 h0 h0",
+      "h0 h0 h0 h0 h0 h0 h0 h0 h0",
+      "h0 h0 h0 h0 h0 h0 h0 h0 h0",
+      "h0 h0 h0 h0 h0 h0 h0 h0 h0",
+      "h0 h0 h0 h0 h0 h0 h0 h0 h0",
+    ],
+    obstacles: [{ obstacle: "pillar", column: 2, row: 3 }],
+  },
+  // Spikes that rise and sink across the whole way
+  {
+    id: "drill-clock",
+    legend: { f: legend.f, r: more.r },
+    rows: [
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 r0 r0 r0 f0 f0 f0",
+      "f0 f0 f0 r0 r0 r0 f0 f0 f0",
+      "f0 f0 f0 r0 r0 r0 f0 f0 f0",
+      "f0 f0 f0 r0 r0 r0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+    ],
+  },
+  {
+    id: "drill-cage",
+    legend: { f: legend.f },
+    rows: [
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+    ],
+    obstacles: [{ obstacle: "cage", column: 3, row: 2 }],
+  },
+  // Shooters behind a fence
+  {
+    id: "drill-fence",
+    legend: { m: legend.m },
+    rows: [
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0",
+    ],
+    obstacles: [
+      { obstacle: "palisade", column: 5, row: 1 },
+      { obstacle: "palisade", column: 5, row: 2 },
+      { obstacle: "palisade", column: 5, row: 3 },
+      { obstacle: "palisade", column: 5, row: 4 },
+    ],
+  },
 ] satisfies MapDef[];
 
 const at = (unit: string, column: number, row: number) => ({ unit, column, row });
@@ -278,6 +335,55 @@ export const lessons = [
         at("necromancers.skeleton", 6, 3),
         at("necromancers.reaper", 8, 2),
       ],
+    },
+  },
+  {
+    ...{ id: "windblown", map: "drill-ridge", practice: true, wind: { every: 2, force: 2, blows: [1] } },
+    attacker: {
+      faction: "humans",
+      squads: [at("humans.guard", 2, 2), at("humans.guard", 1, 3), at("humans.crossbow", 1, 2)],
+    },
+    defender: {
+      faction: "dwarves",
+      squads: [at("dwarves.axeman", 6, 2), at("dwarves.axeman", 6, 3), at("dwarves.golem", 6, 1)],
+    },
+  },
+  {
+    ...{ id: "in-time", map: "drill-clock", practice: true },
+    rhythm: { every: 2, swap: ["grate", "spikes"] },
+    attacker: {
+      faction: "necromancers",
+      squads: [
+        at("necromancers.boneguard", 2, 2),
+        at("necromancers.boneguard", 2, 3),
+        at("necromancers.archer", 1, 2),
+      ],
+    },
+    defender: {
+      faction: "humans",
+      squads: [at("humans.swordsman", 6, 1), at("humans.swordsman", 6, 3), at("humans.champion", 7, 2)],
+    },
+  },
+  {
+    ...{ id: "jailbreak", map: "drill-cage", practice: true },
+    attacker: {
+      faction: "orcs",
+      squads: [at("orcs.brawler", 1, 1), at("orcs.thrower", 0, 2)],
+    },
+    defender: {
+      faction: "dwarves",
+      squads: [at("dwarves.axeman", 7, 1), at("dwarves.axeman", 7, 3), at("dwarves.marksman", 8, 2)],
+    },
+  },
+  {
+    ...{ id: "tinder", map: "drill-fence", practice: true },
+    attacker: {
+      faction: "demons",
+      squads: [at("demons.spitter", 1, 1), at("demons.spitter", 1, 4), at("demons.imp", 1, 2)],
+    },
+    defender: {
+      faction: "humans",
+      squads: [at("humans.crossbow", 6, 1), at("humans.crossbow", 6, 2), at("humans.priest", 6, 3)],
     },
   },
 ] satisfies BattleDef[];

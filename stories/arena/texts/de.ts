@@ -151,6 +151,22 @@ export const de = {
   "battle.crowned": "Nur der Hauptmann zählt",
   "battle.crowned.lesson":
     "Die Skelette halten dich nur auf. Fällt ihr Hauptmann, ist der Kampf gewonnen: Lauf an ihnen vorbei. Dein eigener Hauptmann darf auch nicht fallen.",
+  "map.drill-ridge": "Der kahle Grat",
+  "map.drill-clock": "Der Stachelboden",
+  "map.drill-cage": "Der Kerkerhof",
+  "map.drill-fence": "Der Holzzaun",
+  "battle.windblown": "Der Windstoß",
+  "battle.windblown.lesson":
+    "Nach jeder zweiten Runde weht der Wind alle zwei Felder zum Abgrund. Stoß die Zwerge vorher nah an die Kante. Wer verteidigt oder im Schutz der Säule steht, bleibt stehen.",
+  "battle.in-time": "Im Takt",
+  "battle.in-time.lesson":
+    "Nach jeder zweiten Runde kommen die Stacheln aus den Rosten, und nach zwei weiteren verschwinden sie wieder. Zähl mit: Geh hinüber, solange sie unten sind, und stoß die Gegner hinein, bevor sie kommen.",
+  "battle.jailbreak": "Der Gefangene",
+  "battle.jailbreak.lesson":
+    "Allein seid ihr zu schwach. Lauf zum Käfig und öffne ihn, statt anzugreifen: Der Gefangene kämpft ab der nächsten Runde für dich. Bist du zu langsam, befreien die Zwerge einen von ihren Leuten.",
+  "battle.tinder": "Zunder",
+  "battle.tinder.lesson":
+    "Hinter dem Holzzaun treffen Schüsse nur halb so hart. Wirf Feuer darauf: Der Zaun brennt ab, steckt seine Nachbarn an, und auch wer direkt dahinter steht, steht im Feuer.",
   "map.riddle-brink-place": "Hart an der Kante",
   "battle.riddle-brink": "Hart an der Kante",
   "battle.riddle-brink.lesson": "Einer von beiden ist noch ganz gesund. Muss man ihn denn schlagen?",
