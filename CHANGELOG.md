@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.25.0 – 2026-12-26
+
+Your fighters have names now, the leaders tear up the ground, and there is a battle whenever you want one.
+
+- Free battle: choose two factions, the place and the size, and begin. Play against the computer or for two on one device. Everything is unlocked here, and this is the only place where you can lead one of the leaders yourself.
+- Your fighters have names and remember what they have done: battles, damage, beaten enemies. After each battle the camp names its hero.
+- When a leader falls below half health, the ground around them breaks: mud, webs, spikes, fire. The camp shows beforehand what will come, so stand somewhere else by then.
+- A new place, the frozen lake. Whoever is pushed onto the ice slides on until it ends, and kegs do too.
+- The title screen loads faster, because it no longer waits for the whole program.
+- Giving up a battle works again: the question whether you are sure stays open.
+- A tournament you have begun goes on, your fighters get their names, and your saved games go on too.
+
 ## 0.24.0 – 2026-12-25
 
 The leaders of the factions step into the Arena, and there is more to set, to pull and to carry.
