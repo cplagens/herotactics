@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.29.0 – 2026-12-26
+
+Gold in the middle of the board, gates, an order for each faction, wave after wave of enemies, and battles you can send to friends.
+
+- Treasure chests: from battle 3 on there is sometimes one in the middle of the board. Whoever opens it takes the gems, but you keep them only if you win.
+- The gates, a new place. Whoever stops in one or is pushed into it comes out of the other.
+- Orders: each faction has one of its own, once in a battle, for example shields for everybody or a rain of fire. Your turn goes on after it. The enemies have theirs too.
+- Onslaught: one army against eight waves. How far do you get? Your best result is kept for each faction.
+- Challenge: after a free battle, send a friend a link to exactly the same battle and see who does better. You can also play it once more yourself.
+- After a free battle you now see your result first.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.28.0 – 2026-12-26
 
 More to decide before a battle, ground that breaks under your feet, and an army you put together yourself.
