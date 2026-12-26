@@ -3,7 +3,7 @@
 import type { LadderDef } from "../story/types.ts";
 import { everybody } from "./battle/reserves.ts";
 import { type BattleState, isStanding, type Side } from "./battle/state.ts";
-import { type FreeChoice, freeBattle, freePlaces } from "./ladderFree.ts";
+import { type FreeChoice, freeBattle, freeLaws, freePlaces } from "./ladderFree.ts";
 import { createRng, seedRng } from "./rng.ts";
 import { type Rules, unitDef } from "./rules.ts";
 import type { GameState } from "./state.ts";
@@ -29,7 +29,7 @@ export type DailyRecord = {
 const NOTHING: DailyRecord = { day: 0, tries: 0, best: null, streak: 0, wonOn: 0 };
 
 /** Always against the same strength, or results could not be compared. */
-export function dailyChoice(def: LadderDef, day: number): FreeChoice {
+export function dailyChoice(rules: Rules, def: LadderDef, day: number): FreeChoice {
   const rng = createRng(seedRng(day, "daily"));
   const [own, other] = rng.shuffled(Object.keys(def.armies));
   const size = def.free?.[rng.int(def.free.length)]?.id;
@@ -37,13 +37,14 @@ export function dailyChoice(def: LadderDef, day: number): FreeChoice {
     throw new Error(`"${def.id}" has no battle of the day`);
   const place = rng.pick(freePlaces(def));
   // A usual day is one of them
-  const law = def.laws?.[rng.int(def.laws.length + 1)]?.id;
+  const laws = freeLaws(rules, def);
+  const law = laws[rng.int(laws.length + 1)]?.id;
   return { own, other, size, place, opponent: "normal", ...(law !== undefined && { law }) };
 }
 
 /** Also luck is the same: the same moves lead to the same end. */
 export const dailyBattle = (rules: Rules, def: LadderDef, day: number): GameState =>
-  freeBattle(rules, def, dailyChoice(def, day), day);
+  freeBattle(rules, def, dailyChoice(rules, def, day), day);
 
 export function resultOf(rules: Rules, battle: BattleState, side: Side): DailyResult {
   const { winner, round } = battle;

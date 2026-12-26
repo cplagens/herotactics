@@ -43,6 +43,7 @@ import type { Info } from "./ui/battle/infoText.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { previewMarks } from "./ui/battle/preview.ts";
 import type { ReportEntry } from "./ui/battle/reportText.ts";
+import { amountsText } from "./ui/world/worldEventText.ts";
 import type { Frame } from "./view/beats.ts";
 import { createDirector } from "./view/director.ts";
 import type { BattlePicture, BattleViewOptions } from "./view/game.ts";
@@ -437,6 +438,7 @@ export function openBattle(
         ...{ theme: story.look.theme, place },
         picture: read().picture,
         units: looks,
+        lootText: (loot) => amountsText(story, loot, true),
         onTap(hex) {
           if (skipped()) return;
           const { command, passing } = choice;

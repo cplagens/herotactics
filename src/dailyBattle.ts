@@ -72,7 +72,7 @@ export function openDailyBattle(
 ): OpenBattle {
   // Whoever plays past midnight still finishes the battle of the day it began on
   const day = today();
-  const { place } = dailyChoice(def, day);
+  const { place } = dailyChoice(story, def, day);
   return playBattle(
     story,
     dailyBattle(story, def, day),

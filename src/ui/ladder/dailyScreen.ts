@@ -21,7 +21,7 @@ export function dailyScreen(
   picture: UnitPicture,
   { onStart, share }: { readonly onStart: () => void; readonly share: (text: string) => HTMLElement },
 ): HTMLElement {
-  const choice = dailyChoice(def, day);
+  const choice = dailyChoice(story, def, day);
   const { battle } = dailyBattle(story, def, day);
   if (!battle) throw new Error("There is no battle of the day");
   const names = namesOf(story, battle, choice.place);

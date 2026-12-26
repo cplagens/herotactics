@@ -334,6 +334,9 @@ export const de = {
     "Am Ende dieser Runde weht es alle bis zu {hexes} Hex in Pfeilrichtung. Wer verteidigt, bleibt stehen.",
   "battle.gustSafe": "Am Ende dieser Runde kommt eine Böe. Hier bist du im Windschatten.",
   "battle.gustPeril": "Die Böe am Ende dieser Runde bläst dich hier ins Verderben. Geh weg oder verteidige!",
+  "battle.openable":
+    "Neben dir: {obstacle}. Antippen, um sie zu öffnen, statt anzugreifen: {loot} für dein Lager, wenn du siegst.",
+  "battle.spoils": "Aus Truhen erbeutet: {loot}. Sie gehören dir, sobald du siegst.",
   "battle.reserves": "Kommt in Runde {round} für {side}: {squads}",
   "battle.captains": "Fällt ein Hauptmann, ist der Kampf entschieden.",
   "battle.harm": "Achtung: Wer hier den Zug beendet, verliert {harm} Leben.",
@@ -460,7 +463,7 @@ export const de = {
   "obstacle.crash":
     "Wer dagegen gestoßen oder gezogen wird, verliert {harm} Leben, auch wenn er schon daneben steht",
   "obstacle.lever": "Umlegen von nebenan, nur einmal: {one} und {other} tauschen auf dem ganzen Brett",
-  "obstacle.loot": "Öffnen von nebenan, statt anzugreifen: {loot}, wenn deine Seite siegt",
+  "obstacle.loot": "Öffnen von nebenan, statt anzugreifen: {loot} für dein Lager, wenn deine Seite siegt",
   "obstacle.blocks": "Versperrt den Weg",
   "order.shield": "Befehl: Wer neben einem eigenen Kämpfer steht, bekommt Schild {amount}.",
   "order.heal": "Befehl: Alle eigenen Verletzten bekommen {amount} Leben zurück.",
@@ -527,7 +530,7 @@ export const de = {
   "event.groundBurns": "{squad}: Der Boden bricht auf und brennt, {hexes} Hex",
   "event.obstacleBroken": "{obstacle} zerbricht",
   "event.leverPulled": "{squad}: legt um: {obstacle}, {hexes} Hex ändern sich",
-  "event.lootTaken": "{squad} öffnet {obstacle}: {loot}",
+  "event.lootTaken": "{squad} öffnet {obstacle}: {loot} für das Lager, falls diese Seite siegt",
   "event.waveCame": "Welle {number}! Neue Gegner: {count}",
   "event.orderGiven": "Befehl: {order}!",
   "event.boonTaken": "{squad} nimmt die Gabe: {boon}",

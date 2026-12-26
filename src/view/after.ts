@@ -11,8 +11,12 @@ import { type BattleState, changeSquad, findSquad, type Side, type SquadId } fro
 import { afterWave } from "../core/battle/waves.ts";
 import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey } from "../core/hex.ts";
+import type { Amounts } from "../story/types.ts";
 
-export type Label = { readonly hex: Hex; readonly text: string };
+/** `loot`: what the number counts, if it is not health. Only the story has a word for it. */
+export type Label = { readonly hex: Hex; readonly text: string; readonly loot?: Amounts };
+export const labelText = ({ text, loot }: Label, lootText?: (loot: Amounts) => string): string =>
+  loot && lootText ? lootText(loot) : text;
 
 /** What the board shows after the event. Leaves out what cannot be seen, such as who has already countered. */
 export function afterEvent(battle: BattleState, event: BattleEvent): BattleState {
@@ -179,7 +183,12 @@ export function labelsOf(battle: BattleState, events: readonly BattleEvent[]): L
         .slice(0, 1)
         .map((hex) => ({ hex, text: "+1" }));
     if (event.type === "lootTaken")
-      return [{ hex: event.hex, text: `+${Object.values(event.loot).reduce((sum, one) => sum + one, 0)}` }];
+      return [
+        {
+          ...{ hex: event.hex, loot: event.loot },
+          text: `+${Object.values(event.loot).reduce((sum, one) => sum + one, 0)}`,
+        },
+      ];
     if (event.type === "squadHit") return label(event.target, `−${event.damage}`);
     if (
       event.type === "squadFell" ||

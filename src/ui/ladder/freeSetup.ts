@@ -1,6 +1,6 @@
 // Before a free battle: who against whom, how many, where, and who plays the other side.
 import type { DailyResult } from "../../core/ladderDaily.ts";
-import { type FreeChoice, freePlaces, sizeOf, unitsOf } from "../../core/ladderFree.ts";
+import { type FreeChoice, freeLaws, freePlaces, sizeOf, unitsOf } from "../../core/ladderFree.ts";
 import { ordersOf } from "../../core/ladderOrders.ts";
 import { DIFFICULTIES } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -46,6 +46,7 @@ export function freeSetup(
   },
 ): HTMLElement {
   const text = (key: string) => storyText(story.texts, key);
+  const laws = freeLaws(story, def);
   const sizes = def.free ?? [];
   const size = sizeOf(def, choice);
   // Drawn once for each question: a picture can only be in one place
@@ -147,14 +148,14 @@ export function freeSetup(
       choice.place,
       (place) => onChange({ ...choice, place }),
     ),
-    ...(def.laws
+    ...(laws.length > 0
       ? [
           choiceCards(
             "law",
             t("law.title"),
             [
               { value: "", title: t("law.none"), text: t("law.noneText") },
-              ...def.laws.map(({ id }) => ({
+              ...laws.map(({ id }) => ({
                 value: id,
                 title: text(`law.${id}`),
                 text: text(`law.${id}.info`),

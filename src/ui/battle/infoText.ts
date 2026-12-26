@@ -10,7 +10,7 @@ import { turningAt } from "../../core/battle/rhythm.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
 import { gustAt, gustHarm, isSheltered } from "../../core/battle/wind.ts";
-import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
+import { type Hex, hexKey, neighbours, sameHex } from "../../core/hex.ts";
 import { obstacleDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { Refusal } from "../../session/session.ts";
@@ -131,6 +131,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   const active = findSquad(battle, battle.active);
   return [
     ...(story.note ? [el("p", {}, story.note)] : []),
+    ...lootText(story, battle, active),
     ...reservesText(story, battle),
     ...closingText(story, battle),
     ...strikesText(battle, active),
@@ -163,6 +164,25 @@ const current = (story: Told, battle: BattleState, flow: readonly Foreseen[]): H
   flow.length === 0
     ? []
     : [el("p", {}, el("strong", {}, t("battle.carried"))), foretold(story, battle, flow)];
+
+/** What could be opened now, what that is good for, and what the own side has taken so far. */
+function lootText(story: Told, battle: BattleState, active: Squad | undefined): HTMLElement[] {
+  if (!active) return [];
+  const beside = neighbours(active.hex).flatMap((hex) => {
+    const id = battle.obstacles[hexKey(hex)];
+    const loot = id ? obstacleDef(story, id).loot : undefined;
+    return id && loot ? [{ id, loot }] : [];
+  });
+  const taken = amountsText(story, battle.spoils[active.side]);
+  return [
+    ...beside.slice(0, 1).map(({ id, loot }) => {
+      const obstacle = storyText(story.texts, `obstacle.${id}`);
+      const text = t("battle.openable", { obstacle, loot: amountsText(story, loot, true) });
+      return el("p", {}, el("strong", {}, text));
+    }),
+    ...(taken ? [el("p", {}, t("battle.spoils", { loot: taken }))] : []),
+  ];
+}
 
 /** Who is still to come, one line for each side. Also for the line-up. */
 export function reservesText(story: Told, battle: BattleState): HTMLElement[] {

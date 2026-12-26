@@ -6,9 +6,8 @@ import type { BattleState, Squad, SquadId } from "../core/battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { FactionId } from "../core/state.ts";
-import type { Colour } from "../story/types.ts";
-import type { Label } from "./after.ts";
-import { circlePlaces } from "./after.ts";
+import type { Amounts, Colour } from "../story/types.ts";
+import { circlePlaces, type Label, labelText } from "./after.ts";
 import { type Frame, flagOf } from "./beats.ts";
 import { headingTo, headingToNearest, turnTowards } from "./figures/facing.ts";
 import { clipOf, type Moment } from "./figures/pose.ts";
@@ -52,6 +51,8 @@ export type BattleSceneOptions = Omit<HexSceneOptions, "fields"> &
   CarryHandlers & {
     readonly picture: BattlePicture;
     readonly units: UnitLooks;
+    /** Loot in words, such as "+2 gems". Missing = only the number. */
+    readonly lootText?: (loot: Amounts) => string;
     /** Id of the map, if it has one: it may have a light of its own. */
     readonly place?: string | undefined;
     readonly onTap: (hex: Hex | null) => void;
@@ -364,7 +365,9 @@ export class BattleScene extends HexScene {
       this.labels = labels;
       for (const old of this.labelTexts) old.destroy();
       this.labelTexts = labels.map((label) =>
-        painter.label(this.centreOf(label.hex), label.text, 19, text).setStroke(surface, 5),
+        painter
+          .label(this.centreOf(label.hex), labelText(label, this.options.lootText), 19, text)
+          .setStroke(surface, 5),
       );
     }
     this.labelTexts.forEach((label, index) => {

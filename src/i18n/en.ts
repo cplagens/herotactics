@@ -329,6 +329,9 @@ export const en = {
   "battle.gustSafe": "A gust comes when this round ends. Here you are out of the wind.",
   "battle.gustPeril":
     "The gust at the end of this round will blow you to your ruin from here. Leave, or defend!",
+  "battle.openable":
+    "Beside you: {obstacle}. Tap it to open it instead of attacking: {loot} for your camp if you win.",
+  "battle.spoils": "Taken from chests: {loot}. Yours as soon as you win.",
   "battle.reserves": "Coming in round {round} for {side}: {squads}",
   "battle.captains": "When a captain falls, the battle is decided.",
   "battle.harm": "Careful: ending the turn here costs {harm} health.",
@@ -451,7 +454,7 @@ export const en = {
   "obstacle.breaks": "A blast destroys it",
   "obstacle.crash": "Whoever is pushed or pulled against it loses {harm} health, even from right beside it",
   "obstacle.lever": "Pull it from beside, only once: {one} and {other} swap all over the board",
-  "obstacle.loot": "Open it from beside, instead of attacking: {loot} if your side wins",
+  "obstacle.loot": "Open it from beside, instead of attacking: {loot} for your camp if your side wins",
   "obstacle.blocks": "In the way",
   "order.shield": "Order: whoever stands beside another own fighter gets a shield of {amount}.",
   "order.heal": "Order: all own fighters who are hurt get {amount} health back.",
@@ -516,7 +519,7 @@ export const en = {
   "event.groundBurns": "{squad}: the ground breaks and burns, {hexes} hexes",
   "event.obstacleBroken": "{obstacle} breaks",
   "event.leverPulled": "{squad}: pulls {obstacle}, {hexes} hexes change",
-  "event.lootTaken": "{squad} opens {obstacle}: {loot}",
+  "event.lootTaken": "{squad} opens {obstacle}: {loot} for the camp if this side wins",
   "event.waveCame": "Wave {number}! New enemies: {count}",
   "event.orderGiven": "Order: {order}!",
   "event.boonTaken": "{squad} takes the boon: {boon}",

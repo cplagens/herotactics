@@ -17,6 +17,7 @@ import { gustAt } from "../core/battle/wind.ts";
 import { type Hex, type HexKey, hexKey, neighbours, sameHex } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { ModelsLook, MoodDef } from "../story/model.ts";
+import { labelText } from "../view/after.ts";
 import type { BattlePicture, BattleSceneOptions } from "../view/BattleScene.ts";
 import { type Frame, IMPACT } from "../view/beats.ts";
 import { hexOn, type Point } from "../view/hexLayout.ts";
@@ -201,8 +202,9 @@ export class Board {
     else if (this.shook) this.eye.place();
     this.shook = shake !== 0;
     this.labels.float(
-      (motion?.labels ?? []).map(({ hex, text }) => {
-        const place = this.middleOf(hex);
+      (motion?.labels ?? []).map((label) => {
+        const place = this.middleOf(label.hex);
+        const text = labelText(label, this.options.lootText);
         return { text, at: this.eye.screenOf(place.setY(place.y + 2.9 + 1.1 * (motion?.rise ?? 0))) };
       }),
     );

@@ -1,11 +1,11 @@
 // A single battle with the armies and places of a ladder (GAME_DESIGN §6): nothing is won or lost, and everybody has the
 // same roles. For trying things out, and for two people on one device.
-import type { LadderDef, LadderFreeDef } from "../story/types.ts";
+import type { LadderDef, LadderFreeDef, LadderLawDef } from "../story/types.ts";
 import { battleOn, ledArmy } from "./ladderBattle.ts";
 import { type Army, drawArmy, readArmy, sameRoles } from "./ladderCustom.ts";
 import { drawnOrder, ordersOf } from "./ladderOrders.ts";
 import { createRng, seedRng } from "./rng.ts";
-import type { Rules } from "./rules.ts";
+import { obstacleDef, type Rules } from "./rules.ts";
 import { DIFFICULTIES, type Difficulty, type FactionId, type GameState } from "./state.ts";
 
 export type FreeChoice = {
@@ -32,6 +32,14 @@ export const freePlaces = ({ steps, division }: LadderDef): readonly string[] =>
   ...new Set([...steps, ...(division?.steps ?? [])].flatMap(({ map, others = [] }) => [map, ...others])),
 ];
 
+/** Without those that only bring something to win: nothing can be won here, and nobody would know what it is good for. */
+export const freeLaws = (rules: Rules, { laws = [] }: LadderDef): readonly LadderLawDef[] =>
+  laws.filter(
+    ({ id: _, features = [], ...others }) =>
+      Object.keys(others).length > 0 ||
+      !features.every(({ obstacle }) => obstacle && obstacleDef(rules, obstacle).loot),
+  );
+
 export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, seed: number): GameState {
   const { own, other, place, size, opponent } = choice;
   const army = sizeOf(def, choice);
@@ -44,7 +52,7 @@ export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, see
     unitsOf(rules, def, faction, those).map((unit, index) => ({ id: `${prefix}${index + 1}`, unit }));
   return battleOn(rules, {
     ...{ place, seed, fought: 0, closing: def.closing },
-    laws: def.laws?.filter(({ id }) => id === choice.law) ?? [],
+    laws: freeLaws(rules, def).filter(({ id }) => id === choice.law),
     orders: def.orders ? 1 : 0,
     attacker: { faction: own, squads: squads(own, "a", army), order: choice.order },
     defender: {
@@ -84,7 +92,7 @@ export function readFreeChoice(rules: Rules, def: LadderDef, stored: unknown): F
   };
   const factions = Object.keys(def.armies);
   const own = among(factions, wish.own);
-  const law = def.laws?.find(({ id }) => id === wish.law)?.id;
+  const law = freeLaws(rules, def).find(({ id }) => id === wish.law)?.id;
   const order = def.orders && ordersOf(rules, own).find(({ id }) => id === wish.order)?.id;
   return {
     own,

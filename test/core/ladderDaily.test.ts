@@ -24,7 +24,7 @@ const none = readRecord(null);
 
 test("the same day brings the same battle everywhere, another day another one", () => {
   assert.deepEqual(dailyBattle(mini, def, TODAY), dailyBattle(mini, def, TODAY));
-  const days = Array.from({ length: 30 }, (_, index) => dailyChoice(def, TODAY + index));
+  const days = Array.from({ length: 30 }, (_, index) => dailyChoice(mini, def, TODAY + index));
   for (const { own, other, place, size } of days) {
     assert.notEqual(own, other);
     assert.ok(freePlaces(def).includes(place));

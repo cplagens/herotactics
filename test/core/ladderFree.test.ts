@@ -2,7 +2,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findLadder } from "../../src/core/ladder.ts";
-import { type FreeChoice, freeBattle, freePlaces, readFreeChoice } from "../../src/core/ladderFree.ts";
+import {
+  type FreeChoice,
+  freeBattle,
+  freeLaws,
+  freePlaces,
+  readFreeChoice,
+} from "../../src/core/ladderFree.ts";
 import type { LadderDef } from "../../src/story/types.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 
@@ -38,6 +44,20 @@ test("the seed decides the luck of the battle", () => {
 
 test("each place of the ladder can be chosen, once", () => {
   assert.deepEqual(freePlaces(def), ["hangar", "arcade"]);
+});
+
+test("laws that only bring something to win are left out, because nothing can be won", () => {
+  const safes = [{ obstacle: "safe", count: [1, 1], columns: [4, 5] }] as const;
+  const laws: LadderDef["laws"] = [
+    { id: "riches", features: safes },
+    { id: "guarded-riches", features: safes, shield: 2 },
+    { id: "slabs", features: [{ ...safes[0], obstacle: "slab" }] },
+  ];
+  assert.deepEqual(
+    freeLaws(mini, { ...def, laws }).map(({ id }) => id),
+    ["guarded-riches", "slabs"],
+  );
+  assert.equal(readFreeChoice(mini, { ...def, laws }, { ...choice, law: "riches" }).law, undefined);
 });
 
 test("whatever does not fit in a remembered choice falls back to the first one", () => {
