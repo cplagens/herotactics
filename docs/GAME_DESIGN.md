@@ -352,6 +352,9 @@ order again. Those who have just come act from the next round on. The device kee
 From the free battles also comes the **battle of the day** (`core/ladderDaily.ts`): the date is the seed, so it is the same for everybody without any server. The best result of the day counts, and a
 text with it can be passed on. The game itself sends nothing.
 
+A free battle against the AI can be **passed on as a challenge** (`core/ladderChallenge.ts`): the address holds everything that makes it the same battle, luck included, and the result to beat. Whoever opens it
+plays it as often as they like, sees who was better and can send their own result back. What a version does not know is refused instead of replaced, and if it draws the battle in another way it says so.
+
 A few battles are led by a boss (`boss`, `bosses`): one figure as strong as three, with two abilities and fewer others around it. Nobody can shove it (`steady`), so no chasm
 ends the battle early, and below half health it does more damage instead of less (`fury`): the end of such a battle is the hardest part. With the blow that takes it below half, the ground around it changes or burns as well
 (`upheaval`): friend and foe on it are hurt at once, the boss is not. Whoever knows that stands elsewhere by then, or strikes from afar. If it heals and falls below half again, it happens again. The camp shows everything it can do.

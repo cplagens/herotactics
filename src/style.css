@@ -364,6 +364,10 @@ select {
   border-left: 3px solid var(--accent);
 }
 
+.lesson > .button {
+  margin-top: 0.5rem;
+}
+
 .opponents {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));

@@ -1,14 +1,17 @@
 // Before a free battle: who against whom, how many, where, and who plays the other side.
+import type { DailyResult } from "../../core/ladderDaily.ts";
 import { type FreeChoice, freePlaces, sizeOf, unitsOf } from "../../core/ladderFree.ts";
 import { DIFFICULTIES } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { opponentName } from "../battle/setupScreen.ts";
+import { button } from "../button.ts";
 import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { ladderHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { resultText } from "./battleSheet.ts";
 import { freeArmy } from "./freeArmy.ts";
 import { placeInfo } from "./placeInfo.ts";
 
@@ -20,9 +23,25 @@ export const freeLink = (def: LadderDef, href: string): HTMLElement[] =>
 export function freeSetup(
   story: StoryPack,
   def: LadderDef,
-  choice: FreeChoice,
+  {
+    choice,
+    last,
+  }: {
+    readonly choice: FreeChoice;
+    /** Of the battle just played, if somebody else could play it too. */
+    readonly last: { readonly result: DailyResult; readonly share: HTMLElement } | null;
+  },
   picture: UnitPicture,
-  { onChange, onStart }: { onChange: (choice: FreeChoice) => void; onStart: () => void },
+  {
+    onChange,
+    onStart,
+    onSame,
+  }: {
+    readonly onChange: (choice: FreeChoice) => void;
+    readonly onStart: () => void;
+    /** The last one again, with the same ground and the same luck. */
+    readonly onSame: () => void;
+  },
 ): HTMLElement {
   const text = (key: string) => storyText(story.texts, key);
   const sizes = def.free ?? [];
@@ -60,6 +79,18 @@ export function freeSetup(
       el("h1", {}, t("free.title")),
       el("button", { class: "button primary", attrs: { type: "submit" } }, t("setup.start")),
     ),
+    ...(last
+      ? [
+          el(
+            "div",
+            { class: "lesson", attrs: { role: "status" } },
+            el("p", {}, el("strong", {}, `${t("free.last")} ${resultText(last.result)}`)),
+            el("p", {}, t("challenge.hint")),
+            last.share,
+            button(t("free.sameAgain"), onSame),
+          ),
+        ]
+      : []),
     el("p", {}, t("free.info")),
     choiceCards("own", t("ladder.faction"), factions(), choice.own, (own) =>
       // Whoever takes over the other side leaves their own to it

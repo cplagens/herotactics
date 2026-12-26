@@ -62,7 +62,7 @@ export function starsOf({ won, left, all, health }: DailyResult): 0 | 1 | 2 | 3 
 }
 
 /** A victory before a defeat, then more health, then fewer rounds. */
-function isBetter(one: DailyResult, than: DailyResult): boolean {
+export function isBetter(one: DailyResult, than: DailyResult): boolean {
   if (one.won !== than.won) return one.won;
   if (one.health !== than.health) return one.health > than.health;
   return one.rounds < than.rounds;
@@ -91,13 +91,21 @@ export function readRecord(stored: unknown): DailyRecord {
   const { day, tries, best, streak, wonOn } = (stored ?? {}) as Record<string, unknown>;
   const numbers = [day, tries, streak, wonOn];
   if (!numbers.every((one) => Number.isSafeInteger(one) && (one as number) >= 0)) return NOTHING;
-  const result = (best ?? null) as DailyResult | null;
-  const { won, ...values } = result ?? { won: false };
-  const fits =
-    result === null ||
-    (typeof won === "boolean" &&
-      ["rounds", "left", "all", "health"].every((name) =>
-        Number.isSafeInteger((values as Record<string, unknown>)[name]),
-      ));
-  return fits ? ({ day, tries, best: result, streak, wonOn } as DailyRecord) : NOTHING;
+  const result = best === null || best === undefined ? null : readResult(best);
+  if (!result && best) return NOTHING;
+  return { day, tries, best: result, streak, wonOn } as DailyRecord;
+}
+
+/** More than a hundred of anything has never happened in a battle, except rounds. */
+const LIMITS = { rounds: 9999, left: 100, all: 100, health: 100 };
+
+/** From the device or from an address. Null if it is no result. */
+export function readResult(stored: unknown): DailyResult | null {
+  const { won, rounds, left, all, health } = (stored ?? {}) as Partial<DailyResult>;
+  if (typeof won !== "boolean") return null;
+  const values = { rounds, left, all, health } as Omit<DailyResult, "won">;
+  const fits = (Object.keys(LIMITS) as (keyof typeof LIMITS)[]).every(
+    (name) => Number.isSafeInteger(values[name]) && values[name] >= 0 && values[name] <= LIMITS[name],
+  );
+  return fits && values.left <= values.all ? { won, ...values } : null;
 }

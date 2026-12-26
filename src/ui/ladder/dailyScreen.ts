@@ -1,14 +1,12 @@
 // The battle of the day: who meets whom and where, what the own best result is, and a text to challenge friends with.
-import { type DailyRecord, type DailyResult, dailyChoice, starsOf } from "../../core/ladderDaily.ts";
-import { unitsOf } from "../../core/ladderFree.ts";
-import { storyText, t } from "../../i18n/i18n.ts";
+import { type DailyRecord, dailyBattle, dailyChoice } from "../../core/ladderDaily.ts";
+import { t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
-import { unitName } from "../battle/names.ts";
 import { button } from "../button.ts";
 import { el } from "../el.ts";
 import { dailyHash, ladderHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
-import { lawText, placeInfo } from "./placeInfo.ts";
+import { battleSheet, namesOf, resultText } from "./battleSheet.ts";
 
 /** Beside the free battles. Nothing if the story has none, for they are what it is made of. */
 export const dailyLink = (story: StoryPack, def: LadderDef): HTMLElement[] =>
@@ -24,32 +22,9 @@ export function dailyScreen(
   { onStart, share }: { readonly onStart: () => void; readonly share: (text: string) => HTMLElement },
 ): HTMLElement {
   const choice = dailyChoice(def, day);
-  const text = (key: string) => storyText(story.texts, key);
-  const place = text(`map.${choice.place}`);
-  const names = { own: text(`faction.${choice.own}`), other: text(`faction.${choice.other}`), place };
-  const size = def.free?.find(({ id }) => id === choice.size);
-  const army = (title: string, faction: string) => {
-    const counts = new Map<string, number>();
-    for (const unit of size ? unitsOf(story, def, faction, size) : [])
-      counts.set(unit, (counts.get(unit) ?? 0) + 1);
-    return el(
-      "section",
-      {},
-      el("h2", {}, title),
-      el(
-        "ul",
-        { class: "foes" },
-        ...[...counts].map(([unit, count]) =>
-          el(
-            "li",
-            {},
-            ...[picture(unit, faction)].flatMap((canvas) => canvas ?? []),
-            el("span", {}, count > 1 ? `${count} × ${unitName(story, unit)}` : unitName(story, unit)),
-          ),
-        ),
-      ),
-    );
-  };
+  const { battle } = dailyBattle(story, def, day);
+  if (!battle) throw new Error("There is no battle of the day");
+  const names = namesOf(story, battle, choice.place);
   const { best, tries, streak } = record;
   return el(
     "div",
@@ -80,17 +55,6 @@ export function dailyScreen(
       : streak > 0
         ? [el("p", {}, el("strong", {}, t("daily.keep", { streak })))]
         : []),
-    el("p", {}, t("ladder.place", { map: place })),
-    ...(choice.law ? [el("p", {}, lawText(story, choice.law))] : []),
-    ...placeInfo(story, choice.place).map((line) => el("p", {}, line)),
-    army(t("daily.own", names), choice.own),
-    army(t("daily.other", names), choice.other),
+    ...battleSheet(story, choice, battle, picture),
   );
-}
-
-/** "★★☆ Sieg in Runde 6, 4 von 6 stehen noch, 55 % Leben" */
-function resultText(result: DailyResult): string {
-  const stars = starsOf(result);
-  const { won, ...values } = result;
-  return `${"★".repeat(stars)}${"☆".repeat(3 - stars)} ${t(won ? "daily.won" : "daily.lost", values)}`;
 }

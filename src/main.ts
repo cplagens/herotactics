@@ -1,6 +1,8 @@
 // Entry point: wires the layers together and changes between the screens.
 import "./style.css";
 import "./hud.css";
+import type { OpenBattle } from "./battle.ts";
+import { openChallenge, openChallengeBattle } from "./challenge.ts";
 import { worldsOf } from "./core/rules.ts";
 import { openDaily, openDailyBattle } from "./dailyBattle.ts";
 import { flat, loadFlat } from "./flat.ts";
@@ -40,6 +42,8 @@ import { meterPanel } from "./ui/meterPanel.ts";
 import { practiceScreen } from "./ui/practiceScreen.ts";
 import {
   battleFrom,
+  challengeFrom,
+  codeFrom,
   dailyFrom,
   fightFrom,
   freeFrom,
@@ -168,46 +172,61 @@ function showFight(story: StoryPack, def: LadderDef, models: Models | null): voi
   leaveScreen = battle.start();
 }
 
-function showFree(story: StoryPack, def: LadderDef, models: Models | null): void {
-  const heading = `${t("free.title")} – Herotactics`;
-  const choose = () => showFree(story, def, models);
-  const fight = () => {
-    const on = { again: fight, back: choose, error: failed };
-    const battle = openFreeBattle(story, def, models, on);
-    show(battle.element, heading);
+/** A screen to choose on, and a battle that leads back to it. */
+function showAround(
+  story: StoryPack,
+  heading: string,
+  before: (on: { readonly redraw: () => void; readonly onStart: () => void }) => HTMLElement,
+  battle: (on: {
+    readonly again: () => void;
+    readonly back: () => void;
+    readonly error: (error: unknown) => void;
+  }) => OpenBattle,
+): void {
+  const back = () => {
+    show(before({ redraw: () => keepPlace(app, back), onStart: fight }), `${heading} – Herotactics`);
     setVars(app, themeVars(story.look.theme));
-    leaveScreen = battle.start();
   };
-  const redraw = () => keepPlace(app, choose);
-  show(openFree(story, def, models, { redraw, onStart: fight }), heading);
-  setVars(app, themeVars(story.look.theme));
+  const fight = () => {
+    const open = battle({ again: fight, back, error: failed });
+    show(open.element, `${heading} – Herotactics`);
+    setVars(app, themeVars(story.look.theme));
+    leaveScreen = open.start();
+  };
+  back();
 }
 
-function showDaily(story: StoryPack, def: LadderDef, models: Models | null): void {
-  const heading = `${t("daily.title")} – Herotactics`;
-  const back = () => showDaily(story, def, models);
-  const fight = () => {
-    const battle = openDailyBattle(story, def, models, { back, error: failed });
-    show(battle.element, heading);
-    setVars(app, themeVars(story.look.theme));
-    leaveScreen = battle.start();
-  };
-  show(openDaily(story, def, models, fight), heading);
-  setVars(app, themeVars(story.look.theme));
-}
+const showFree = (story: StoryPack, def: LadderDef, models: Models | null) =>
+  showAround(
+    story,
+    t("free.title"),
+    (on) => openFree(story, def, models, on),
+    (on) => openFreeBattle(story, def, models, on),
+  );
 
-function showOnslaught(story: StoryPack, def: LadderDef, models: Models | null): void {
-  const heading = `${t("onslaught.title")} – Herotactics`;
-  const back = () => showOnslaught(story, def, models);
-  const fight = () => {
-    const battle = openOnslaughtBattle(story, def, models, { back, error: failed });
-    show(battle.element, heading);
-    setVars(app, themeVars(story.look.theme));
-    leaveScreen = battle.start();
-  };
-  show(openOnslaught(story, def, models, { redraw: () => keepPlace(app, back), onStart: fight }), heading);
-  setVars(app, themeVars(story.look.theme));
-}
+const showDaily = (story: StoryPack, def: LadderDef, models: Models | null) =>
+  showAround(
+    story,
+    t("daily.title"),
+    ({ onStart }) => openDaily(story, def, models, onStart),
+    (on) => openDailyBattle(story, def, models, on),
+  );
+
+const showOnslaught = (story: StoryPack, def: LadderDef, models: Models | null) =>
+  showAround(
+    story,
+    t("onslaught.title"),
+    (on) => openOnslaught(story, def, models, on),
+    (on) => openOnslaughtBattle(story, def, models, on),
+  );
+
+const showChallenge = (story: StoryPack, def: LadderDef, models: Models | null, code: string) =>
+  showAround(
+    story,
+    t("challenge.title"),
+    ({ onStart }) => openChallenge(story, def, models, code, onStart),
+    (on) => openChallengeBattle(story, def, models, code, on),
+  );
 
 function showSetup(story: StoryPack, def: BattleDef, models: Models | null): void {
   // A lesson starts with the easiest opponent and leaves the remembered one alone
@@ -346,6 +365,7 @@ async function openAddress(): Promise<void> {
       const daily = ladderOf(dailyFrom(location.hash));
       const free = ladderOf(freeFrom(location.hash));
       const onslaught = ladderOf(onslaughtFrom(location.hash));
+      const challenge = ladderOf(challengeFrom(location.hash));
       const ladder = ladderOf(ladderFrom(location.hash)) ?? ladderOnly(story);
       const save = saveFrom(location.hash);
       if (save) await openSave(story, save);
@@ -353,6 +373,7 @@ async function openAddress(): Promise<void> {
       else if (fight) showFight(story, fight, models);
       else if (daily?.free) showDaily(story, daily, models);
       else if (free?.free) showFree(story, free, models);
+      else if (challenge?.free) showChallenge(story, challenge, models, codeFrom(location.hash));
       else if (onslaught?.onslaught) showOnslaught(story, onslaught, models);
       else if (battle) showSetup(story, battle, models);
       else if (isPractice(location.hash)) showPractice(story);

@@ -104,6 +104,24 @@ export const de = {
   "onslaught.lost": "Bis Welle {wave} von {all}, {routed} Gegner besiegt",
   "onslaught.record": "So weit warst du mit dieser Fraktion noch nie!",
   "onslaught.challenge": "Herotactics, Ansturm mit {own}: {result}. Schaffst du mehr?",
+  "free.last": "Letzter Kampf:",
+  "free.sameAgain": "Noch einmal genau so",
+  "challenge.title": "Herausforderung",
+  "challenge.hint":
+    "Schick einem Freund genau diesen Kampf: dasselbe Brett, dieselben Armeen, dasselbe Glück.",
+  "challenge.info":
+    "Jemand hat diesen Kampf schon gespielt. Für dich steht alles genauso da, auch das Glück ist dasselbe.",
+  "challenge.opponent": "Stärke des Gegners: {name}",
+  "challenge.beat": "Zu schlagen:",
+  "challenge.better": "Du warst besser! Schick deinen Freund zurück aufs Brett.",
+  "challenge.worse": "Noch nicht. Versuch es noch einmal!",
+  "challenge.equal": "Genau gleich gut!",
+  "challenge.version":
+    "Ihr habt verschiedene Versionen des Spiels, oder der Link ist unvollständig. Der Kampf kann bei dir etwas anders sein.",
+  "challenge.broken":
+    "Diese Herausforderung passt nicht zu deiner Version des Spiels, oder der Link ist unvollständig.",
+  "challenge.text":
+    "Herotactics: {own} gegen {other}, {place}. {result}. Derselbe Kampf wartet auf dich. Schaffst du mehr?",
   "ladder.faction": "Wen führst du?",
   "ladder.level": "Wie stark ist der Gegner?",
   "ladder.health": "Leben {health}",
