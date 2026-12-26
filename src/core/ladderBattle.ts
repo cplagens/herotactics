@@ -1,5 +1,11 @@
 // The next battle of a ladder: who the enemies are, how strong they come, and on what ground.
-import type { ClosingDef, LadderChallengeDef, LadderDef, LadderStepDef } from "../story/types.ts";
+import type {
+  ClosingDef,
+  LadderChallengeDef,
+  LadderDef,
+  LadderLawDef,
+  LadderStepDef,
+} from "../story/types.ts";
 import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, stepsOf, takeBack, usual } from "./ladder.ts";
@@ -23,6 +29,12 @@ export function takeWay(def: LadderDef, state: LadderState, other: boolean): Lad
   if (!other) return usual;
   if (!otherWay(def, usual, stepsOf(def, usual)[usual.won])) throw new Error("There is no other way now");
   return { ...usual, way: true };
+}
+
+/** What holds in all battles of this division, null before the first one. All of them come before one comes again. */
+export function lawOf({ laws = [] }: LadderDef, { seed, division = 0 }: LadderState): LadderLawDef | null {
+  if (division === 0 || laws.length === 0) return null;
+  return createRng(seedRng(seed, "laws")).shuffled(laws)[(division - 1) % laws.length] ?? null;
 }
 
 /** Who leads the enemies in the next battle, null in most of them. */
@@ -115,9 +127,15 @@ type Fresh = Parameters<typeof deploy>[3];
 type Drawn = Pick<LadderState, "seed" | "fought">;
 
 /** `facing`: where the enemies stand. */
-function groundOf(rules: Rules, place: string | undefined, { seed, fought }: Drawn) {
-  const def = rules.boards?.find(({ id }) => id === place);
-  if (def) {
+function groundOf(
+  rules: Rules,
+  place: string | undefined,
+  { seed, fought }: Drawn,
+  more: LadderLawDef["features"] = [],
+) {
+  const found = rules.boards?.find(({ id }) => id === place);
+  if (found) {
+    const def = { ...found, features: [...found.features, ...more] };
     // After a defeat another one, but whoever leaves a battle halfway finds the same again
     const drawn = drawBoard(rules, def, createRng(seedRng(seed, `ground ${fought}`)).int(2 ** 32));
     // As if they came from the left as well, then turned: so equal armies stand equally
@@ -146,7 +164,8 @@ export function battleOn(
     defender,
     controllers,
     difficulty,
-    closing,
+    closing: ordinary,
+    law,
     ...drawn
   }: Drawn & {
     readonly place: string | undefined;
@@ -155,13 +174,15 @@ export function battleOn(
     readonly controllers: Readonly<Record<FactionId, Controller>>;
     readonly difficulty: Difficulty;
     readonly closing: ClosingDef | undefined;
+    readonly law?: LadderLawDef | null | undefined;
   },
 ): GameState {
-  const { board, obstacles, goal, facing } = groundOf(rules, place, drawn);
+  const { board, obstacles, goal, facing } = groundOf(rules, place, drawn, law?.features);
+  const closing = law?.closing ?? ordinary;
   const free = new Map([...board].filter(([key]) => !Object.hasOwn(obstacles, key)));
   const stand = ({ faction, squads }: Army, put: (army: Fresh) => Placement[]) => {
     const fresh = squads.map(({ id, unit }) => ({ id, unit, health: unitDef(rules, unit).health }));
-    const shields = new Map(squads.map(({ id, shield = 0 }) => [id, shield]));
+    const shields = new Map(squads.map(({ id, shield = 0 }) => [id, shield + (law?.shield ?? 0)]));
     const placed = put(fresh).map((squad) => {
       const shield = shields.get(squad.id) ?? 0;
       return shield > 0 ? { ...squad, shield } : squad;
@@ -190,6 +211,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
   const foe = foeOf(def, state);
   return battleOn(rules, {
     ...{ place: stepOf(def, state)?.map, seed: state.seed, fought: state.fought, closing: def.closing },
+    law: lawOf(def, state),
     attacker: {
       faction: state.faction,
       // Nobody can take a level away: it is there again in every battle

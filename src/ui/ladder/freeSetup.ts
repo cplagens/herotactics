@@ -95,6 +95,27 @@ export function freeSetup(
       choice.place,
       (place) => onChange({ ...choice, place }),
     ),
+    ...(def.laws
+      ? [
+          choiceCards(
+            "law",
+            t("law.title"),
+            [
+              { value: "", title: t("law.none"), text: t("law.noneText") },
+              ...def.laws.map(({ id }) => ({
+                value: id,
+                title: text(`law.${id}`),
+                text: text(`law.${id}.info`),
+              })),
+            ],
+            choice.law ?? "",
+            (law) => {
+              const { law: _, ...rest } = choice;
+              onChange(law ? { ...rest, law } : rest);
+            },
+          ),
+        ]
+      : []),
     choiceCards("opponent", t("setup.opponent"), opponents, choice.opponent, (opponent) =>
       onChange({ ...choice, opponent }),
     ),

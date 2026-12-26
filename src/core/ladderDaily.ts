@@ -34,7 +34,10 @@ export function dailyChoice(def: LadderDef, day: number): FreeChoice {
   const size = def.free?.[rng.int(def.free.length)]?.id;
   if (own === undefined || other === undefined || size === undefined)
     throw new Error(`"${def.id}" has no battle of the day`);
-  return { own, other, size, place: rng.pick(freePlaces(def)), opponent: "normal" };
+  const place = rng.pick(freePlaces(def));
+  // A usual day is one of them
+  const law = def.laws?.[rng.int(def.laws.length + 1)]?.id;
+  return { own, other, size, place, opponent: "normal", ...(law !== undefined && { law }) };
 }
 
 /** Also luck is the same: the same moves lead to the same end. */

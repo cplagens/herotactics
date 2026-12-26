@@ -509,6 +509,9 @@ export type LadderDef = {
   readonly division?: LadderDivisionDef;
   // From this round on the edge of every board changes, ring by ring. Missing = never
   readonly closing?: ClosingDef;
+  // What is different in all battles of a division, a law for each one in turn. They can be chosen in free battles too.
+  // Text: "law.<id>" and "law.<id>.info". Missing = every division is like the others
+  readonly laws?: readonly LadderLawDef[];
   // Battles outside of the ladder, by size: any faction against any other, everywhere the ladder leads. Missing = none
   readonly free?: readonly LadderFreeDef[];
 };
@@ -545,6 +548,14 @@ export type LadderFreeDef = {
   readonly id: string;
   readonly squads: LadderStepDef["foes"];
   readonly boss?: true;
+};
+// At least one of them, always for both sides. shield: more at the beginning, for everybody. closing: instead of that of the
+// ladder. features: put on every board after its own, as far as there is room
+export type LadderLawDef = {
+  readonly id: string;
+  readonly shield?: number;
+  readonly closing?: ClosingDef;
+  readonly features?: readonly BoardFeatureDef[];
 };
 // Two squads of different roles, both at least on the rank `from`, become one of `role` on the rank `to`. Only where that
 // role can be recruited as well, and never with one that has it already

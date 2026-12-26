@@ -97,6 +97,10 @@ export const en = {
     "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
   "ladder.brittle":
     "Brittle ground: it holds whoever ends a turn there once. After that, whoever stays or is pushed there falls.",
+  "law.title": "Does a law hold?",
+  "law.none": "None",
+  "law.noneText": "Everything as usual.",
+  "law.now": "Law “{name}”: {info}",
   "way.title": "Where to next?",
   "way.foe": "Enemies: {faction}",
   "wager.title": "Want to bet?",

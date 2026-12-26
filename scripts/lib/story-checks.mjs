@@ -58,6 +58,7 @@ export function contentIds(pack) {
     challenge: [...new Set((pack.ladders ?? []).flatMap(({ challenges }) => ids(challenges)))],
     free: [...new Set((pack.ladders ?? []).flatMap(({ free = [] }) => ids(free)))],
     badge: [...new Set((pack.ladders ?? []).flatMap(({ badges = [] }) => ids(badges)))],
+    law: [...new Set((pack.ladders ?? []).flatMap(({ laws = [] }) => ids(laws)))],
     item: ids(pack.items ?? []),
     talent: [...new Set(pack.units.flatMap(({ talent }) => talent ?? []))],
     building: ids(pack.buildings),
@@ -661,6 +662,24 @@ function checkLadder(ladder, pack) {
       if (![...pack.maps, ...(pack.boards ?? [])].some(({ id }) => id === map))
         problems.push(`${at}: a way to unknown map "${map}"`);
   }
+  for (const { id, shield, closing, features } of ladder.laws ?? []) {
+    if (!shield && !closing && !features?.length) problems.push(`${at}: law ${id} changes nothing`);
+    if (shield !== undefined && !(Number.isSafeInteger(shield) && shield > 0))
+      problems.push(`${at}: law ${id}: shield ${shield}`);
+    if (closing && !(closing.from >= 1 && pack.terrain.find((one) => one.id === closing.to)?.harm))
+      problems.push(`${at}: law ${id}: closing`);
+    // As on a board of its own that has room for all of it
+    if (features?.length) {
+      const board = {
+        id: `law ${id}`,
+        columns: MAX_BOARD,
+        rows: 10,
+        ground: pack.boards?.[0]?.ground,
+        features,
+      };
+      problems.push(...checkBoard(board, pack));
+    }
+  }
   if (ladder.wagers) {
     const { from, offers, stake, goals } = ladder.wagers;
     rewards["wagers.stake"] = stake;
@@ -947,6 +966,7 @@ function checkTexts(pack) {
     ...findKeys(pack),
     ...lessons,
     ...intros,
+    ...contentIds(pack).law.map((id) => `law.${id}.info`),
   ];
   // Own names for the levels: all four or none, a mixture has no order anyone could see
   const levels = DIFFICULTIES.map((id) => `difficulty.${id}`);

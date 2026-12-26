@@ -59,6 +59,16 @@ const broken = {
     ladder((l) => (l.steps[0].joins = [7])),
     /ladder\.roster, amber: nobody can join before battle 1/,
   ],
+  "laws that change nothing": [
+    ladder(
+      (l) =>
+        (l.laws = [
+          { id: "calm" },
+          { id: "rough-floor", features: [{ terrain: "lawn", count: [1, 1], columns: [3, 4] }] },
+        ]),
+    ),
+    /law calm changes nothing\n.*map\.law rough-floor: lawn is unknown/,
+  ],
   "ways to nowhere": [
     ladder((l) => (l.ways = { from: 0, maps: ["attic"] })),
     /ways\.from 0\n.*fewer than two places\n.*a way to unknown map "attic"/,

@@ -1,0 +1,63 @@
+// Laws (GAME_DESIGN §6): what is different in every battle of a division, for both sides alike.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { findLadder, type LadderState, startLadder } from "../../src/core/ladder.ts";
+import { ladderBattle, lawOf } from "../../src/core/ladderBattle.ts";
+import { freeBattle, readFreeChoice } from "../../src/core/ladderFree.ts";
+import type { LadderDef, StoryPack } from "../../src/story/types.ts";
+import story from "../fixtures/stories/mini/story.ts";
+
+const mini: StoryPack = story;
+const roster = findLadder(mini, "roster") as LadderDef;
+const def: LadderDef = {
+  ...roster,
+  division: {
+    level: 0,
+    raised: 0,
+    steps: [{ map: "arcade", joins: [], reward: {}, foes: [{ role: 0, rank: 1 }] }],
+  },
+  laws: [
+    { id: "padded", shield: 6 },
+    { id: "hurry", closing: { from: 3, to: "wires" } },
+    { id: "greasy", features: [{ terrain: "grease", count: [2, 2], size: [2, 2], columns: [3, 5] }] },
+  ],
+};
+const army = (division: number): LadderState => ({
+  ...startLadder(def, { faction: "amber", difficulty: "normal", seed: 5 }),
+  squads: [{ id: "a1", unit: "welder", experience: 0 }],
+  ...(division > 0 && { division }),
+});
+/** The division in which this law holds. */
+const under = (id: string) => [1, 2, 3].find((division) => lawOf(def, army(division))?.id === id) ?? 0;
+
+test("each division has a law, and all of them come before one comes again", () => {
+  assert.equal(lawOf(def, army(0)), null);
+  const ids = [1, 2, 3].map((division) => lawOf(def, army(division))?.id);
+  assert.deepEqual([...ids].sort(), ["greasy", "hurry", "padded"]);
+  assert.equal(lawOf(def, army(4))?.id, ids[0]);
+  assert.equal(lawOf(roster, army(1)), null);
+});
+
+test("it changes the shields, the edge or the ground, the same for both sides", () => {
+  const fight = (id: string) => ladderBattle(mini, def, army(under(id))).battle ?? assert.fail();
+  assert.deepEqual(
+    fight("padded").squads.map(({ shield }) => shield),
+    [6, 6],
+  );
+  assert.deepEqual(fight("hurry").closing, { from: 3, to: "wires" });
+  assert.deepEqual(
+    fight("hurry").squads.map(({ shield }) => shield),
+    [0, 0],
+  );
+  const greasy = (id: string) =>
+    Object.values(fight(id).board).filter(({ terrain }) => terrain === "grease").length;
+  assert.equal(greasy("greasy"), 8);
+  assert.equal(greasy("padded"), 0);
+});
+
+test("a free battle can have one as well", () => {
+  const choice = readFreeChoice(def, { law: "padded" });
+  assert.equal(choice.law, "padded");
+  assert.ok(freeBattle(mini, def, choice, 1).battle?.squads.every(({ shield }) => shield === 6));
+  assert.equal(readFreeChoice(def, { law: "gravity" }).law, undefined);
+});

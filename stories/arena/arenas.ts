@@ -221,6 +221,16 @@ export const ladder = {
   ],
   // Most battles are decided by then, and for the others there is no hiding in a corner
   closing: { from: 8, to: "lava" },
+  // One for each league. What it puts on the ground comes on top of what the place has itself
+  laws: [
+    { id: "frost", features: [{ terrain: "ice", count: [2, 3], size: [3, 5], columns: [3, 6] }] },
+    { id: "gunpowder", features: [{ obstacle: "barrel", count: [3, 4], size: [1, 2], columns: [4, 7] }] },
+    { id: "iron-skin", shield: 8 },
+    { id: "narrowing", closing: { from: 5, to: "lava" } },
+    { id: "thorns", features: [{ terrain: "spikes", count: [3, 4], size: [1, 3], columns: [3, 7] }] },
+    { id: "wells", features: [{ terrain: "spring", count: [2, 3], size: [1, 2], columns: [3, 7] }] },
+    { id: "rot", features: [{ terrain: "planks", count: [2, 2], size: [2, 4], columns: [4, 7] }] },
+  ],
   // The same roles for both sides. Here everything is there from the start, also the leaders: nothing can be won
   free: [
     { id: "skirmish", squads: foes(1, FIGHTER, SHOOTER, GUARD) },

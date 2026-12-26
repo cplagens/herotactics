@@ -8,7 +8,7 @@ import { button } from "../button.ts";
 import { el } from "../el.ts";
 import { dailyHash, ladderHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
-import { placeInfo } from "./placeInfo.ts";
+import { lawText, placeInfo } from "./placeInfo.ts";
 
 /** Beside the free battles. Nothing if the story has none, for they are what it is made of. */
 export const dailyLink = (story: StoryPack, def: LadderDef): HTMLElement[] =>
@@ -81,6 +81,7 @@ export function dailyScreen(
         ? [el("p", {}, el("strong", {}, t("daily.keep", { streak })))]
         : []),
     el("p", {}, t("ladder.place", { map: place })),
+    ...(choice.law ? [el("p", {}, lawText(story, choice.law))] : []),
     ...placeInfo(story, choice.place).map((line) => el("p", {}, line)),
     army(t("daily.own", names), choice.own),
     army(t("daily.other", names), choice.other),

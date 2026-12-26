@@ -45,6 +45,10 @@ colossus 82.
 
 **After the twelfth battle** the team goes on into the leagues (§6).
 
+**Laws of the leagues** (`laws` in `arenas.ts`): frost (more ice), powder days (more kegs), iron skin (8 shield for everybody), closing in (lava from round 5 on), thorns (more spikes), wells (more
+springs), rot (planks that hold once). To try out in free battles; the battle of the day has one on most days. Measured on 2026-12-26, league 1, battles 1, 3, 4 and 5, both sides "normal", 48
+battles: 35 won, about as many as without laws.
+
 **Two ways** (`ways` in `arenas.ts`): from battle 5 on and in every league, except against leaders. Measured on 2026-12-26, battles 5, 7, 8, 9 and 11, both sides "normal", 60 battles each: 33 won
 on the usual way and 33 on the other (`npm run ladder -- --way`).
 

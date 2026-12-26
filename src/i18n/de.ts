@@ -99,6 +99,10 @@ export const de = {
     "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter. Hinauf kostet einen Schritt mehr.",
   "ladder.brittle":
     "Brüchiger Boden: Er hält einmal, wenn dort jemand den Zug beendet. Wer danach stehen bleibt oder hineingestoßen wird, stürzt ab.",
+  "law.title": "Gilt ein Gesetz?",
+  "law.none": "Keines",
+  "law.noneText": "Alles wie gewohnt.",
+  "law.now": "Gesetz „{name}“: {info}",
   "way.title": "Wohin als Nächstes?",
   "way.foe": "Gegner: {faction}",
   "wager.title": "Wetten, dass?",

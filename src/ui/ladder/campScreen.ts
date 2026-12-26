@@ -11,6 +11,7 @@ import {
   stepsOf,
 } from "../../core/ladder.ts";
 import type { Badges } from "../../core/ladderBadges.ts";
+import { lawOf } from "../../core/ladderBattle.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { BadgeDef, LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
@@ -28,6 +29,7 @@ import { freeLink } from "./freeSetup.ts";
 import { gearSection, type OnGear } from "./gearCards.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
 import { mergeSection, type OnMerge } from "./mergeCards.ts";
+import { lawText } from "./placeInfo.ts";
 import { calledText, priced, squadCard, unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
@@ -106,7 +108,7 @@ export function campScreen(
         attrs: { max: all, value: state.won, "aria-label": t("ladder.battle", { now, all }) },
       }),
     ),
-    ...(step ? [] : finished(def, state, on)),
+    ...(step ? [] : finished(story, def, state, on)),
     ...(step || def.division ? [el("p", { class: "ladder-purse" }, purseText(story, def, state))] : []),
     ...(news ? [reportOf(story, def, news.report, state), ...freshBadges(story, news.badges)] : []),
     ...(news && news.unlocked.length > 0
@@ -171,14 +173,18 @@ export function battleText(def: LadderDef, state: LadderState): string {
 
 /** Everything is won: on with the same army, where there is something to go on to. */
 function finished(
+  story: StoryPack,
   def: LadderDef,
-  { division = 0 }: LadderState,
+  state: LadderState,
   { onGoOn, recommend }: { readonly onGoOn: () => void; readonly recommend: () => HTMLElement },
 ): HTMLElement[] {
   if (!def.division) return [el("p", {}, t("ladder.finishedInfo")), recommend()];
+  const { division = 0 } = state;
+  const law = lawOf(def, { ...state, division: division + 1 });
   const next = { number: division + 1 };
   return [
     el("p", {}, t(division > 0 ? "ladder.divisionWon" : "ladder.divisionOpen", next)),
+    ...(law ? [el("p", {}, el("strong", {}, lawText(story, law.id)))] : []),
     button(t("ladder.goOn", next), onGoOn, "primary"),
     recommend(),
   ];

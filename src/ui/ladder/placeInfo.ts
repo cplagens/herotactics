@@ -1,7 +1,11 @@
 // What a place asks for besides routing everybody, before the battle: whoever knows it brings the right ones.
 import { HIGH_GROUND } from "../../core/battle/attack.ts";
-import { t } from "../../i18n/i18n.ts";
+import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
+
+/** What holds in every battle of a division, or in this one. */
+export const lawText = ({ texts }: StoryPack, id: string): string =>
+  t("law.now", { name: storyText(texts, `law.${id}`), info: storyText(texts, `law.${id}.info`) });
 
 /** One line for each thing, none if the place is like any other. */
 export function placeInfo({ boards = [], terrain }: StoryPack, place: string): string[] {

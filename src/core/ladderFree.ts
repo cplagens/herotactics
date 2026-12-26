@@ -14,6 +14,8 @@ export type FreeChoice = {
   readonly size: string;
   /** The AI at one of its levels, or a second person. */
   readonly opponent: Difficulty | "human";
+  /** Missing = none. */
+  readonly law?: string;
 };
 
 /** Everywhere the ladder leads, each place once. */
@@ -29,6 +31,7 @@ export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, see
     unitsOf(rules, def, faction, army).map((unit, index) => ({ id: `${prefix}${index + 1}`, unit }));
   return battleOn(rules, {
     ...{ place, seed, fought: 0, closing: def.closing },
+    law: def.laws?.find(({ id }) => id === choice.law),
     attacker: { faction: own, squads: squads(own, "a") },
     defender: { faction: other, squads: squads(other, "d") },
     controllers: { [own]: "human", [other]: opponent === "human" ? "human" : "ai" },
@@ -54,6 +57,7 @@ export function readFreeChoice(def: LadderDef, stored: unknown): FreeChoice {
   };
   const factions = Object.keys(def.armies);
   const own = among(factions, wish.own);
+  const law = def.laws?.find(({ id }) => id === wish.law)?.id;
   return {
     own,
     other: among(
@@ -66,5 +70,6 @@ export function readFreeChoice(def: LadderDef, stored: unknown): FreeChoice {
       wish.size,
     ),
     opponent: among<FreeChoice["opponent"]>([...DIFFICULTIES, "human"], wish.opponent, "normal"),
+    ...(law !== undefined && { law }),
   };
 }
