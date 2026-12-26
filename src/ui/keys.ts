@@ -51,6 +51,7 @@ const KEYS: readonly (readonly [string, TextKey])[] = [
   ["Esc", "keys.drop"],
   ["N", "battle.next"],
   ["1 – 9", "keys.ability"],
+  ["B", "keys.order"],
   ["W", "battle.wait"],
   ["D", "keys.end"],
   ["Z", "battle.undo"],

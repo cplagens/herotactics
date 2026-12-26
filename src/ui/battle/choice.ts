@@ -11,19 +11,22 @@ import { type Rules, spellDef, unitDef } from "../../core/rules.ts";
 export type Action =
   | { readonly kind: "basic" }
   | { readonly kind: "ability"; readonly ability: number }
-  | { readonly kind: "spell"; readonly spell: string };
+  | { readonly kind: "spell"; readonly spell: string }
+  /** Without a target: the button itself does it, with a second press. */
+  | { readonly kind: "order" };
 
 export const BASIC: Action = { kind: "basic" };
 
 export function sameAction(a: Action, b: Action): boolean {
   if (a.kind === "ability") return b.kind === "ability" && a.ability === b.ability;
   if (a.kind === "spell") return b.kind === "spell" && a.spell === b.spell;
-  return b.kind === "basic";
+  return a.kind === b.kind;
 }
 
 /** Which button belongs to a command. */
 export function actionOf(command: BattleCommand): Action {
   if (command.type === "useAbility") return { kind: "ability", ability: command.ability };
+  if (command.type === "giveOrder") return { kind: "order" };
   return command.type === "castSpell" ? { kind: "spell", spell: command.spell } : BASIC;
 }
 
@@ -41,6 +44,7 @@ export function targetHex(battle: BattleState, command: BattleCommand): Hex | nu
     case "wait":
     case "endTurn":
     case "retreat":
+    case "giveOrder":
       return null;
   }
 }
@@ -95,6 +99,7 @@ export function commandsOf(
       command.type === "castSpell" && command.spell === action.spell ? [command] : [],
     );
   }
+  if (action.kind === "order") return legal.filter((command) => command.type === "giveOrder");
   return [
     ...legal.filter((command) => command.type === "attack"),
     ...healsOf(rules, battle, legal),
@@ -132,10 +137,10 @@ function endAt(
   return legal.find((command) => command.type === "endTurn") ?? null;
 }
 
-/** The end of the turn, if nothing else is left to do. */
+/** The end of the turn, if nothing else is left to do. An order keeps for the next squad: nobody shall have to say no to it. */
 export function onlyEnd(legal: readonly Command[]): BattleCommand | null {
-  const [first] = legal;
-  return legal.length === 1 && first?.type === "endTurn" ? first : null;
+  const [first, ...others] = legal.filter(({ type }) => type !== "giveOrder");
+  return others.length === 0 && first?.type === "endTurn" ? first : null;
 }
 
 /** What the player probably wanted on a hex where nothing is legal, so that the rules can say why not. */

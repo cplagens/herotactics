@@ -42,6 +42,7 @@ export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, see
   return battleOn(rules, {
     ...{ place, seed, fought: 0, closing: def.closing },
     law: def.laws?.find(({ id }) => id === choice.law),
+    orders: def.orders ? 1 : 0,
     attacker: { faction: own, squads: squads(own, "a", army) },
     defender: { faction: other, squads: squads(other, "d", enemies) },
     controllers: { [own]: "human", [other]: opponent === "human" ? "human" : "ai" },

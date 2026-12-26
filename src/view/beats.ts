@@ -112,7 +112,8 @@ function holdOf(before: BattleState, events: readonly BattleEvent[], decides: bo
   const blows = events.flatMap((event) => (event.type === "squadHit" && event.damage > 0 ? [event] : []));
   const [lead] = events;
   if (blows.length > 0 && decides) return HOLD.last;
-  if (lead?.type === "areaStruck" || lead?.type === "obstacleBurst") return HOLD.heavy;
+  if (lead?.type === "areaStruck" || lead?.type === "obstacleBurst" || lead?.type === "orderGiven")
+    return HOLD.heavy;
   const heavy = blows.some(
     ({ target, damage }) => damage * 3 >= (findSquad(before, target)?.health ?? Number.POSITIVE_INFINITY),
   );
@@ -133,10 +134,20 @@ export function timeAt({ duration, hold }: Beat, passed: number): number {
 export const passedAt = ({ duration, hold }: Beat, time: number): number =>
   time * duration + (time > IMPACT ? hold : 0);
 
+/** An order touches everybody at once. */
+const OF_ORDERS: ReadonlySet<BattleEvent["type"]> = new Set([
+  "squadHit",
+  "squadShielded",
+  "squadHealed",
+  "squadPoisoned",
+  "fireSpread",
+]);
+
 function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   if (next?.type === "squadRouted") return true;
   // A spring that has healed somebody dries up
   if (lead.type === "squadHealed") return next?.type === "terrainChanged";
+  if (lead.type === "orderGiven") return next !== undefined && OF_ORDERS.has(next.type);
   if (lead.type === "leverPulled") return next?.type === "squadHarmed";
   if (lead.type === "groundBroke") return next?.type === "squadHarmed" || next?.type === "fireSpread";
   if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
@@ -159,6 +170,7 @@ function durationOf(event: BattleEvent): number {
     case "areaStruck":
     case "obstacleBurst":
     case "groundBroke":
+    case "orderGiven":
       return BLAST;
     case "sideRetreated":
       return SURRENDER;
@@ -220,8 +232,16 @@ export function frameOf(beat: Beat, time: number): Frame {
     squads.set(id, { at: between(start, end, 0.25 * out), alpha: 1 });
   };
 
+  const ordered = events[0]?.type === "orderGiven";
   for (const event of events) {
     switch (event.type) {
+      case "orderGiven": {
+        // Everybody has heard it
+        const own = before.squads.filter((squad) => squad.side === event.side && isStanding(squad));
+        for (const { id } of own) acts.set(id, { clip: "win", time, towards: null });
+        area.push(...event.ready.map((id) => hexOf(before, id)));
+        break;
+      }
       case "squadMoved":
         squads.set(event.squad, { at: along(event.path.map(placeOf), time), alpha: 1 });
         acts.set(event.squad, { clip: "move", time: time * (event.path.length - 1), towards: null });
@@ -284,7 +304,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         if (landed) bursts.push({ at: placeOf(event.hex), part: since });
         break;
       case "squadHit":
-        if (events[0]?.type !== "areaStruck" && events[0]?.type !== "obstacleBurst")
+        if (!ordered && events[0]?.type !== "areaStruck" && events[0]?.type !== "obstacleBurst")
           reach(event.squad, hexOf(before, event.target));
         suffer(event.target);
         if (landed) squads.set(event.target, { at: shaken(centreOf(event.target), time), alpha: 1 });
@@ -323,7 +343,7 @@ export function frameOf(beat: Beat, time: number): Frame {
       case "squadShielded":
       case "squadPoisoned":
         area.push(hexOf(before, event.target));
-        cast(event.squad, hexOf(before, event.target));
+        if (!ordered) cast(event.squad, hexOf(before, event.target));
         break;
       case "squadRouted": {
         // Already on its way down

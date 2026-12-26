@@ -1,5 +1,6 @@
 // Events of a battle as lines of text, for the preview and the log.
 import type { Foreseen, Span } from "../../core/battle/foresee.ts";
+import { orderOf } from "../../core/battle/orders.ts";
 import type { BattleState } from "../../core/battle/state.ts";
 import type { BattleEvent } from "../../core/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -101,6 +102,10 @@ export function eventText(
         squad: name(event.squad),
         obstacle: obstacle(event.obstacle),
         hexes: event.changed.length,
+      });
+    case "orderGiven":
+      return t("event.orderGiven", {
+        order: storyText(story.texts, `order.${orderOf(story, battle, event.side)?.id}`),
       });
     case "lootTaken":
       return t("event.lootTaken", {

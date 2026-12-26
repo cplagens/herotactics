@@ -24,6 +24,8 @@ export type BattleCommand =
       readonly spell: string;
       readonly target: Hex;
     }
+  /** The one of its faction. The turn of the squad goes on. */
+  | { readonly type: "giveOrder"; readonly squad: SquadId }
   /** Lets the others of this round go first. Only before the move, and once per round. */
   | { readonly type: "wait"; readonly squad: SquadId }
   /** Without a move before it, the squad defends itself. */
@@ -147,6 +149,13 @@ export type BattleEvent =
       readonly obstacle: string;
       readonly hex: Hex;
       readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
+    }
+  /** What it does follows as events of its own, besides `ready`: squads whose abilities have all reloaded. */
+  | {
+      readonly type: "orderGiven";
+      readonly squad: SquadId;
+      readonly side: Side;
+      readonly ready: readonly SquadId[];
     }
   /** Out of a chest, which is gone. */
   | {
@@ -281,6 +290,7 @@ export type RuleError =
   | "noAbility"
   | "reloading"
   | "noSpell"
+  | "noOrder"
   | "noPower"
   | "noEffect"
   | "steady"

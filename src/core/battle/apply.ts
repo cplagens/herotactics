@@ -13,6 +13,7 @@ import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { hitObstacle, obstacleTargets } from "./obstacles.ts";
 import { turnQueue } from "./order.ts";
+import { giveOrder, orderRefusal } from "./orders.ts";
 import { retreat, retreatRefusal } from "./retreat.ts";
 import { castSpell, spellTargets } from "./spells.ts";
 import {
@@ -84,6 +85,23 @@ export function applyBattle(
         ? illegal(result)
         : nextTurn(rules, battle, result.battle, result.events);
     }
+    case "giveOrder": {
+      const given = giveOrder(rules, battle, squad);
+      if (typeof given === "string") return illegal(given);
+      const broken = breakGround(rules, battle, given.battle);
+      const after = broken.battle;
+      const events = [...given.events, ...broken.events];
+      const winner = winnerOf(after);
+      if (winner)
+        return {
+          ok: true,
+          battle: { ...after, winner },
+          events: [...events, { type: "battleEnded", winner }],
+        };
+      // What breaks around a leader can take whoever has given it
+      if (!findSquad(after, squad.id)?.health) return nextTurn(rules, after, after, events);
+      return { ok: true, battle: after, events };
+    }
     case "wait": {
       const reason = waitRefusal(rules, battle, squad);
       if (reason) return illegal(reason);
@@ -124,6 +142,7 @@ export function legalBattleCommands(rules: Rules, battle: BattleState): BattleCo
     ...spellTargets(rules, battle, squad).map(
       (cast): BattleCommand => ({ type: "castSpell", squad: squad.id, ...cast }),
     ),
+    ...(orderRefusal(rules, battle, squad.side) ? [] : [{ type: "giveOrder", squad: squad.id } as const]),
     { type: "endTurn", squad: squad.id },
     ...(waitRefusal(rules, battle, squad) ? [] : [{ type: "wait", squad: squad.id } as const]),
     ...(retreatRefusal(battle) ? [] : [{ type: "retreat", squad: squad.id } as const]),

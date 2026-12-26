@@ -80,6 +80,10 @@ function keyOf(event: BattleEvent): string {
   switch (event.type) {
     case "squadHit":
       return `${event.type} ${event.squad} ${event.target}`;
+    case "squadHealed":
+    case "squadShielded":
+    case "squadPoisoned":
+      return `${event.type} ${event.target}`;
     case "squadFell":
     case "squadHarmed":
     case "trapSprung":

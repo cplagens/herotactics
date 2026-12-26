@@ -59,6 +59,19 @@ them, 60 battles (`npm run ladder -- --wagers`): an enemy in a chasm 12 of 24, t
 **Treasure** (`treasure` in `arenas.ts`): from battle 3 on, two chests with 2 gems each lie in the middle in half of the battles, for whoever wins. Measured on 2026-12-26, battles 3, 5, 7 and 9, both sides "normal",
 48 battles: about one of the two is opened, 29 won.
 
+**Orders** (`factions/orders.ts`): from battle 2 on, in the leagues, in free battles and in the battle of the day, once for each side.
+
+| Faction | Order | Its moment |
+|---|---|---|
+| Humans | Shield wall: shield 8 for whoever stands beside another own fighter | A line that stands together, before the enemy strikes |
+| Orcs | Bloodlust: 6 damage to every enemy beside an orc | In the middle of the crowd |
+| Dark elves | Serpent's bite: every enemy who is hurt is poisoned, 3 for 2 turns | After the first round of blows |
+| Demons | Hellfire: the ground burns below every enemy, 6 at the end of a turn | When they cannot leave, or want to stay |
+| Dwarves | Reload: all abilities are ready | After the bombs |
+| Necromancers | Bones, rise: 7 health for everybody who is hurt | When many are hurt and nobody has fallen yet |
+
+Measured on 2026-12-26, battles 3, 5, 6, 7 and 9, both sides "normal", 120 battles: both sides give theirs in nearly every battle, 85 won. The dwarves win least, 21 of 40, as many as before with the same seeds.
+
 **Badges** (`badges` in `arenas.ts`): 13, from the first enemy in a chasm to the victory in league 1. Measured on 2026-12-26, strong AI against normal, which does not aim at them, battles 3 to 12, 42 battles:
 an enemy in a chasm 8, two hurt by a lever 2, four beaten by one fighter 2, no loss 1; three in chasms, three in one blast or a quick victory (then by round 5, now 6) never. So most have to be planned.
 

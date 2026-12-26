@@ -3,6 +3,7 @@ import { HIGH_GROUND } from "../../core/battle/attack.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
+import { orderOf } from "../../core/battle/orders.ts";
 import { type BattleState, findSquad, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { obstacleDef, spellDef, terrainDef, unitDef } from "../../core/rules.ts";
@@ -17,10 +18,10 @@ import { type Action, healingOf } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
 import { fullName, type Names, unitName } from "./names.ts";
 import { type ReportEntry, reportText } from "./reportText.ts";
-import { abilityText, skillTexts, squadFacts } from "./squadText.ts";
+import { abilityText, orderText, skillTexts, squadFacts } from "./squadText.ts";
 
 /** With a second tap, by letting go of the figure, or with a click of the mouse that points there already. */
-export type Confirming = "tap" | "drop" | "click";
+export type Confirming = "tap" | "drop" | "click" | "press";
 
 /** What the panel explains. `events`: what the chosen command would do. */
 export type Info =
@@ -75,7 +76,10 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
     const told = (events: readonly Foreseen[]) =>
       lines(events.map((event) => foreseenText(story, battle, event)));
     const { events, followUp, target, ends, harm, mends, drops, by } = shown;
+    const order =
+      by === "press" && orderOf(story, battle, findSquad(battle, battle.active)?.side ?? "attacker");
     return [
+      ...(order ? [el("p", {}, orderText(order))] : []),
       ...(followUp ? [el("p", {}, el("strong", {}, t("battle.advised")))] : []),
       ...(events.length > 0 ? [told(events)] : []),
       ...(ends ? [el("p", {}, el("strong", {}, t(`battle.ends.${ends}`)))] : []),
@@ -100,6 +104,15 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   if (shown.kind === "waiting") return [el("p", { class: "muted" }, t("battle.waiting"))];
   if (shown.kind !== "hint") return [];
   const { known, targets } = shown;
+  if (action.kind === "order") {
+    const side = findSquad(battle, battle.active)?.side ?? "attacker";
+    const order = orderOf(story, battle, side);
+    const next = battle.orders[side] > 0 ? "order.nobody" : "reason.noOrder";
+    return [
+      ...(order ? [el("p", { class: "muted" }, orderText(order))] : []),
+      el("p", {}, el("strong", {}, t(next))),
+    ];
+  }
   const def = chosenDef(story, battle, action);
   if (def) {
     const next = targets ? t("battle.pickTarget") : t(whyNoTarget(battle, action, def));
@@ -147,7 +160,7 @@ type Chosen = { readonly def: AbilityDef; readonly cost: number; readonly text: 
 /** The ability or spell behind the pressed button. */
 function chosenDef(story: StoryPack, battle: BattleState, action: Action): Chosen | null {
   const squad = findSquad(battle, battle.active);
-  if (!squad || action.kind === "basic") return null;
+  if (!squad || action.kind === "basic" || action.kind === "order") return null;
   const { abilities = [], range } = unitDef(story, squad.unit);
   const spell = action.kind === "spell" ? spellDef(story, action.spell) : null;
   const def = action.kind === "ability" ? abilities[action.ability] : spell;

@@ -50,6 +50,10 @@ export function momentsOf({ events, before, after }: Beat): Moment[] {
   );
   for (const event of events) {
     if (blast && event.type === "squadHit") continue;
+    if (lead?.type === "orderGiven" && event.type === "squadHit") {
+      add("strike", IMPACT, null, findSquad(before, event.target)?.hex ?? null);
+      continue;
+    }
     if (event.type === "squadRouted" && gone.has(event.squad)) continue;
     if (event.type === "barrierRaised") {
       const spots = event.hexes.map(spotAt);
@@ -97,6 +101,10 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
     case "leverPulled":
       add("kick", 0, event.squad, event.hex);
       add("block", IMPACT, null, event.hex);
+      return;
+    case "orderGiven":
+      add("cast", 0, event.squad, hexOf(event.squad));
+      for (const id of event.ready) add("shield", IMPACT / 2, id, hexOf(id));
       return;
     case "lootTaken":
       add("kick", 0, event.squad, event.hex);

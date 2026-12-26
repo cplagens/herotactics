@@ -60,6 +60,16 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
       case "groundBroke":
         area.push(...event.hexes);
         break;
+      case "orderGiven":
+        area.push(...battle.squads.flatMap(({ id, hex }) => (event.ready.includes(id) ? [hex] : [])));
+        break;
+      case "squadShielded":
+      case "squadPoisoned":
+        area.push(...battle.squads.flatMap(({ id, hex }) => (event.target === id ? [hex] : [])));
+        break;
+      case "fireSpread":
+        area.push(...event.hexes);
+        break;
       case "leverPulled":
         area.push(...event.changed.map(({ hex }) => hex));
         break;

@@ -41,6 +41,7 @@ export function playBattle(rules: Rules, view: PlayerView): BattleCommand {
 export function adviseBattle(rules: Rules, view: PlayerView): BattleCommand[] {
   if (!view.battle) throw new Error("The AI was asked without a battle");
   const first = chooseBattleCommand(rules, view.battle, SKILLS.hardest, view.random);
+  // An order is a suggestion of its own: what comes next can be asked again
   if (first.type !== "moveSquad") return [first];
   const moved = applyBattle(rules, view.battle, first);
   if (!moved.ok) throw new Error(`A legal command was refused: ${moved.reason}`);

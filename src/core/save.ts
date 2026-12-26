@@ -193,10 +193,12 @@ function withGoal(state: Json): Json {
   return battle ? { ...state, battle: { ...battle, goal: null, closing: null } } : state;
 }
 
-/** 11 → 12: there are chests to open in a battle. */
+/** 11 → 12: there are chests to open in a battle, and orders to give. */
 function withSpoils(state: Json): Json {
   const battle = state.battle as Json | null;
-  return battle ? { ...state, battle: { ...battle, spoils: { attacker: {}, defender: {} } } } : state;
+  if (!battle) return state;
+  const both = <Value>(value: Value) => ({ attacker: value, defender: value });
+  return { ...state, battle: { ...battle, spoils: both({}), orders: both(0) } };
 }
 
 const isObject = (value: unknown): value is Json =>

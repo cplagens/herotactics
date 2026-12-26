@@ -7,6 +7,7 @@ import { hexKey } from "../../core/hex.ts";
 import { createRng, type Rng, type RngState } from "../../core/rng.ts";
 import { obstacleDef, type Rules } from "../../core/rules.ts";
 import { distancesOf } from "./distances.ts";
+import { ordersNow } from "./order.ts";
 import { rate } from "./rate.ts";
 import type { Skill } from "./skill.ts";
 
@@ -37,6 +38,7 @@ export function chooseBattleCommand(
   { budget, mistakes, ahead = 1 }: Skill,
   random: RngState,
 ): BattleCommand {
+  if (ordersNow(rules, battle)) return { type: "giveOrder", squad: battle.active };
   const distances = distancesOf(rules, battle.board);
   let rated = 0;
 
@@ -50,8 +52,8 @@ export function chooseBattleCommand(
       plans.push({ first, battle: after, rating: rate(rules, distances, after, side) - price, price });
     };
     for (const first of legalBattleCommands(rules, before)) {
-      // Its own question, see giveUp.ts
-      if (first.type === "retreat") continue;
+      // Questions of their own, see giveUp.ts and order.ts
+      if (first.type === "retreat" || first.type === "giveOrder") continue;
       if (first.type !== "moveSquad") {
         add(first, before, first);
         continue;
@@ -63,7 +65,8 @@ export function chooseBattleCommand(
         plans.push({ first, battle: moved, rating: rate(rules, distances, moved, side), price: 0 });
         continue;
       }
-      for (const action of legalBattleCommands(rules, moved)) add(first, moved, action);
+      for (const action of legalBattleCommands(rules, moved))
+        if (action.type !== "giveOrder") add(first, moved, action);
     }
     return plans;
   };

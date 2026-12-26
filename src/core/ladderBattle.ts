@@ -106,6 +106,12 @@ export function treasureOf(
   return createRng(seedRng(seed, `treasure ${fought}`)).int(100) < treasure.chance ? treasure.features : [];
 }
 
+/** How many orders each side can give in the next battle. */
+export const ordersIn = (
+  { orders }: LadderDef,
+  { division = 0, won }: Pick<LadderState, "division" | "won">,
+): number => (orders && (division > 0 || won + 1 >= orders.from) ? 1 : 0);
+
 /** What can be chosen for the next battle: the usual one, and those that change it as much as they promise. */
 export function challengesOf(
   rules: Rules,
@@ -177,6 +183,7 @@ export function battleOn(
     closing: ordinary,
     law,
     treasure = [],
+    orders = 0,
     ...drawn
   }: Drawn & {
     readonly place: string | undefined;
@@ -187,6 +194,7 @@ export function battleOn(
     readonly closing: ClosingDef | undefined;
     readonly law?: LadderLawDef | null | undefined;
     readonly treasure?: readonly BoardFeatureDef[];
+    readonly orders?: number;
   },
 ): GameState {
   const { board, obstacles, goal, facing } = groundOf(rules, place, drawn, [
@@ -205,7 +213,7 @@ export function battleOn(
     return { faction, squads: placed };
   };
   const battle = startBattle(rules, {
-    ...{ board, obstacles, goal, closing },
+    ...{ board, obstacles, goal, closing, orders },
     sides: {
       attacker: stand(attacker, (army) => deploy(rules, free, "attacker", army)),
       defender: stand(defender, (army) => facing(free, army)),
@@ -228,6 +236,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
     ...{ place: stepOf(def, state)?.map, seed: state.seed, fought: state.fought, closing: def.closing },
     law: lawOf(def, state),
     treasure: treasureOf(def, state),
+    orders: ordersIn(def, state),
     attacker: {
       faction: state.faction,
       // Nobody can take a level away: it is there again in every battle

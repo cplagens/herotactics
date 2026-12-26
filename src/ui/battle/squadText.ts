@@ -4,7 +4,7 @@ import { strikeRange } from "../../core/battle/reach.ts";
 import type { Squad } from "../../core/battle/state.ts";
 import { heroDef, itemOf, type Rules, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
-import type { AbilityDef, StoryPack, UpheavalDef } from "../../story/types.ts";
+import type { AbilityDef, OrderDef, StoryPack, UpheavalDef } from "../../story/types.ts";
 
 export function squadFacts(story: StoryPack, squad: Squad): string[] {
   const { health, attack, armour, speed, range, initiative } = unitDef(story, squad.unit);
@@ -91,5 +91,23 @@ function effectText(story: Pick<StoryPack, "texts">, ability: AbilityDef): strin
       const text = t("abilityInfo.blast", { attack: ability.attack, radius: ability.radius });
       return ability.burn ? `${text} ${t("abilityInfo.burn", { ...ability.burn })}` : text;
     }
+  }
+}
+
+/** The order of a faction, without its name. */
+export function orderText(order: OrderDef): string {
+  switch (order.use) {
+    case "shield":
+      return t("order.shield", { amount: order.amount });
+    case "heal":
+      return t("order.heal", { amount: order.amount });
+    case "reload":
+      return t("order.reload");
+    case "strike":
+      return t("order.strike", { harm: order.harm });
+    case "poison":
+      return t("order.poison", { amount: order.amount, turns: order.turns });
+    case "burn":
+      return t("order.burn", { harm: order.harm });
   }
 }

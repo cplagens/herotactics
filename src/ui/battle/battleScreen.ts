@@ -1,6 +1,7 @@
 // What lies over the battlefield: menu and order above, a card with the preview and the actions below. Everything can
 // be done with buttons alone, so keyboard and screen reader do not need the board; those for them show on focus.
 
+import { orderOf } from "../../core/battle/orders.ts";
 import { type BattleState, findSquad } from "../../core/battle/state.ts";
 import type { BattleEvent } from "../../core/commands.ts";
 import type { Hex } from "../../core/hex.ts";
@@ -182,12 +183,21 @@ export function battleScreen(
         choices.push({ action: { kind: "spell", spell }, name: t("battle.cost", { name, cost }) });
       }
     }
+    // The one whose turn it is, also if somebody else looks at it: what the enemy still has is no secret
+    const giver = squad && orderOf(story, battle, squad.side);
+    if (squad && giver && battle.orders[squad.side] > 0 && !battle.winner) {
+      choices.push({
+        action: { kind: "order" },
+        name: storyText(story.texts, `order.${giver.id}`),
+      });
+    }
     for (const { element } of toggles) element.remove();
     toggles = choices.map(({ action, name }, index) => {
       // Stays usable without a target: the panel then still says what it does
       const quiet = commandsOf(story, battle, action, legal).length === 0 ? "quiet" : "";
       const toggle = button(name, () => handlers.onAction(action), quiet);
-      return { action, element: withKey(toggle, String(index + 1)) };
+      if (action.kind === "order") toggle.classList.add("order");
+      return { action, element: withKey(toggle, action.kind === "order" ? "B" : String(index + 1)) };
     });
     wait.before(...toggles.map((toggle) => toggle.element));
   };

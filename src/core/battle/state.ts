@@ -74,6 +74,8 @@ export type BattleState = {
   readonly closing: ClosingDef | null;
   /** What each side has taken out of chests. */
   readonly spoils: Readonly<Record<Side, Amounts>>;
+  /** How many orders each side can still give. */
+  readonly orders: Readonly<Record<Side, number>>;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -104,6 +106,8 @@ export type BattleSetup = {
   readonly closing?: ClosingDef | undefined;
   /** Missing = none. */
   readonly goal?: Pick<Goal, "hexes" | "needed"> | undefined;
+  /** For each side. Missing = none. */
+  readonly orders?: number;
   readonly sides: Readonly<
     Record<Side, { readonly faction: FactionId; readonly squads: readonly Placement[] }>
   >;
@@ -155,6 +159,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     goal: setup.goal ? { ...setup.goal, points: { attacker: 0, defender: 0 } } : null,
     closing: setup.closing ?? null,
     spoils: { attacker: {}, defender: {} },
+    orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },
     squads,
     round: 1,
     active: first.id,

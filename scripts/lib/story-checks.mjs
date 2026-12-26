@@ -49,6 +49,7 @@ export function contentIds(pack) {
     terrain: ids(pack.terrain),
     obstacle: ids(pack.obstacles ?? []),
     faction: ids(pack.factions),
+    order: ids(pack.factions.flatMap(({ order }) => order ?? [])),
     unit: ids(pack.units),
     spell: ids(pack.spells),
     hero: ids(pack.heroes),
@@ -172,6 +173,11 @@ function checkValues(pack) {
     if (!ability && Object.keys(values).length === 0) problems.push(`item.${id}: does nothing`);
     for (const [name, value] of Object.entries(values))
       if (!Number.isSafeInteger(value) || value === 0) problems.push(`item.${id}: ${name} ${value}`);
+  }
+  for (const { id, order } of pack.factions) {
+    const { use: _use, id: _id, ...values } = order ?? {};
+    for (const [name, value] of Object.entries(values))
+      if (!Number.isSafeInteger(value) || value < 1) problems.push(`faction.${id}: order: ${name} ${value}`);
   }
   for (const obstacle of pack.obstacles ?? []) problems.push(...checkObstacle(obstacle, terrain, resources));
   for (const unit of units) {
@@ -711,6 +717,11 @@ function checkLadder(ladder, pack) {
     if (features?.length) {
       problems.push(...checkBoard(roomFor(`law ${id}`, features), pack));
     }
+  }
+  if (ladder.orders) {
+    if (!(ladder.orders.from >= 1)) problems.push(`${at}: orders from battle ${ladder.orders.from}`);
+    for (const id of Object.keys(ladder.armies))
+      if (!pack.factions.find((one) => one.id === id)?.order) problems.push(`${at}: ${id} has no order`);
   }
   if (ladder.treasure) {
     const { from, chance, features } = ladder.treasure;

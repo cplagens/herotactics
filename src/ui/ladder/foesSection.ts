@@ -8,6 +8,7 @@ import {
   foeOf,
   foesOf,
   lawOf,
+  ordersIn,
   treasureOf,
 } from "../../core/ladderBattle.ts";
 import { wagersOf } from "../../core/ladderWager.ts";
@@ -16,6 +17,7 @@ import { canPay } from "../../core/world/economy.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
+import { orderText } from "../battle/squadText.ts";
 import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { amountsText } from "../world/worldEventText.ts";
@@ -58,6 +60,7 @@ export function foes(
     ...[...placeInfo(story, map), ...(treasureOf(def, state).length > 0 ? [t("ladder.treasure")] : [])].map(
       (text) => el("p", {}, el("strong", {}, text)),
     ),
+    ...(ordersIn(def, state) > 0 ? [state.faction, faction] : []).flatMap((one) => orderLine(story, one)),
     ...(challenges.length > 1
       ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, on.onChallenge)]
       : []),
@@ -87,6 +90,17 @@ export function foes(
       ),
     ),
   );
+}
+
+/** What a faction can call once: both sides have one, and whoever knows the other can prepare. */
+function orderLine({ texts, factions }: StoryPack, faction: string): HTMLElement[] {
+  const order = factions.find(({ id }) => id === faction)?.order;
+  if (!order) return [];
+  const names = {
+    faction: storyText(texts, `faction.${faction}`),
+    order: storyText(texts, `order.${order.id}`),
+  };
+  return [el("p", { class: "muted" }, t("ladder.order", { ...names, info: orderText(order) }))];
 }
 
 /** Where to, and against whom. Nothing if there is only one way. */

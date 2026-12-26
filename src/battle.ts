@@ -193,16 +193,19 @@ export function openBattle(
     if (automatic.has(shown.viewer))
       return { info: { kind: "automatic" }, picture: { ...picture, targets: [], healed: [] } };
     if (advice) return { info: { kind: advice }, picture };
-    if (!hex && shown.active !== shown.viewer) return { info: { kind: "waiting" }, picture };
-    if (!hex) return { info: { kind: "hint", known: knowsHow(), targets: targets.length > 0 }, picture };
+    if (!hex && !command && shown.active !== shown.viewer) return { info: { kind: "waiting" }, picture };
+    if (!hex && !command)
+      return { info: { kind: "hint", known: knowsHow(), targets: targets.length > 0 }, picture };
     if (!command) {
+      if (!hex) return { info: { kind: "waiting" }, picture };
       const wish = wishAt(story, battle, action, hex);
       const answer = wish && session.preview(wish);
       const refusal = answer && !answer.ok ? answer.reason : null;
       return { info: { kind: "hex", hex, refusal }, picture };
     }
     const result = session.preview(command);
-    if (!result.ok) return { info: { kind: "hex", hex, refusal: result.reason }, picture };
+    if (!result.ok)
+      return { info: hex ? { kind: "hex", hex, refusal: result.reason } : { kind: "waiting" }, picture };
     const { events } = result;
     const mover = findSquad(battle, battle.active);
     // Where it is then, and not where it was sent: a gate may be in between
@@ -220,7 +223,7 @@ export function openBattle(
         harm: goes ? harmAt(story, battle, goes.to) : 0,
         mends: goes ? mendAt(story, battle, goes.to, goes.squad) : 0,
         drops: goes !== null && dropsAt(story, battle, goes.to),
-        by: carried ? "drop" : passing ? "click" : "tap",
+        by: command.type === "giveOrder" ? "press" : carried ? "drop" : passing ? "click" : "tap",
       },
       picture: { ...picture, preview: previewMarks(battle, events) },
     };
@@ -244,9 +247,12 @@ export function openBattle(
     send(command);
   };
 
+  /** Whoever goes on on the board has thought better of the order. */
+  const onBoard = (): Action => (choice.action.kind === "order" ? BASIC : choice.action);
+
   /** Carried back to where it stands, a figure stays, and does not end its turn. */
   const carry = (hex: Hex | null): BattleCommand | null => {
-    const { action } = choice;
+    const action = onBoard();
     const from = activeHex();
     const home = hex !== null && from !== null && sameHex(hex, from);
     const command = hex && !home ? commandAt(story, battleNow(), action, shown.legal, hex) : null;
@@ -259,13 +265,15 @@ export function openBattle(
   };
 
   const pick = (hex: Hex | null, passing: boolean) => {
-    const { action } = choice;
+    const action = onBoard();
     const command = hex && commandAt(story, battleNow(), action, shown.legal, hex);
     choose({ ...NOTHING, action, hex, command, passing });
   };
 
   /** Shows the first command of a suggested turn as if the player had chosen it, and tells the rest. */
   const suggest = ([command, second]: readonly BattleCommand[]) => {
+    if (command?.type === "giveOrder")
+      return choose({ ...NOTHING, action: actionOf(command), command, followUp: [] });
     const hex = command && targetHex(battleNow(), command);
     if (!command || !hex) {
       const end = battleNow().moved ? "adviseEnd" : "adviseDefend";
@@ -317,7 +325,17 @@ export function openBattle(
     },
     {
       onAction(action) {
-        if (!skipped()) choose({ ...NOTHING, action: sameAction(action, choice.action) ? BASIC : action });
+        if (skipped()) return;
+        const again = sameAction(action, choice.action);
+        if (action.kind !== "order") return choose({ ...NOTHING, action: again ? BASIC : action });
+        const command = shown.legal.find(({ type }) => type === "giveOrder");
+        if (again && command) send(command);
+        else
+          choose({
+            ...NOTHING,
+            action: again ? BASIC : action,
+            command: again ? null : ((command as BattleCommand) ?? null),
+          });
       },
       onInspect(hex) {
         if (!skipped()) choose({ ...NOTHING, action: choice.action, hex });

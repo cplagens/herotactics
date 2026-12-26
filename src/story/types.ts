@@ -98,8 +98,21 @@ export type ObstacleDef = {
 // By resource id, integers
 export type Amounts = Readonly<Record<string, number>>;
 
+// What a faction can do once in a battle, besides the turn of whoever gives it. shield: own squads that stand beside
+// another own one. heal: all own ones. reload: all abilities of the own ones are ready. strike: enemies beside an own squad lose
+// so much, past the armour. poison: enemies that are hurt. burn: the ground below all enemies
+export type OrderDef = { readonly id: string } & (
+  | { readonly use: "shield" | "heal"; readonly amount: number }
+  | { readonly use: "reload" }
+  | { readonly use: "strike"; readonly harm: number }
+  | { readonly use: "poison"; readonly amount: number; readonly turns: number }
+  | ({ readonly use: "burn" } & BurnDef)
+);
+
 export type FactionDef = {
   readonly id: string;
+  // Only in battles that allow orders. Text: "order.<id>"
+  readonly order?: OrderDef;
   // Nobody plays it: it only guards places, and is an enemy of everyone
   readonly neutral?: true;
   // Each city brings this every day, whatever is built in it
@@ -524,6 +537,9 @@ export type LadderDef = {
     readonly chance: number;
     readonly features: readonly BoardFeatureDef[];
   };
+  // Factions can give their orders, once in each battle, from battle `from` on (1 = the first), in every division and in free
+  // battles. Needs an order for every faction. Missing = never
+  readonly orders?: { readonly from: number };
   // Battles outside of the ladder, by size: any faction against any other, everywhere the ladder leads. Missing = none
   readonly free?: readonly LadderFreeDef[];
   // One more size: the player puts the army together, up to `limit` squads for this budget. It begins with `squads`. Prices: `cost`

@@ -2,6 +2,7 @@
 import { withTerrain } from "../core/battle/closing.ts";
 import { cleared, withFire } from "../core/battle/fire.ts";
 import { afterLoot } from "../core/battle/loot.ts";
+import { afterOrder } from "../core/battle/orders.ts";
 import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
 import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey } from "../core/hex.ts";
@@ -63,6 +64,8 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
     }
     case "lootTaken":
       return afterLoot(battle, event);
+    case "orderGiven":
+      return afterOrder(battle, event);
     case "barrierRaised": {
       const { side, until } = event;
       const raised = event.hexes.map((hex) => [hexKey(hex), { side, until }]);

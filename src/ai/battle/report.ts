@@ -63,6 +63,6 @@ function bestTurn(rules: Rules, before: BattleState) {
     if (!result.ok) throw new Error(`A legal command was refused: ${result.reason}`);
     commands.push(command);
     after = result.battle;
-  } while (commands.at(-1)?.type === "moveSquad");
+  } while (["moveSquad", "giveOrder"].includes(commands.at(-1)?.type ?? ""));
   return { commands, after };
 }
