@@ -1,6 +1,8 @@
 // How everybody looks: put together from the parts of look/kit.bin (docs/ASSETS.md), painted anew, with some additions of
 // our own. Higher ranks are bigger and carry more.
-import type { ModelDef, ModelsLook } from "../../../src/story/model.ts";
+import type { Vec } from "../../../src/story/figure.ts";
+import type { ModelDef, ModelsLook, ThingDef } from "../../../src/story/model.ts";
+import type { Colour } from "../../../src/story/types.ts";
 import { leaders } from "./bosses.ts";
 import { effects } from "./effects.ts";
 import { moods } from "./moods.ts";
@@ -477,6 +479,32 @@ const figures: Record<string, ModelDef> = Object.fromEntries([
   ),
 ]);
 
+/** A great crossbow on a post. Its string is drawn as long as there is a bolt on it, and the second one waits beside it. */
+function ballista(bolts: number): ThingDef {
+  const limb = (paint: Colour, from: Vec, to: Vec, width: readonly [number, number]) =>
+    ({ shape: "limb", bone: "", paint, from, to, width }) as const;
+  const hook: Vec = bolts > 0 ? [-0.45, 0.98, 0] : [0.24, 0.98, 0];
+  const bolt = (from: Vec, to: Vec) => [
+    limb("#e8d0a0", from, to, [0.05, 0.05]),
+    limb("#d0d8db", to, [to[0] * 1.32, to[1] + (to[1] - from[1]) * 0.2, to[2]], [0.11, 0.01]),
+  ];
+  return {
+    ...{ shines: true, turn: 0 },
+    extra: [
+      { shape: "tube", bone: "", paint: "#5a3a2c", from: [0, 0, 0], to: [0, 0.14, 0], width: [0.62, 0.56] },
+      limb("#8a5a3a", [0, 0.1, 0], [0, 0.85, 0], [0.2, 0.15]),
+      limb("#96643c", [-0.85, 0.82, 0], [0.62, 0.92, 0], [0.13, 0.12]),
+      ...[-1, 1].flatMap((side) => [
+        limb("#737c81", [0.5, 0.95, 0], [0.42, 0.98, side * 0.5], [0.11, 0.08]),
+        limb("#737c81", [0.42, 0.98, side * 0.5], [0.2, 0.98, side * 0.9], [0.08, 0.05]),
+        limb("#efe6d0", [0.2, 0.98, side * 0.9], hook, [0.025, 0.025]),
+      ]),
+      ...(bolts > 0 ? bolt([-0.45, 1.04, 0], [0.7, 1.08, 0]) : []),
+      ...(bolts > 1 ? bolt([-0.3, 0.1, 0.62], [-0.3, 1.1, 0.42]) : []),
+    ],
+  };
+}
+
 export const models: ModelsLook = {
   kit: "kit.bin",
   moves: {
@@ -564,6 +592,9 @@ export const models: ModelsLook = {
         ),
       ],
     },
+    ballista: ballista(2),
+    "ballista-last": ballista(1),
+    "ballista-empty": ballista(0),
     // Bars on all six sides, and somebody who waits behind them
     cage: {
       ...{ shines: true, turn: 0 },

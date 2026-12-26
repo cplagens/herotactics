@@ -6,7 +6,7 @@ import { distance, type Hex, hexKey } from "../core/hex.ts";
 import { kindOf } from "../core/rules.ts";
 import type { EffectCue } from "../story/effect.ts";
 import { goalHexes, spread } from "./after.ts";
-import { along, type Beat, FALLS_FROM, IMPACT } from "./beats.ts";
+import { along, type Beat, FALLS_FROM, IMPACT, isBlast } from "./beats.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
 
 export type Moment = {
@@ -27,6 +27,8 @@ const GROUND = 0.6;
 /** One barrel sets off the next: heard one after the other, although all is seen at once. */
 export const CHAIN = 0.12;
 
+const isOn = (hexes: readonly Hex[], hex: Hex) => hexes.some((one) => hexKey(one) === hexKey(hex));
+
 type Add = (cue: EffectCue, at: number, by: SquadId | null, where: Hex | Spot | null, other?: Hex) => void;
 
 export function momentsOf({ events, before, after }: Beat): Moment[] {
@@ -43,7 +45,7 @@ export function momentsOf({ events, before, after }: Beat): Moment[] {
   };
   const [lead] = events;
   // Everybody hit by a blast: the blast is what is heard
-  const blast = lead?.type === "areaStruck" || lead?.type === "obstacleBurst";
+  const blast = isBlast(lead);
   // Into a chasm: nobody hears it land
   const gone = new Set(
     events.flatMap((event) => (event.type === "squadFell" && event.deep ? event.squad : [])),
@@ -98,6 +100,16 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       if (event.shot) shoot(event.squad, event.hex);
       add("burst", IMPACT, null, event.hex);
       return;
+    case "engineFired": {
+      const goal = event.hexes.at(-1) ?? event.hex;
+      add("kick", 0, event.squad, event.hex);
+      add("shoot", 0, null, event.hex, goal);
+      add("fly", 0, null, goal, event.hex);
+      // Where somebody is hit, not along the whole way
+      for (const { hex } of before.squads.filter(({ hex, health }) => health > 0 && isOn(event.hexes, hex)))
+        add("impact", IMPACT, null, hex, event.hex);
+      return;
+    }
     case "leverPulled":
       add("kick", 0, event.squad, event.hex);
       add("block", IMPACT, null, event.hex);

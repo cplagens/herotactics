@@ -105,6 +105,9 @@ export type ObstacleDef = {
   // Whoever stands next to it can free who is inside, once: from the next round on that one fights for their side, with so many
   // percent of its health. Which unit it is depends on their faction, by its id
   readonly captive?: { readonly units: Readonly<Record<string, string>>; readonly health: number };
+  // Whoever stands next to it can fire it: a bolt flies straight away from them, up to `reach` hexes behind it, and hits friend and
+  // foe on its way with `attack`. Obstacles and higher ground stop it. `leaves`: the obstacle that it is afterwards
+  readonly fires?: { readonly reach: number; readonly attack: number; readonly leaves: string };
 };
 
 // By resource id, integers

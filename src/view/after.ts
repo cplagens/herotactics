@@ -2,6 +2,7 @@
 import { afterBoon } from "../core/battle/boons.ts";
 import { afterFreeing } from "../core/battle/captive.ts";
 import { withTerrain } from "../core/battle/closing.ts";
+import { afterFiring } from "../core/battle/engine.ts";
 import { cleared, withFire } from "../core/battle/fire.ts";
 import { circlesOf, leaderOf } from "../core/battle/goal.ts";
 import { afterLoot } from "../core/battle/loot.ts";
@@ -77,6 +78,8 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return afterLoot(battle, event);
     case "captiveFreed":
       return afterFreeing(battle, event);
+    case "engineFired":
+      return afterFiring(battle, event);
     case "orderGiven":
       return afterOrder(battle, event);
     case "waveCame":

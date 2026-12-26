@@ -190,6 +190,15 @@ export type BattleEvent =
       readonly hex: Hex;
       readonly freed: Squad;
     }
+  /** `hexes`: the way of the bolt. Like `areaStruck`, it comes before the hits. `leaves`: the obstacle it is now. */
+  | {
+      readonly type: "engineFired";
+      readonly squad: SquadId;
+      readonly obstacle: string;
+      readonly hex: Hex;
+      readonly hexes: readonly Hex[];
+      readonly leaves: string;
+    }
   /**
    * The squad has fallen below half of its health, and the ground around it changes. `to`: null if it burns, then a
    * `fireSpread` follows. Comes before a `squadHarmed` for each squad that it hurts.

@@ -276,6 +276,10 @@ const broken = {
     (p) => delete p.obstacles.find(({ captive }) => captive).captive.units.violet,
     /obstacle\.cell: no captive for "violet"/,
   ],
+  "engine that becomes something unknown": [
+    (p) => (p.obstacles.find(({ fires }) => fires).fires.leaves = "nothing"),
+    /obstacle\.rail: leaves the unknown obstacle "nothing"/,
+  ],
   "onslaught without an army": [
     (p) =>
       (p.ladders[0].onslaught = {

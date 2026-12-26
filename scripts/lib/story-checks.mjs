@@ -191,7 +191,9 @@ function checkValues(pack) {
       if (!Number.isSafeInteger(value) || value < 1) problems.push(`faction.${id}: order: ${name} ${value}`);
   }
   for (const obstacle of pack.obstacles ?? [])
-    problems.push(...checkObstacle(obstacle, { terrain, resources, units, factions }));
+    problems.push(
+      ...checkObstacle(obstacle, { terrain, resources, units, factions, obstacles: pack.obstacles }),
+    );
   for (const unit of units) {
     problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
     problems.push(...checkAmounts(`unit.${unit.id}: upkeep`, unit.upkeep, resources));
@@ -243,8 +245,8 @@ function checkValues(pack) {
 }
 
 function checkObstacle(
-  { id, shelter = 0, roll, blast, breaks, crash, lever, loot, captive, burns },
-  { terrain, resources, units, factions },
+  { id, shelter = 0, roll, blast, breaks, crash, lever, loot, captive, burns, fires },
+  { terrain, resources, units, factions, obstacles },
 ) {
   const problems = [];
   const at = `obstacle.${id}`;
@@ -273,6 +275,15 @@ function checkObstacle(
       if (!neutral && !units.some((one) => one.id === unit))
         problems.push(`${at}: no captive for "${faction}", or an unknown unit`);
     }
+  }
+  if (fires) {
+    if (roll || blast || lever || loot || captive) problems.push(`${at}: an engine only shoots`);
+    for (const name of ["reach", "attack"])
+      if (!Number.isSafeInteger(fires[name]) || fires[name] < 1)
+        problems.push(`${at}: ${name} ${fires[name]} is not a positive integer`);
+    if (fires.leaves === id) problems.push(`${at}: an engine that never runs out`);
+    if (!obstacles.some((one) => one.id === fires.leaves))
+      problems.push(`${at}: leaves the unknown obstacle "${fires.leaves}"`);
   }
   if (lever && lever[0] === lever[1]) problems.push(`${at}: lever changes nothing`);
   for (const one of lever ?? []) {

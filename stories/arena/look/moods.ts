@@ -123,6 +123,13 @@ const places = {
     sky: { above: "#9cbcc0", side: "#e8e0cc", below: "#46564a", strength: 114 },
     air: [{ ...mist, thick: 6 }],
   },
+  // A yard full of timber and iron on a clear morning
+  arsenal: {
+    ...{ background: "#2a2a34", haze: "#f0d8b0" },
+    sun: { colour: "#fff0d0", from: [14, 24, 12], strength: 106 },
+    sky: { above: "#a8c0e4", side: "#f4dcb8", below: "#64584c", strength: 112 },
+    air: [pollen],
+  },
   // Below the arena: torches, and little of the day
   dungeon: {
     ...{ background: "#1c1a26", haze: "#c89a70" },

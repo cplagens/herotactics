@@ -59,6 +59,13 @@ export const obstacles = [
   // As much as a blow, and nobody needs to stand on the right side of a chasm for it
   { id: "thorn-post", crash: 9, burns: { harm: 5, rounds: 1 } },
   { id: "spike-lever", lever: ["grate", "spikes"] },
+  // Two bolts each, a little more than a blow for everybody in the line. Made of wood: a burning keg takes it from both
+  { id: "ballista", fires: { reach: 5, attack: 13, leaves: "ballista-last" }, burns: { harm: 5, rounds: 1 } },
+  {
+    ...{ id: "ballista-last", burns: { harm: 5, rounds: 1 } },
+    fires: { reach: 5, attack: 13, leaves: "ballista-empty" },
+  },
+  { id: "ballista-empty", burns: { harm: 5, rounds: 1 } },
   // Champions, so that a turn without a blow is worth it, but hurt and only from the next round on
   {
     id: "cage",

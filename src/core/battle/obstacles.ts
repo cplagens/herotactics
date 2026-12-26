@@ -6,6 +6,7 @@ import { obstacleDef, type Rules, terrainDef } from "../rules.ts";
 import { burstDamageOf, shootsTo } from "./attack.ts";
 import { freeCaptive } from "./captive.ts";
 import { hurt, isSlippery, routed } from "./effects.ts";
+import { afterFiring, boltPath, type EngineDef } from "./engine.ts";
 import { ignite } from "./fire.ts";
 import { pullLever } from "./lever.ts";
 import { openChest } from "./loot.ts";
@@ -32,12 +33,14 @@ export function hitObstacle(
   if (!id) return "noTarget";
   // Built anew: the hex comes from a command
   const hex = { q: target.q, r: target.r };
-  const { roll, blast, lever, loot, captive } = obstacleDef(rules, id);
+  const { roll, blast, lever, loot, captive, fires } = obstacleDef(rules, id);
   const away = distance(squad.hex, hex);
   if (lever) return away === 1 ? pullLever(rules, battle, squad, { obstacle: id, hex, lever }) : "outOfRange";
   if (loot) return away === 1 ? openChest(battle, squad, { obstacle: id, hex, loot }) : "outOfRange";
   if (captive)
     return away === 1 ? freeCaptive(rules, battle, squad, { obstacle: id, hex, captive }) : "outOfRange";
+  if (fires)
+    return away === 1 ? fire(rules, battle, squad, { obstacle: id, hex, fires }, luck) : "outOfRange";
   if (away === 1 && roll) return kick(rules, battle, squad, id, hex, roll, luck);
   if (away > 1 && !shootsTo(rules, battle, squad, hex)) return "outOfRange";
   if (!blast) return "noEffect";
@@ -86,6 +89,24 @@ function kick(
   if (!goesOff) return { battle, events: [rolled] };
   const after = burst(rules, battle, squad, at, false, luck);
   return { ...after, events: [rolled, ...after.events] };
+}
+
+/** Everybody on the way of the bolt is hit, and what it strikes goes off or breaks as by any blast. */
+function fire(
+  rules: Rules,
+  before: BattleState,
+  squad: Squad,
+  { obstacle, hex, fires }: { obstacle: string; hex: Hex; fires: EngineDef },
+  luck: Luck,
+): Step | RuleError {
+  const hexes = boltPath(before, squad.hex, hex, fires);
+  const damage = (other: Squad) => burstDamageOf(rules, before, other, fires.attack);
+  const { leaves } = fires;
+  const struck = explode(rules, afterFiring(before, { hex, leaves }), squad, { hexes, damage }, luck);
+  // A bolt into the void would only be a mistake
+  if (struck.events.length === 0) return "noEffect";
+  const fired: BattleEvent = { type: "engineFired", squad: squad.id, obstacle, hex, hexes, leaves };
+  return { battle: struck.battle, events: [fired, ...struck.events] };
 }
 
 export function hexesAround(battle: BattleState, center: Hex, radius: number): Hex[] {

@@ -152,6 +152,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The crossroads | 14 × 10 | The fastest come in round 3, between the armies: strike before that, or wait for the own ones? |
 | The dungeons | 14 × 10 | One fighter more, or one blow more? And who gets to the second cage first? |
 | The misty moor | 14 × 10 | Two rounds in which archers rule, then two in which they do not: when to come close? |
+| The arsenal | 14 × 10 | Who stands in a line with whom? And who comes at the ballista from behind? |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -211,6 +212,9 @@ Measured on 2026-12-26, battles 5, 7 and 9, both sides "normal": 20 of 36 won af
 **The misty moor** (in place of others in battles 7 and 9, in one battle of each league, and in free battles): after two clear rounds mist for two, in which nobody reaches further than 2 hexes, then clear again. Measured on 2026-12-26, battles 5, 7,
 9 and 11, both sides "normal": 26 of 41 won; in battle 11 it took 11.4 rounds, too long, so it is not used there.
 
+**The arsenal** (in place of others in battles 9 and 10, in one battle of each league, and in free battles): two ballistas for each side between the armies, two bolts each. Measured on 2026-12-26, battles 5, 9 and 10, both sides "normal":
+26 of 36 won after 8.3 rounds, and 5.9 of the eight bolts are fired in each battle. In battle 5 it was harder (5 of 12).
+
 **The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
 With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds
 instead of 15 and 17, and as many were won (12). With a middle that stays safe battles took as long as before, also when it began in round 6.
@@ -236,6 +240,7 @@ Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 
 | Palisade | As a wall, but made of wood |
 | Cage | Whoever stands next to it can free a champion of their own people instead of attacking: 60 % health, fights from the next round on |
 | Lever | Whoever stands next to it can pull it once: spike grates and spikes swap |
+| Ballista | Whoever stands next to it can fire it: 13 attack for everybody within 5 hexes in a line, straight away from them, friend and foe. Two bolts. Made of wood |
 | Pillar | In the way, 25 % less damage from shots |
 | Spiked post | 9 health for whoever is pushed or pulled against it, also from right beside it. On the ramparts, in the field of pillars and in the coliseum. Measured on 2026-12-26, battles 3 and 11, both sides "normal", 24 battles: 1.2 times in each |
 

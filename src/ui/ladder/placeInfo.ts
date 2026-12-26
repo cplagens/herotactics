@@ -14,6 +14,7 @@ export function placeInfo({ boards = [], terrain, obstacles = [] }: StoryPack, p
   const brittle = new Set(terrain.filter(({ gives }) => gives).map(({ id }) => id));
   const flowing = new Set(terrain.filter(({ flows }) => flows).map(({ id }) => id));
   const holding = new Set(obstacles.filter(({ captive }) => captive).map(({ id }) => id));
+  const loaded = new Set(obstacles.filter(({ fires }) => fires).map(({ id }) => id));
   return [
     ...(board?.circle
       ? [t(board.circle.apart ? "ladder.circles" : "ladder.circle", { needed: board.circle.points })]
@@ -27,6 +28,7 @@ export function placeInfo({ boards = [], terrain, obstacles = [] }: StoryPack, p
     ...(board?.features.some((one) => one.obstacle && holding.has(one.obstacle))
       ? [t("ladder.captives")]
       : []),
+    ...(board?.features.some((one) => one.obstacle && loaded.has(one.obstacle)) ? [t("ladder.engines")] : []),
     ...(board?.features.some(({ height }) => height)
       ? [t("ladder.hills", { percent: HIGH_GROUND, hexes: HIGH_RANGE })]
       : []),

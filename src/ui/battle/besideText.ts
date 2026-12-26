@@ -23,11 +23,20 @@ export function besideText(story: StoryPack, battle: BattleState, active: Squad 
     const unit = captive && captiveFor(battle, active.side, captive);
     return id && captive && unit ? [{ id, unit, percent: captive.health }] : [];
   });
+  const engines = neighbours(active.hex).flatMap((hex) => {
+    const id = battle.obstacles[hexKey(hex)];
+    const fires = id ? obstacleDef(story, id).fires : undefined;
+    return id && fires ? [{ id, hexes: fires.reach }] : [];
+  });
   const taken = amountsText(story, battle.spoils[active.side]);
   return [
     ...captives.slice(0, 1).map(({ id, unit, percent }) => {
       const names = { obstacle: storyText(story.texts, `obstacle.${id}`), unit: unitName(story, unit) };
       return el("p", {}, el("strong", {}, t("battle.captive", { ...names, percent })));
+    }),
+    ...engines.slice(0, 1).map(({ id, hexes }) => {
+      const obstacle = storyText(story.texts, `obstacle.${id}`);
+      return el("p", {}, el("strong", {}, t("battle.engine", { obstacle, hexes })));
     }),
     ...beside.slice(0, 1).map(({ id, loot }) => {
       const obstacle = storyText(story.texts, `obstacle.${id}`);

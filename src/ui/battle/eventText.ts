@@ -131,6 +131,8 @@ export function eventText(
         unit: unitName(story, event.freed.unit),
         health: event.freed.health,
       });
+    case "engineFired":
+      return t("event.engineFired", { squad: name(event.squad), obstacle: obstacle(event.obstacle) });
     case "groundBroke":
       return t(event.to === null ? "event.groundBurns" : "event.groundBroke", {
         squad: name(event.squad),

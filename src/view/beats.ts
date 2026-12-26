@@ -114,8 +114,7 @@ function holdOf(before: BattleState, events: readonly BattleEvent[], decides: bo
   const blows = events.flatMap((event) => (event.type === "squadHit" && event.damage > 0 ? [event] : []));
   const [lead] = events;
   if (blows.length > 0 && decides) return HOLD.last;
-  if (lead?.type === "areaStruck" || lead?.type === "obstacleBurst" || lead?.type === "orderGiven")
-    return HOLD.heavy;
+  if (isBlast(lead) || lead?.type === "orderGiven") return HOLD.heavy;
   const heavy = blows.some(
     ({ target, damage }) => damage * 3 >= (findSquad(before, target)?.health ?? Number.POSITIVE_INFINITY),
   );
@@ -135,6 +134,10 @@ export function timeAt({ duration, hold }: Beat, passed: number): number {
 /** The other way round: milliseconds until this time. What happens with the blow happens before the standstill. */
 export const passedAt = ({ duration, hold }: Beat, time: number): number =>
   time * duration + (time > IMPACT ? hold : 0);
+
+/** Hits everybody in its area in the same moment. */
+export const isBlast = (lead: BattleEvent | undefined): boolean =>
+  lead?.type === "areaStruck" || lead?.type === "obstacleBurst" || lead?.type === "engineFired";
 
 /** An order touches everybody at once. */
 const OF_ORDERS: ReadonlySet<BattleEvent["type"]> = new Set([
@@ -158,7 +161,7 @@ function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
     return next?.type === "squadHarmed";
   if (lead.type === "groundBroke")
     return next !== undefined && ["squadHarmed", "fireSpread", "obstacleBroken"].includes(next.type);
-  if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
+  if (!isBlast(lead)) return false;
   return (
     next?.type === "squadHit" ||
     next?.type === "obstacleBurst" ||
@@ -178,6 +181,7 @@ function durationOf(event: BattleEvent): number {
       return PER_ROLL * (event.path.length - 1) + (event.lost ? DEED : 0);
     case "areaStruck":
     case "obstacleBurst":
+    case "engineFired":
     case "groundBroke":
     case "stonesFell":
     case "orderGiven":
@@ -344,14 +348,20 @@ export function frameOf(beat: Beat, time: number): Frame {
           acts.set(event.freed.id, { clip: "win", time: since, towards: null });
         }
         break;
+      case "engineFired": {
+        area.push(...event.hexes);
+        const [from, goal] = [placeOf(event.hex), placeOf(event.hexes.at(-1) ?? event.hex)];
+        acts.set(event.squad, { clip: "kick", time, towards: from });
+        if (!landed) shot = between(from, goal, time / IMPACT);
+        break;
+      }
       case "obstacleBurst":
         if (event.shot) reach(event.squad, event.hex);
         area.push(...event.hexes);
         if (landed) bursts.push({ at: placeOf(event.hex), part: since });
         break;
       case "squadHit":
-        if (!ordered && events[0]?.type !== "areaStruck" && events[0]?.type !== "obstacleBurst")
-          reach(event.squad, hexOf(before, event.target));
+        if (!ordered && !isBlast(events[0])) reach(event.squad, hexOf(before, event.target));
         suffer(event.target);
         if (landed) squads.set(event.target, { at: shaken(centreOf(event.target), time), alpha: 1 });
         break;

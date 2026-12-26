@@ -280,6 +280,18 @@ export const boards = [
       { terrain: "rubble", count: [1, 2], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Engines between the armies that shoot away from whoever stands behind them: who has whom in a line, and who comes from behind?
+  {
+    id: "arsenal",
+    ...{ columns: 14, rows: 10, ground: "flagstone" },
+    features: [
+      { obstacle: "ballista", count: [2, 2], columns: [4, 6] },
+      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 6] },
+      { obstacle: "crates", count: [0, 1], columns: [3, 5] },
+      { terrain: "rubble", count: [1, 2], size: [2, 3], columns: [3, 6] },
+    ],
+  },
   // Two rounds of clear air, then two in which nobody shoots further than two hexes: get close under its cover, or hold out
   {
     id: "moor",
@@ -573,6 +585,7 @@ export const ladder = {
       "crossroads",
       "dungeon",
       "moor",
+      "arsenal",
     ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
@@ -596,7 +609,7 @@ export const ladder = {
     steps: [
       {
         map: "ramparts",
-        others: ["heights", "springs", "throne-court", "ice-river", "crossroads", "dungeon"],
+        others: ["heights", "springs", "throne-court", "ice-river", "crossroads", "dungeon", "arsenal"],
         joins: [],
         reward: gems(11),
         foes: [
@@ -709,7 +722,7 @@ export const ladder = {
     },
     {
       map: "springs",
-      others: ["columns", "heights", "throne-court", "clockwork", "crossroads", "dungeon", "moor"],
+      others: ["columns", "heights", "throne-court", "clockwork", "crossroads", "dungeon", "moor", "arsenal"],
       joins: [],
       reward: gems(12),
       foes: [
@@ -719,7 +732,7 @@ export const ladder = {
     },
     {
       map: "walkways",
-      others: ["powder", "portals", "starfall", "storm-ridge", "crossroads"],
+      others: ["powder", "portals", "starfall", "storm-ridge", "crossroads", "arsenal"],
       joins: [],
       reward: gems(12),
       foes: [

@@ -4,7 +4,7 @@
 //
 // Usage:   npm run effects -- [hit shot barrel …] [--story arena] [--by humans.archmage.3] [--on orcs.brawler]
 //          [--times 0.2,0.36,0.5,0.75] [--terrain grass] [--place powder,yard] [--detail rich|plain] [--zoom 1.4] [--size 380x260] [--out tmp/effects.png]
-// Scenes:  hit block shot blast barrel heal shield poison rout walk surrender rest fire trap crash broken (--by a boss). Missing: hit shot barrel heal shield poison
+// Scenes:  hit block shot blast barrel heal shield poison rout walk surrender rest fire trap crash engine broken (--by a boss). Missing: hit shot barrel heal shield poison
 //          With --place: one row for each scene in the light and on the ground of each of these maps
 // Output:  path of the picture
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -82,7 +82,7 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
     // Close to the middle, where the picture is
     const [start, goal] = [
       fromOffset(shot ? 1 : 2, 2),
-      fromOffset(shot ? 5 : name === "barrel" || name === "rest" ? 4 : 3, 2),
+      fromOffset(shot || name === "engine" ? 5 : name === "barrel" || name === "rest" ? 4 : 3, 2),
     ];
     const battle = startBattle(pack, {
       board,
@@ -104,6 +104,8 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
     const own = { squad: "a1", target: "a2", ability: 0 };
     const barrel = fromOffset(3, 2);
     const spiked = pack.obstacles?.find(({ crash }) => crash);
+    const engine = pack.obstacles?.find(({ fires }) => fires);
+    const last = pack.obstacles?.find(({ id }) => id === engine?.fires.leaves);
     const events = {
       hit: [{ ...blow, damage: 6, health: 9 }],
       shot: [{ ...blow, damage: 6, health: 9 }],
@@ -131,6 +133,13 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
           ...{ obstacle: spiked?.id, damage: 9, absorbed: 0, health: 6 },
         },
       ],
+      engine: [
+        {
+          ...{ type: "engineFired", squad: "a1", obstacle: engine?.id, hex: barrel, leaves: last?.id },
+          hexes: [fromOffset(4, 2), goal],
+        },
+        { ...blow, damage: 6, health: 9 },
+      ],
       broken: [
         {
           ...{
@@ -149,6 +158,11 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
     const change = { a2: { shield: 4 }, d1: { poison: { damage: 2, turns: 2 } } };
     const obstacles = name === "barrel" || name === "rest" ? { [hexKey(barrel)]: obstacle } : {};
     if (name === "crash" && spiked) obstacles[hexKey(fromOffset(4, 2))] = spiked.id;
+    // The one that is fired, and beside it what becomes of it afterwards
+    if (name === "engine" && last) {
+      obstacles[hexKey(barrel)] = engine.id;
+      obstacles[hexKey(fromOffset(4, 1))] = last.fires?.leaves ?? last.id;
+    }
     const squads =
       name === "rest" ? battle.squads.map((squad) => ({ ...squad, ...change[squad.id] })) : battle.squads;
     // d1 stands in it, a1 beside it
