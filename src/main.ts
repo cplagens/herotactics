@@ -289,7 +289,7 @@ async function openAddress(): Promise<void> {
       const story = await loadStory(readStoryFile, entry);
       const models = await loadModels(story, entry.path);
       // A ladder alone has neither a map nor drawn battles
-      if (!models || !ladderOnly(story)) await loadFlat();
+      if (import.meta.env.DRAWN && !(models && ladderOnly(story))) await loadFlat();
       knowSounds(story, entry.path);
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
@@ -311,7 +311,8 @@ async function openAddress(): Promise<void> {
       else if (isPuzzles(location.hash)) showPuzzles(story);
       else if (ladder) showLadder(story, ladder, models);
       else if (import.meta.env.WORLDS) await showWorlds(story, mine);
-      else showStory(story, null);
+      else if (import.meta.env.DRAWN) showStory(story, null);
+      else throw new Error(`Story ${story.id} has nothing to play in this build`);
     } else {
       showTitle(stories);
       offline?.lookForUpdate();

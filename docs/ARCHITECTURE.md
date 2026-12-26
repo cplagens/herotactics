@@ -71,6 +71,7 @@ the box. In an engine all of that would have to be rebuilt.
 | `node --test` | Tests, no extra framework |
 
 **Battles with models (D40):** a story can bring `look.models`. Then three.js draws the battle (`src/view3d/`) and Phaser only its maps.
+Since 0.33.0 no story of the built game needs Phaser, so it is not in the build (`DRAWN` in `scripts/lib/modes.mjs`, D87).
 
 Runtime dependencies: `phaser` (only `src/view/`) and `three` (only `src/view3d/`, loaded when a story needs it). Any other needs an entry in §15.
 
@@ -404,7 +405,7 @@ ones need at least GitHub Pro, and the site itself is public either way [4].
   (`hexKeys.ts`), which only asks about it, Enter is a tap, Escape drops the choice, and a line tells so. Without the focus the arrows move the map.
 - Colours only as CSS variables, passed to Phaser from the same source. Contrast to WCAG AA, checked by `npm run stories`: 4.5 for text, 3 for factions.
   Faction never by colour alone. `prefers-contrast: more` gives muted text full colour and buttons stronger edges.
-- Animation speed ½×/1×/2×/off; `chosenSpeed()` in `settings.ts` starts with "off" for `prefers-reduced-motion` and with ½× on large screens, where a step crosses many more pixels, on the world map too.
+- Animation speed ½×/1×/2×/off; `chosenSpeed()` in `settings.ts` starts with "off" for `prefers-reduced-motion`, otherwise with 1×. From 0.24.0 to 0.32.0 large screens began with ½×, which was too slow for the maintainer.
 - Large screens: all sizes in CSS are in `rem`, which grows with the height of the window (`html` in `style.css`); the numbers over 3D figures grow with the figures (`labels.ts`).
 - Shortcuts: a button names its key with `withKey()` (`src/ui/keys.ts`), one listener presses it, and CSS shows the key where there is a mouse. The list opens with "?".
 - Battle also playable by keyboard; events go to an `aria-live` log. The map itself will not be fully usable with a screen reader.
@@ -416,7 +417,7 @@ commit. They exist so that growth is noticed and has a reason.
 
 | What | Starting value |
 |---|---|
-| Code incl. Phaser and three.js (gzip) | 550 KB (700 KB until D57) |
+| Code incl. three.js (gzip) | 350 KB (700 KB until D57, 550 KB with Phaser until D87) |
 | Start until title screen, 4G | 3 s |
 | Program for offline play, without stories | 3 MB (2 MB until three.js, D40) |
 | One story with images and sound | 15 MB |
@@ -542,6 +543,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D84 | Places, plans of the enemies and laws of a single battle are worked out from the seed of the ladder and the number of the battle, and are not kept in its state | No new field in what the browser keeps, nothing to migrate, and a reload cannot draw again. New entries in the pack can change the next battle of a tournament that has begun |
 | D85 | All stones of a battle are drawn when it begins and lie in the state (`strikes.plan`, save version 14); `viewFor()` leaves only those already marked | No draw within the battle, so replay, preview and "undo" stay simple, and nobody sees what comes later, the AI included |
 | D86 | Captains are ids in the state of a battle (`captains`, also save version 14), not a mark on the squad | Whoever is captain is a matter of the battle. An own squad can be appointed in the line-up, before the first command, so replays need no new command |
+| D87 | The Great Ebb rests: `RESTING` in `scripts/lib/modes.mjs` names stories that stay in the repository, with their tests and on the dev server, but are not in the built game. `DRAWN` is off with it, so Phaser is not in the build either | The maintainer wants no single battles and no practice of this story; with the world map gone (D83) nothing else was left of it. Drawn in 3D it can come back. The last version with it is v0.32.0 |
 
 ## 16. Open questions for the maintainer
 

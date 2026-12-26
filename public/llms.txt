@@ -10,19 +10,15 @@
 - State: playable and growing; version 1.0 is not out yet
 - Price: free. Code under Apache-2.0, own pictures and texts under CC BY 4.0
 
-## Two stories
+## The story
 
 - The Arena: a tournament of twelve battles, from one against one to twelve against eleven. A squad joins before each
   battle, survivors gain experience and rise in rank. Six factions: humans, orcs, dark elves, demons, dwarves and
   necromancers. Kick powder kegs, push enemies into a chasm, take cover behind walls.
-- The Great Ebb: the sea has vanished and peoples race for the bare seabed. Single battles with heroes and
-  spells on drawn boards, and six practice battles.
 
 ## Direct addresses
 
 - https://herotactics.github.io/#story=arena
-- https://herotactics.github.io/#story=great-ebb
-- https://herotactics.github.io/#story=great-ebb&practice=
 
 ## For agents that use a browser
 

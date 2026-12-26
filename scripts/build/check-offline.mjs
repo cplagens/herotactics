@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // check-offline – plays through offline use and an update of the built game in a headless browser: everything is
-// stored, title, every story and a battle against the AI open without a server, the browser finds the app installable, a new version waits
-// for the button on the title screen, old files are removed. In a build with world maps also that a game there is saved and survives a reload. Also reports what the Content Security Policy blocks.
+// stored, title, every story and a battle against the AI open without a server, the browser finds the app installable, a
+// new version waits for the button on the title screen, old files are removed. In a build with world maps also that a game there is saved and survives a reload. Also reports what the Content Security Policy blocks.
 // Needs an installed Chrome, Chromium or Edge (or CHROME_PATH). Works on a copy of dist/ in tmp/.
 //
 // Usage:   npm run build && npm run offline
@@ -75,16 +75,19 @@ try {
     await until(CARDS);
     done("title and stories open offline");
 
-    // Its worker is a file of its own, so the policy and the stored files both have to allow for it. In the first
-    // battle of a story with drawn boards the AI has the first turn: whatever the log says without a click comes from it
+    // Its worker is a file of its own, so the policy and the stored files both have to allow for it. It plays both sides,
+    // so whatever the log says comes from it
     const packs = stories.map(({ path }) =>
       JSON.parse(readFileSync(join(site, "stories", path, "story.json"), "utf8")),
     );
-    const { id, battles, worlds } = packs.find((pack) => pack.battles.length > 0 && !pack.look.models);
-    const [battle] = battles;
+    const { id, battles, worlds } = packs.find((pack) => pack.battles.some(({ puzzle }) => !puzzle));
+    const battle = battles.find(({ puzzle }) => !puzzle);
     await evaluate(`location.hash = "#story=${id}&battle=${battle.id}"`);
     await until(`Boolean(document.querySelector(".setup-screen"))`);
     await evaluate(`document.querySelector(".setup-screen [type=submit]").click()`);
+    await until(`Boolean(document.querySelector(".board-area canvas"))`);
+    // A: the AI takes over
+    await evaluate(`dispatchEvent(new KeyboardEvent("keydown", { key: "a", code: "KeyA", bubbles: true }))`);
     await until(`document.querySelectorAll(".battle-log li").length > 0`);
     done("battle opens offline, the AI answers");
 

@@ -1,6 +1,6 @@
 # Story: The Great Ebb (Die Große Ebbe)
 
-Story id: `great-ebb`. Status: draft 0.2 (2026-12-22). First story for Herotactics. The general rules are in
+Story id: `great-ebb`. Status: draft 0.2 (2026-12-22). First story for Herotactics. **Rests since 0.33.0:** in the repository, but not in the built game (ARCHITECTURE §15, D87). The general rules are in
 [GAME_DESIGN.md](../GAME_DESIGN.md) (GD); this document holds only what belongs to this story. Contains spoilers.
 
 **The sea has vanished. On the bare seabed, five peoples race for a new continent, and the water is coming back.**

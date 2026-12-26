@@ -237,6 +237,8 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Three more laws for the leagues: flood, gold rush, war cries
 - [x] Six more puzzles, with a river and with rotten planks
 - [x] The world map is out of the game, asked for by the maintainer (D83)
+- [x] The Great Ebb rests, without single battles and practice, and Phaser with it, asked for by the maintainer (D87)
+- [x] Animations at 1× on large screens too, asked for by the maintainer
 - [x] A tap on a free hex tells what its ground is like, asked for by the maintainer (GD §6)
 - [x] The place of a battle is drawn for each game and league (GD §6, D84)
 - [x] Enemies with a plan, and laws for a single battle (GD §6, D84)

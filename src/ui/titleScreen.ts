@@ -55,7 +55,7 @@ export function titleScreen({
       languageChoice(onLanguage),
     ),
     update,
-    el("h2", {}, t("title.stories")),
+    ...(stories.length > 1 ? [el("h2", {}, t("title.stories"))] : []),
     el("ul", { class: "stories" }, ...[...cards.values()].map((card) => el("li", {}, card.element))),
     recommend,
     meterChoice(meter, onMeter),

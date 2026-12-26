@@ -11,12 +11,12 @@ somebody into the chasm, stand behind a wall against shooters. After the first v
 
 - **The Arena:** a tournament of twelve battles in 3D. Begin with a single fighter; before each battle another squad joins, and survivors rise in rank. Six
   factions, nine roles each.
-- **The Great Ebb:** the sea has vanished, and peoples race for the bare seabed. Single battles with heroes and spells. Its world map with cities and rivals is out of the game for now;
-  the last version with it is [0.31.0](https://github.com/herotactics/herotactics.github.io/tree/v0.31.0).
+- **The Great Ebb:** the sea has vanished, and peoples race for the bare seabed. It rests for now and is not in the game. The last version with its single battles is
+  [0.32.0](https://github.com/herotactics/herotactics.github.io/tree/v0.32.0), the last one with its world map [0.31.0](https://github.com/herotactics/herotactics.github.io/tree/v0.31.0).
 
 **Alone or together:** against the built-in AI on four levels, or taking turns on one device. In English and German.
 
-**Status:** playable and growing. Works today: everything above. Planned until version 1.0: a campaign, playing in the local network, final artwork for The Great Ebb.
+**Status:** playable and growing. Works today: the Arena. Planned until version 1.0: a campaign, playing in the local network.
 What is new: [changelog](CHANGELOG.md).
 
 | Read | About |

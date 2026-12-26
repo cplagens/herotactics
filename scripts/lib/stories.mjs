@@ -2,11 +2,11 @@
 // `vite build` writes dist/stories/, `vite` (dev) serves the same paths freshly built.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { isAbsolute, join, normalize } from "node:path";
+import { basename, isAbsolute, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { repoRoot } from "./cli.mjs";
-import { WORLDS } from "./modes.mjs";
+import { RESTING, WORLDS } from "./modes.mjs";
 
 export const storiesRoot = join(repoRoot, "stories");
 export const fixturesRoot = join(repoRoot, "test/fixtures/stories");
@@ -20,6 +20,9 @@ export function packDirs(root) {
     .map((entry) => join(root, entry.name))
     .sort();
 }
+
+/** Those of the built game. */
+export const shippedDirs = () => packDirs(storiesRoot).filter((dir) => !RESTING.includes(basename(dir)));
 
 export async function readPack(dir, importModule = importWithNode) {
   const pack = (await importModule(join(dir, "story.ts"))).default;
@@ -90,14 +93,14 @@ export function storiesPlugin() {
   return {
     name: "herotactics-stories",
     async generateBundle() {
-      for (const [path, source] of await buildStories(packDirs(storiesRoot))) {
+      for (const [path, source] of await buildStories(shippedDirs())) {
         this.emitFile({ type: "asset", fileName: `stories/${path}`, source });
       }
     },
     configureServer(server) {
       server.middlewares.use("/stories", async (request, response, next) => {
         try {
-          // The fixture story too, to compare both looks. Through Vite, so that edits show up after a reload.
+          // The resting ones and the fixture story too, to compare the looks. Through Vite, so that edits show up after a reload.
           const dirs = [...packDirs(storiesRoot), ...packDirs(fixturesRoot)];
           const files = await buildStories(dirs, (file) => server.ssrLoadModule(file));
           const path = decodeURIComponent(request.url.split("?")[0].slice(1));

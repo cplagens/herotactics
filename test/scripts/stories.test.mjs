@@ -3,8 +3,15 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { WORLDS } from "../../scripts/lib/modes.mjs";
-import { buildStories, fixturesRoot, packDirs, readPack, storiesRoot } from "../../scripts/lib/stories.mjs";
+import { DRAWN, RESTING, WORLDS } from "../../scripts/lib/modes.mjs";
+import {
+  buildStories,
+  fixturesRoot,
+  packDirs,
+  readPack,
+  shippedDirs,
+  storiesRoot,
+} from "../../scripts/lib/stories.mjs";
 
 const mini = join(fixturesRoot, "mini");
 const pathOf = (files) => JSON.parse(files.get("index.json"))[0].path;
@@ -21,6 +28,19 @@ test("every pack builds: index, story.json and its files", async () => {
     // Nothing leads to a mode that is switched off
     if (!WORLDS) assert.deepEqual([pack.worlds, pack.recipes], [[], []]);
   }
+});
+
+test("the built game has no resting story, and drawn boards if one of its stories needs them", async () => {
+  const packs = await Promise.all(shippedDirs().map((dir) => readPack(dir)));
+  assert.ok(packs.length > 0);
+  assert.deepEqual(
+    packs.filter(({ id }) => RESTING.includes(id)),
+    [],
+  );
+  // Without models a story is drawn, and so is whatever has more than a ladder with its lessons and puzzles
+  const open = ({ battles }) => battles.some(({ practice, puzzle }) => !practice && !puzzle);
+  if (!DRAWN) assert.ok(packs.every((pack) => pack.look.models && pack.ladders?.length > 0 && !open(pack)));
+  if (WORLDS) assert.ok(DRAWN);
 });
 
 test("same content gives the same path, a changed image a new one", async () => {
