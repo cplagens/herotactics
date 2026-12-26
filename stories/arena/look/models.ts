@@ -542,6 +542,28 @@ export const models: ModelsLook = {
         ),
       ],
     },
+    // Bars on all six sides, and somebody who waits behind them
+    cage: {
+      ...{ shines: true, turn: 0 },
+      extra: [
+        ...[0.06, 1.62].map((up) => ({
+          ...{ shape: "tube" as const, bone: "", paint: "#5a3a2c" as const },
+          ...{ from: [0, up - 0.06, 0] as const, to: [0, up + 0.06, 0] as const },
+          width: [0.68, 0.68] as const,
+        })),
+        ...Array.from({ length: 12 }, (_, index) => {
+          const [x, z] = [Math.cos((index * Math.PI) / 6), Math.sin((index * Math.PI) / 6)];
+          return {
+            ...{ shape: "limb" as const, bone: "", paint: "#98a4aa" as const },
+            ...{ from: [x * 0.6, 0.1, z * 0.6] as const, to: [x * 0.6, 1.6, z * 0.6] as const },
+            width: [0.045, 0.045] as const,
+          };
+        }),
+        { shape: "ball", bone: "", paint: GOLD, at: [0, 1.74, 0], size: [0.16, 0.16, 0.16] },
+        { shape: "limb", bone: "", paint: "#8a6a50", from: [0, 0.1, 0], to: [0, 0.75, 0], width: [0.3, 0.2] },
+        { shape: "ball", bone: "", paint: "#e0b896", at: [0, 0.98, 0], size: [0.22, 0.24, 0.22] },
+      ],
+    },
     // Not to be taken for a keg: dark violet, with gold on it and beside it
     chest: {
       ...{ thing: "chest_gold", size: 0.95, turn: 25, shines: true },

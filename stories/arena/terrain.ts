@@ -1,4 +1,8 @@
 import type { ObstacleDef, TerrainDef } from "../../src/story/types.ts";
+import { armies } from "./factions/units.ts";
+
+/** Its place in each army. */
+const CHAMPION = 4;
 
 // Each kind of ground comes with a slow one that gives a little cover
 export const terrain = [
@@ -53,6 +57,16 @@ export const obstacles = [
   // As much as a blow, and nobody needs to stand on the right side of a chasm for it
   { id: "thorn-post", crash: 9 },
   { id: "spike-lever", lever: ["grate", "spikes"] },
+  // Champions, so that a turn without a blow is worth it, but hurt and only from the next round on
+  {
+    id: "cage",
+    captive: {
+      units: Object.fromEntries(
+        Object.entries(armies).map(([faction, roles]) => [faction, roles[CHAMPION] ?? ""]),
+      ),
+      health: 60,
+    },
+  },
   // Only where the tournament puts them (`treasure` in arenas.ts)
   { id: "chest", loot: { gems: 2 } },
 ] satisfies ObstacleDef[];

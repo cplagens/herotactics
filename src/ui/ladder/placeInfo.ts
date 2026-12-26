@@ -8,11 +8,12 @@ export const lawText = ({ texts }: StoryPack, id: string): string =>
   t("law.now", { name: storyText(texts, `law.${id}`), info: storyText(texts, `law.${id}.info`) });
 
 /** One line for each thing, none if the place is like any other. */
-export function placeInfo({ boards = [], terrain }: StoryPack, place: string): string[] {
+export function placeInfo({ boards = [], terrain, obstacles = [] }: StoryPack, place: string): string[] {
   const board = boards.find(({ id }) => id === place);
   const leading = new Set(terrain.filter(({ leads }) => leads).map(({ id }) => id));
   const brittle = new Set(terrain.filter(({ gives }) => gives).map(({ id }) => id));
   const flowing = new Set(terrain.filter(({ flows }) => flows).map(({ id }) => id));
+  const holding = new Set(obstacles.filter(({ captive }) => captive).map(({ id }) => id));
   return [
     ...(board?.circle
       ? [t(board.circle.apart ? "ladder.circles" : "ladder.circle", { needed: board.circle.points })]
@@ -22,6 +23,9 @@ export function placeInfo({ boards = [], terrain }: StoryPack, place: string): s
     ...(board?.rhythm ? [t("ladder.rhythm", { rounds: board.rhythm.every })] : []),
     ...(board?.reserves ? [t("ladder.reserves", { round: board.reserves.from })] : []),
     ...(board?.wind ? [t("ladder.wind", { rounds: board.wind.every, hexes: board.wind.force })] : []),
+    ...(board?.features.some((one) => one.obstacle && holding.has(one.obstacle))
+      ? [t("ladder.captives")]
+      : []),
     ...(board?.features.some(({ height }) => height)
       ? [t("ladder.hills", { percent: HIGH_GROUND, hexes: HIGH_RANGE })]
       : []),

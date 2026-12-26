@@ -79,6 +79,7 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
       case "terrainChanged":
       case "groundGave":
       case "lootTaken":
+      case "captiveFreed":
       case "trapSet":
         area.push(event.hex);
         break;

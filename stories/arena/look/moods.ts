@@ -116,6 +116,13 @@ const places = {
     sky: { above: "#c8b490", side: "#ffc888", below: "#5c4030", strength: 116 },
     air: [sand],
   },
+  // Below the arena: torches, and little of the day
+  dungeon: {
+    ...{ background: "#1c1a26", haze: "#c89a70" },
+    sun: { colour: "#ffcf98", from: [-10, 24, 12], strength: 96 },
+    sky: { above: "#8c88b4", side: "#ffb47c", below: "#4c3c44", strength: 114 },
+    air: [embers],
+  },
   // Early morning, and the river smokes in the cold
   "ice-river": {
     ...{ background: "#1c2c44", haze: "#c4dcff" },

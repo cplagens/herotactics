@@ -1,5 +1,6 @@
 // What the panel beside the board explains: the preview, a hex with its squad, or what to do next.
 import { isCaptain } from "../../core/battle/captain.ts";
+import { captiveFor } from "../../core/battle/captive.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { driftOf } from "../../core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
@@ -10,7 +11,7 @@ import { turningAt } from "../../core/battle/rhythm.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
 import { gustAt, gustHarm, isSheltered } from "../../core/battle/wind.ts";
-import { type Hex, hexKey, neighbours, sameHex } from "../../core/hex.ts";
+import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { obstacleDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { Refusal } from "../../session/session.ts";
@@ -18,10 +19,11 @@ import type { AbilityDef, StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
 import { MORE } from "../hudCard.ts";
 import { amountsText } from "../world/worldEventText.ts";
+import { besideText } from "./besideText.ts";
 import { type Action, healingOf } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
 import { groundAt, isStruck } from "./groundText.ts";
-import { fullName, type Names } from "./names.ts";
+import { fullName, type Names, unitName } from "./names.ts";
 import { type ReportEntry, reportText } from "./reportText.ts";
 import { abilityText, orderText, skillTexts, squadFacts } from "./squadText.ts";
 
@@ -131,7 +133,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   const active = findSquad(battle, battle.active);
   return [
     ...(story.note ? [el("p", {}, story.note)] : []),
-    ...lootText(story, battle, active),
+    ...besideText(story, battle, active),
     ...reservesText(story, battle),
     ...closingText(story, battle),
     ...strikesText(battle, active),
@@ -164,25 +166,6 @@ const current = (story: Told, battle: BattleState, flow: readonly Foreseen[]): H
   flow.length === 0
     ? []
     : [el("p", {}, el("strong", {}, t("battle.carried"))), foretold(story, battle, flow)];
-
-/** What could be opened now, what that is good for, and what the own side has taken so far. */
-function lootText(story: Told, battle: BattleState, active: Squad | undefined): HTMLElement[] {
-  if (!active) return [];
-  const beside = neighbours(active.hex).flatMap((hex) => {
-    const id = battle.obstacles[hexKey(hex)];
-    const loot = id ? obstacleDef(story, id).loot : undefined;
-    return id && loot ? [{ id, loot }] : [];
-  });
-  const taken = amountsText(story, battle.spoils[active.side]);
-  return [
-    ...beside.slice(0, 1).map(({ id, loot }) => {
-      const obstacle = storyText(story.texts, `obstacle.${id}`);
-      const text = t("battle.openable", { obstacle, loot: amountsText(story, loot, true) });
-      return el("p", {}, el("strong", {}, text));
-    }),
-    ...(taken ? [el("p", {}, t("battle.spoils", { loot: taken }))] : []),
-  ];
-}
 
 /** Who is still to come, one line for each side. Also for the line-up. */
 export function reservesText(story: Told, battle: BattleState): HTMLElement[] {
@@ -280,8 +263,10 @@ function squadInfo(story: Told, battle: BattleState, squad: Squad): Node[] {
   ];
 }
 
-function obstacleInfo(story: StoryPack, id: string): Node[] {
-  const { shelter, roll, blast, breaks, crash, lever, loot } = obstacleDef(story, id);
+function obstacleInfo(story: StoryPack, battle: BattleState, id: string): Node[] {
+  const { shelter, roll, blast, breaks, crash, lever, loot, captive } = obstacleDef(story, id);
+  const side = findSquad(battle, battle.active)?.side ?? "attacker";
+  const unit = captive && captiveFor(battle, side, captive);
   const nameOf = (terrain: string) => storyText(story.texts, `terrain.${terrain}`);
   const known = [
     ...(shelter ? [t("obstacle.shelter", { percent: shelter })] : []),
@@ -290,6 +275,9 @@ function obstacleInfo(story: StoryPack, id: string): Node[] {
     ...(blast?.burn ? [t("abilityInfo.burn", { ...blast.burn })] : []),
     ...(lever ? [t("obstacle.lever", { one: nameOf(lever[0]), other: nameOf(lever[1]) })] : []),
     ...(loot ? [t("obstacle.loot", { loot: amountsText(story, loot) })] : []),
+    ...(captive && unit
+      ? [t("obstacle.captive", { unit: unitName(story, unit), percent: captive.health })]
+      : []),
     ...(breaks ? [t("obstacle.breaks")] : []),
     ...(crash ? [t("obstacle.crash", { harm: crash })] : []),
   ];
@@ -310,7 +298,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
   const minor = Boolean(squad || obstacle);
   return [
     ...(squad ? squadInfo(story, battle, squad) : []),
-    ...(obstacle ? obstacleInfo(story, obstacle) : []),
+    ...(obstacle ? obstacleInfo(story, battle, obstacle) : []),
     ...(minor ? paragraphs(ground.notes) : []),
     el("div", { class: minor ? MORE : "" }, el("p", {}, el("strong", {}, ground.name)), facts(ground.facts)),
     // The name first: what follows is about it

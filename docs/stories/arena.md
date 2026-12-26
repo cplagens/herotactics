@@ -147,6 +147,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The icy river | 14 × 10 | The water carries somebody onto the ice, and the ice carries on |
 | The windy ridge | 14 × 10 | Where will everybody stand after the gust? Behind a wall, or defend and lose the blow |
 | The crossroads | 14 × 10 | The fastest come in round 3, between the armies: strike before that, or wait for the own ones? |
+| The dungeons | 14 × 10 | One fighter more, or one blow more? And who gets to the second cage first? |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -200,6 +201,9 @@ both sides "normal": 16 of 23 won, 2.8 falls in each. In battles 5 and 9 it was 
 **The crossroads** (in place of others in battles 5, 9 and 10, in two battles of each league, and in free battles): the fastest third of each side comes in round 3. Measured on 2026-12-26, battles 5, 7, 9 and 10, both sides "normal":
 31 of 48 won after 9 rounds.
 
+**The dungeons** (in place of others in battles 5 and 9, in two battles of each league, and in free battles): two cages in the middle. Whoever opens one has a champion of the first rank of their own people with 60 % health from the next round on.
+Measured on 2026-12-26, battles 5, 7 and 9, both sides "normal": 20 of 36 won after 7.8 rounds, and both cages are opened in every battle.
+
 **The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
 With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds
 instead of 15 and 17, and as many were won (12). With a middle that stays safe battles took as long as before, also when it began in round 6.
@@ -219,6 +223,7 @@ Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 
 | Powder keg | Rolls 4 hexes when kicked. Blows up when it hits something, is shot at, or another blast reaches it: 14 attack on it and around it, friend and foe |
 | Wall | Half the damage from shots for whoever stands right behind it |
 | Crates | In the way until a blast sweeps them away |
+| Cage | Whoever stands next to it can free a champion of their own people instead of attacking: 60 % health, fights from the next round on |
 | Lever | Whoever stands next to it can pull it once: spike grates and spikes swap |
 | Pillar | In the way, 25 % less damage from shots |
 | Spiked post | 9 health for whoever is pushed or pulled against it, also from right beside it. On the ramparts, in the field of pillars and in the coliseum. Measured on 2026-12-26, battles 3 and 11, both sides "normal", 24 battles: 1.2 times in each |

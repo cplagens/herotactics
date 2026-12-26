@@ -140,6 +140,8 @@ export function eventText(event) {
       return `${event.squad} gives the order${event.ready.length ? `, ready: ${event.ready.join(" ")}` : ""}`;
     case "lootTaken":
       return `${event.squad} opens ${event.obstacle} on ${place(event.hex)}: ${JSON.stringify(event.loot)}`;
+    case "captiveFreed":
+      return `${event.squad} frees ${event.freed.unit} from ${event.obstacle} on ${place(event.hex)}`;
     case "groundBroke":
       return `the ground breaks around ${event.squad}: ${event.hexes.map(place).join(" ")} > ${event.to ?? "fire"}`;
     case "obstacleBroken":

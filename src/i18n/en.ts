@@ -141,6 +141,8 @@ export const en = {
     "Hold the circle: whoever has more figures in it at the end of a round gets a point, {needed} points are the victory.",
   "ladder.circles":
     "Three circles: whoever holds more of them at the end of a round gets a point, {needed} points are the victory. A circle belongs to whoever has more figures in it.",
+  "ladder.captives":
+    "Captives: whoever stands beside one can free them instead of attacking. From the next round on they fight for the side that has freed them.",
   "ladder.hills":
     "Hills: whoever stands higher than the target hits {percent} % harder, and shooters shoot {hexes} hex further. Going up costs one step more.",
   "ladder.brittle":
@@ -331,6 +333,8 @@ export const en = {
     "The gust at the end of this round will blow you to your ruin from here. Leave, or defend!",
   "battle.openable":
     "Beside you: {obstacle}. Tap it to open it instead of attacking: {loot} for your camp if you win.",
+  "battle.captive":
+    "Beside you: {obstacle}. Tap it to free {unit} instead of attacking: fights for you from the next round on, with {percent} % health.",
   "battle.spoils": "Taken from chests: {loot}. Yours as soon as you win.",
   "battle.reserves": "Coming in round {round} for {side}: {squads}",
   "battle.captains": "When a captain falls, the battle is decided.",
@@ -455,6 +459,8 @@ export const en = {
   "obstacle.breaks": "A blast destroys it",
   "obstacle.crash": "Whoever is pushed or pulled against it loses {harm} health, even from right beside it",
   "obstacle.lever": "Pull it from beside, only once: {one} and {other} swap all over the board",
+  "obstacle.captive":
+    "Free from beside, instead of attacking: {unit} fights for your side from the next round on, with {percent} % health",
   "obstacle.loot": "Open it from beside, instead of attacking: {loot} for your camp if your side wins",
   "obstacle.blocks": "In the way",
   "order.shield": "Order: whoever stands beside another own fighter gets a shield of {amount}.",
@@ -520,6 +526,7 @@ export const en = {
   "event.groundBurns": "{squad}: the ground breaks and burns, {hexes} hexes",
   "event.obstacleBroken": "{obstacle} breaks",
   "event.leverPulled": "{squad}: pulls {obstacle}, {hexes} hexes change",
+  "event.captiveFreed": "{squad} frees {unit}: {health} health, can act from the next round on",
   "event.lootTaken": "{squad} opens {obstacle}: {loot} for the camp if this side wins",
   "event.waveCame": "Wave {number}! New enemies: {count}",
   "event.orderGiven": "Order: {order}!",

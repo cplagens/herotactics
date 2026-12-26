@@ -35,6 +35,7 @@ export default {
     { id: "stakes", crash: 5 },
     { id: "switch", lever: ["deck", "wires"] },
     { id: "safe", loot: { credits: 4 } },
+    { id: "cell", captive: { units: { amber: "slinger", violet: "winch" }, health: 50 } },
   ],
   factions: [
     { id: "amber", income: { credits: 10, parts: 1 } },
@@ -462,6 +463,7 @@ export default {
       "obstacle.locker": "Box",
       "obstacle.stakes": "Sharpened stakes",
       "obstacle.switch": "Switch",
+      "obstacle.cell": "Cell",
       "obstacle.safe": "Safe",
       "faction.amber": "Amber crew",
       "faction.violet": "Violet crew",
@@ -546,6 +548,7 @@ export default {
       "obstacle.locker": "Kiste",
       "obstacle.stakes": "Spitze Pfähle",
       "obstacle.switch": "Schalter",
+      "obstacle.cell": "Zelle",
       "obstacle.safe": "Tresor",
       "faction.amber": "Gelbe Mannschaft",
       "faction.violet": "Violette Mannschaft",

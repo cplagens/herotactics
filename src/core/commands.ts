@@ -181,6 +181,15 @@ export type BattleEvent =
       readonly hex: Hex;
       readonly loot: Amounts;
     }
+  /** The obstacle is gone, and `freed` stands in its place. */
+  | {
+      readonly type: "captiveFreed";
+      readonly squad: SquadId;
+      readonly side: Side;
+      readonly obstacle: string;
+      readonly hex: Hex;
+      readonly freed: Squad;
+    }
   /**
    * The squad has fallen below half of its health, and the ground around it changes. `to`: null if it burns, then a
    * `fireSpread` follows. Comes before a `squadHarmed` for each squad that it hurts.

@@ -267,6 +267,18 @@ export const boards = [
       { terrain: "dunes", count: [1, 2], size: [2, 3], columns: [3, 6] },
     ],
   },
+  // Cages in the middle, as far from both: whoever opens one has one fighter more, and has not struck in that turn
+  {
+    id: "dungeon",
+    ...{ columns: 14, rows: 10, ground: "flagstone" },
+    features: [
+      { obstacle: "cage", count: [1, 1], columns: [6, 6] },
+      { obstacle: "wall", count: [1, 2], size: [2, 2], columns: [3, 5], upright: true },
+      { obstacle: "thorn-post", count: [0, 1], columns: [4, 6] },
+      { terrain: "abyss", count: [1, 1], size: [1, 2], columns: [4, 6] },
+      { terrain: "rubble", count: [1, 2], size: [2, 3], columns: [3, 5] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -517,6 +529,7 @@ export const ladder = {
       "ice-river",
       "storm-ridge",
       "crossroads",
+      "dungeon",
     ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
@@ -540,7 +553,7 @@ export const ladder = {
     steps: [
       {
         map: "ramparts",
-        others: ["heights", "springs", "throne-court", "ice-river", "crossroads"],
+        others: ["heights", "springs", "throne-court", "ice-river", "crossroads", "dungeon"],
         joins: [],
         reward: gems(11),
         foes: [
@@ -582,7 +595,7 @@ export const ladder = {
       },
       {
         map: "columns",
-        others: ["bridges", "portals", "rapids", "clockwork", "crossroads"],
+        others: ["bridges", "portals", "rapids", "clockwork", "crossroads", "dungeon"],
         joins: [],
         reward: gems(13),
         foes: [
@@ -618,7 +631,7 @@ export const ladder = {
     },
     {
       map: "portals",
-      others: ["bridges", "lake", "throne-court", "starfall", "clockwork", "crossroads"],
+      others: ["bridges", "lake", "throne-court", "starfall", "clockwork", "crossroads", "dungeon"],
       joins: [],
       reward: gems(7),
       foes: foes(1, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER),
@@ -653,7 +666,7 @@ export const ladder = {
     },
     {
       map: "springs",
-      others: ["columns", "heights", "throne-court", "clockwork", "crossroads"],
+      others: ["columns", "heights", "throne-court", "clockwork", "crossroads", "dungeon"],
       joins: [],
       reward: gems(12),
       foes: [

@@ -272,6 +272,10 @@ const broken = {
     (p) => (p.obstacles.find(({ loot }) => loot).loot = {}),
     /obstacle\.safe: the chest is empty/,
   ],
+  "captive for one side only": [
+    (p) => delete p.obstacles.find(({ captive }) => captive).captive.units.violet,
+    /obstacle\.cell: no captive for "violet"/,
+  ],
   "onslaught without an army": [
     (p) =>
       (p.ladders[0].onslaught = {

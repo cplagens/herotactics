@@ -42,7 +42,7 @@ export function achievedIn(
   feats: ReadonlyMap<SquadId, Feat>,
   { before, steps }: { before: LadderState; steps: number },
 ): Achieved {
-  const sides = new Map(everybody(start).map(({ id, side }) => [id, side]));
+  const sides = new Map([...everybody(start), ...everybody(end)].map(({ id, side }) => [id, side]));
   const isFoe = (id: SquadId) => sides.get(id) !== PLAYER;
   const all = everybody(end);
   const own = all.filter(({ side }) => side === PLAYER);

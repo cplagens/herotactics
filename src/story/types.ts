@@ -100,6 +100,9 @@ export type ObstacleDef = {
   readonly lever?: readonly [string, string];
   // Whoever stands next to it can open it, once: this is for their side, and only the caller of the battle knows what for
   readonly loot?: Amounts;
+  // Whoever stands next to it can free who is inside, once: from the next round on that one fights for their side, with so many
+  // percent of its health. Which unit it is depends on their faction, by its id
+  readonly captive?: { readonly units: Readonly<Record<string, string>>; readonly health: number };
 };
 
 // By resource id, integers

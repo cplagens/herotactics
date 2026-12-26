@@ -334,6 +334,14 @@ export function frameOf(beat: Beat, time: number): Frame {
         area.push(event.hex);
         acts.set(event.squad, { clip: "kick", time, towards: placeOf(event.hex) });
         break;
+      case "captiveFreed":
+        area.push(event.hex);
+        acts.set(event.squad, { clip: "kick", time, towards: placeOf(event.hex) });
+        if (landed) {
+          squads.set(event.freed.id, { at: placeOf(event.hex), alpha: since });
+          acts.set(event.freed.id, { clip: "win", time: since, towards: null });
+        }
+        break;
       case "obstacleBurst":
         if (event.shot) reach(event.squad, event.hex);
         area.push(...event.hexes);

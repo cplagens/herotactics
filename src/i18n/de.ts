@@ -146,6 +146,8 @@ export const de = {
     "Haltet den Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt, {needed} Punkte sind der Sieg.",
   "ladder.circles":
     "Drei Kreise: Wer am Ende einer Runde mehr davon hält, bekommt einen Punkt, {needed} Punkte sind der Sieg. Ein Kreis gehört dem, der mehr Figuren darin hat.",
+  "ladder.captives":
+    "Gefangene: Wer neben ihnen steht, kann sie befreien, statt anzugreifen. Ab der nächsten Runde kämpfen sie für die Seite, die sie befreit hat.",
   "ladder.hills":
     "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter, und Schützen schießen {hexes} Hex weiter. Hinauf kostet einen Schritt mehr.",
   "ladder.brittle":
@@ -336,6 +338,8 @@ export const de = {
   "battle.gustPeril": "Die Böe am Ende dieser Runde bläst dich hier ins Verderben. Geh weg oder verteidige!",
   "battle.openable":
     "Neben dir: {obstacle}. Antippen, um sie zu öffnen, statt anzugreifen: {loot} für dein Lager, wenn du siegst.",
+  "battle.captive":
+    "Neben dir: {obstacle}. Antippen, um statt eines Angriffs {unit} zu befreien: kämpft ab der nächsten Runde für dich, mit {percent} % Leben.",
   "battle.spoils": "Aus Truhen erbeutet: {loot}. Sie gehören dir, sobald du siegst.",
   "battle.reserves": "Kommt in Runde {round} für {side}: {squads}",
   "battle.captains": "Fällt ein Hauptmann, ist der Kampf entschieden.",
@@ -464,6 +468,8 @@ export const de = {
   "obstacle.crash":
     "Wer dagegen gestoßen oder gezogen wird, verliert {harm} Leben, auch wenn er schon daneben steht",
   "obstacle.lever": "Umlegen von nebenan, nur einmal: {one} und {other} tauschen auf dem ganzen Brett",
+  "obstacle.captive":
+    "Befreien von nebenan, statt anzugreifen: {unit} kämpft ab der nächsten Runde für deine Seite, mit {percent} % Leben",
   "obstacle.loot": "Öffnen von nebenan, statt anzugreifen: {loot} für dein Lager, wenn deine Seite siegt",
   "obstacle.blocks": "Versperrt den Weg",
   "order.shield": "Befehl: Wer neben einem eigenen Kämpfer steht, bekommt Schild {amount}.",
@@ -531,6 +537,7 @@ export const de = {
   "event.groundBurns": "{squad}: Der Boden bricht auf und brennt, {hexes} Hex",
   "event.obstacleBroken": "{obstacle} zerbricht",
   "event.leverPulled": "{squad}: legt um: {obstacle}, {hexes} Hex ändern sich",
+  "event.captiveFreed": "{squad} befreit {unit}: {health} Leben, ab der nächsten Runde am Zug",
   "event.lootTaken": "{squad} öffnet {obstacle}: {loot} für das Lager, falls diese Seite siegt",
   "event.waveCame": "Welle {number}! Neue Gegner: {count}",
   "event.orderGiven": "Befehl: {order}!",

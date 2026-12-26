@@ -5,7 +5,7 @@ import type { BattleState } from "../../core/battle/state.ts";
 import type { BattleEvent } from "../../core/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import { amountsText } from "../world/worldEventText.ts";
-import { type Names, squadName } from "./names.ts";
+import { type Names, squadName, unitName } from "./names.ts";
 
 /** What may happen, with both ends where luck decides. */
 export function foreseenText(story: Names, battle: BattleState, { event, certain, span }: Foreseen): string {
@@ -124,6 +124,12 @@ export function eventText(
         squad: name(event.squad),
         obstacle: obstacle(event.obstacle),
         loot: amountsText(story, event.loot, true),
+      });
+    case "captiveFreed":
+      return t("event.captiveFreed", {
+        squad: name(event.squad),
+        unit: unitName(story, event.freed.unit),
+        health: event.freed.health,
       });
     case "groundBroke":
       return t(event.to === null ? "event.groundBurns" : "event.groundBroke", {

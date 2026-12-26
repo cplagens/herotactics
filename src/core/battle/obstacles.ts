@@ -4,6 +4,7 @@ import type { BattleEvent, RuleError } from "../commands.ts";
 import { distance, type Hex, type HexKey, hexKey } from "../hex.ts";
 import { obstacleDef, type Rules, terrainDef } from "../rules.ts";
 import { burstDamageOf, shootsTo } from "./attack.ts";
+import { freeCaptive } from "./captive.ts";
 import { hurt, isSlippery, routed } from "./effects.ts";
 import { ignite } from "./fire.ts";
 import { pullLever } from "./lever.ts";
@@ -31,10 +32,12 @@ export function hitObstacle(
   if (!id) return "noTarget";
   // Built anew: the hex comes from a command
   const hex = { q: target.q, r: target.r };
-  const { roll, blast, lever, loot } = obstacleDef(rules, id);
+  const { roll, blast, lever, loot, captive } = obstacleDef(rules, id);
   const away = distance(squad.hex, hex);
   if (lever) return away === 1 ? pullLever(rules, battle, squad, { obstacle: id, hex, lever }) : "outOfRange";
   if (loot) return away === 1 ? openChest(battle, squad, { obstacle: id, hex, loot }) : "outOfRange";
+  if (captive)
+    return away === 1 ? freeCaptive(rules, battle, squad, { obstacle: id, hex, captive }) : "outOfRange";
   if (away === 1 && roll) return kick(rules, battle, squad, id, hex, roll, luck);
   if (away > 1 && !shootsTo(rules, battle, squad, hex)) return "outOfRange";
   if (!blast) return "noEffect";

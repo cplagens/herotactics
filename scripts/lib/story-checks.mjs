@@ -190,7 +190,8 @@ function checkValues(pack) {
     for (const [name, value] of Object.entries(values))
       if (!Number.isSafeInteger(value) || value < 1) problems.push(`faction.${id}: order: ${name} ${value}`);
   }
-  for (const obstacle of pack.obstacles ?? []) problems.push(...checkObstacle(obstacle, terrain, resources));
+  for (const obstacle of pack.obstacles ?? [])
+    problems.push(...checkObstacle(obstacle, { terrain, resources, units, factions }));
   for (const unit of units) {
     problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
     problems.push(...checkAmounts(`unit.${unit.id}: upkeep`, unit.upkeep, resources));
@@ -241,7 +242,10 @@ function checkValues(pack) {
   return problems;
 }
 
-function checkObstacle({ id, shelter = 0, roll, blast, breaks, crash, lever, loot }, terrain, resources) {
+function checkObstacle(
+  { id, shelter = 0, roll, blast, breaks, crash, lever, loot, captive },
+  { terrain, resources, units, factions },
+) {
   const problems = [];
   const at = `obstacle.${id}`;
   if (!Number.isSafeInteger(shelter) || shelter < 0 || shelter > 100)
@@ -257,6 +261,18 @@ function checkObstacle({ id, shelter = 0, roll, blast, breaks, crash, lever, loo
     if (roll || blast || breaks || crash || lever) problems.push(`${at}: a chest does nothing else`);
     if (Object.keys(loot).length === 0) problems.push(`${at}: the chest is empty`);
     problems.push(...checkAmounts(`${at}: loot`, loot, resources));
+  }
+  if (captive) {
+    if (roll || blast || breaks || crash || lever || loot)
+      problems.push(`${at}: who holds a captive does nothing else`);
+    if (!Number.isSafeInteger(captive.health) || captive.health < 1 || captive.health > 100)
+      problems.push(`${at}: a captive with ${captive.health} % health`);
+    // Otherwise only one of two sides could free anybody
+    for (const { id: faction, neutral } of factions) {
+      const unit = captive.units[faction];
+      if (!neutral && !units.some((one) => one.id === unit))
+        problems.push(`${at}: no captive for "${faction}", or an unknown unit`);
+    }
   }
   if (lever && lever[0] === lever[1]) problems.push(`${at}: lever changes nothing`);
   for (const one of lever ?? []) {

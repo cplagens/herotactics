@@ -270,6 +270,12 @@ export const effects: EffectsLook = {
         ...{ from: [0.05, 1.5], out: 0.25, up: 0.45, falls: 0.2 },
       },
     ],
+    cage: [
+      {
+        ...{ many: 5, colours: ["#fffbe0", "#ffd34d"], size: [0.26, 0.05], lasts: 1100, glows: true },
+        ...{ from: [0.5, 1.5], out: 0.1, up: 0.5 },
+      },
+    ],
     // Seen from afar that something is to be had here
     chest: [
       {
