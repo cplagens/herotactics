@@ -97,10 +97,13 @@ export const en = {
     "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
   "ladder.brittle":
     "Brittle ground: it holds whoever ends a turn there once. After that, whoever stays or is pushed there falls.",
+  "way.title": "Where to next?",
+  "way.foe": "Enemies: {faction}",
   "wager.title": "Want to bet?",
   "wager.none": "No bet",
   "wager.noneText": "Only winning counts.",
   "wager.prize": "Stake {stake}. If you do it you get {prize}, even if you lose the battle.",
+  "wager.prizeVictory": "Stake {stake}. If you do it you get {prize}.",
   "wager.poor": "A bet would take {stake}.",
   "wager.won": "Bet won: {prize}",
   "wager.lost": "Bet lost.",

@@ -250,6 +250,11 @@ export const ladder = {
     { id: "champion", goal: { of: "finish", division: 0 } },
     { id: "league-winner", goal: { of: "finish", division: 1 } },
   ],
+  // Only large places, because up to ten stand on each side. Not the circle: there heads count
+  ways: {
+    from: 5,
+    maps: ["ramparts", "bridges", "heights", "springs", "powder", "walkways", "columns"],
+  },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
   wagers: {
     ...{ from: 3, offers: 2, stake: gems(1) },

@@ -99,10 +99,13 @@ export const de = {
     "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter. Hinauf kostet einen Schritt mehr.",
   "ladder.brittle":
     "Brüchiger Boden: Er hält einmal, wenn dort jemand den Zug beendet. Wer danach stehen bleibt oder hineingestoßen wird, stürzt ab.",
+  "way.title": "Wohin als Nächstes?",
+  "way.foe": "Gegner: {faction}",
   "wager.title": "Wetten, dass?",
   "wager.none": "Keine Wette",
   "wager.noneText": "Nur gewinnen zählt.",
   "wager.prize": "Einsatz {stake}. Schaffst du es, bekommst du {prize}, auch wenn du den Kampf verlierst.",
+  "wager.prizeVictory": "Einsatz {stake}. Schaffst du es, bekommst du {prize}.",
   "wager.poor": "Für eine Wette bräuchtest du noch {stake}.",
   "wager.won": "Wette gewonnen: {prize}",
   "wager.lost": "Wette verloren.",

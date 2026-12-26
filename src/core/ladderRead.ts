@@ -4,6 +4,7 @@ import { challengeOf, type LadderSquad, type LadderState, stepsOf } from "./ladd
 import { readDeeds } from "./ladderDeeds.ts";
 import { readGear } from "./ladderGear.ts";
 import { readWager } from "./ladderWager.ts";
+import { otherWay } from "./ladderWays.ts";
 import type { Rules } from "./rules.ts";
 import { DIFFICULTIES } from "./state.ts";
 
@@ -43,7 +44,9 @@ export function readLadder(rules: Rules, def: LadderDef, stored: unknown): Ladde
       ...readGear(rules, def, squads, state.gear),
     },
   };
-  return readWager(rules, def, army, state.wager);
+  const step = stepsOf(def, army)[won];
+  const there = state.way && otherWay(def, army, step) ? { ...army, way: true as const } : army;
+  return readWager(rules, def, there, state.wager);
 }
 
 const isPurse = (purse: unknown): purse is Amounts =>

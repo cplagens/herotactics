@@ -653,6 +653,14 @@ function checkLadder(ladder, pack) {
     };
     if (cannot[goal.of]) problems.push(`${at}: nobody can get badge ${id}`);
   }
+  if (ladder.ways) {
+    const { from, maps } = ladder.ways;
+    if (!(Number.isSafeInteger(from) && from >= 1)) problems.push(`${at}: ways.from ${from}`);
+    if (new Set(maps).size < 2) problems.push(`${at}: ways to fewer than two places`);
+    for (const map of maps)
+      if (![...pack.maps, ...(pack.boards ?? [])].some(({ id }) => id === map))
+        problems.push(`${at}: a way to unknown map "${map}"`);
+  }
   if (ladder.wagers) {
     const { from, offers, stake, goals } = ladder.wagers;
     rewards["wagers.stake"] = stake;

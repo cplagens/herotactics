@@ -45,6 +45,9 @@ colossus 82.
 
 **After the twelfth battle** the team goes on into the leagues (§6).
 
+**Two ways** (`ways` in `arenas.ts`): from battle 5 on and in every league, except against leaders. Measured on 2026-12-26, battles 5, 7, 8, 9 and 11, both sides "normal", 60 battles each: 33 won
+on the usual way and 33 on the other (`npm run ladder -- --way`).
+
 **Wagers** (`wagers` in `arenas.ts`): from battle 3 on, two of eight are on offer, for a stake of 1 gem. Measured on 2026-12-26, battles 3, 5, 7, 9 and 11, both sides "normal", nobody aiming at
 them, 60 battles (`npm run ladder -- --wagers`): an enemy in a chasm 12 of 24, two 4 of 24, a lever that hurts 9 of 24, an enemy routed by the ground 9 of 24, three beaten by one fighter 21 of
 60, two in one blast 7, by round 6 6, no loss 4. The prizes (2 to 7 gems) follow that, so that by chance a wager brings about as much as it costs, and more for whoever goes for it.

@@ -1,8 +1,9 @@
 // Whom the player meets in the next battle of a ladder, and where: enough to choose the right ones for it.
 import type { LadderState } from "../../core/ladder.ts";
-import { rewardOf } from "../../core/ladder.ts";
+import { rewardOf, stepsOf } from "../../core/ladder.ts";
 import { bossOf, challengesOf, foeLevelOf, foeOf, foesOf } from "../../core/ladderBattle.ts";
 import { wagersOf } from "../../core/ladderWager.ts";
+import { otherWay, usualFoe, type Way } from "../../core/ladderWays.ts";
 import { canPay } from "../../core/world/economy.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
@@ -22,7 +23,11 @@ export function foes(
   state: LadderState,
   map: string,
   picture: UnitPicture,
-  on: { readonly onChallenge: (id: string) => void; readonly onWager: (id: string | null) => void },
+  on: {
+    readonly onChallenge: (id: string) => void;
+    readonly onWager: (id: string | null) => void;
+    readonly onWay: (other: boolean) => void;
+  },
 ): HTMLElement {
   const challenges = challengesOf(story, def, state).map(({ id, raised }) => {
     const reward = t("ladder.reward", { reward: amountsText(story, rewardOf(def, state, id)) });
@@ -37,6 +42,7 @@ export function foes(
   return el(
     "section",
     {},
+    ...ways(story, def, state, on.onWay),
     el("h2", {}, t("ladder.foes", { faction: storyText(story.texts, `faction.${faction}`) })),
     ...(foeLevelOf(def, state) > 0 ? [el("p", {}, levelText(def, foeLevelOf(def, state)))] : []),
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
@@ -72,6 +78,26 @@ export function foes(
   );
 }
 
+/** Where to, and against whom. Nothing if there is only one way. */
+function ways(
+  story: StoryPack,
+  def: LadderDef,
+  state: LadderState,
+  onWay: (other: boolean) => void,
+): HTMLElement[] {
+  const usual = stepsOf(def, state)[state.won];
+  const other = otherWay(def, state, usual);
+  if (!usual || !other) return [];
+  const card = (value: string, { map, foe }: Way) => ({
+    value,
+    title: storyText(story.texts, `map.${map}`),
+    text: t("way.foe", { faction: storyText(story.texts, `faction.${foe}`) }),
+  });
+  const cards = [card("usual", { map: usual.map, foe: usualFoe(def, state) }), card("other", other)];
+  const chosen = state.way ? "other" : "usual";
+  return [choiceCards("way", t("way.title"), cards, chosen, (value) => onWay(value === "other"))];
+}
+
 /** Something to do besides winning. Nothing if there is nothing to choose, or too little to stake. */
 function wagers(
   story: StoryPack,
@@ -86,7 +112,12 @@ function wagers(
   if (state.wager === undefined && !canPay(state.purse, rules.stake))
     return [el("p", { class: "muted" }, t("wager.poor", { stake }))];
   const cards = offers.map((wager) => {
-    const text = t("wager.prize", { stake, prize: amountsText(story, wager.prize) });
+    // The others count after a defeat too, and that is worth knowing
+    const needsVictory = wager.goal.of === "unhurt" || wager.goal.of === "fast";
+    const text = t(needsVictory ? "wager.prizeVictory" : "wager.prize", {
+      stake,
+      prize: amountsText(story, wager.prize),
+    });
     return { value: wager.id, title: goalText(wager), text };
   });
   const none = { value: "", title: t("wager.none"), text: t("wager.noneText") };

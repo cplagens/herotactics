@@ -2,21 +2,27 @@
 import type { ClosingDef, LadderChallengeDef, LadderDef, LadderStepDef } from "../story/types.ts";
 import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle } from "./battle/state.ts";
-import { challengeOf, type LadderState, shieldOf, stepOf, usual } from "./ladder.ts";
+import { challengeOf, type LadderState, shieldOf, stepOf, stepsOf, takeBack, usual } from "./ladder.ts";
 import { armedUnit } from "./ladderGear.ts";
+import { otherWay, usualFoe } from "./ladderWays.ts";
 import { type FieldMap, readMap, readObstacles } from "./map.ts";
 import { createRng, seedRng } from "./rng.ts";
 import { type Rules, unitDef } from "./rules.ts";
 import type { Controller, Difficulty, FactionId, GameState } from "./state.ts";
 import { deploy } from "./world/deploy.ts";
 
-/** All others in turn, in an order that differs from game to game. */
-export function foeOf(def: LadderDef, { faction, seed, won, division }: LadderState): FactionId {
-  const others = Object.keys(def.armies).filter((id) => id !== faction);
-  const order = createRng(seedRng(seed, division ? `foes ${division}` : "foes")).shuffled(others);
-  const foe = order[won % order.length];
-  if (!foe) throw new Error("A ladder needs two armies");
-  return foe;
+/** On the way that the player has chosen. */
+export function foeOf(def: LadderDef, state: LadderState): FactionId {
+  const other = state.way ? otherWay(def, state, stepsOf(def, state)[state.won]) : null;
+  return other?.foe ?? usualFoe(def, state);
+}
+
+/** Before each battle anew. What was staked at the one place comes back, because the other may not even have it. */
+export function takeWay(def: LadderDef, state: LadderState, other: boolean): LadderState {
+  const { way: _, ...usual } = takeBack(def, state);
+  if (!other) return usual;
+  if (!otherWay(def, usual, stepsOf(def, usual)[usual.won])) throw new Error("There is no other way now");
+  return { ...usual, way: true };
 }
 
 /** Who leads the enemies in the next battle, null in most of them. */

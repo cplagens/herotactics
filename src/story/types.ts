@@ -500,6 +500,9 @@ export type LadderDef = {
   readonly names?: Readonly<Record<string, readonly string[]>>;
   // Goals that a battle can fulfil, each once. They bring nothing else. Text: "badge.<id>". Missing = none
   readonly badges?: readonly BadgeDef[];
+  // Another place and another faction for the next battle, to choose from battle `from` on and in every division, but not where
+  // a boss is waiting. maps: with room for all enemies. Missing = one way only
+  readonly ways?: { readonly from: number; readonly maps: readonly string[] };
   // What the player can stake something on before a battle. Missing = nothing
   readonly wagers?: LadderWagersDef;
   // What comes after the last battle, again and again with the same army. Missing = nothing

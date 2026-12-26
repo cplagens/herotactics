@@ -60,6 +60,7 @@ export function campScreen(
     /** On to the next division with the same army. */
     readonly onGoOn: () => void;
     readonly onChallenge: (id: string) => void;
+    readonly onWay: (other: boolean) => void;
     /** Null: on nothing. */
     readonly onWager: (id: string | null) => void;
     readonly onRestart: () => void;

@@ -4,6 +4,7 @@ import type { Amounts, LadderChallengeDef, LadderDef, LadderStepDef } from "../s
 import type { BattleState } from "./battle/state.ts";
 import { addDeeds, bestOf, type Deeds, type Feat, freshName } from "./ladderDeeds.ts";
 import { putAway } from "./ladderGear.ts";
+import { otherWay } from "./ladderWays.ts";
 import { type Rules, unitDef } from "./rules.ts";
 import type { Difficulty, FactionId } from "./state.ts";
 import { canPay, minus, sumOf } from "./world/economy.ts";
@@ -39,6 +40,8 @@ export type LadderState = {
   readonly squads: readonly LadderSquad[];
   /** What was bought, and which squad carries it. Null: nobody. Missing = nothing. */
   readonly gear?: Readonly<Record<string, string | null>>;
+  /** The other way to the next battle. Missing = the usual one. */
+  readonly way?: true;
   /** What the player has staked something on in the next battle, by id. Missing = nothing. */
   readonly wager?: string;
 };
@@ -72,15 +75,19 @@ export function startLadder(
   return { ladder: def.id, faction, difficulty, seed, ...begin };
 }
 
-type Place = Pick<LadderState, "won" | "division">;
+type Place = Pick<LadderState, "won" | "division"> & Partial<Pick<LadderState, "way" | "seed" | "faction">>;
 
 /** The battles of the series, or of a division. */
 export const stepsOf = (def: LadderDef, { division = 0 }: Pick<LadderState, "division">) =>
   division > 0 ? (def.division?.steps ?? []) : def.steps;
 
 /** The next battle, null after the last one. */
-export const stepOf = (def: LadderDef, state: Place): LadderStepDef | null =>
-  stepsOf(def, state)[state.won] ?? null;
+export function stepOf(def: LadderDef, state: Place): LadderStepDef | null {
+  const step = stepsOf(def, state)[state.won];
+  const { way, seed, faction } = state;
+  if (!step || !way || seed === undefined || faction === undefined) return step ?? null;
+  return { ...step, map: otherWay(def, { ...state, seed, faction }, step)?.map ?? step.map };
+}
 
 /** After the last battle: the same army against stronger enemies. */
 export function nextDivision(def: LadderDef, state: LadderState): LadderState {
@@ -144,6 +151,11 @@ export const costOf = (rules: Rules, unit: string): Amounts => unitDef(rules, un
 export function pay({ purse }: LadderState, cost: Amounts, what: string): Amounts {
   if (!canPay(purse, cost)) throw new Error(`Too little for "${what}"`);
   return sumOf(purse, minus(cost));
+}
+
+/** Without the wager, its stake back in the purse. */
+export function takeBack(def: LadderDef, { wager, ...state }: LadderState): LadderState {
+  return wager === undefined ? state : { ...state, purse: sumOf(state.purse, def.wagers?.stake ?? {}) };
 }
 
 /** Somebody may have left: the first number that nobody has. */
@@ -264,8 +276,8 @@ export function afterBattle(
     return { squad: { ...squad, experience }, learned, ready };
   });
   const earned = won ? rewardOf(def, state, state.challenge) : def.consolation;
-  // A wager is for one battle
-  const { wager: _, ...rest } = state;
+  // For one battle only
+  const { wager: _wager, way: _way, ...rest } = state;
   return {
     state: {
       ...rest,

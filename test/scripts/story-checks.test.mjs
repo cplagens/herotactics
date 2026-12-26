@@ -59,6 +59,10 @@ const broken = {
     ladder((l) => (l.steps[0].joins = [7])),
     /ladder\.roster, amber: nobody can join before battle 1/,
   ],
+  "ways to nowhere": [
+    ladder((l) => (l.ways = { from: 0, maps: ["attic"] })),
+    /ways\.from 0\n.*fewer than two places\n.*a way to unknown map "attic"/,
+  ],
   "wagers nobody would take": [
     ladder((l) => {
       const goals = [{ id: "all", goal: { of: "finish", division: 0 }, prize: { credits: 2 } }];

@@ -19,7 +19,7 @@ import {
   train,
 } from "./core/ladder.ts";
 import { achievedIn, newBadges } from "./core/ladderBadges.ts";
-import { challenge, ladderBattle } from "./core/ladderBattle.ts";
+import { challenge, ladderBattle, takeWay } from "./core/ladderBattle.ts";
 import { type PastArmy, readChronicle, writeDown } from "./core/ladderChronicle.ts";
 import { nameOf, tally } from "./core/ladderDeeds.ts";
 import { buy, give } from "./core/ladderGear.ts";
@@ -172,6 +172,7 @@ export function openCamp(
       change(nextDivision(def, state));
     },
     onChallenge: (id) => change(challenge(story, def, state, id)),
+    onWay: (other) => change(takeWay(def, state, other)),
     onWager: (id) => change(stake(story, def, state, id)),
     onRestart: () => {
       news = null;

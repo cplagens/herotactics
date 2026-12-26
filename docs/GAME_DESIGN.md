@@ -327,6 +327,8 @@ Squads have names (`names`) and remember their deeds: battles, damage, routed en
 in a battle; it is the reason to miss somebody.
 **Badges** (`badges`, `core/ladderBadges.ts`): goals within one battle, such as three enemies in chasms or a victory without a loss. Each comes once for the device and brings nothing else: they
 show what is possible, and nobody has to have them. Only battles of the ladder count.
+**Two ways** (`ways`, `core/ladderWays.ts`): the next battle can offer a second place with another faction, as many enemies and the same reward. It asks what the own army is good at, and whoever
+is stuck at one place tries the other. The choice is open again after each battle, and never where a boss is waiting.
 **Wagers** (`wagers`, `core/ladderWager.ts`): before a battle the player can stake a little on doing more than winning, with the same goals as the badges. Only what this very board and these
 enemies allow is on offer, one wager for each battle, and it counts after a defeat too. So the same battle can be fought in another way, and whoever wants none of it just wins.
 A ladder can also offer **free battles** (`free`, `core/ladderFree.ts`): any faction against any other at any of its places, with the same roles on both sides, against the AI or for two

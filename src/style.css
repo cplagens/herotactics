@@ -582,6 +582,10 @@ select {
   accent-color: var(--accent);
 }
 
+.opponents + h2 {
+  margin-top: 1.25rem;
+}
+
 .camp-ways {
   display: flex;
   flex-wrap: wrap;

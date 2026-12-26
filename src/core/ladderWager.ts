@@ -2,7 +2,7 @@
 // offer can be done in this very battle, and it counts whether or not the battle is won.
 import type { Amounts, LadderDef, LadderWagerDef } from "../story/types.ts";
 import type { BattleState } from "./battle/state.ts";
-import { type LadderReport, type LadderState, pay, stepOf } from "./ladder.ts";
+import { type LadderReport, type LadderState, pay, stepOf, takeBack } from "./ladder.ts";
 import { type Achieved, fulfils } from "./ladderBadges.ts";
 import { bossOf, ladderBattle } from "./ladderBattle.ts";
 import { createRng, seedRng } from "./rng.ts";
@@ -58,8 +58,7 @@ function canHappen(rules: Rules, battle: BattleState, { goal }: LadderWagerDef, 
 /** Null takes it back, for as long as the battle has not begun. */
 export function stake(rules: Rules, def: LadderDef, state: LadderState, id: string | null): LadderState {
   if (!def.wagers) throw new Error(`"${def.id}" has no wagers`);
-  const { wager, ...rest } = state;
-  const free = wager === undefined ? rest : { ...rest, purse: sumOf(rest.purse, def.wagers.stake) };
+  const free = takeBack(def, state);
   if (id === null) return free;
   if (!wagersOf(rules, def, state).some((one) => one.id === id)) throw new Error(`Nobody offers "${id}"`);
   return { ...free, purse: pay(free, def.wagers.stake, id), wager: id };
