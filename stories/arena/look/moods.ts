@@ -123,6 +123,13 @@ const places = {
     sky: { above: "#9cbcc0", side: "#e8e0cc", below: "#46564a", strength: 114 },
     air: [{ ...mist, thick: 6 }],
   },
+  // Nobody has cut anything here for a hundred years: green light, and something in the air
+  garden: {
+    ...{ background: "#1c2a24", haze: "#c8e8a0" },
+    sun: { colour: "#fff0c0", from: [-14, 22, 12], strength: 102 },
+    sky: { above: "#a0ccc0", side: "#e8e8b0", below: "#4a5a3c", strength: 114 },
+    air: [pollen],
+  },
   // A yard full of timber and iron on a clear morning
   arsenal: {
     ...{ background: "#2a2a34", haze: "#f0d8b0" },

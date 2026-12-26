@@ -3,6 +3,7 @@ import { HIGH_GROUND, HIGH_RANGE } from "../../core/battle/attack.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { circlesOf } from "../../core/battle/goal.ts";
 import { turnsIn } from "../../core/battle/rhythm.ts";
+import { growsHere } from "../../core/battle/spreading.ts";
 import type { BattleState, Side } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
 import { gustAt, gustHarm, isSheltered } from "../../core/battle/wind.ts";
@@ -30,7 +31,8 @@ export function groundAt(story: StoryPack, battle: BattleState, hex: Hex, going 
   if (!field) return null;
   const { name, facts } = describeField(story, field);
   const def = terrainDef(story, field.terrain);
-  const { chasm, cover, harm, slippery, mends, gives, leads, flows, moveCost } = def;
+  const { chasm, cover, harm, slippery, mends, gives, leads, flows, spreads, burns, moveCost } = def;
+  const growth = growsHere(story, battle, hex);
   const nameOf = (side: Side) => storyText(story.texts, `faction.${battle.sides[side]}`);
   const barrier = battle.barriers[key];
   const fire = battle.fires[key];
@@ -59,6 +61,18 @@ export function groundAt(story: StoryPack, battle: BattleState, hex: Hex, going 
     ...(moveCost !== null && besideChasm(story, battle, hex) ? [t("field.edge")] : []),
     ...(isStruck(battle, hex) && battle.strikes ? [t("field.strike", { harm: battle.strikes.harm })] : []),
     ...turningNote(story, battle, field.terrain),
+    ...(growth
+      ? [t("field.growth", { round: growth.round, terrain: storyText(story.texts, `terrain.${growth.to}`) })]
+      : []),
+    ...(spreads
+      ? [
+          t("field.spreads", {
+            rounds: spreads.every,
+            terrain: storyText(story.texts, `terrain.${spreads.onto}`),
+          }),
+        ]
+      : []),
+    ...(burns ? [t("field.burns")] : []),
     ...(moveCost === null ? [] : windNote(story, battle, hex)),
     ...closingNote(story, battle, hex),
   ];

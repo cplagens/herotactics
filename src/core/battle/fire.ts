@@ -3,6 +3,7 @@ import type { BurnDef } from "../../story/types.ts";
 import type { BattleEvent } from "../commands.ts";
 import { type Hex, type HexKey, hexKey, neighbours } from "../hex.ts";
 import { obstacleDef, type Rules, terrainDef } from "../rules.ts";
+import { withTerrain } from "./closing.ts";
 import type { BattleState, Fire, Fires } from "./state.ts";
 
 type Step = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
@@ -26,7 +27,7 @@ export function cleared(battle: BattleState, hex: Hex): BattleState {
 
 /**
  * Only where somebody could stand: a chasm has nothing that burns. What is made of wood burns down and sets fire to everything
- * around it, and so on.
+ * around it, and so on. So does undergrowth, all at once.
  */
 export function ignite(rules: Rules, before: BattleState, area: readonly Hex[], burn: BurnDef): Step {
   let battle = before;
@@ -42,6 +43,14 @@ export function ignite(rules: Rules, before: BattleState, area: readonly Hex[], 
       events.push({ type: "obstacleBroken", obstacle, hex, burnt: true });
       areas.push({ hexes: [hex, ...neighbours(hex)], burn: wood });
     }
+    const grown = undergrowth(rules, battle, reached);
+    if (grown) {
+      const { hexes, burns } = grown;
+      battle = { ...battle, board: withTerrain(battle.board, hexes, burns.to) };
+      events.push({ type: "groundBurnt", hexes, to: burns.to });
+      const around = new Map([...hexes, ...hexes.flatMap(neighbours)].map((hex) => [hexKey(hex), hex]));
+      areas.push({ hexes: [...around.values()], burn: burns });
+    }
     const hexes = reached.filter((hex) => {
       const field = battle.board[hexKey(hex)];
       return field && terrainDef(rules, field.terrain).moveCost !== null && !battle.obstacles[hexKey(hex)];
@@ -52,6 +61,28 @@ export function ignite(rules: Rules, before: BattleState, area: readonly Hex[], 
     events.push({ type: "fireSpread", hexes, ...fire });
   }
   return { battle, events };
+}
+
+/** Everything that burns down with one of these hexes because it hangs together. Null: nothing here does. */
+function undergrowth(rules: Rules, { board }: BattleState, reached: readonly Hex[]) {
+  const burnsOf = (hex: Hex) => {
+    const field = board[hexKey(hex)];
+    return field && terrainDef(rules, field.terrain).burns;
+  };
+  const first = reached.find(burnsOf);
+  const burns = first && burnsOf(first);
+  if (!burns) return null;
+  const hexes = reached.filter((hex) => burnsOf(hex)?.to === burns.to);
+  const seen = new Set(hexes.map(hexKey));
+  // Grows while it is walked through
+  for (const hex of hexes) {
+    for (const next of neighbours(hex)) {
+      if (seen.has(hexKey(next)) || burnsOf(next)?.to !== burns.to) continue;
+      seen.add(hexKey(next));
+      hexes.push(next);
+    }
+  }
+  return { hexes, burns };
 }
 
 /** A round has begun: puts out those whose time is up. */

@@ -150,6 +150,10 @@ export function eventText(event) {
       return `${event.obstacle} on ${place(event.hex)} ${event.burnt ? "burns down" : "breaks"}`;
     case "fireSpread":
       return `fire until round ${event.until}: ${event.hexes.map(place).join(" ")}`;
+    case "groundGrew":
+      return `overgrown: ${event.changed.map(({ hex, to }) => `${place(hex)} > ${to}`).join(", ")}`;
+    case "groundBurnt":
+      return `burns down to ${event.to}: ${event.hexes.map(place).join(" ")}`;
     case "firesOut":
       return `fire is out: ${event.hexes.map(place).join(" ")}`;
     case "ringClosed":

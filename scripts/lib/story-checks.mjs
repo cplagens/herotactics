@@ -172,6 +172,23 @@ function checkValues(pack) {
     if (!(Number.isSafeInteger(to) && to >= 0 && to < 6 && Number.isSafeInteger(distance) && distance > 0))
       problems.push(`terrain.${id}: flows ${distance} hexes to ${to}`);
   }
+  for (const { id, moveCost, spreads, burns } of terrain) {
+    const other = (name) => terrain.find((one) => one.id === name && name !== id);
+    if (spreads) {
+      if (!(Number.isSafeInteger(spreads.every) && spreads.every > 0))
+        problems.push(`terrain.${id}: spreads after every ${spreads.every} rounds`);
+      // Otherwise it could wall somebody in
+      if (moveCost === null || !other(spreads.onto))
+        problems.push(`terrain.${id}: spreads onto "${spreads.onto}", or nobody can stand on it`);
+    }
+    if (!burns) continue;
+    problems.push(...checkBurn(`terrain.${id}`, burns));
+    const to = other(burns.to);
+    if (!to || to.moveCost === null || to.burns)
+      problems.push(
+        `terrain.${id}: burns down to "${burns.to}", where nobody can stand or which burns again`,
+      );
+  }
   for (const { id, moveCost, chasm } of terrain) {
     if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
   }

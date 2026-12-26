@@ -25,6 +25,10 @@ export default {
     { id: "lift", moveCost: 1, leads: true },
     { id: "belt", moveCost: 1, flows: { to: 0, distance: 2 } },
     { id: "return-belt", moveCost: 1, flows: { to: 3, distance: 2 } },
+    {
+      ...{ id: "weed", moveCost: 1, harm: 2, spreads: { every: 2, onto: "deck" } },
+      burns: { to: "rubble", harm: 3, rounds: 1 },
+    },
   ],
   // One for each value of the catalogue
   obstacles: [
@@ -458,6 +462,7 @@ export default {
       "terrain.lift": "Lift",
       "terrain.belt": "Conveyor belt",
       "terrain.return-belt": "Conveyor belt",
+      "terrain.weed": "Weed",
       "terrain.pad": "Repair pad",
       "terrain.hatch": "Floor hatch",
       "terrain.loose": "Loose hatch",
@@ -547,6 +552,7 @@ export default {
       "terrain.lift": "Aufzug",
       "terrain.belt": "Förderband",
       "terrain.return-belt": "Förderband",
+      "terrain.weed": "Unkraut",
       "terrain.pad": "Werkstattmatte",
       "terrain.hatch": "Bodenluke",
       "terrain.loose": "Lose Luke",

@@ -2,6 +2,7 @@
 import { isCaptain } from "../../core/battle/captain.ts";
 import { balanceOf, type Circle, circlesOf, leaderOf } from "../../core/battle/goal.ts";
 import { turningAt } from "../../core/battle/rhythm.ts";
+import { growingAt } from "../../core/battle/spreading.ts";
 import {
   type BattleState,
   heightAt,
@@ -72,8 +73,8 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   const harms = new Map(
     strikesAt(battle, battle.round).map((hex) => [hexKey(hex), battle.strikes?.harm ?? 0]),
   );
-  for (const { hex, harm } of turningAt(rules, battle, battle.round))
-    harms.set(hexKey(hex), harm + (harms.get(hexKey(hex)) ?? 0));
+  const changing = [...turningAt(rules, battle, battle.round), ...growingAt(rules, battle, battle.round)];
+  for (const { hex, harm } of changing) harms.set(hexKey(hex), harm + (harms.get(hexKey(hex)) ?? 0));
   const gust = gustAt(battle, battle.round);
   for (const squad of standing) {
     const { threat, way: toEnemy } = outlook(distances, battle, standing, squad);

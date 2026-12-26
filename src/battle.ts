@@ -11,6 +11,7 @@ import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
 import { everybody, landingsOf } from "./core/battle/reserves.ts";
 import { turningAt } from "./core/battle/rhythm.ts";
+import { growingAt } from "./core/battle/spreading.ts";
 import { findSquad, isStanding, type Side } from "./core/battle/state.ts";
 import { strikesAt } from "./core/battle/strikes.ts";
 import { gustPerils } from "./core/battle/wind.ts";
@@ -198,6 +199,7 @@ export function openBattle(
             ...ringAt(story, battle, battle.round + 1),
             ...strikesAt(battle, battle.round),
             ...turningAt(story, battle, battle.round).map(({ hex: turning }) => turning),
+            ...growingAt(story, battle, battle.round).map(({ hex: growing }) => growing),
             ...gustPerils(story, battle, battle.round),
           ],
       landings: battle.winner

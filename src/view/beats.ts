@@ -147,6 +147,7 @@ const OF_ORDERS: ReadonlySet<BattleEvent["type"]> = new Set([
   "squadPoisoned",
   "squadDefended",
   "fireSpread",
+  "groundBurnt",
   "obstacleBroken",
 ]);
 
@@ -157,15 +158,23 @@ function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   if (lead.type === "waveCame") return next?.type === "squadHealed";
   if (lead.type === "orderGiven" || lead.type === "boonTaken")
     return next !== undefined && OF_ORDERS.has(next.type);
-  if (lead.type === "leverPulled" || lead.type === "stonesFell" || lead.type === "groundTurned")
+  if (
+    lead.type === "leverPulled" ||
+    lead.type === "stonesFell" ||
+    lead.type === "groundTurned" ||
+    lead.type === "groundGrew"
+  )
     return next?.type === "squadHarmed";
   if (lead.type === "groundBroke")
-    return next !== undefined && ["squadHarmed", "fireSpread", "obstacleBroken"].includes(next.type);
+    return (
+      next !== undefined && ["squadHarmed", "fireSpread", "groundBurnt", "obstacleBroken"].includes(next.type)
+    );
   if (!isBlast(lead)) return false;
   return (
     next?.type === "squadHit" ||
     next?.type === "obstacleBurst" ||
     next?.type === "obstacleBroken" ||
+    next?.type === "groundBurnt" ||
     next?.type === "fireSpread"
   );
 }
@@ -194,6 +203,7 @@ function durationOf(event: BattleEvent): number {
     case "roundStarted":
     case "barriersFell":
     case "fireSpread":
+    case "groundBurnt":
     case "firesOut":
     case "turnStarted":
     case "battleEnded":
@@ -330,6 +340,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         if (landed) bursts.push({ at: centreOf(event.squad), part: since });
         break;
       case "groundTurned":
+      case "groundGrew":
         area.push(...event.changed.map(({ hex }) => hex));
         break;
       case "leverPulled":

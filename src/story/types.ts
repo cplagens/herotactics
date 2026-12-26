@@ -70,6 +70,10 @@ export type TerrainDef = {
   // A current: whoever ends a turn here or is shoved here is taken along, so many hexes. `to`: 0 = east, then counter-clockwise
   // in steps of 60 degrees. It does nothing else, and not with moveCost null. To be seen only in three dimensions so far
   readonly flows?: { readonly to: number; readonly distance: number };
+  // After each `every` rounds it grows onto all ground of the kind `onto` beside it, unless something stands or burns there
+  readonly spreads?: { readonly every: number; readonly onto: string };
+  // As soon as fire reaches it, all of it that hangs together turns into `to`, and burns with everything around it. `to` does not burn
+  readonly burns?: BurnDef & { readonly to: string };
 };
 
 // The ground that a blast has struck is on fire: it does the same harm as `harm` of a terrain, the higher one counts.

@@ -158,6 +158,8 @@ export const de = {
     "Vom Himmel fallen Steine. Wo, siehst du eine Runde vorher: Wer dann noch dort steht, verliert {harm} Leben.",
   "ladder.rhythm":
     "Der Boden bewegt sich: Nach jeder {rounds}. Runde tauschen zwei Arten von Boden die Plätze. Wer dann falsch steht, wird verletzt.",
+  "ladder.spreads":
+    "{terrain}: Wuchern nach jeder {rounds}. Runde ein Hex weiter ({onto}) und verletzen, wer darin steht. Feuer brennt alles nieder, was zusammenhängt.",
   "ladder.mist":
     "Nebel: Er kommt nach {rounds} Runden, bleibt ebenso lang und zieht wieder ab. Solange er liegt, reichen Angriffe und Fähigkeiten höchstens {hexes} Hex weit.",
   "ladder.wind":
@@ -336,6 +338,8 @@ export const de = {
   "battle.struck": "Hier schlägt am Ende dieser Runde ein Stein ein: −{harm} Leben. Geh weg!",
   "battle.turns": "Leuchtende Felder: Dort wird der Boden am Ende dieser Runde gefährlich ({harm} Leben).",
   "battle.turned": "Hier wird der Boden am Ende dieser Runde gefährlich: −{harm} Leben. Geh weg!",
+  "battle.grows": "Leuchtende Felder: Dort wuchert der Boden am Ende dieser Runde zu ({harm} Leben).",
+  "battle.overgrown": "Hier wuchert der Boden am Ende dieser Runde zu: −{harm} Leben. Geh weg!",
   "battle.mist": "Nebel: Niemand trifft weiter als {hexes} Hex. Er lichtet sich in Runde {round}.",
   "battle.mistComes": "Nächste Runde kommt Nebel: Dann trifft niemand weiter als {hexes} Hex.",
   "battle.gust":
@@ -445,6 +449,9 @@ export const de = {
   "field.closes": "Wird in Runde {round} zu: {terrain}.",
   "field.strike": "Einschlag: Am Ende dieser Runde verliert hier jeder {harm} Leben.",
   "field.turns": "Wechselt ab Runde {round} zu: {terrain}",
+  "field.growth": "Wuchert ab Runde {round} zu: {terrain}. Feuer oder ein Hindernis hier hält das auf.",
+  "field.spreads": "Wächst nach jeder {rounds}. Runde auf alle Felder daneben: {terrain}",
+  "field.burns": "Brennt: Feuer vernichtet alles, was zusammenhängt, und ringsum brennt es mit.",
   "field.sheltered": "Windschatten: Die nächste Böe weht hier niemanden weg.",
   "field.gust": "Gefährlich: Die nächste Böe weht von hier in einen Abgrund oder gegen etwas Spitzes.",
   "field.fire": "Feuer: kostet {harm} Leben, wer hier den Zug beendet, bis Ende von Runde {round}",
@@ -567,6 +574,8 @@ export const de = {
   "event.ringClosed": "Der Rand wird gefährlich: {terrain}",
   "event.stonesFell": "Steine schlagen ein. Zurück bleibt: {terrain}",
   "event.groundTurned": "Der Boden bewegt sich, {hexes} Hex ändern sich",
+  "event.groundGrew": "{terrain}: {hexes} Hex wuchern zu",
+  "event.groundBurnt": "{hexes} Hex brennen nieder, übrig bleibt: {terrain}",
   "event.mistCame": "Nebel zieht auf: Niemand trifft weiter als {hexes} Hex",
   "event.mistLifted": "Der Nebel lichtet sich",
   "event.windBlew": "Eine Böe fegt über das Feld",

@@ -292,6 +292,18 @@ export const boards = [
       { terrain: "rubble", count: [1, 2], size: [2, 3], columns: [3, 6] },
     ],
   },
+  // Brambles that grow over the grass: where will there still be a place to stand, and who burns them down at the right moment?
+  {
+    id: "garden",
+    ...{ columns: 14, rows: 10, ground: "grass" },
+    features: [
+      { terrain: "flagstone", count: [2, 2], size: [5, 7], columns: [3, 6] },
+      { terrain: "brambles", count: [2, 2], size: [1, 2], columns: [4, 6] },
+      { obstacle: "barrel", count: [2, 2], columns: [4, 6] },
+      { obstacle: "pillar", count: [0, 1], columns: [4, 6] },
+      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
+    ],
+  },
   // Two rounds of clear air, then two in which nobody shoots further than two hexes: get close under its cover, or hold out
   {
     id: "moor",
@@ -586,6 +598,7 @@ export const ladder = {
       "dungeon",
       "moor",
       "arsenal",
+      "garden",
     ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
@@ -630,7 +643,7 @@ export const ladder = {
       },
       {
         map: "powder",
-        others: ["rapids", "starfall", "clockwork", "storm-ridge", "moor"],
+        others: ["rapids", "starfall", "clockwork", "storm-ridge", "moor", "garden"],
         joins: [],
         reward: gems(12),
         foes: [
@@ -702,7 +715,7 @@ export const ladder = {
     },
     {
       map: "heights",
-      others: ["ramparts", "bridges", "starfall", "ice-river", "moor"],
+      others: ["ramparts", "bridges", "starfall", "ice-river", "moor", "garden"],
       joins: [],
       reward: gems(9),
       foes: [
@@ -722,7 +735,17 @@ export const ladder = {
     },
     {
       map: "springs",
-      others: ["columns", "heights", "throne-court", "clockwork", "crossroads", "dungeon", "moor", "arsenal"],
+      others: [
+        "columns",
+        "heights",
+        "throne-court",
+        "clockwork",
+        "crossroads",
+        "dungeon",
+        "moor",
+        "arsenal",
+        "garden",
+      ],
       joins: [],
       reward: gems(12),
       foes: [

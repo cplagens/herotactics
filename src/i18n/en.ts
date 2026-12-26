@@ -153,6 +153,8 @@ export const en = {
     "Stones fall from the sky. You see where a round before: whoever is still there loses {harm} health.",
   "ladder.rhythm":
     "The ground moves: after every {rounds} rounds two kinds of ground change places. Whoever stands wrong then gets hurt.",
+  "ladder.spreads":
+    "{terrain}: after every {rounds} rounds they grow one hex further ({onto}) and hurt whoever stands in them. Fire burns down all that hangs together.",
   "ladder.mist":
     "Mist: it comes after {rounds} rounds, stays as long and lifts again. While it lies there, attacks and abilities reach {hexes} hexes at most.",
   "ladder.wind":
@@ -330,6 +332,8 @@ export const en = {
   "battle.struck": "A stone comes down here at the end of this round: −{harm} health. Get away!",
   "battle.turns": "Glowing hexes: the ground there gets dangerous at the end of this round ({harm} health).",
   "battle.turned": "The ground here gets dangerous at the end of this round: −{harm} health. Get away!",
+  "battle.grows": "Glowing hexes: at the end of this round something grows there that hurts ({harm} health).",
+  "battle.overgrown": "At the end of this round this hex is overgrown: −{harm} health. Leave!",
   "battle.mist": "Mist: nobody reaches further than {hexes} hexes. It lifts in round {round}.",
   "battle.mistComes": "Mist comes next round: then nobody reaches further than {hexes} hexes.",
   "battle.gust":
@@ -438,6 +442,9 @@ export const en = {
   "field.closes": "Turns into this in round {round}: {terrain}.",
   "field.strike": "Impact: at the end of this round everybody here loses {harm} health.",
   "field.turns": "Changes from round {round} on to: {terrain}",
+  "field.growth": "Overgrown from round {round} on: {terrain}. Fire or an obstacle here stops that.",
+  "field.spreads": "Grows onto all hexes beside it after every {rounds} rounds: {terrain}",
+  "field.burns": "It burns: fire destroys all of it that hangs together, and all around it burns too.",
   "field.sheltered": "Out of the wind: the next gust moves nobody from here.",
   "field.gust": "Dangerous: from here the next gust blows into a chasm or against something sharp.",
   "field.fire": "Fire: costs {harm} health to end a turn here, until the end of round {round}",
@@ -556,6 +563,8 @@ export const en = {
   "event.ringClosed": "The edge gets dangerous: {terrain}",
   "event.stonesFell": "Stones come down. They leave: {terrain}",
   "event.groundTurned": "The ground moves, {hexes} hexes change",
+  "event.groundGrew": "{terrain}: {hexes} hexes are overgrown",
+  "event.groundBurnt": "{hexes} hexes burn down, what is left: {terrain}",
   "event.mistCame": "Mist comes in: nobody reaches further than {hexes} hexes",
   "event.mistLifted": "The mist lifts",
   "event.windBlew": "A gust sweeps across the field",

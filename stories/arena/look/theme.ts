@@ -53,6 +53,10 @@ export const theme = {
       ...{ grows: ["tufts", "flowers", "pebbles"], bloom: ["#c878c8", "#e0a0dc", "#a868b8"] },
     },
     thicket: { fill: "#4f7d3c", line: "#2b4a22", texture: "branches", surface: "blades", grows: ["bushes"] },
+    brambles: {
+      ...{ fill: "#6b3a4c", line: "#2e1622", texture: "branches", surface: "blades", other: "#54402e" },
+      grows: ["branches", "bushes"],
+    },
     planks: { fill: "#a9793f", line: "#54371c", texture: "plates", surface: "boards" },
     splinters: { fill: "#6e4a2a", line: "#e2b878", texture: "branches", surface: "boards" },
     "moon-gate": { fill: "#5a3fd0", line: "#e6dcff", texture: "ripples", shiny: true },

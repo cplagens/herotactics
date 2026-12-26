@@ -209,6 +209,8 @@ export type BattleEvent =
       readonly hexes: readonly Hex[];
       readonly to: string | null;
     }
+  /** Undergrowth has burnt down to this terrain. Where it still burns a `fireSpread` says. */
+  | { readonly type: "groundBurnt"; readonly hexes: readonly Hex[]; readonly to: string }
   /** Swept away by a blast. */
   | {
       readonly type: "obstacleBroken";
@@ -243,7 +245,7 @@ export type BattleEvent =
     }
   /** One kind of ground has become the other by itself. Comes after `roundStarted`, and before a `squadHarmed` for each squad there. */
   | {
-      readonly type: "groundTurned";
+      readonly type: "groundTurned" | "groundGrew";
       readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
     }
   /** It lies there now, or has lifted (`sight` null). Comes after `roundStarted`. */

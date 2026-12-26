@@ -153,6 +153,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The dungeons | 14 × 10 | One fighter more, or one blow more? And who gets to the second cage first? |
 | The misty moor | 14 × 10 | Two rounds in which archers rule, then two in which they do not: when to come close? |
 | The arsenal | 14 × 10 | Who stands in a line with whom? And who comes at the ballista from behind? |
+| The wild garden | 14 × 10 | Where will there still be a place to stand in four rounds? Who burns the brambles down at the right moment? |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -214,6 +215,9 @@ Measured on 2026-12-26, battles 5, 7 and 9, both sides "normal": 20 of 36 won af
 
 **The arsenal** (in place of others in battles 9 and 10, in one battle of each league, and in free battles): two ballistas for each side between the armies, two bolts each. Measured on 2026-12-26, battles 5, 9 and 10, both sides "normal":
 26 of 36 won after 8.3 rounds, and 5.9 of the eight bolts are fired in each battle. In battle 5 it was harder (5 of 12).
+
+**The wild garden** (in place of others in battles 7 and 9, in one battle of each league, and in free battles): brambles (5 health) that grow one hex further over the grass after every second round, but not over the stone paths. Fire from a keg or a blast turns all that hangs
+together into ash. Measured on 2026-12-26, battles 5, 7, 9 and 10, both sides "normal": 17 of 24 won after 9.5 rounds, they grow 2.9 times and burn down 2.3 times in each battle. In battle 10 it took 11 rounds, too long, so it is not used there.
 
 **The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
 With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds

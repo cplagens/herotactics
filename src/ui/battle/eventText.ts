@@ -149,6 +149,13 @@ export function eventText(
       return t("event.firesOut", { hexes: event.hexes.length });
     case "ringClosed":
       return t("event.ringClosed", { terrain: terrain(event.to) });
+    case "groundGrew":
+      return t("event.groundGrew", {
+        terrain: terrain(event.changed[0]?.to ?? ""),
+        hexes: event.changed.length,
+      });
+    case "groundBurnt":
+      return t("event.groundBurnt", { hexes: event.hexes.length, terrain: terrain(event.to) });
     case "groundTurned":
       return t("event.groundTurned", { hexes: event.changed.length });
     case "mistMoved":

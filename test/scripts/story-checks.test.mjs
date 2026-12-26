@@ -276,6 +276,14 @@ const broken = {
     (p) => delete p.obstacles.find(({ captive }) => captive).captive.units.violet,
     /obstacle\.cell: no captive for "violet"/,
   ],
+  "ground that burns down to nothing": [
+    (p) => (p.terrain.find(({ burns }) => burns).burns.to = "shaft"),
+    /terrain\.weed: burns down to "shaft"/,
+  ],
+  "ground that spreads onto itself": [
+    (p) => (p.terrain.find(({ spreads }) => spreads).spreads.onto = "weed"),
+    /terrain\.weed: spreads onto "weed"/,
+  ],
   "engine that becomes something unknown": [
     (p) => (p.obstacles.find(({ fires }) => fires).fires.leaves = "nothing"),
     /obstacle\.rail: leaves the unknown obstacle "nothing"/,

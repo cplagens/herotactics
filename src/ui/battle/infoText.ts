@@ -9,6 +9,7 @@ import { mistTurnsIn, sightNow } from "../../core/battle/mist.ts";
 import { orderOf } from "../../core/battle/orders.ts";
 import { awaits } from "../../core/battle/reserves.ts";
 import { turningAt } from "../../core/battle/rhythm.ts";
+import { growingAt } from "../../core/battle/spreading.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import { strikesAt } from "../../core/battle/strikes.ts";
 import { gustAt, gustHarm, isSheltered } from "../../core/battle/wind.ts";
@@ -139,6 +140,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
     ...closingText(story, battle),
     ...strikesText(battle, active),
     ...turningText(story, battle, active),
+    ...growingText(story, battle, active),
     ...windText(story, battle, active),
     ...mistText(battle),
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
@@ -211,6 +213,16 @@ function turningText(story: Told, battle: BattleState, active: Squad | undefined
   return active && turning.some(({ hex }) => sameHex(hex, active.hex))
     ? [el("p", {}, el("strong", {}, t("battle.turned", { harm })))]
     : [el("p", { class: "muted" }, t("battle.turns", { harm }))];
+}
+
+/** And for what is about to grow there. */
+function growingText(story: Told, battle: BattleState, active: Squad | undefined): HTMLElement[] {
+  const growing = growingAt(story, battle, battle.round);
+  const harm = growing[0]?.harm;
+  if (harm === undefined) return [];
+  return active && growing.some(({ hex }) => sameHex(hex, active.hex))
+    ? [el("p", {}, el("strong", {}, t("battle.overgrown", { harm })))]
+    : [el("p", { class: "muted" }, t("battle.grows", { harm }))];
 }
 
 /** While it lies there, and in the round before: then there is still time for a last long shot. */

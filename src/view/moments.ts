@@ -191,6 +191,7 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
         add("break", IMPACT, null, event.hexes[Math.floor((event.hexes.length * part) / 3)] ?? null);
       return;
     case "groundTurned":
+    case "groundGrew":
       for (const hex of spread(
         event.changed.map((one) => one.hex),
         3,
