@@ -3,7 +3,7 @@
 import type { UpheavalDef } from "../../story/types.ts";
 import type { BattleEvent } from "../commands.ts";
 import { distance, hexKey } from "../hex.ts";
-import { type Rules, terrainDef, unitDef } from "../rules.ts";
+import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { withTerrain } from "./closing.ts";
 import { hurtByGround } from "./effects.ts";
 import { ignite } from "./fire.ts";
@@ -33,7 +33,9 @@ function breakAround(rules: Rules, before: BattleState, squad: Squad, upheaval: 
   const hexes = Object.values(before.board).flatMap(({ hex, terrain }) => {
     const away = distance(hex, squad.hex);
     if (away === 0 || away > upheaval.radius || terrain === to) return [];
-    return terrainDef(rules, terrain).moveCost === null || before.obstacles[hexKey(hex)] ? [] : [hex];
+    const obstacle = before.obstacles[hexKey(hex)];
+    const wood = upheaval.burn && obstacle !== undefined && obstacleDef(rules, obstacle).burns;
+    return terrainDef(rules, terrain).moveCost === null || (obstacle !== undefined && !wood) ? [] : [hex];
   });
   if (hexes.length === 0) return { battle: before, events: [] };
   let battle = before;

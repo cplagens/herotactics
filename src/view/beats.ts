@@ -144,6 +144,7 @@ const OF_ORDERS: ReadonlySet<BattleEvent["type"]> = new Set([
   "squadPoisoned",
   "squadDefended",
   "fireSpread",
+  "obstacleBroken",
 ]);
 
 function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
@@ -155,7 +156,8 @@ function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
     return next !== undefined && OF_ORDERS.has(next.type);
   if (lead.type === "leverPulled" || lead.type === "stonesFell" || lead.type === "groundTurned")
     return next?.type === "squadHarmed";
-  if (lead.type === "groundBroke") return next?.type === "squadHarmed" || next?.type === "fireSpread";
+  if (lead.type === "groundBroke")
+    return next !== undefined && ["squadHarmed", "fireSpread", "obstacleBroken"].includes(next.type);
   if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
   return (
     next?.type === "squadHit" ||

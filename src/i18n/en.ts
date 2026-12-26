@@ -460,6 +460,8 @@ export const en = {
   "obstacle.shelter": "Shelter from shots: −{percent} %",
   "obstacle.roll": "Stand next to it to kick it {hexes} hexes far",
   "obstacle.blast": "Goes off when hit: attack {attack}, radius {radius}",
+  "obstacle.burns":
+    "Made of wood: once fire reaches it, it burns down, and so do all hexes around it ({harm} health at the end of a turn)",
   "obstacle.breaks": "A blast destroys it",
   "obstacle.crash": "Whoever is pushed or pulled against it loses {harm} health, even from right beside it",
   "obstacle.lever": "Pull it from beside, only once: {one} and {other} swap all over the board",
@@ -528,6 +530,7 @@ export const en = {
   "event.obstacleBurst": "{obstacle} goes off, {hexes} hexes",
   "event.groundBroke": "{squad}: the ground breaks. {hexes} hexes become: {terrain}",
   "event.groundBurns": "{squad}: the ground breaks and burns, {hexes} hexes",
+  "event.obstacleBurnt": "{obstacle} burns down",
   "event.obstacleBroken": "{obstacle} breaks",
   "event.leverPulled": "{squad}: pulls {obstacle}, {hexes} hexes change",
   "event.captiveFreed": "{squad} frees {unit}: {health} health, can act from the next round on",

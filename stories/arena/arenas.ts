@@ -121,6 +121,7 @@ export const boards = [
       { obstacle: "barrel", count: [2, 3], size: [1, 2], columns: [4, 7] },
       { obstacle: "barrel", count: [1, 1], columns: [6, 7] },
       { obstacle: "crates", count: [3, 4], columns: [3, 7] },
+      { obstacle: "palisade", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
       { terrain: "cinders", count: [0, 1], size: [2, 4], columns: [4, 7] },
     ],
   },
@@ -288,7 +289,7 @@ export const boards = [
       { terrain: "mud", count: [2, 2], size: [2, 4], columns: [4, 6] },
       { terrain: "thicket", count: [1, 2], size: [2, 3], columns: [3, 6] },
       { terrain: "abyss", count: [0, 1], size: [1, 2], columns: [4, 6] },
-      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
+      { obstacle: "palisade", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
       { obstacle: "barrel", count: [1, 1], columns: [4, 6] },
     ],
   },
@@ -425,7 +426,7 @@ export const ladder = {
     {
       id: "palisades",
       features: [
-        { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
+        { obstacle: "palisade", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
         { obstacle: "thorn-post", count: [1, 2], columns: [4, 6] },
       ],
     },

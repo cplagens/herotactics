@@ -243,7 +243,7 @@ function checkValues(pack) {
 }
 
 function checkObstacle(
-  { id, shelter = 0, roll, blast, breaks, crash, lever, loot, captive },
+  { id, shelter = 0, roll, blast, breaks, crash, lever, loot, captive, burns },
   { terrain, resources, units, factions },
 ) {
   const problems = [];
@@ -251,19 +251,19 @@ function checkObstacle(
   if (!Number.isSafeInteger(shelter) || shelter < 0 || shelter > 100)
     problems.push(`${at}: shelter ${shelter} is not a percentage from 0 to 100`);
   const { burn, ...values } = blast ?? {};
-  problems.push(...checkBurn(at, burn));
+  problems.push(...checkBurn(at, burn), ...checkBurn(at, burns));
   for (const [name, value] of Object.entries({ roll: roll ?? 1, crash: crash ?? 1, ...values })) {
     if (!Number.isSafeInteger(value) || value < 1)
       problems.push(`${at}: ${name} ${value} is not a positive integer`);
   }
   if (lever && (roll || blast)) problems.push(`${at}: a lever neither rolls nor goes off`);
   if (loot) {
-    if (roll || blast || breaks || crash || lever) problems.push(`${at}: a chest does nothing else`);
+    if (roll || blast || breaks || crash || lever || burns) problems.push(`${at}: a chest does nothing else`);
     if (Object.keys(loot).length === 0) problems.push(`${at}: the chest is empty`);
     problems.push(...checkAmounts(`${at}: loot`, loot, resources));
   }
   if (captive) {
-    if (roll || blast || breaks || crash || lever || loot)
+    if (roll || blast || breaks || crash || lever || loot || burns)
       problems.push(`${at}: who holds a captive does nothing else`);
     if (!Number.isSafeInteger(captive.health) || captive.health < 1 || captive.health > 100)
       problems.push(`${at}: a captive with ${captive.health} % health`);

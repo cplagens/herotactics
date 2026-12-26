@@ -7,6 +7,7 @@ import { type BattleState, findSquad } from "../../../src/core/battle/state.ts";
 import type { BattleCommand, Command } from "../../../src/core/commands.ts";
 import { fromOffset, hexKey } from "../../../src/core/hex.ts";
 import type { GameState } from "../../../src/core/state.ts";
+import { afterEvent } from "../../../src/view/after.ts";
 import { at, battleOf, play, rules } from "../../fixtures/battle.ts";
 
 const key = (column: number, row: number) => hexKey(fromOffset(column, row));
@@ -82,4 +83,28 @@ test("the forecast is sure of the fire, whatever luck does", () => {
   const foreseen = foresee(rules, having(start, { luck: 40 }), hit("a1", 3, 2));
   assert.ok(foreseen.ok);
   assert.ok(foreseen.events.find(({ event }) => event.type === "fireSpread")?.certain);
+});
+
+test("wood burns down as soon as fire reaches it, with all around it, and lights more wood", () => {
+  // The canister burns up to 2,2; the pallet there lights the one on 1,2, which is out of its reach
+  const near = having(battleOf([at("slinger", 2, 4)], [at("welder", 4, 0)]), {
+    obstacles: {
+      [key(3, 2)]: "canister",
+      [key(2, 2)]: "pallet",
+      [key(1, 2)]: "pallet",
+      [key(0, 0)]: "pallet",
+    },
+  });
+  const { battle, events } = play(near, hit("a1", 3, 2));
+  const burnt = events.flatMap((event) =>
+    event.type === "obstacleBroken" && event.burnt ? [event.hex] : [],
+  );
+  assert.deepEqual(burnt.map(hexKey), [key(2, 2), key(1, 2)]);
+  assert.deepEqual(battle.obstacles, { [key(0, 0)]: "pallet" });
+  // Weaker than the fire of the canister, which counts where both burn
+  assert.deepEqual(battle.fires[key(0, 2)], { harm: 2, until: 2 });
+  assert.equal(battle.fires[key(2, 2)]?.harm, 3);
+  // The display knows only the events
+  const shown = events.reduce(afterEvent, near.battle as BattleState);
+  assert.deepEqual([shown.obstacles, shown.fires], [battle.obstacles, battle.fires]);
 });

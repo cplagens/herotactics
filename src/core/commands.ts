@@ -201,7 +201,13 @@ export type BattleEvent =
       readonly to: string | null;
     }
   /** Swept away by a blast. */
-  | { readonly type: "obstacleBroken"; readonly obstacle: string; readonly hex: Hex }
+  | {
+      readonly type: "obstacleBroken";
+      readonly obstacle: string;
+      readonly hex: Hex;
+      /** By fire and not by the blast itself. */
+      readonly burnt?: true;
+    }
   | {
       readonly type: "poisonHurt";
       readonly squad: SquadId;

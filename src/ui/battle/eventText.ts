@@ -138,7 +138,9 @@ export function eventText(
         terrain: event.to === null ? "" : storyText(story.texts, `terrain.${event.to}`),
       });
     case "obstacleBroken":
-      return t("event.obstacleBroken", { obstacle: obstacle(event.obstacle) });
+      return t(event.burnt ? "event.obstacleBurnt" : "event.obstacleBroken", {
+        obstacle: obstacle(event.obstacle),
+      });
     case "fireSpread":
       return t("event.fireSpread", { hexes: event.hexes.length, round: event.until });
     case "firesOut":

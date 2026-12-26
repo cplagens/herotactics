@@ -40,6 +40,7 @@ export const de = {
   "terrain.abyss": "Abgrund",
   "obstacle.barrel": "Pulverfass",
   "obstacle.wall": "Mauer",
+  "obstacle.palisade": "Palisade",
   "obstacle.crates": "Kisten",
   "obstacle.pillar": "Säule",
   "obstacle.thorn-post": "Stachelpfahl",
@@ -315,7 +316,8 @@ export const de = {
   "law.hush": "Stille",
   "law.hush.info": "In den ersten zwei Zügen kann niemand eine Fähigkeit einsetzen.",
   "law.palisades": "Palisaden",
-  "law.palisades.info": "Überall stehen mehr Mauern und Stachelpfosten.",
+  "law.palisades.info":
+    "Überall stehen Palisaden und Stachelpfosten. Beide sind aus Holz: Feuer brennt sie nieder.",
   "law.war-cries": "Schlachtrufe",
   "law.war-cries.info": "Jede Seite kann ihren Befehl zweimal geben.",
   "badge.deep-end": "Mit Aussicht",

@@ -52,10 +52,12 @@ export const terrain = [
 export const obstacles = [
   { id: "barrel", roll: 4, blast: { radius: 1, attack: 14, burn: { harm: 5, rounds: 1 } } },
   { id: "wall", shelter: 50 },
-  { id: "crates", breaks: true },
+  // All that is made of wood burns down, and whoever stands beside it has to leave
+  { id: "palisade", shelter: 50, burns: { harm: 5, rounds: 1 } },
+  { id: "crates", breaks: true, burns: { harm: 5, rounds: 1 } },
   { id: "pillar", shelter: 25 },
   // As much as a blow, and nobody needs to stand on the right side of a chasm for it
-  { id: "thorn-post", crash: 9 },
+  { id: "thorn-post", crash: 9, burns: { harm: 5, rounds: 1 } },
   { id: "spike-lever", lever: ["grate", "spikes"] },
   // Champions, so that a turn without a blow is worth it, but hurt and only from the next round on
   {

@@ -40,6 +40,7 @@ export const en = {
   "terrain.abyss": "Chasm",
   "obstacle.barrel": "Powder keg",
   "obstacle.wall": "Wall",
+  "obstacle.palisade": "Palisade",
   "obstacle.crates": "Crates",
   "obstacle.pillar": "Pillar",
   "obstacle.thorn-post": "Spiked post",
@@ -306,7 +307,8 @@ export const en = {
   "law.hush": "Hush",
   "law.hush.info": "Nobody can use an ability in their first two turns.",
   "law.palisades": "Palisades",
-  "law.palisades.info": "There are more walls and spiked posts everywhere.",
+  "law.palisades.info":
+    "There are palisades and spiked posts everywhere. Both are made of wood: fire burns them down.",
   "law.war-cries": "War cries",
   "law.war-cries.info": "Each side can give its order twice.",
   "badge.deep-end": "Room with a view",

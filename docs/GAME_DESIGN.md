@@ -279,7 +279,7 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   the same edges and crashes into the same posts. One can still attack before it. Walking through does nothing, waiting neither, and each time only one current takes somebody along. Whoever cannot be shoved stays. So a current is
   a fast way for oneself, a blow with a way back, and a shove that goes on by itself. The preview says where it leads.
 - **Fire:** a blast can leave the ground it struck burning (`burn`) until the end of a later round. It hurts like ground that hurts, friend and foe; of several only the
-  strongest counts. Whoever is caught in a blast has one turn to get out, or stays and pays. Nothing burns in a chasm. A barrel kicked into fire goes off there.
+  strongest counts. Whoever is caught in a blast has one turn to get out, or stays and pays. Nothing burns in a chasm. A barrel kicked into fire goes off there, but fire that reaches a barrel does not set it off.
 - **Chasms:** whoever is shoved into one and cannot stand there is lost, whatever health and shield they have. Nobody walks in by themselves.
 - **Obstacles** stand on single hexes. They block the way for both sides and stop shoves, attacks reach across. What else they do is up to the story:
   - **Shelter** (walls): a percentage less damage from attacks at a distance for whoever stands right behind it, seen from the attacker.
@@ -289,6 +289,7 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
     reaches it. Hits friend and foe with its own attack value; armour, cover and defending count. In a chain each squad is hit once, by the strongest blast.
     If a chain takes the last squads of both sides, whoever set it off has won.
   - **Breaking** (crates): a blast sweeps it away.
+  - **Burning** (`burns`, whatever is made of wood: palisades, crates, spiked posts): as soon as fire reaches its hex it burns down, and that hex and all around it are on fire for a while, which lights more wood beside it. So cover can be burnt away, and nobody is safe right behind it.
   - **Crashing** (`crash`, spiked posts): whoever is shoved or pulled against it loses health, past the armour but not past a shield, also from right beside it, without moving at all. It stays. So the line of a shove
     matters, not only its end, and a place beside such a post is as bad as one beside a chasm.
   - **Levers:** any squad next to one can pull it instead of attacking. Two kinds of ground swap all over the board, for friend and foe. Whoever stands where it gets dangerous

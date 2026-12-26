@@ -276,7 +276,7 @@ function squadInfo(story: Told, battle: BattleState, squad: Squad): Node[] {
 }
 
 function obstacleInfo(story: StoryPack, battle: BattleState, id: string): Node[] {
-  const { shelter, roll, blast, breaks, crash, lever, loot, captive } = obstacleDef(story, id);
+  const { shelter, roll, blast, burns, breaks, crash, lever, loot, captive } = obstacleDef(story, id);
   const side = findSquad(battle, battle.active)?.side ?? "attacker";
   const unit = captive && captiveFor(battle, side, captive);
   const nameOf = (terrain: string) => storyText(story.texts, `terrain.${terrain}`);
@@ -290,6 +290,7 @@ function obstacleInfo(story: StoryPack, battle: BattleState, id: string): Node[]
     ...(captive && unit
       ? [t("obstacle.captive", { unit: unitName(story, unit), percent: captive.health })]
       : []),
+    ...(burns ? [t("obstacle.burns", { ...burns })] : []),
     ...(breaks ? [t("obstacle.breaks")] : []),
     ...(crash ? [t("obstacle.crash", { harm: crash })] : []),
   ];

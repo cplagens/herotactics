@@ -93,6 +93,8 @@ export type ObstacleDef = {
   readonly blast?: { readonly radius: number; readonly attack: number; readonly burn?: BurnDef };
   // A blast sweeps it away
   readonly breaks?: true;
+  // Made of wood: as soon as fire reaches its hex it burns down, and that hex and all around it are on fire like this
+  readonly burns?: BurnDef;
   // Health that it costs whoever is shoved against it, also from right beside it. A shield helps, armour does not
   readonly crash?: number;
   // Two terrains. Whoever stands next to it can pull it, once: everywhere on the board one becomes the other, and the other way

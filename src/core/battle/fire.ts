@@ -1,8 +1,8 @@
 // Burning ground (GAME_DESIGN §6): blasts leave it behind, and after a while it goes out by itself.
 import type { BurnDef } from "../../story/types.ts";
 import type { BattleEvent } from "../commands.ts";
-import { type Hex, type HexKey, hexKey } from "../hex.ts";
-import { type Rules, terrainDef } from "../rules.ts";
+import { type Hex, type HexKey, hexKey, neighbours } from "../hex.ts";
+import { obstacleDef, type Rules, terrainDef } from "../rules.ts";
 import type { BattleState, Fire, Fires } from "./state.ts";
 
 type Step = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
@@ -24,18 +24,34 @@ export function cleared(battle: BattleState, hex: Hex): BattleState {
   return { ...battle, fires, traps };
 }
 
-/** Only where somebody could stand: a chasm has nothing that burns. */
-export function ignite(rules: Rules, battle: BattleState, area: readonly Hex[], burn: BurnDef): Step {
-  const hexes = area.filter((hex) => {
-    const field = battle.board[hexKey(hex)];
-    return field && terrainDef(rules, field.terrain).moveCost !== null && !battle.obstacles[hexKey(hex)];
-  });
-  if (hexes.length === 0) return { battle, events: [] };
-  const fire = { harm: burn.harm, until: battle.round + burn.rounds };
-  return {
-    battle: { ...battle, fires: withFire(battle.fires, hexes, fire) },
-    events: [{ type: "fireSpread", hexes, ...fire }],
-  };
+/**
+ * Only where somebody could stand: a chasm has nothing that burns. What is made of wood burns down and sets fire to everything
+ * around it, and so on.
+ */
+export function ignite(rules: Rules, before: BattleState, area: readonly Hex[], burn: BurnDef): Step {
+  let battle = before;
+  const events: BattleEvent[] = [];
+  const areas = [{ hexes: area, burn }];
+  // Grows while it is walked through
+  for (const { hexes: reached, burn: by } of areas) {
+    for (const hex of reached) {
+      const { [hexKey(hex)]: obstacle, ...obstacles } = battle.obstacles;
+      const wood = obstacle === undefined ? undefined : obstacleDef(rules, obstacle).burns;
+      if (obstacle === undefined || !wood) continue;
+      battle = { ...battle, obstacles };
+      events.push({ type: "obstacleBroken", obstacle, hex, burnt: true });
+      areas.push({ hexes: [hex, ...neighbours(hex)], burn: wood });
+    }
+    const hexes = reached.filter((hex) => {
+      const field = battle.board[hexKey(hex)];
+      return field && terrainDef(rules, field.terrain).moveCost !== null && !battle.obstacles[hexKey(hex)];
+    });
+    if (hexes.length === 0) continue;
+    const fire = { harm: by.harm, until: battle.round + by.rounds };
+    battle = { ...battle, fires: withFire(battle.fires, hexes, fire) };
+    events.push({ type: "fireSpread", hexes, ...fire });
+  }
+  return { battle, events };
 }
 
 /** A round has begun: puts out those whose time is up. */

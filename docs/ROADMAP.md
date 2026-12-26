@@ -257,6 +257,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Captives who fight for whoever frees them, and the dungeons (GD §6, D91)
 - [x] Mist that comes and lifts and shortens every shot, and the misty moor (GD §6, D92)
 - [x] Three more plans and three more laws: lookout, raiders, jailers; fog, prisoners, machinery
+- [x] Wood burns down and sets fire to what is around it, and palisades, asked for by the maintainer (GD §6)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

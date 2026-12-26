@@ -222,6 +222,9 @@ battles 7 and 8, AI on both sides, 22 battles: 30 pulled, 22 of them hurt somebo
 fire stays the mark of the demons, and a blast in the middle of the enemies is worth more than the hit alone. Measured on 2026-12-25, battles 6, 8, 10 and 12, both sides "normal": 39 of 74 won with spikes and fire, 34 of 59 in 0.22.0, which is no difference
 at this number.
 
+**Wood** (palisades, crates, spiked posts), asked for by the maintainer: burns down as soon as fire reaches it, and all around it burns (5 health) until the end of the next round. Palisades stand in the powder store, on the misty moor and where the law "palisades" holds.
+Measured on 2026-12-26, powder store, battles 6, 9 and 10, both sides "normal": 21 of 29 won, 6.7 obstacles lost in each, before with the same seeds 21 of 30; law "palisades", league 1, battles 3 and 5, 15 of 22.
+
 Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 battles), on the fixed boards before 73 % (132). The first battle 56 %, before 83 %
 (120 each): on the fixed practice yard the player had the better place.
 
@@ -229,7 +232,8 @@ Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 
 |---|---|
 | Powder keg | Rolls 4 hexes when kicked. Blows up when it hits something, is shot at, or another blast reaches it: 14 attack on it and around it, friend and foe |
 | Wall | Half the damage from shots for whoever stands right behind it |
-| Crates | In the way until a blast sweeps them away |
+| Crates | In the way until a blast sweeps them away or fire burns them down |
+| Palisade | As a wall, but made of wood |
 | Cage | Whoever stands next to it can free a champion of their own people instead of attacking: 60 % health, fights from the next round on |
 | Lever | Whoever stands next to it can pull it once: spike grates and spikes swap |
 | Pillar | In the way, 25 % less damage from shots |

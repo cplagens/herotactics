@@ -468,6 +468,8 @@ export const de = {
   "obstacle.shelter": "Schutz vor Schüssen: −{percent} %",
   "obstacle.roll": "Tritt es von nebenan bis zu {hexes} Hex weit",
   "obstacle.blast": "Explodiert bei Treffern: Angriff {attack}, Radius {radius}",
+  "obstacle.burns":
+    "Aus Holz: Erreicht es Feuer, brennt es nieder, und die Felder ringsum brennen mit ({harm} Leben am Ende eines Zugs)",
   "obstacle.breaks": "Eine Explosion zerstört es",
   "obstacle.crash":
     "Wer dagegen gestoßen oder gezogen wird, verliert {harm} Leben, auch wenn er schon daneben steht",
@@ -539,6 +541,7 @@ export const de = {
   "event.obstacleBurst": "{obstacle} explodiert, {hexes} Hex",
   "event.groundBroke": "{squad}: Der Boden bricht auf. {hexes} Hex werden zu: {terrain}",
   "event.groundBurns": "{squad}: Der Boden bricht auf und brennt, {hexes} Hex",
+  "event.obstacleBurnt": "{obstacle} brennt nieder",
   "event.obstacleBroken": "{obstacle} zerbricht",
   "event.leverPulled": "{squad}: legt um: {obstacle}, {hexes} Hex ändern sich",
   "event.captiveFreed": "{squad} befreit {unit}: {health} Leben, ab der nächsten Runde am Zug",

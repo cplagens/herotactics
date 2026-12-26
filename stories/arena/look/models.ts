@@ -493,6 +493,28 @@ export const models: ModelsLook = {
   obstacles: {
     barrel: { thing: "keg", size: 0.8, shines: true, paint: [["#92513d", "#c0392b"]] },
     wall: { thing: "wall_half", size: [0.92, 0.42], turn: 90 },
+    // Two rows of pointed logs, so that it looks like a wall from its narrow side as well
+    palisade: {
+      turn: 0,
+      extra: [
+        ...[-0.7, -0.42, -0.14, 0.14, 0.42, 0.7].flatMap((z, index) => {
+          const paint = index % 2 === 0 ? ("#b07a4a" as const) : ("#96643c" as const);
+          return [-0.24, 0.02, 0.27].map((x, row) => {
+            const high = 1.05 + ((index + row) % 3) * 0.13;
+            return {
+              ...{ shape: "limb" as const, bone: "", paint },
+              ...{ from: [x, 0, z] as const, to: [x, high, z] as const, width: [0.17, 0.13] as const },
+            };
+          });
+        }),
+        ...[-0.4, 0.42].flatMap((x) =>
+          [0.35, 0.85].map((up) => ({
+            ...{ shape: "limb" as const, bone: "", paint: "#5a3a2c" as const, width: [0.06, 0.06] as const },
+            ...{ from: [x, up, -0.8] as const, to: [x, up, 0.8] as const },
+          })),
+        ),
+      ],
+    },
     crates: { thing: "crates_stacked", size: 0.7, shines: true },
     // A stump of a post with a long handle and a red knob
     "spike-lever": {
