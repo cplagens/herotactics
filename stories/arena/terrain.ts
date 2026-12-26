@@ -27,6 +27,9 @@ export const terrain = [
   // Over a chasm, and rotten: they carry whoever ends a turn there once, and the next one falls
   { id: "planks", moveCost: 1, gives: "splinters" },
   { id: "splinters", moveCost: 1, gives: "abyss" },
+  // Two kinds, so that everybody sees which belong together
+  { id: "moon-gate", moveCost: 1, leads: true },
+  { id: "sun-gate", moveCost: 1, leads: true },
   // Where the arena closes in (`closing` in arenas.ts)
   { id: "lava", moveCost: 1, harm: 7 },
   // Only around a leader who is nearly beaten (factions/bosses.ts)

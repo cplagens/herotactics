@@ -31,6 +31,8 @@ export const theme = {
     thicket: { fill: "#4f7d3c", line: "#2b4a22", texture: "branches" },
     planks: { fill: "#a9793f", line: "#54371c", texture: "plates" },
     splinters: { fill: "#6e4a2a", line: "#e2b878", texture: "branches" },
+    "moon-gate": { fill: "#5a3fd0", line: "#e6dcff", texture: "ripples", shiny: true },
+    "sun-gate": { fill: "#e08a1e", line: "#fff2c4", texture: "ripples", shiny: true },
     lava: { fill: "#d9481c", line: "#ffc04a", texture: "cracks" },
     webs: { fill: "#6d6480", line: "#e4dcf2", texture: "branches" },
     graves: { fill: "#4f6b5c", line: "#a9d8c4", texture: "stones" },

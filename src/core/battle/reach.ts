@@ -2,6 +2,7 @@
 import type { AbilityDef } from "../../story/types.ts";
 import { distance, type Hex } from "../hex.ts";
 import { heroDef, type Rules, spellDef, unitDef } from "../rules.ts";
+import { farEnd } from "./gate.ts";
 import { moveTargets } from "./move.ts";
 import type { BattleState, Squad } from "./state.ts";
 
@@ -23,7 +24,7 @@ export function reachOf(rules: Rules, battle: BattleState, squad: Squad): Reach 
     .map((id) => spellDef(rules, id))
     .filter(({ cost }) => cost <= squad.power);
   const far = furthest(range, [...ready, ...spells]);
-  const stands = [squad.hex, ...moves];
+  const stands = [squad.hex, ...moves.map((hex) => farEnd(rules, battle, hex) ?? hex)];
   const strikes = Object.values(battle.board)
     .map(({ hex }) => hex)
     .filter((hex) =>

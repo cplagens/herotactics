@@ -17,6 +17,12 @@ const smoke: PuffDef = {
   ...{ many: 5, colours: ["#c9c4bb", "#77736e"], size: [0.5, 1.3], lasts: 420, thick: 45 },
   ...{ from: [0.1, 1.35], out: 0.2, up: 0.6, along: 1.1 },
 };
+const gate = (colours: readonly Colour[]): PuffDef[] => [
+  {
+    ...{ many: 16, colours, size: [0.32, 0.08], lasts: 1500, glows: true },
+    ...{ from: [0.8, 0.1], ring: true, out: -0.35, up: 1.5, turns: 0.6 },
+  },
+];
 /** Of one colour from bright to dark: what flies behind the shot, where it leaves and where it hits. */
 const magic = (bright: Colour, main: Colour, dark: Colour): EffectDefs => {
   const glows = true;
@@ -237,6 +243,11 @@ export const effects: EffectsLook = {
       ...{ from: [0.6, 1], up: 1.9 },
     },
   ],
+  // Light that rises from the ring and turns: seen from every side that this is a way
+  grounds: {
+    "moon-gate": gate(["#efe6ff", "#a184ff", "#5a3fd0"]),
+    "sun-gate": gate(["#fff6d8", "#ffc04a", "#e0701e"]),
+  },
   obstacles: {
     // The fuse says that it can burst
     barrel: [

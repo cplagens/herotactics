@@ -231,6 +231,14 @@ export function frameOf(beat: Beat, time: number): Frame {
         cast(event.squad, hexOf(before, event.target));
         acts.set(event.target, { clip: "hurt", time, towards: null });
         break;
+      case "squadPassed": {
+        // Gone at the one end before it is seen at the other
+        const there = time >= IMPACT;
+        const alpha = there ? since : 1 - time / IMPACT;
+        squads.set(event.squad, { at: placeOf(there ? event.to : event.from), alpha });
+        area.push(event.from, event.to);
+        break;
+      }
       case "areaStruck":
         reach(event.squad, event.target);
         area.push(...event.hexes);

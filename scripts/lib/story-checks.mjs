@@ -156,6 +156,10 @@ function checkValues(pack) {
     if (!to || gives === id || (to.moveCost === null && !to.chasm))
       problems.push(`terrain.${id}: gives way to "${gives}", where nobody can stand or fall`);
   }
+  for (const { id, moveCost, leads, ...more } of terrain) {
+    if (leads && (moveCost === null || more.harm || more.mends || more.gives || more.slippery))
+      problems.push(`terrain.${id}: a gate does nothing else, and everybody can enter it`);
+  }
   for (const { id, moveCost, chasm } of terrain) {
     if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
   }
@@ -600,6 +604,11 @@ function checkBoard(board, pack) {
     if (!known) problems.push(`${name} is unknown`);
     // Two levels are a cliff, and then somebody could be walled in
     if (height !== undefined && (height !== 1 || !cost(terrain))) problems.push(`${name}: height ${height}`);
+    if (pack.terrain.find(({ id }) => id === terrain)?.leads) {
+      const all = features.filter((other) => other.terrain === terrain);
+      if (all.length > 1 || count[1] > 1 || size[1] > 1)
+        problems.push(`${name}: more than two gates of a kind`);
+    }
     if (!isRange(count, 0, MAX_BOARD)) problems.push(`${name}: count ${count}`);
     if (!isRange(size, 1, MAX_BOARD)) problems.push(`${name}: size ${size}`);
     // Closer to the edge the armies stand
@@ -1220,7 +1229,15 @@ function checkEffects(pack, kit) {
     checkPuffs(`moods.${id}`, air, 12);
   }
   if (!effects) return problems;
-  const { cues, units = {}, shots = {}, poisoned = [], shielded = [], obstacles = {} } = effects;
+  const {
+    cues,
+    units = {},
+    shots = {},
+    poisoned = [],
+    shielded = [],
+    obstacles = {},
+    grounds = {},
+  } = effects;
   const known = [...pack.units, ...pack.heroes].map(({ id }) => id);
   for (const id of [...Object.keys(units), ...Object.keys(shots)]) {
     if (!known.includes(id)) problems.push(`effects: "${id}" is no unit`);
@@ -1238,7 +1255,10 @@ function checkEffects(pack, kit) {
       checkPuffs(`effects.${group}.${cue}`, puffs);
     }
   }
-  const always = { poisoned, shielded, ...obstacles };
+  for (const id of Object.keys(grounds)) {
+    if (!contentIds(pack).terrain.includes(id)) problems.push(`effects.grounds: "${id}" is no terrain`);
+  }
+  const always = { poisoned, shielded, ...obstacles, ...grounds };
   for (const [group, puffs] of Object.entries(always)) checkPuffs(`effects.${group}`, puffs);
   return problems;
 }

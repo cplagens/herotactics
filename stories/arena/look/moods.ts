@@ -60,6 +60,13 @@ const places = {
     sky: { above: "#9cc4fa", side: "#f0e8d0", below: "#5c6440", strength: 108 },
     air: [{ ...mist, thick: 6 }, pollen],
   },
+  // Dusk in the ruins of somebody who knew more than we do: the gates are the brightest things here
+  portals: {
+    ...{ background: "#1e1a38", haze: "#b49cff" },
+    sun: { colour: "#ffd8c0", from: [-18, 20, -12], strength: 96 },
+    sky: { above: "#8c8ce0", side: "#e8b0d0", below: "#40385c", strength: 114 },
+    air: [{ ...mist, thick: 6, colours: ["#c4b4ff", "#9c8cd8"] }],
+  },
   // Morning in the woods, light through the leaves
   springs: {
     ...{ background: "#142a2a", haze: "#a4f0c8" },

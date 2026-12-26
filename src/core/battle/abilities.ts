@@ -8,10 +8,11 @@ import { moveCostOf, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
 import { barrier } from "./barrier.ts";
 import { hurt, hurtByGround, isSlippery, routed } from "./effects.ts";
+import { arrive, farEnd } from "./gate.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { explode, hexesAround } from "./obstacles.ts";
 import { type BattleState, changeSquad, heightAt, isBarred, isStanding, type Squad } from "./state.ts";
-import { isTrapped, setTrap, springTrap } from "./trap.ts";
+import { isTrapped, setTrap } from "./trap.ts";
 
 /** Health lost per level of a fall. */
 const FALL_DAMAGE = 3;
@@ -94,7 +95,7 @@ export function hexesInRange(rules: Rules, battle: BattleState, squad: Squad, ab
     .filter((hex) => distance(squad.hex, hex) <= range);
 }
 
-/** Moves the target along the line between the two until something is in the way. A fall or a trap ends it. */
+/** Moves the target along the line between the two until something is in the way. A fall, a trap or a gate ends it. */
 function shove(
   rules: Rules,
   before: BattleState,
@@ -125,7 +126,7 @@ function shove(
       drop = -climb;
       break;
     }
-    if (isTrapped(before, target.side, hexKey(next))) break;
+    if (isTrapped(before, target.side, hexKey(next)) || farEnd(rules, before, next)) break;
   }
   if (path.length === 1) return "noEffect";
 
@@ -138,7 +139,7 @@ function shove(
       ...routed(fall.loss.health, target.id),
     );
   }
-  const caught = springTrap(fall?.battle ?? battle, target.id);
+  const caught = arrive(rules, fall?.battle ?? battle, target.id);
   const landed = hurtByGround(rules, caught.battle, target.id);
   return { battle: landed.battle, events: [...events, ...caught.events, ...landed.events] };
 }

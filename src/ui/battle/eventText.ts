@@ -29,6 +29,8 @@ export function eventText(
   switch (event.type) {
     case "squadMoved":
       return t("event.squadMoved", { squad: name(event.squad), steps: event.path.length - 1 });
+    case "squadPassed":
+      return t("event.squadPassed", { squad: name(event.squad) });
     case "squadHit": {
       const { absorbed, counter } = event;
       const values = {

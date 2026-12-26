@@ -85,6 +85,7 @@ function keyOf(event: BattleEvent): string {
     case "trapSprung":
     case "squadRouted":
     case "groundGave":
+    case "squadPassed":
       return `${event.type} ${event.squad}`;
     case "obstacleBurst":
     case "obstacleBroken":

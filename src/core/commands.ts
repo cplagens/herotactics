@@ -60,6 +60,8 @@ export type BattleEvent =
       readonly target: SquadId;
       readonly path: readonly Hex[];
     }
+  /** Through a gate, right after it has moved or was shoved onto it. */
+  | { readonly type: "squadPassed"; readonly squad: SquadId; readonly from: Hex; readonly to: Hex }
   | {
       readonly type: "squadFell";
       readonly squad: SquadId;

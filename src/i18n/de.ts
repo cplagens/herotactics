@@ -114,6 +114,8 @@ export const de = {
   "ladder.treasure":
     "Truhen auf dem Brett: Eine Figur daneben kann sie öffnen, statt anzugreifen. Den Inhalt behält, wer siegt. Gegner öffnen sie auch.",
   "ladder.found": "Aus Truhen: {loot}",
+  "ladder.gates":
+    "Tore: Wer auf einem stehen bleibt oder hineingestoßen wird, kommt sofort aus dem anderen mit derselben Farbe heraus. Steht dort jemand, ist es zu.",
   "law.title": "Gilt ein Gesetz?",
   "law.none": "Keines",
   "law.noneText": "Alles wie gewohnt.",
@@ -333,6 +335,8 @@ export const de = {
   "field.gives":
     "Hält einmal: Wer hier den Zug beendet oder hierher gestoßen wird, bringt ihn zum Reißen. Der Nächste stürzt ab.",
   "field.drops": "Rissig: Wer hier den Zug beendet oder hierher gestoßen wird, stürzt ab und ist verloren.",
+  "field.leads":
+    "Tor: Wer hier stehen bleibt oder hierher gestoßen wird, kommt sofort aus dem anderen heraus, wenn es frei ist. Danach kann man noch angreifen.",
   "field.slippery":
     "Glatt: Wer hierher gestoßen wird, rutscht weiter, bis der Boden wechselt oder etwas im Weg ist.",
   "field.high": "Von hier oben triffst du alles, was tiefer steht, {percent} % härter.",
@@ -390,6 +394,7 @@ export const de = {
   "event.obstacleBroken": "{obstacle} zerbricht",
   "event.leverPulled": "{squad}: legt um: {obstacle}, {hexes} Hex ändern sich",
   "event.lootTaken": "{squad} öffnet {obstacle}: {loot}",
+  "event.squadPassed": "{squad} geht durch das Tor",
   "event.fireSpread": "{hexes} Hex brennen bis Ende von Runde {round}",
   "event.firesOut": "Das Feuer auf {hexes} Hex ist aus",
   "event.trapSet": "{squad}: stellt eine Falle ({harm} Leben)",

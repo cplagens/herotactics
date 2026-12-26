@@ -62,6 +62,9 @@ export type TerrainDef = {
   // Gives way under whoever ends a turn here or is shoved here: it turns into this terrain, and if that is a chasm, whoever
   // stands here is lost. Not with moveCost null
   readonly gives?: string;
+  // A gate: there are two hexes of it on the board, and whoever comes to rest on one comes out of the other, if that is free. It
+  // does nothing else, and not with moveCost null
+  readonly leads?: true;
 };
 
 // The ground that a blast has struck is on fire: it does the same harm as `harm` of a terrain, the higher one counts.

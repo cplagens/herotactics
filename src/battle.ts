@@ -205,7 +205,9 @@ export function openBattle(
     if (!result.ok) return { info: { kind: "hex", hex, refusal: result.reason }, picture };
     const { events } = result;
     const mover = findSquad(battle, battle.active);
-    const goes = command.type === "moveSquad" && mover ? { to: command.to, squad: mover } : null;
+    // Where it is then, and not where it was sent: a gate may be in between
+    const rests = mover && result.state.battle && findSquad(result.state.battle, mover.id);
+    const goes = command.type === "moveSquad" && rests ? { to: rests.hex, squad: mover } : null;
     const lasts = command.type === "moveSquad" && !onlyEnd(legalCommands(story, result.state, shown.viewer));
     const ends = ending ? "now" : command.type !== "moveSquad" || lasts ? null : "then";
     return {
@@ -215,9 +217,9 @@ export function openBattle(
         followUp,
         target: asked ? squad : null,
         ends,
-        harm: command.type === "moveSquad" ? harmAt(story, battle, command.to) : 0,
+        harm: goes ? harmAt(story, battle, goes.to) : 0,
         mends: goes ? mendAt(story, battle, goes.to, goes.squad) : 0,
-        drops: command.type === "moveSquad" && dropsAt(story, battle, command.to),
+        drops: goes !== null && dropsAt(story, battle, goes.to),
         by: carried ? "drop" : passing ? "click" : "tap",
       },
       picture: { ...picture, preview: previewMarks(battle, events) },

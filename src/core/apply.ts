@@ -47,6 +47,7 @@ export function apply(rules: Rules, state: GameState, command: Command): Result 
 
 const HARMLESS: ReadonlySet<GameEvent["type"]> = new Set([
   "squadMoved",
+  "squadPassed",
   "outpostTaken",
   "buildingBegun",
   "squadRecruited",

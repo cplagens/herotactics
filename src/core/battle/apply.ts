@@ -7,6 +7,7 @@ import { endBarriers } from "./barrier.ts";
 import { closeRing } from "./closing.ts";
 import { restOnGround, startTurn } from "./effects.ts";
 import { endFires } from "./fire.ts";
+import { arrive } from "./gate.ts";
 import { countPoint } from "./goal.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
@@ -23,7 +24,6 @@ import {
   type Side,
   type Squad,
 } from "./state.ts";
-import { springTrap } from "./trap.ts";
 import { breakGround } from "./upheaval.ts";
 
 type BattleResult =
@@ -50,7 +50,7 @@ export function applyBattle(
       if (!path) return illegal("unreachable");
       // The hex from the path, not from the command: commands may come from another device
       const hex = path.hexes.at(-1) ?? squad.hex;
-      const caught = springTrap({ ...changeSquad(battle, squad.id, { hex }), moved: true }, squad.id);
+      const caught = arrive(rules, { ...changeSquad(battle, squad.id, { hex }), moved: true }, squad.id);
       const events: BattleEvent[] = [
         { type: "squadMoved", squad: squad.id, path: path.hexes },
         ...caught.events,

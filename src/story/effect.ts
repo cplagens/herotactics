@@ -57,4 +57,6 @@ export type EffectsLook = {
   readonly burning?: readonly PuffDef[];
   // All the time, by id of the obstacle
   readonly obstacles?: Readonly<Record<string, readonly PuffDef[]>>;
+  // All the time, by id of the terrain
+  readonly grounds?: Readonly<Record<string, readonly PuffDef[]>>;
 };

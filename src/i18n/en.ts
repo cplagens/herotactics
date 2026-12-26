@@ -112,6 +112,8 @@ export const en = {
   "ladder.treasure":
     "Chests on the board: a figure beside one can open it instead of attacking. Whoever wins keeps what is inside. Enemies open them too.",
   "ladder.found": "From chests: {loot}",
+  "ladder.gates":
+    "Gates: whoever stops on one or is pushed into it comes out of the other one of the same colour at once. If somebody stands there, it is shut.",
   "law.title": "Does a law hold?",
   "law.none": "None",
   "law.noneText": "Everything as usual.",
@@ -329,6 +331,8 @@ export const en = {
     "Circle: whoever has more figures in it at the end of a round gets a point. {needed} points are the victory.",
   "field.gives": "Holds once: whoever ends a turn here or is pushed here cracks it. The next one falls.",
   "field.drops": "Cracked: whoever ends a turn here or is pushed here falls and is lost.",
+  "field.leads":
+    "Gate: whoever stops here or is pushed here comes out of the other one at once, if it is free. After that one can still attack.",
   "field.slippery":
     "Slippery: whoever is pushed here slides on until the ground changes or something is in the way.",
   "field.high": "From up here you hit everything lower down {percent} % harder.",
@@ -386,6 +390,7 @@ export const en = {
   "event.obstacleBroken": "{obstacle} breaks",
   "event.leverPulled": "{squad}: pulls {obstacle}, {hexes} hexes change",
   "event.lootTaken": "{squad} opens {obstacle}: {loot}",
+  "event.squadPassed": "{squad} passes through the gate",
   "event.fireSpread": "{hexes} hexes burn until the end of round {round}",
   "event.firesOut": "The fire on {hexes} hexes is out",
   "event.trapSet": "{squad}: sets a trap ({harm} health)",

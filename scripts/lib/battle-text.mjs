@@ -124,6 +124,8 @@ export function eventText(event) {
       return `${event.squad} heals ${event.target}: +${event.amount}, ${event.health} left`;
     case "squadPoisoned":
       return `${event.squad} poisons ${event.target}: ${event.damage} for ${event.turns} turns`;
+    case "squadPassed":
+      return `${event.squad} passes the gate ${place(event.from)} > ${place(event.to)}`;
     case "areaStruck":
       return `${event.squad} strikes the area around ${place(event.target)}`;
     case "obstacleRolled":

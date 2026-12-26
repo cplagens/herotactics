@@ -76,6 +76,19 @@ export const boards = [
       { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Two pairs of gates, each from one half into the other: a short way for oneself, and one to send somebody away
+  {
+    id: "portals",
+    ...{ columns: 14, rows: 10, ground: "flagstone" },
+    features: [
+      { terrain: "moon-gate", count: [1, 1], columns: [4, 5] },
+      { terrain: "sun-gate", count: [1, 1], columns: [5, 6] },
+      { terrain: "abyss", count: [1, 2], size: [2, 3], columns: [4, 6] },
+      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [4, 6], upright: true },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 6] },
+      { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
+    ],
+  },
   // Hills in the middle: from above everybody hits harder, but going up takes time, and there is room for few
   {
     id: "heights",
@@ -271,7 +284,7 @@ export const ladder = {
   // Only large places, because up to ten stand on each side. Not the circle: there heads count
   ways: {
     from: 5,
-    maps: ["ramparts", "bridges", "heights", "springs", "powder", "walkways", "columns"],
+    maps: ["ramparts", "bridges", "portals", "heights", "springs", "powder", "walkways", "columns"],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
   wagers: {
@@ -353,7 +366,7 @@ export const ladder = {
     { map: "ramparts", joins: [], reward: gems(6), foes: foes(1, FIGHTER, FIGHTER, SHOOTER) },
     { map: "lake", joins: [CASTER], reward: gems(7), foes: foes(1, FIGHTER, FIGHTER, GUARD, CASTER) },
     {
-      map: "bridges",
+      map: "portals",
       joins: [],
       reward: gems(7),
       foes: foes(1, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER),

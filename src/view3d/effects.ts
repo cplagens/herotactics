@@ -152,6 +152,10 @@ export class Effects {
       const hex = battle.board[key as HexKey]?.hex;
       if (hex) drift(look.burning, spaceAt(hex, heightOf(hex)), hex.q * 17 + hex.r);
     }
+    if (look.grounds) {
+      for (const { hex, terrain } of Object.values(battle.board))
+        drift(look.grounds[terrain], spaceAt(hex, heightOf(hex)), hex.q * 23 + hex.r);
+    }
     const rolls = frame?.rolling;
     for (const [key, id] of Object.entries(battle.obstacles)) {
       const hex = battle.board[key as HexKey]?.hex;

@@ -22,6 +22,7 @@ export default {
     { id: "pad", moveCost: 1, mends: { amount: 6, to: "deck" } },
     { id: "hatch", moveCost: 1, gives: "loose" },
     { id: "loose", moveCost: 1, gives: "shaft" },
+    { id: "lift", moveCost: 1, leads: true },
   ],
   // One for each value of the catalogue
   obstacles: [
@@ -439,6 +440,7 @@ export default {
       "terrain.shaft": "Shaft",
       "terrain.wires": "Live wires",
       "terrain.grease": "Grease",
+      "terrain.lift": "Lift",
       "terrain.pad": "Repair pad",
       "terrain.hatch": "Floor hatch",
       "terrain.loose": "Loose hatch",
@@ -514,6 +516,7 @@ export default {
       "terrain.shaft": "Schacht",
       "terrain.wires": "Blanke Kabel",
       "terrain.grease": "Schmierfett",
+      "terrain.lift": "Aufzug",
       "terrain.pad": "Werkstattmatte",
       "terrain.hatch": "Bodenluke",
       "terrain.loose": "Lose Luke",

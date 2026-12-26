@@ -15,6 +15,8 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return changeSquad(battle, event.squad, { hex: event.path.at(-1) as Hex });
     case "squadShoved":
       return changeSquad(battle, event.target, { hex: event.path.at(-1) as Hex });
+    case "squadPassed":
+      return changeSquad(battle, event.squad, { hex: event.to });
     case "squadHit":
       return lose(battle, event.target, event);
     case "squadFell": {

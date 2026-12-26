@@ -10,10 +10,12 @@ export const lawText = ({ texts }: StoryPack, id: string): string =>
 /** One line for each thing, none if the place is like any other. */
 export function placeInfo({ boards = [], terrain }: StoryPack, place: string): string[] {
   const board = boards.find(({ id }) => id === place);
+  const leading = new Set(terrain.filter(({ leads }) => leads).map(({ id }) => id));
   const brittle = new Set(terrain.filter(({ gives }) => gives).map(({ id }) => id));
   return [
     ...(board?.circle ? [t("ladder.circle", { needed: board.circle.points })] : []),
     ...(board?.features.some(({ height }) => height) ? [t("ladder.hills", { percent: HIGH_GROUND })] : []),
     ...(board?.features.some((one) => one.terrain && brittle.has(one.terrain)) ? [t("ladder.brittle")] : []),
+    ...(board?.features.some((one) => one.terrain && leading.has(one.terrain)) ? [t("ladder.gates")] : []),
   ];
 }
