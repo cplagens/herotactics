@@ -11,7 +11,6 @@ import {
   stepsOf,
 } from "../../core/ladder.ts";
 import type { Badges } from "../../core/ladderBadges.ts";
-import { nameOfRival, type RivalNews } from "../../core/ladderRival.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { BadgeDef, LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
@@ -212,16 +211,10 @@ function locked(
   ];
 }
 
-/** What became of somebody one knows, or will know from now on. */
-function rivalText(def: LadderDef, news: RivalNews | null): string[] {
-  if (!news) return [];
-  return [t(`rival.${news.kind}`, { name: nameOfRival(def, news.faction, news.rival) })];
-}
-
 function reportOf(
   story: StoryPack,
   def: LadderDef,
-  { won, earned, best, squads, rival }: LadderReport,
+  { won, earned, best, squads }: LadderReport,
   state: LadderState,
 ): HTMLElement {
   // Not those that have risen since
@@ -237,7 +230,6 @@ function reportOf(
     amountsText(story, earned, true),
     ...(hero ? [t("ladder.best", { ...best, name: called(hero.id, hero.unit) })] : []),
     ...(hero && best.leaders > 0 ? [t("ladder.bestLeader", { name: called(hero.id, hero.unit) })] : []),
-    ...rivalText(def, rival),
     ...squads.flatMap(({ id, unit, ready }) =>
       ready && waits(id) ? [t("ladder.canRise", { unit: called(id, unit) })] : [],
     ),

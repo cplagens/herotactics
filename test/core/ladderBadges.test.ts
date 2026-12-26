@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BattleState, Side } from "../../src/core/battle/state.ts";
 import type { BattleEvent } from "../../src/core/commands.ts";
-import { afterBattle, findLadder, type LadderState, startLadder } from "../../src/core/ladder.ts";
+import { findLadder, type LadderState, startLadder } from "../../src/core/ladder.ts";
 import { type Achieved, achievedIn, fulfils, newBadges, readBadges } from "../../src/core/ladderBadges.ts";
 import { tally } from "../../src/core/ladderDeeds.ts";
 import type { BadgeDef, LadderDef } from "../../src/story/types.ts";
@@ -30,8 +30,7 @@ function played(
   const squads = start.squads.map((squad) => (down.includes(squad.id) ? { ...squad, health: 0 } : squad));
   const end: BattleState = { ...start, squads, winner, round: 4 };
   const feats = tally(start, events, def);
-  const { report } = afterBattle(mini, def, before, end, feats);
-  return achievedIn(start, end, events, feats, { report, before, steps });
+  return achievedIn(start, end, events, feats, { before, steps });
 }
 
 const hex = { q: 0, r: 0 };

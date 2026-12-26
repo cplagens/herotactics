@@ -37,14 +37,10 @@ const broken = {
       (l) =>
         (l.badges = [
           { id: "one", goal: { of: "chasm", count: 0 } },
-          { id: "one", goal: { of: "rival" } },
+          { id: "one", goal: { of: "leader" } },
         ]),
     ),
     /badge one: count 0\n.*badge one twice\n.*nobody can get badge one/,
-  ],
-  "rivals without names": [
-    ladder((l) => (l.rivals = { shield: 0, most: 3, price: { pearls: 1 } })),
-    /rivals need names\n.*rivals\.shield 0\n.*rivals names unknown resource "pearls"/,
   ],
   "board with a cliff": [(p) => (p.boards[0].features[2].height = 2), /map\.arcade: rubble: height 2/],
   "music for nobody": [

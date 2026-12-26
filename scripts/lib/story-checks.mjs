@@ -634,7 +634,7 @@ function checkLadder(ladder, pack) {
   // Everything back would make every choice free
   if (!(Number.isSafeInteger(refund) && refund >= 0 && refund < 100))
     problems.push(`${at}: refund ${refund} %`);
-  const { start, consolation, challenges, steps, levels, division, rivals } = ladder;
+  const { start, consolation, challenges, steps, levels, division } = ladder;
   const rewards = Object.fromEntries(steps.map(({ reward }, index) => [`battle ${index + 1}`, reward]));
   for (const [index, { reward }] of (division?.steps ?? []).entries())
     rewards[`division battle ${index + 1}`] = reward;
@@ -645,7 +645,6 @@ function checkLadder(ladder, pack) {
       if (name !== "of" && !(Number.isSafeInteger(value) && value >= (name === "division" ? 0 : 1)))
         problems.push(`${at}: badge ${id}: ${name} ${value}`);
     const cannot = {
-      rival: !rivals,
       leader: !ladder.bosses,
       finish: goal.division > 0 && !division,
       circle: ![...steps, ...(division?.steps ?? [])].some(
@@ -653,13 +652,6 @@ function checkLadder(ladder, pack) {
       ),
     };
     if (cannot[goal.of]) problems.push(`${at}: nobody can get badge ${id}`);
-  }
-  if (rivals) {
-    rewards.rivals = rivals.price;
-    if (!ladder.names) problems.push(`${at}: rivals need names`);
-    for (const name of ["shield", "most"])
-      if (!(Number.isSafeInteger(rivals[name]) && rivals[name] > 0))
-        problems.push(`${at}: rivals.${name} ${rivals[name]}`);
   }
   if (levels) {
     rewards.levels = levels.cost;

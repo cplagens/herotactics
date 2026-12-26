@@ -14,7 +14,6 @@ export function goalText({ goal }: BadgeDef): string {
     case "routed":
       return t(goal.count === 1 && goal.of === "chasm" ? "badge.chasmOne" : `badge.${goal.of}`, goal);
     case "leader":
-    case "rival":
     case "circle":
       return t(`badge.${goal.of}`);
     case "unhurt":

@@ -3,7 +3,7 @@
 import type { BadgeDef, LadderDef } from "../story/types.ts";
 import type { BattleState, Side, SquadId } from "./battle/state.ts";
 import type { BattleEvent } from "./commands.ts";
-import type { LadderReport, LadderState } from "./ladder.ts";
+import type { LadderState } from "./ladder.ts";
 import type { Feat } from "./ladderDeeds.ts";
 
 /** Everything about a battle that a goal can ask for, from the side of the player. */
@@ -27,7 +27,6 @@ export type Achieved = {
   readonly leaders: number;
   /** The victory came from a circle. */
   readonly circle: boolean;
-  readonly rival: boolean;
   /** The part of the ladder that is won with this battle: 0 = the series, then the divisions. Null: none. */
   readonly finished: number | null;
 };
@@ -40,7 +39,7 @@ export function achievedIn(
   end: BattleState,
   events: readonly BattleEvent[],
   feats: ReadonlyMap<SquadId, Feat>,
-  { report, before, steps }: { report: LadderReport; before: LadderState; steps: number },
+  { before, steps }: { before: LadderState; steps: number },
 ): Achieved {
   const sides = new Map(start.squads.map(({ id, side }) => [id, side]));
   const isFoe = (id: SquadId) => sides.get(id) !== PLAYER;
@@ -93,7 +92,6 @@ export function achievedIn(
     routed: Math.max(0, ...mine.map(({ routed }) => routed)),
     leaders: mine.reduce((sum, { leaders }) => sum + leaders, 0),
     circle: won && end.goal !== null && end.goal.points[PLAYER] >= end.goal.needed,
-    rival: report.rival?.kind === "beaten",
     finished: won && before.won + 1 === steps ? (before.division ?? 0) : null,
   };
 }
@@ -109,7 +107,6 @@ export function fulfils({ goal }: BadgeDef, done: Achieved): boolean {
       return done[goal.of] >= goal.count;
     case "leader":
       return done.leaders > 0;
-    case "rival":
     case "circle":
       return done[goal.of];
     case "unhurt":

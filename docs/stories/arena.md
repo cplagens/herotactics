@@ -45,10 +45,7 @@ colossus 82.
 
 **After the twelfth battle** the team goes on into the leagues (§6).
 
-**Rivals** (`rivals` in `arenas.ts`): whoever routs one of the player's fighters and gets away comes back with a name, one for each faction, with 4 shield for each level (3 at most) and a price of 2 gems
-for each. Measured on 2026-12-26, battles 5 and 7, both sides "normal", 36 battles with the same seeds: 19 won without a rival and 19 with one of the highest level (`npm run ladder -- --rival 3`).
-
-**Badges** (`badges` in `arenas.ts`): 14, from the first enemy in a chasm to the victory in league 1. Measured on 2026-12-26, strong AI against normal, which does not aim at them, battles 3 to 12, 42 battles:
+**Badges** (`badges` in `arenas.ts`): 13, from the first enemy in a chasm to the victory in league 1. Measured on 2026-12-26, strong AI against normal, which does not aim at them, battles 3 to 12, 42 battles:
 an enemy in a chasm 8, two hurt by a lever 2, four beaten by one fighter 2, no loss 1; three in chasms, three in one blast or a quick victory (then by round 5, now 6) never. So most have to be planned.
 
 **Practice** (`lessons.ts`): six small battles on boards of their own that never change, against the easiest AI: kick a keg, push into a chasm, over the ice, pull the lever, shoot from a hill, hook through spikes. Measured with

@@ -97,7 +97,6 @@ export const de = {
   "badge.leverage": "Am längeren Hebel",
   "badge.hot-ground": "Heißer Boden",
   "badge.ring-lord": "Hausherr im Kreis",
-  "badge.open-score": "Offene Rechnung",
   "badge.kingbreaker": "Königssturz",
   "badge.all-home": "Alle wohlauf",
   "badge.short-work": "Kurzer Prozess",

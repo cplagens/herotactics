@@ -500,8 +500,6 @@ export type LadderDef = {
   readonly names?: Readonly<Record<string, readonly string[]>>;
   // Goals that a battle can fulfil, each once. They bring nothing else. Text: "badge.<id>". Missing = none
   readonly badges?: readonly BadgeDef[];
-  // Enemies who have routed somebody and got away come back. Needs `names`. Missing = nobody remembers them
-  readonly rivals?: LadderRivalsDef;
   // What comes after the last battle, again and again with the same army. Missing = nothing
   readonly division?: LadderDivisionDef;
   // From this round on the edge of every board changes, ring by ring. Missing = never
@@ -515,8 +513,8 @@ export type BadgeDef = {
   readonly goal: // Enemies: shoved into a chasm; hit by what goes off in one turn; hurt by one lever; routed by the ground; routed by
   // one squad
     | { readonly of: "chasm" | "blast" | "lever" | "ground" | "routed"; readonly count: number }
-    // Rout a leader, beat a rival, win by points
-    | { readonly of: "leader" | "rival" | "circle" }
+    // Rout a leader, win by points
+    | { readonly of: "leader" | "circle" }
     // Win without losing anybody, or by the end of a round, against at least so many
     | { readonly of: "unhurt"; readonly foes: number }
     | { readonly of: "fast"; readonly rounds: number; readonly foes: number }
@@ -525,9 +523,6 @@ export type BadgeDef = {
     // Win the last battle of the series (0) or of this division
     | { readonly of: "finish"; readonly division: number };
 };
-// Each time one gets away it comes back a level higher, up to `most`. shield: for each level, at the beginning of a battle.
-// price: for each level, for whoever routs it, whether or not the battle is won
-export type LadderRivalsDef = { readonly shield: number; readonly most: number; readonly price: Amounts };
 // When the round `from` begins, the outermost ring of the board turns into `to`, with each further round the next one,
 // up to the middle. `to` has `harm`, and everybody can stand on it
 export type ClosingDef = { readonly from: number; readonly to: string };

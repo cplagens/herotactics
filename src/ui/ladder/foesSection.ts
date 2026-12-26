@@ -1,8 +1,7 @@
 // Whom the player meets in the next battle of a ladder, and where: enough to choose the right ones for it.
 import type { LadderState } from "../../core/ladder.ts";
 import { rewardOf } from "../../core/ladder.ts";
-import { bossOf, challengesOf, foeLevelOf, foeOf, foesOf, rivalOf } from "../../core/ladderBattle.ts";
-import { nameOfRival, priceOf, rivalShield } from "../../core/ladderRival.ts";
+import { bossOf, challengesOf, foeLevelOf, foeOf, foesOf } from "../../core/ladderBattle.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
@@ -39,7 +38,6 @@ export function foes(
     ...(foeLevelOf(def, state) > 0 ? [el("p", {}, levelText(def, foeLevelOf(def, state)))] : []),
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
     ...placeInfo(story, map).map((text) => el("p", {}, el("strong", {}, text))),
-    ...rivalCard(story, def, state, picture),
     ...(challenges.length > 1
       ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, onChallenge)]
       : []),
@@ -68,28 +66,4 @@ export function foes(
       ),
     ),
   );
-}
-
-/** Whom one knows already, and what it brings to beat them this time. */
-function rivalCard(
-  story: StoryPack,
-  def: LadderDef,
-  state: LadderState,
-  picture: UnitPicture,
-): HTMLElement[] {
-  const met = rivalOf(def, state);
-  const unit = met && foesOf(story, def, state)[Number(met.id.slice(1)) - 1];
-  if (!met || !unit) return [];
-  const { rival, faction } = met;
-  const facts = [
-    t("rival.deeds", { count: rival.routed }),
-    t("rival.shield", { amount: rivalShield(def, rival) }),
-    t("rival.price", { price: amountsText(story, priceOf(def, rival)) }),
-  ];
-  const title = t("ladder.called", { name: nameOfRival(def, faction, rival), unit: unitName(story, unit) });
-  const more = [
-    el("span", { class: "boss" }, t("rival.title")),
-    ...facts.map((text) => el("span", {}, text)),
-  ];
-  return [el("div", { class: "boss-place" }, unitCard(story, unit, faction, picture, { title, more }))];
 }

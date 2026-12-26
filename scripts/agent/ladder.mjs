@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ladder – AI against AI in the battles of a ladder: is each one winnable, how long does it take, how long does the AI think?
 //
-// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--gear] [--rival 0] [--count squadHealed] [--boards]
+// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--gear] [--count squadHealed] [--boards]
 //          --games    of each battle with each faction. The army is what somebody would have who won all battles before
 //          --division  battles of this one, from 1, by somebody who has won everything before. 0 = the ladder itself
 //          --level    of the enemy, as chosen by a player; --player: how well the other side plays
@@ -10,7 +10,6 @@
 //          --dare     position of the challenge that is always chosen; --talent: the one that is always chosen
 //          --merge    two become one as soon as the army is full
 //          --gear     part of the purse goes into equipment
-//          --rival    an enemy of this level comes back, 0 = nobody
 //          --count    types of events, how often each happens in a battle
 //          --boards   only show the boards as text, nothing is played: . ground, ^ hill, ~ slow, = slippery, + heals, % gives way, o circle, x closed, a d squads, capitals obstacles
 //          --seconds  no new battles after this time; the output says how many are missing
@@ -56,7 +55,6 @@ async function main() {
       talent: { type: "string" },
       merge: { type: "boolean", default: false },
       gear: { type: "boolean", default: false },
-      rival: { type: "string", default: "0" },
       count: { type: "string" },
       boards: { type: "boolean", default: false },
     },
@@ -84,7 +82,6 @@ async function main() {
         talent: values.talent,
         merging: values.merge,
         gearing: values.gear,
-        rival: Number(values.rival),
       },
     },
   };

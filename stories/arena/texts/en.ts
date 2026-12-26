@@ -95,7 +95,6 @@ export const en = {
   "badge.leverage": "Leverage",
   "badge.hot-ground": "Hot ground",
   "badge.ring-lord": "Holding the middle",
-  "badge.open-score": "A score to settle",
   "badge.kingbreaker": "Kingbreaker",
   "badge.all-home": "Everybody home",
   "badge.short-work": "Short work",

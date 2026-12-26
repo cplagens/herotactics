@@ -20,7 +20,7 @@ import {
   stepsOf,
   train,
 } from "../../src/core/ladder.ts";
-import { challengesOf, foeOf, ladderBattle } from "../../src/core/ladderBattle.ts";
+import { challengesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
 import { buy, canCarry, give, waresOf } from "../../src/core/ladderGear.ts";
 import { merge, mergedForms, mergersOf } from "../../src/core/ladderMerge.ts";
 import { terrainDef, unitDef } from "../../src/core/rules.ts";
@@ -65,7 +65,6 @@ export function armyAt(
     talent,
     merging,
     gearing,
-    rival = 0,
   },
 ) {
   let state = startLadder(def, { faction, difficulty: level, seed });
@@ -76,7 +75,7 @@ export function armyAt(
     const daring = (offered[dare] ?? offered[0]).id;
     state = spend(rules, def, state, { seed, veteran, habit, talent, merging, gearing });
     if (state.won === step && (state.division ?? 0) === division)
-      return { ...state, fought, challenge: daring, ...(rival > 0 && metAgain(def, state, rival)) };
+      return { ...state, fought, challenge: daring };
     const learned = Math.floor((def.experience.victory * STANDS) / 100);
     const squads = state.squads.map((squad) => ({
       ...squad,
@@ -86,11 +85,6 @@ export function armyAt(
     state = { ...state, won: state.won + 1, squads, purse };
   }
 }
-
-/** As if somebody of the first role had got away `level` times. */
-const metAgain = (def, state, level) => ({
-  rivals: { [foeOf(def, state)]: { name: 0, role: 0, level, routed: level } },
-});
 
 /** A unit and everything it can become. */
 function formsOf(rules, first) {

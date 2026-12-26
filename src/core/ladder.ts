@@ -4,7 +4,6 @@ import type { Amounts, LadderChallengeDef, LadderDef, LadderStepDef } from "../s
 import type { BattleState } from "./battle/state.ts";
 import { addDeeds, bestOf, type Deeds, type Feat, freshName } from "./ladderDeeds.ts";
 import { putAway } from "./ladderGear.ts";
-import { priceOf, type RivalNews, type Rivals, settleRival } from "./ladderRival.ts";
 import { type Rules, unitDef } from "./rules.ts";
 import type { Difficulty, FactionId } from "./state.ts";
 import { canPay, minus, sumOf } from "./world/economy.ts";
@@ -40,8 +39,6 @@ export type LadderState = {
   readonly squads: readonly LadderSquad[];
   /** What was bought, and which squad carries it. Null: nobody. Missing = nothing. */
   readonly gear?: Readonly<Record<string, string | null>>;
-  /** Enemies who will come back, by faction. Missing = none. */
-  readonly rivals?: Rivals;
 };
 
 /** What became of the army in a battle, in the order of the army. */
@@ -50,8 +47,6 @@ export type LadderReport = {
   readonly earned: Amounts;
   /** Who has done most, null if nobody has. */
   readonly best: (Feat & { readonly id: string }) | null;
-  /** An enemy who comes back, or does not any more. */
-  readonly rival: RivalNews | null;
   readonly squads: readonly {
     readonly id: string;
     readonly unit: string;
@@ -264,15 +259,10 @@ export function afterBattle(
     const ready = experience >= needed && squad.experience < needed;
     return { squad: { ...squad, experience }, learned, ready };
   });
-  const step = stepOf(def, state);
-  const met = step ? settleRival(def, state, step, battle, feats) : { rivals: {}, news: null };
-  const price = met.news?.kind === "beaten" ? priceOf(def, met.news.rival) : {};
-  const earned = sumOf(won ? rewardOf(def, state, state.challenge) : def.consolation, price);
-  const { rivals: _, ...rest } = state;
+  const earned = won ? rewardOf(def, state, state.challenge) : def.consolation;
   return {
     state: {
-      ...rest,
-      ...(Object.keys(met.rivals).length > 0 && { rivals: met.rivals }),
+      ...state,
       won: state.won + (won ? 1 : 0),
       fought: state.fought + 1,
       purse: sumOf(state.purse, earned),
@@ -283,7 +273,6 @@ export function afterBattle(
       won,
       earned,
       best: bestOf(state.squads, feats),
-      rival: met.news,
       squads: after.map(({ squad: { id, unit }, learned, ready }) => ({ id, unit, learned, ready })),
     },
   };

@@ -210,7 +210,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Earlier armies and their best fighters stay in a chronicle (`docs/stories/arena.md` §1)
 - [x] Music, one piece for each faction (D63)
 - [x] Line-up: the player puts the own squads in place before a battle (GD §6, D64)
-- [x] Rivals: enemies with a name who come back (`docs/stories/arena.md` §1, D65)
+- [x] Rivals: enemies with a name who come back; taken out again on 2026-12-26, the maintainer does not need them (D65)
 - [x] Practice: six lessons for kegs, chasms, ice, levers, hills and hooks (`npm run lessons`)
 - [x] Badges: goals within one battle, kept by the device (`docs/stories/arena.md` §1, D66)
 - [x] Hills on the boards, and the heights (`docs/stories/arena.md` §2)
