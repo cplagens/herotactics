@@ -186,10 +186,10 @@ function withTraps(state: Json): Json {
   return battle ? { ...state, battle: { ...battle, traps: {} } } : state;
 }
 
-/** 10 → 11: a battle can be about a circle in the middle. */
+/** 10 → 11: a battle can be about a circle in the middle, and its board can get dangerous from the edge. */
 function withGoal(state: Json): Json {
   const battle = state.battle as Json | null;
-  return battle ? { ...state, battle: { ...battle, goal: null } } : state;
+  return battle ? { ...state, battle: { ...battle, goal: null, closing: null } } : state;
 }
 
 const isObject = (value: unknown): value is Json =>

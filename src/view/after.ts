@@ -1,4 +1,5 @@
 // What the events of a battle leave behind on the board, before the next state of the game has the last word.
+import { withTerrain } from "../core/battle/closing.ts";
 import { withFire } from "../core/battle/fire.ts";
 import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
 import type { BattleEvent } from "../core/commands.ts";
@@ -39,16 +40,10 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       if (!field) return battle;
       return { ...battle, board: { ...battle.board, [key]: { ...field, terrain: event.to } } };
     }
-    case "groundBroke": {
-      const { to } = event;
-      if (to === null) return battle;
-      const board = { ...battle.board };
-      for (const hex of event.hexes) {
-        const field = board[hexKey(hex)];
-        if (field) board[hexKey(hex)] = { ...field, terrain: to };
-      }
-      return { ...battle, board };
-    }
+    case "groundBroke":
+    case "ringClosed":
+      if (event.to === null) return battle;
+      return { ...battle, board: withTerrain(battle.board, event.hexes, event.to) };
     case "leverPulled": {
       const board = { ...battle.board };
       for (const { hex, to } of event.changed) {

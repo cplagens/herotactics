@@ -138,6 +138,8 @@ export function eventText(event) {
       return `fire until round ${event.until}: ${event.hexes.map(place).join(" ")}`;
     case "firesOut":
       return `fire is out: ${event.hexes.map(place).join(" ")}`;
+    case "ringClosed":
+      return `the edge turns into ${event.to}: ${event.hexes.length} hexes`;
     case "pointWon":
       return `${event.side} holds the circle: ${event.points} of ${event.needed}`;
     case "squadHarmed":

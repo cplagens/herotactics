@@ -82,6 +82,9 @@ easier for the player than the bridges were (43 of 48 won, 32 of 48 there), what
 **The stone circle** (battle 8, the second battle of each league, and in free battles): four points win. Measured on 2026-12-26, battle 8, both sides "normal", 30 battles each: with three points
 20 won after 4.9 rounds, most of them without a point for the other side; with four 16 won after 6.4 rounds. No battle ended with somebody giving up.
 
+**The edge** turns into lava from round 8 on (7 health), ring by ring. Measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds
+instead of 15 and 17, and as many were won (12). With a middle that stays safe battles took as long as before, also when it began in round 6.
+
 **Levers and spike grates** in the same three places: a lever beside each army brings up the spikes of every grate and lets those down that are up. Each works once. Measured on 2026-12-25,
 battles 7 and 8, AI on both sides, 22 battles: 30 pulled, 22 of them hurt somebody.
 

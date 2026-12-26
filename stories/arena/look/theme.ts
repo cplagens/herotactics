@@ -28,6 +28,7 @@ export const theme = {
     spring: { fill: "#3fc7b4", line: "#d8fff2", texture: "ripples", shiny: true },
     moss: { fill: "#6f9a52", line: "#3f5c30" },
     thicket: { fill: "#4f7d3c", line: "#2b4a22", texture: "branches" },
+    lava: { fill: "#d9481c", line: "#ffc04a", texture: "cracks" },
     webs: { fill: "#6d6480", line: "#e4dcf2", texture: "branches" },
     graves: { fill: "#4f6b5c", line: "#a9d8c4", texture: "stones" },
     abyss: { fill: "#0c111c", line: "#05070c" },

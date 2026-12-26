@@ -648,6 +648,14 @@ function checkLadder(ladder, pack) {
     if (!(Number.isSafeInteger(reward) && reward > 0))
       problems.push(`${at}: challenge ${id} brings ${reward} %`);
   }
+  const { closing } = ladder;
+  if (closing) {
+    const to = pack.terrain.find(({ id }) => id === closing.to);
+    // In the first round nobody would have been warned
+    if (!(Number.isSafeInteger(closing.from) && closing.from > 1))
+      problems.push(`${at}: closing from round ${closing.from}`);
+    if (!to?.harm || to.moveCost === null) problems.push(`${at}: closing into "${closing.to}" without harm`);
+  }
   const led = [...steps, ...(division?.steps ?? [])].some(({ boss }) => boss);
   for (const faction of led ? Object.keys(ladder.armies) : []) {
     const boss = ladder.bosses?.[faction];

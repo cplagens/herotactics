@@ -288,8 +288,10 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **The circle** (`circle` of a board): the hexes around the middle bring a point for each round to the side that has more squads in it when the round ends. With enough points the battle is
   won, whoever still stands; routing everybody wins as well. Squads count and not their health, so shoving somebody out is worth as much as routing them, and slow armies have to start early.
   The board is always free there. The score is always in sight. The AI does not give up while it holds the circle or leads by points.
-- **Goals other than wiping out**, not built yet: break through, save someone, hold out until a given round. From round 8 the
-  board gets smaller or more dangerous (how is up to the story), so no battle drags on.
+- **The edge closes in** (`closing` of a ladder): from a given round on the outermost ring of the board turns into ground that hurts, with each further round the next one, up to the middle. The
+  round before, the ring is marked and the card says so. It changes when a round begins and hurts at the end of a turn, so everybody has one turn to leave. In the end there is no safe place: a middle
+  that stays only moves a long battle there.
+- **Goals other than wiping out**, not built yet: break through, save someone, hold out until a given round.
 - **Target:** 5–8 rounds, 3–8 minutes.
 - **Automatic:** during a battle anyone can hand their side to the AI and take it back at any time. It plays at the battle
   level of the game, as well as the opponent does: convenient, but not better than thinking for yourself.

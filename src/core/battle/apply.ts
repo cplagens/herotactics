@@ -4,6 +4,7 @@ import type { Rules } from "../rules.ts";
 import { abilityTargets, applyAbility } from "./abilities.ts";
 import { attackTargets, canReach, strike } from "./attack.ts";
 import { endBarriers } from "./barrier.ts";
+import { closeRing } from "./closing.ts";
 import { restOnGround, startTurn } from "./effects.ts";
 import { endFires } from "./fire.ts";
 import { countPoint } from "./goal.ts";
@@ -171,6 +172,9 @@ function nextTurn(
         events.push({ type: "battleEnded", winner: counted.winner });
         return { ok: true, battle: { ...battle, winner: counted.winner }, events };
       }
+      const closed = closeRing(rules, battle);
+      battle = closed.battle;
+      events.push(...closed.events);
       const ended = endBarriers(battle);
       battle = ended.battle;
       const out = endFires(battle);

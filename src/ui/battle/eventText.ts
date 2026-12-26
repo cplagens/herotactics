@@ -105,6 +105,8 @@ export function eventText(
       return t("event.fireSpread", { hexes: event.hexes.length, round: event.until });
     case "firesOut":
       return t("event.firesOut", { hexes: event.hexes.length });
+    case "ringClosed":
+      return t("event.ringClosed", { terrain: terrain(event.to) });
     case "pointWon":
       return t("event.pointWon", {
         side: storyText(story.texts, `faction.${battle.sides[event.side]}`),

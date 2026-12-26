@@ -1,4 +1,5 @@
 // What the panel beside the board explains: the preview, a hex with its squad, or what to do next.
+import { ringAt } from "../../core/battle/closing.ts";
 import { harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
 import { type BattleState, findSquad, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
@@ -101,6 +102,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   }
   const active = findSquad(battle, battle.active);
   return [
+    ...closingText(story, battle),
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
     ...promise(active ? mendAt(story, battle, active.hex, active) : 0),
     // A healer comes up now and then: said every time
@@ -115,6 +117,14 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
 
 const warning = (harm: number): HTMLElement[] =>
   harm > 0 ? [el("p", {}, el("strong", {}, t("battle.harm", { harm })))] : [];
+
+/** Said a round before, while there is still time to leave. */
+function closingText(story: StoryPack, battle: BattleState): HTMLElement[] {
+  const round = battle.round + 1;
+  if (!battle.closing || ringAt(story, battle, round).length === 0) return [];
+  const terrain = storyText(story.texts, `terrain.${battle.closing.to}`);
+  return [el("p", {}, el("strong", {}, t("battle.closing", { round, terrain })))];
+}
 
 const promise = (mends: number): HTMLElement[] =>
   mends > 0 ? [el("p", {}, el("strong", {}, t("battle.mends", { amount: mends })))] : [];

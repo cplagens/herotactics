@@ -28,7 +28,7 @@ export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, see
   const squads = (faction: FactionId, prefix: string) =>
     unitsOf(rules, def, faction, army).map((unit, index) => ({ id: `${prefix}${index + 1}`, unit }));
   return battleOn(rules, {
-    ...{ place, seed, fought: 0 },
+    ...{ place, seed, fought: 0, closing: def.closing },
     attacker: { faction: own, squads: squads(own, "a") },
     defender: { faction: other, squads: squads(other, "d") },
     controllers: { [own]: "human", [other]: opponent === "human" ? "human" : "ai" },

@@ -248,6 +248,9 @@ export function frameOf(beat: Beat, time: number): Frame {
         acts.set(event.squad, { clip: "kick", time: Math.min(1, IMPACT + time), towards: placeOf(goal) });
         break;
       }
+      case "ringClosed":
+        area.push(...event.hexes);
+        break;
       case "pointWon":
         area.push(...goalHexes(before));
         break;

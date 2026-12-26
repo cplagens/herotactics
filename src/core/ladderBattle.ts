@@ -1,5 +1,5 @@
 // The next battle of a ladder: who the enemies are, how strong they come, and on what ground.
-import type { LadderChallengeDef, LadderDef, LadderStepDef } from "../story/types.ts";
+import type { ClosingDef, LadderChallengeDef, LadderDef, LadderStepDef } from "../story/types.ts";
 import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, usual } from "./ladder.ts";
@@ -140,6 +140,7 @@ export function battleOn(
     defender,
     controllers,
     difficulty,
+    closing,
     ...drawn
   }: Drawn & {
     readonly place: string | undefined;
@@ -147,6 +148,7 @@ export function battleOn(
     readonly defender: Army;
     readonly controllers: Readonly<Record<FactionId, Controller>>;
     readonly difficulty: Difficulty;
+    readonly closing: ClosingDef | undefined;
   },
 ): GameState {
   const { board, obstacles, goal, facing } = groundOf(rules, place, drawn);
@@ -161,7 +163,7 @@ export function battleOn(
     return { faction, squads: placed };
   };
   const battle = startBattle(rules, {
-    ...{ board, obstacles, goal },
+    ...{ board, obstacles, goal, closing },
     sides: {
       attacker: stand(attacker, (army) => deploy(rules, free, "attacker", army)),
       defender: stand(defender, (army) => facing(free, army)),
@@ -181,7 +183,7 @@ export function battleOn(
 export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): GameState {
   const foe = foeOf(def, state);
   return battleOn(rules, {
-    ...{ place: stepOf(def, state)?.map, seed: state.seed, fought: state.fought },
+    ...{ place: stepOf(def, state)?.map, seed: state.seed, fought: state.fought, closing: def.closing },
     attacker: {
       faction: state.faction,
       // Nobody can take a level away: it is there again in every battle

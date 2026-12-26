@@ -195,6 +195,8 @@ export const ladder = {
       from: 6,
     })),
   ],
+  // Most battles are decided by then, and for the others there is no hiding in a corner
+  closing: { from: 8, to: "lava" },
   // The same roles for both sides. Here everything is there from the start, also the leaders: nothing can be won
   free: [
     { id: "skirmish", squads: foes(1, FIGHTER, SHOOTER, GUARD) },

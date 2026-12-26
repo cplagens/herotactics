@@ -496,9 +496,14 @@ export type LadderDef = {
   readonly names?: Readonly<Record<string, readonly string[]>>;
   // What comes after the last battle, again and again with the same army. Missing = nothing
   readonly division?: LadderDivisionDef;
+  // From this round on the edge of every board changes, ring by ring. Missing = never
+  readonly closing?: ClosingDef;
   // Battles outside of the ladder, by size: any faction against any other, everywhere the ladder leads. Missing = none
   readonly free?: readonly LadderFreeDef[];
 };
+// When the round `from` begins, the outermost ring of the board turns into `to`, with each further round the next one,
+// up to the middle. `to` has `harm`, and everybody can stand on it
+export type ClosingDef = { readonly from: number; readonly to: string };
 // Both sides come with these, each with its own units, and with their leaders if `boss`. Text: "free.<id>"
 export type LadderFreeDef = {
   readonly id: string;

@@ -4,6 +4,7 @@ import { createAutomatic } from "./automatic.ts";
 import { looksInBattle, portraits, unitLooks } from "./battleLooks.ts";
 import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
+import { ringAt } from "./core/battle/closing.ts";
 import { harmAt, mendAt } from "./core/battle/effects.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
@@ -177,6 +178,7 @@ export function openBattle(
       battle,
       targets: reach ? [] : targets,
       healed: reach ? [] : healed,
+      closing: battle.winner ? [] : ringAt(story, battle, battle.round + 1),
       chosen: hex,
       reach,
       preview: null,

@@ -26,6 +26,8 @@ export type BattlePicture = {
   readonly targets: readonly Hex[];
   /** Those among them who would be healed. */
   readonly healed: readonly Hex[];
+  /** The edge that gets dangerous when the next round begins. */
+  readonly closing?: readonly Hex[];
   /** The hex the player is asking about. */
   readonly chosen: Hex | null;
   /** What the squad asked about could do in its next turn. */
@@ -172,8 +174,10 @@ export class BattleScene extends HexScene {
   }
 
   protected override paintMarks(marks: Graphics): void {
-    const { battle, targets, chosen, reach, preview, motion } = this.picture;
+    const { battle, targets, chosen, reach, preview, motion, closing = [] } = this.picture;
     const { surface, accent, text } = this.theme.colours;
+    marks.fillStyle(toNumber(FIRE), 0.35);
+    for (const hex of closing) marks.fillPoints(vectors(this.cornersOf(hex, 0.5)), true);
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
     const holder = holderOf(battle);
     const circle = goalHexes(battle);

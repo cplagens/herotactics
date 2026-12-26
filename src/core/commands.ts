@@ -164,6 +164,8 @@ export type BattleEvent =
     }
   /** Burnt down. Comes after `roundStarted`. */
   | { readonly type: "firesOut"; readonly hexes: readonly Hex[] }
+  /** The edge of the board has become dangerous. Comes after `roundStarted`. */
+  | { readonly type: "ringClosed"; readonly hexes: readonly Hex[]; readonly to: string }
   /** More squads of this side were in the circle when the round ended. Comes after `roundStarted`. */
   | {
       readonly type: "pointWon";

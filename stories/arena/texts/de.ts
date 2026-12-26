@@ -24,6 +24,7 @@ export const de = {
   "terrain.spring": "Heilquelle",
   "terrain.moss": "Moos",
   "terrain.thicket": "Dickicht",
+  "terrain.lava": "Lava",
   "terrain.webs": "Netze",
   "terrain.graves": "Gräber",
   "terrain.abyss": "Abgrund",

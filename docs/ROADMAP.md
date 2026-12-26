@@ -205,6 +205,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Slippery ground, and the frozen lake (GD §6)
 - [x] Ground that heals once, and the healing springs (GD §6)
 - [x] The stone circle: battles that are won by holding the middle (GD §6, D60)
+- [x] The edge of the board closes in from round 8 on (GD §6, D61)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

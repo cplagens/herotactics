@@ -225,7 +225,7 @@ export function boardText(rules, { board, obstacles, squads, goal }) {
 export function ladderText(results, count = []) {
   const played = results.filter(Boolean);
   const mean = (values) => (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1);
-  const lines = ["battle   won  rounds  left  slowest command"];
+  const lines = ["battle   won  rounds  longest  left  slowest command"];
   for (const step of [...new Set(played.map((one) => one.step))].sort((a, b) => a - b)) {
     const rows = played.filter((one) => one.step === step);
     lines.push(
@@ -233,6 +233,7 @@ export function ladderText(results, count = []) {
         String(step + 1).padEnd(6),
         `${rows.filter(({ won }) => won).length}/${rows.length}`.padStart(4),
         mean(rows.map(({ round }) => round)).padStart(6),
+        String(Math.max(...rows.map(({ round }) => round))).padStart(7),
         mean(rows.map(({ left }) => left)).padStart(4),
         `${Math.round(Math.max(...rows.map(({ slowest }) => slowest)))} ms`.padStart(8),
       ].join("  "),

@@ -22,6 +22,8 @@ export const terrain = [
   { id: "spring", moveCost: 1, mends: { amount: 10, to: "moss" } },
   { id: "moss", moveCost: 1 },
   { id: "thicket", moveCost: 2, cover: 25 },
+  // Where the arena closes in (`closing` in arenas.ts)
+  { id: "lava", moveCost: 1, harm: 7 },
   // Only around a leader who is nearly beaten (factions/bosses.ts)
   { id: "webs", moveCost: 3 },
   { id: "graves", moveCost: 1, harm: 5 },

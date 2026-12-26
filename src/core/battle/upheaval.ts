@@ -2,8 +2,9 @@
 // loss that leads below half of the health, so also a second time if somebody has healed in between.
 import type { UpheavalDef } from "../../story/types.ts";
 import type { BattleEvent } from "../commands.ts";
-import { distance, type HexKey, hexKey } from "../hex.ts";
+import { distance, hexKey } from "../hex.ts";
 import { type Rules, terrainDef, unitDef } from "../rules.ts";
+import { withTerrain } from "./closing.ts";
 import { hurtByGround } from "./effects.ts";
 import { ignite } from "./fire.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "./state.ts";
@@ -38,12 +39,7 @@ function breakAround(rules: Rules, before: BattleState, squad: Squad, upheaval: 
   let battle = before;
   const events: BattleEvent[] = [{ type: "groundBroke", squad: squad.id, hexes, to }];
   if (to !== null) {
-    const board: Record<HexKey, BattleState["board"][HexKey]> = { ...before.board };
-    for (const hex of hexes) {
-      const field = before.board[hexKey(hex)];
-      if (field) board[hexKey(hex)] = { ...field, terrain: to };
-    }
-    battle = { ...before, board };
+    battle = { ...before, board: withTerrain(before.board, hexes, to) };
   }
   if (upheaval.burn) {
     const lit = ignite(rules, battle, hexes, upheaval.burn);
