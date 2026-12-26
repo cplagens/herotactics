@@ -2,6 +2,7 @@
 import "./style.css";
 import "./hud.css";
 import { worldsOf } from "./core/rules.ts";
+import { flat, loadFlat } from "./flat.ts";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
 import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
 import { openCamp, openFight } from "./ladder.ts";
@@ -49,7 +50,6 @@ import { type SaveEntry, type SavesNotice, savesScreen } from "./ui/savesScreen.
 import { themeVars } from "./ui/theme.ts";
 import { type TitleScreen, titleScreen } from "./ui/titleScreen.ts";
 import { levelFrom, worldSetup } from "./ui/world/worldSetup.ts";
-import { showMap } from "./view/game.ts";
 import { openWorld } from "./world.ts";
 
 const root = document.querySelector<HTMLElement>("#app");
@@ -123,7 +123,7 @@ function showStory(story: StoryPack, running: SaveEntry | null): void {
   const screen = mapScreen(story, map, running, (by) => turn(by));
   show(screen.element, `${storyText(story.texts, "story.name")} – Herotactics`);
   setVars(app, themeVars(theme));
-  const view = showMap({ parent: screen.mapArea, map, theme, onPick: screen.showField });
+  const view = flat().showMap({ parent: screen.mapArea, map, theme, onPick: screen.showField });
   turn = view.turn;
   leaveScreen = view.close;
 }
@@ -285,6 +285,8 @@ async function openAddress(): Promise<void> {
       show(loadingScreen());
       const story = await loadStory(readStoryFile, entry);
       const models = await loadModels(story, entry.path);
+      // A ladder alone has neither a map nor drawn battles
+      if (!models || !ladderOnly(story)) await loadFlat();
       knowSounds(story, entry.path);
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));

@@ -416,7 +416,7 @@ commit. They exist so that growth is noticed and has a reason.
 
 | What | Starting value |
 |---|---|
-| Code incl. Phaser and three.js (gzip) | 700 KB |
+| Code incl. Phaser and three.js (gzip) | 550 KB (700 KB until D57) |
 | Start until title screen, 4G | 3 s |
 | Program for offline play, without stories | 3 MB (2 MB until three.js, D40) |
 | One story with images and sound | 15 MB |
@@ -512,6 +512,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D54 | Traps are an entry of the battle by hex (`BattleState.traps`: side, harm) and an ability of the catalogue (`trap`, `core/battle/trap.ts`). Both sides see them. Whoever steps onto one stays there, so a path never leads across. Save version 10 | Hidden traps would need a view of the battle for each side, and the AI would have to guess or cheat. A way that ends on the trap needs no choice of ways around it: the player sees at once how far they get. A move can end the turn now, if the trap routs whoever moves |
 | D55 | A lever is an obstacle that names two terrains (`lever`), pulled with the command for hitting an obstacle, and gone afterwards. `core/battle/lever.ts` | No new command and no new field in the save. Reusable, the AI pulled it eight times in each battle. Now it pays a price in the search (`LEVER` in `choose.ts`), because no rating shows that a chance is gone for both sides |
 | D56 | A boss is a unit like any other on one hex, with two values that any unit can have: `steady` and `fury`. The ladder names one for each faction (`bosses`) and the battles where it comes (`boss`) | Figures on several hexes would touch paths, shoves, distances, reach, both views and the AI. What makes a boss is that it takes long and changes on the way, and that needs only two values |
+| D57 | Of Phaser only the parts in use are built in (`scripts/lib/phaser.mjs`), and they are loaded once a screen needs them (`src/flat.ts`), like three.js for models | 685 → 468 KB of code, 93 instead of 514 KB until the title screen. Phaser has no such choice of its own; a test finds parts that are missing |
 
 ## 16. Open questions for the maintainer
 

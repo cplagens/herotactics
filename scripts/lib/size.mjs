@@ -10,7 +10,7 @@ const isPicture = (path) => path.startsWith("pictures/");
 const BUDGETS = [
   {
     name: "code (gzip)",
-    limit: 700 * KB,
+    limit: 550 * KB,
     measure: "gzip",
     group: (path) => (/\.(?:html|css|js)$/.test(path) ? "" : null),
   },

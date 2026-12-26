@@ -15,6 +15,7 @@ documentation (`helpFrom`). Output stays small, errors go through `fail()`. Logi
 | `agent/md-section.mjs` | One section of a Markdown file | `node scripts/agent/md-section.mjs docs/ARCHITECTURE.md "6."` | ✅ |
 | `build/stamp-sw.mjs` | File lists + content hash into `dist/sw.js`, plus `dist/version.json`; logic in `lib/sw.mjs` | runs in `npm run build` | ✅ |
 | `lib/stories.mjs` | Story packs from TypeScript to JSON + files with hash, as a Vite plugin; `readPack`, `packDirs` for other scripts (ARCHITECTURE §7.1) | runs in `npm run build` and `npm run dev` | ✅ |
+| `lib/phaser.mjs` | Only the parts of Phaser that `src/view/` uses, as a Vite plugin; another part needs a line there | runs in `npm run build` and `npm run dev` | ✅ |
 | `build/check-stories.mjs` | References, texts, values, images of all packs; no story names in `src/` (§7.4); logic in `lib/story-checks.mjs` | `npm run stories`, part of `npm run check` | ✅ |
 | `build/check-size.mjs` | Size budgets of `dist/` (ARCHITECTURE §12), limits in `lib/size.mjs` | `npm run size`, part of `npm run check` | ✅ |
 | `build/check-offline.mjs` | Offline play, installability, update and Content Security Policy of the built game in a headless browser | `npm run build && npm run offline` | ✅ |

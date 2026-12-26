@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import { phaserPlugin } from "./scripts/lib/phaser.mjs";
 import { storiesPlugin } from "./scripts/lib/stories.mjs";
 
 // No third parties and no inline code (ARCHITECTURE §14). Phaser makes its built-in textures from data: and
@@ -30,7 +31,7 @@ export default defineConfig({
   define: { "import.meta.env.RELEASE": JSON.stringify(version) },
   // Relative paths: the same build runs on Pages, in a native shell and on itch.io (ARCHITECTURE §9)
   base: "./",
-  // Phaser alone is about 1.4 MB before compression; the budget that counts is gzip (ARCHITECTURE §12)
-  build: { target: "es2023", chunkSizeWarningLimit: 2000 },
-  plugins: [storiesPlugin(), policyPlugin],
+  // Phaser alone is about 0.9 MB before compression; the budget that counts is gzip (ARCHITECTURE §12)
+  build: { target: "es2023", chunkSizeWarningLimit: 1000 },
+  plugins: [phaserPlugin(), storiesPlugin(), policyPlugin],
 });

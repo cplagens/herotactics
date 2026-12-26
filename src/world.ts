@@ -7,6 +7,7 @@ import type { WorldEvent } from "./core/world/commands.ts";
 import { findOf } from "./core/world/finds.ts";
 import { isHostile } from "./core/world/move.ts";
 import type { Hero, HeroId, WorldState } from "./core/world/state.ts";
+import { flat } from "./flat.ts";
 import { movedByHand } from "./handHint.ts";
 import { t } from "./i18n/i18n.ts";
 import { createKeeper, type Game } from "./keeper.ts";
@@ -23,7 +24,7 @@ import { isAsked } from "./ui/world/rivalsScreen.ts";
 import { worldEventText } from "./ui/world/worldEventText.ts";
 import { factionName } from "./ui/world/worldInfo.ts";
 import { worldScreen } from "./ui/world/worldScreen.ts";
-import { showWorld, type WorldView } from "./view/game.ts";
+import type { WorldView } from "./view/game.ts";
 import { type WorldBattle, worldBattle } from "./worldBattle.ts";
 import { type Reading, readChoice } from "./worldChoice.ts";
 import { worldClock } from "./worldClock.ts";
@@ -282,7 +283,7 @@ export function openWorld(
     element.replaceChildren(screen.element);
   };
   const openMap = () =>
-    showWorld({
+    flat().showWorld({
       parent: screen.mapArea,
       theme: story.look.theme,
       picture: read().picture,

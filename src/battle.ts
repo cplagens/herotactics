@@ -10,6 +10,7 @@ import { reachOf } from "./core/battle/reach.ts";
 import { isStanding, type Side } from "./core/battle/state.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
+import { flat } from "./flat.ts";
 import { knowsHow, movedByHand } from "./handHint.ts";
 import type { Models } from "./models.ts";
 import { chosenDetail, chosenSpeed, writeSetting } from "./platform/settings.ts";
@@ -37,7 +38,7 @@ import { previewMarks } from "./ui/battle/preview.ts";
 import type { ReportEntry } from "./ui/battle/reportText.ts";
 import type { Frame } from "./view/beats.ts";
 import { createDirector } from "./view/director.ts";
-import { type BattlePicture, type BattleViewOptions, showBattle } from "./view/game.ts";
+import type { BattlePicture, BattleViewOptions } from "./view/game.ts";
 
 export type OpenBattle = {
   readonly element: HTMLElement;
@@ -408,7 +409,7 @@ export function openBattle(
         still: () => speed === 0,
       };
       const solid = models?.show(options);
-      const board = solid ?? showBattle(options);
+      const board = solid ?? flat().showBattle(options);
       if (solid) {
         setDetail = solid.setDetail;
         setDetail(chosenDetail());

@@ -5,8 +5,8 @@ import { kindOf, unitDef } from "./core/rules.ts";
 import type { FactionId } from "./core/state.ts";
 import type { StoryPack } from "./story/types.ts";
 import type { Portraits } from "./ui/battle/orderBar.ts";
+import { portraitOf } from "./view/figures/draw.ts";
 import { buildOf } from "./view/figures/size.ts";
-import { portraitOf } from "./view/game.ts";
 import type { UnitLook, UnitLooks } from "./view/tokens.ts";
 
 export function unitLooks(story: StoryPack, letters: ReadonlyMap<string, string>): UnitLooks {
