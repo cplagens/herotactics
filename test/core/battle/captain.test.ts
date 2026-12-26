@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { givesUp } from "../../../src/ai/battle/giveUp.ts";
 import { appoint, isCaptain } from "../../../src/core/battle/captain.ts";
+import { battleGame } from "../../../src/core/battle/fromStory.ts";
 import { findSquad, startBattle } from "../../../src/core/battle/state.ts";
 import type { GameState } from "../../../src/core/state.ts";
 import { at, battleOf, board, play, rules } from "../../fixtures/battle.ts";
@@ -68,4 +69,13 @@ test("the AI does not give up while one blow can decide it", () => {
   assert.equal(givesUp(rules, mine), true);
   const captains = { shield: 0, ids: { attacker: "a1", defender: "d1" } };
   assert.equal(givesUp(rules, { ...mine, captains }), false);
+});
+
+test("a single battle of a story can have captains as well", () => {
+  const [def] = rules.battles;
+  assert.ok(def);
+  const start = (more: object) =>
+    battleGame(rules, { ...def, ...more }, { controllers: {}, difficulty: "easy", seed: 1 }).battle;
+  assert.equal(start({})?.captains, null);
+  assert.equal(start({ captains: { shield: 4 } })?.captains?.shield, 4);
 });

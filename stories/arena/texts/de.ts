@@ -131,6 +131,22 @@ export const de = {
   "battle.hook": "Am Haken",
   "battle.hook.lesson":
     "Lauf nicht durch die Stacheln zu den Schützen. Zieh sie mit den Haken hinein: Das kostet sie Leben, und danach stehen sie vor deiner Axt.",
+  "map.drill-posts": "Die Pfahlreihe",
+  "map.drill-river": "Der Wildbach",
+  "map.drill-gates": "Die zwei Tore",
+  "map.drill-throne": "Der kleine Thronhof",
+  "battle.pinned": "An den Pfahl",
+  "battle.pinned.lesson":
+    "Lass die Gegner an den Stachelpfählen vorbeikommen und stoß sie dann dagegen: Das kostet sie Leben, an der Rüstung vorbei, auch wenn sie schon direkt davor stehen.",
+  "battle.swept-away": "Mit der Strömung",
+  "battle.swept-away.lesson":
+    "Stoß die Orks in den Bach: Er reißt sie sofort zwei Felder mit, und oben stürzt er in den Abgrund. Der Troll ist zu stark für einen offenen Kampf.",
+  "battle.shortcut": "Die Abkürzung",
+  "battle.shortcut.lesson":
+    "Die Schützen warten hinter dem Abgrund. Bleib auf dem Tor stehen: Du kommst sofort aus dem anderen heraus, mitten unter ihnen, und darfst noch zuschlagen.",
+  "battle.crowned": "Nur der Hauptmann zählt",
+  "battle.crowned.lesson":
+    "Die Skelette halten dich nur auf. Fällt ihr Hauptmann, ist der Kampf gewonnen: Lauf an ihnen vorbei. Dein eigener Hauptmann darf auch nicht fallen.",
   "map.riddle-brink-place": "Hart an der Kante",
   "battle.riddle-brink": "Hart an der Kante",
   "battle.riddle-brink.lesson": "Einer von beiden ist noch ganz gesund. Muss man ihn denn schlagen?",

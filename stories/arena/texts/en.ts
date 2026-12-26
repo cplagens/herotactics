@@ -129,6 +129,22 @@ export const en = {
   "battle.hook": "On the hook",
   "battle.hook.lesson":
     "Do not walk through the spikes to the archers. Pull them in with your hooks: that costs them health, and then they stand in front of your axe.",
+  "map.drill-posts": "The row of posts",
+  "map.drill-river": "The torrent",
+  "map.drill-gates": "The two gates",
+  "map.drill-throne": "The small throne court",
+  "battle.pinned": "Against the post",
+  "battle.pinned.lesson":
+    "Let the enemies come past the spiked posts, then push them against one: that costs them health, past their armour, even if they already stand right in front of it.",
+  "battle.swept-away": "With the current",
+  "battle.swept-away.lesson":
+    "Push the orcs into the torrent: it carries them off two hexes at once, and at the top it falls into the chasm. The troll is too strong for an open fight.",
+  "battle.shortcut": "The short cut",
+  "battle.shortcut.lesson":
+    "The shooters wait behind the chasm. Stop on the gate: you come out of the other one at once, right among them, and can still strike.",
+  "battle.crowned": "Only the captain counts",
+  "battle.crowned.lesson":
+    "The skeletons only hold you up. If their captain falls, the battle is won: run past them. Your own captain must not fall either.",
   "map.riddle-brink-place": "On the brink",
   "battle.riddle-brink": "On the brink",
   "battle.riddle-brink.lesson":

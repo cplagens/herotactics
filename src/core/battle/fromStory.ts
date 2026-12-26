@@ -38,6 +38,7 @@ export function battleGame(
     board: readMap(map),
     obstacles: readObstacles(map),
     puzzle: def.puzzle,
+    captains: def.captains,
     sides: { attacker: side(def.attacker, "a"), defender: side(def.defender, "d") },
   });
   return {

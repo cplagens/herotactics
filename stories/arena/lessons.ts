@@ -3,7 +3,7 @@
 import type { BattleDef, MapDef } from "../../src/story/types.ts";
 
 const legend = { g: "grass", s: "snow", i: "ice", x: "abyss", f: "flagstone", h: "heath", m: "moss" };
-const more = { d: "sand", p: "spikes", r: "grate", u: "dunes" };
+const more = { d: "sand", p: "spikes", r: "grate", u: "dunes", o: "moon-gate", w: "stream-up" };
 
 export const maps = [
   {
@@ -86,6 +86,66 @@ export const maps = [
       "d0 u0 u0 d0 d0 d0 d0 d0 d0",
     ],
   },
+  // The long way around the chasm, and the short one through it
+  {
+    id: "drill-gates",
+    legend: { f: legend.f, x: legend.x, o: more.o },
+    rows: [
+      "f0 f0 f0 f0 x0 x0 f0 f0 f0",
+      "f0 f0 f0 x0 x0 f0 f0 f0 f0",
+      "f0 f0 o0 f0 x0 x0 f0 o0 f0",
+      "f0 f0 f0 x0 x0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 x0 x0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+    ],
+  },
+  // It flows up, and over the edge there
+  {
+    id: "drill-river",
+    legend: { g: legend.g, x: legend.x, w: more.w },
+    rows: [
+      "g0 g0 g0 g0 g0 x0 x0 g0 g0",
+      "g0 g0 g0 g0 x0 x0 g0 g0 g0",
+      "g0 g0 g0 g0 w0 w0 g0 g0 g0",
+      "g0 g0 g0 w0 w0 g0 g0 g0 g0",
+      "g0 g0 g0 w0 w0 g0 g0 g0 g0",
+      "g0 g0 w0 w0 g0 g0 g0 g0 g0",
+    ],
+  },
+  {
+    id: "drill-posts",
+    legend: { d: more.d, u: more.u },
+    rows: [
+      "d0 d0 d0 d0 d0 d0 d0 d0 d0",
+      "d0 d0 d0 d0 d0 d0 d0 d0 d0",
+      "d0 d0 d0 d0 d0 d0 d0 d0 d0",
+      "d0 d0 d0 d0 d0 d0 d0 d0 d0",
+      "d0 d0 d0 d0 d0 d0 d0 d0 d0",
+      "d0 u0 u0 d0 d0 d0 d0 d0 d0",
+    ],
+    obstacles: [
+      { obstacle: "thorn-post", column: 5, row: 1 },
+      { obstacle: "thorn-post", column: 5, row: 2 },
+      { obstacle: "thorn-post", column: 5, row: 3 },
+      { obstacle: "thorn-post", column: 5, row: 4 },
+    ],
+  },
+  {
+    id: "drill-throne",
+    legend: { f: legend.f },
+    rows: [
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0 f0",
+    ],
+    obstacles: [
+      { obstacle: "wall", column: 5, row: 2 },
+      { obstacle: "wall", column: 5, row: 3 },
+    ],
+  },
 ] satisfies MapDef[];
 
 const at = (unit: string, column: number, row: number) => ({ unit, column, row });
@@ -160,6 +220,64 @@ export const lessons = [
     defender: {
       faction: "darkelves",
       squads: [at("darkelves.archer", 6, 1), at("darkelves.archer", 6, 2)],
+    },
+  },
+  {
+    ...{ id: "pinned", map: "drill-posts", practice: true },
+    attacker: {
+      faction: "humans",
+      squads: [at("humans.guard", 2, 2), at("humans.guard", 2, 3), at("humans.crossbow", 1, 2)],
+    },
+    defender: {
+      faction: "necromancers",
+      squads: [
+        at("necromancers.skeleton", 6, 2),
+        at("necromancers.skeleton", 6, 3),
+        at("necromancers.reaper", 7, 2),
+      ],
+    },
+  },
+  {
+    ...{ id: "swept-away", map: "drill-river", practice: true },
+    attacker: {
+      faction: "darkelves",
+      squads: [at("darkelves.witch", 1, 2), at("darkelves.witch", 1, 3), at("darkelves.warden", 2, 2)],
+    },
+    defender: {
+      faction: "orcs",
+      squads: [at("orcs.brawler", 6, 2), at("orcs.brawler", 6, 3), at("orcs.troll", 7, 3)],
+    },
+  },
+  {
+    ...{ id: "shortcut", map: "drill-gates", practice: true },
+    attacker: {
+      faction: "dwarves",
+      squads: [at("dwarves.axeman", 1, 1), at("dwarves.axeman", 1, 2), at("dwarves.axeman", 1, 3)],
+    },
+    defender: {
+      faction: "demons",
+      squads: [at("demons.warlock", 6, 1), at("demons.warlock", 6, 3)],
+    },
+  },
+  {
+    ...{ id: "crowned", map: "drill-throne", practice: true, captains: { shield: 6 } },
+    attacker: {
+      faction: "darkelves",
+      squads: [
+        at("darkelves.assassin", 1, 2),
+        at("darkelves.knifer", 1, 1),
+        at("darkelves.knifer", 1, 4),
+        at("darkelves.archer", 0, 3),
+      ],
+    },
+    defender: {
+      faction: "necromancers",
+      squads: [
+        at("necromancers.skeleton", 6, 1),
+        at("necromancers.skeleton", 6, 2),
+        at("necromancers.skeleton", 6, 3),
+        at("necromancers.reaper", 8, 2),
+      ],
     },
   },
 ] satisfies BattleDef[];

@@ -539,6 +539,8 @@ export type BattleDef = {
   // To be won by the attackers in the first round, while the defenders only strike back, and without luck. Stands in the list of
   // puzzles instead. scripts/agent/puzzles.mjs says whether it can be solved. Needs the text "battle.<id>.lesson" as well
   readonly puzzle?: boolean;
+  // As in BoardDef
+  readonly captains?: { readonly shield: number };
   readonly attacker: BattleSideDef;
   readonly defender: BattleSideDef;
 };
