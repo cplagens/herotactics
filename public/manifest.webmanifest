@@ -1,7 +1,7 @@
 {
   "name": "Herotactics",
   "short_name": "Herotactics",
-  "description": "Turn-based hex battles in 3D and a world map with AI rivals. Free, works offline, no account.",
+  "description": "Turn-based hex battles in 3D with an army that grows. Free, works offline, no account.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

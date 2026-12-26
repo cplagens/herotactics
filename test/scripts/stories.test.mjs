@@ -3,6 +3,7 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { WORLDS } from "../../scripts/lib/modes.mjs";
 import { buildStories, fixturesRoot, packDirs, readPack, storiesRoot } from "../../scripts/lib/stories.mjs";
 
 const mini = join(fixturesRoot, "mini");
@@ -15,7 +16,10 @@ test("every pack builds: index, story.json and its files", async () => {
   assert.equal(index.length, dirs.length);
   for (const { id, name, intro, theme, path } of index) {
     assert.ok(name.en && intro.en && theme.font && theme.colours.accent);
-    assert.equal(JSON.parse(files.get(`${path}/story.json`)).id, id);
+    const pack = JSON.parse(files.get(`${path}/story.json`));
+    assert.equal(pack.id, id);
+    // Nothing leads to a mode that is switched off
+    if (!WORLDS) assert.deepEqual([pack.worlds, pack.recipes], [[], []]);
   }
 });
 

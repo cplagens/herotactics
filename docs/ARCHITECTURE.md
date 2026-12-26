@@ -538,6 +538,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D80 | A puzzle is a `BattleDef` with `puzzle`: the defenders begin as if they had had their turn, luck is 0, and `deadline` (save version 13) ends the battle after round 1. The session keeps all states of it for "undo" | No new turn order and no scripted enemy, and because nothing depends on the AI or on luck a program can try every way and prove that there is a solution |
 | D81 | A goal stays a list of hexes (`goal.hexes`); those that hang together are one circle, found in `goal.ts` | Several circles without a new field in the state and without a new save version; one circle counts as before |
 | D82 | What was decided in the camp is taken back by keeping the former armies in memory (`before` in `src/ladder.ts`), not in storage | The state between two battles is small and plain, and nothing is drawn by chance there. A reload keeps the army and forgets the history |
+| D83 | The world map is out of the game, not out of the repository: `WORLDS` in `scripts/lib/modes.mjs` is off, so packs are shipped without worlds and recipes, and `src/worldScreens.ts` is not in the build. Rules, AI and tests stay | The maintainer wants to work on battles only and does not know whether the world map comes back. Games saved there stay in the browser, unreachable. The last version with it is v0.31.0 |
 
 ## 16. Open questions for the maintainer
 

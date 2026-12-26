@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import { WORLDS } from "./scripts/lib/modes.mjs";
 import { phaserPlugin } from "./scripts/lib/phaser.mjs";
 import { storiesPlugin } from "./scripts/lib/stories.mjs";
 
@@ -28,7 +29,10 @@ const policyPlugin = {
 const { version } = JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8"));
 
 export default defineConfig({
-  define: { "import.meta.env.RELEASE": JSON.stringify(version) },
+  define: {
+    "import.meta.env.RELEASE": JSON.stringify(version),
+    "import.meta.env.WORLDS": JSON.stringify(WORLDS),
+  },
   // Relative paths: the same build runs on Pages, in a native shell and on itch.io (ARCHITECTURE §9)
   base: "./",
   // Phaser alone is about 0.9 MB before compression; the budget that counts is gzip (ARCHITECTURE §12)

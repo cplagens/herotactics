@@ -17,6 +17,8 @@ documentation (`helpFrom`). Output stays small, errors go through `fail()`. Logi
 | `lib/stories.mjs` | Story packs from TypeScript to JSON + files with hash, as a Vite plugin; `readPack`, `packDirs` for other scripts (ARCHITECTURE §7.1) | runs in `npm run build` and `npm run dev` | ✅ |
 | `lib/phaser.mjs` | Only the parts of Phaser that `src/view/` uses, as a Vite plugin; another part needs a line there | runs in `npm run build` and `npm run dev` | ✅ |
 | `build/check-stories.mjs` | References, texts, values, images of all packs; no story names in `src/` (§7.4); logic in `lib/story-checks.mjs` | `npm run stories`, part of `npm run check` | ✅ |
+| `agent/check.mjs` | Everything of `npm run check` with its parts at the same time, half as long; prints only what fails | `node scripts/agent/check.mjs` | ✅ |
+| `lib/modes.mjs` | What the built game contains: the world map is switched off here (D83) | – | ✅ |
 | `build/check-size.mjs` | Size budgets of `dist/` (ARCHITECTURE §12), limits in `lib/size.mjs` | `npm run size`, part of `npm run check` | ✅ |
 | `build/check-offline.mjs` | Offline play, installability, update and Content Security Policy of the built game in a headless browser | `npm run build && npm run offline` | ✅ |
 | `build/icons.mjs` | PNG app icons from `public/icons/logo.svg` | `npm run icons`, after a change of the logo | ✅ |

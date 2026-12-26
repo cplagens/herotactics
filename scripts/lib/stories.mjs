@@ -6,6 +6,7 @@ import { isAbsolute, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { repoRoot } from "./cli.mjs";
+import { WORLDS } from "./modes.mjs";
 
 export const storiesRoot = join(repoRoot, "stories");
 export const fixturesRoot = join(repoRoot, "test/fixtures/stories");
@@ -40,12 +41,15 @@ export const soundFiles = (sounds) => [
 
 export const musicFiles = (music) => Object.values(music ?? {}).map(({ file }) => file);
 
+/** What the game gets to see of a pack: without a mode, nothing leads to it. */
+const shipped = (pack) => (WORLDS ? pack : { ...pack, worlds: [], recipes: [] });
+
 // Map: path below stories/ → content. The hash covers story.json and all files.
 export async function buildStories(dirs, importModule) {
   const files = new Map();
   const index = [];
   for (const dir of dirs) {
-    const pack = await readPack(dir, importModule);
+    const pack = shipped(await readPack(dir, importModule));
     const own = new Map([["story.json", Buffer.from(JSON.stringify(pack))]]);
     const { assets, models, sounds, music } = pack.look;
     const kits = models ? [models.kit] : [];

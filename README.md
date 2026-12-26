@@ -11,7 +11,8 @@ somebody into the chasm, stand behind a wall against shooters. After the first v
 
 - **The Arena:** a tournament of twelve battles in 3D. Begin with a single fighter; before each battle another squad joins, and survivors rise in rank. Six
   factions, nine roles each.
-- **The Great Ebb:** the sea has vanished, and peoples race for the bare seabed. A world map with cities, heroes, treaties and rivals who play by the same rules as you.
+- **The Great Ebb:** the sea has vanished, and peoples race for the bare seabed. Single battles with heroes and spells. Its world map with cities and rivals is out of the game for now;
+  the last version with it is [0.31.0](https://github.com/herotactics/herotactics.github.io/tree/v0.31.0).
 
 **Alone or together:** against the built-in AI on four levels, or taking turns on one device. In English and German.
 

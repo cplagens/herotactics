@@ -3,35 +3,23 @@ import "./style.css";
 import "./hud.css";
 import type { OpenBattle } from "./battle.ts";
 import { openChallenge, openChallengeBattle } from "./challenge.ts";
-import { worldsOf } from "./core/rules.ts";
 import { openDaily, openDailyBattle } from "./dailyBattle.ts";
 import { flat, loadFlat } from "./flat.ts";
 import { openFree, openFreeBattle } from "./freeBattle.ts";
 import { chooseLanguage, type language, setLanguage, storyText, t } from "./i18n/i18n.ts";
-import { createGame, type Game, importSave, loadGame } from "./keeper.ts";
 import { campMusic, openCamp, openFight } from "./ladder.ts";
 import { loadModels, type Models } from "./models.ts";
 import { stopMusic } from "./music.ts";
 import { openOnslaught, openOnslaughtBattle } from "./onslaught.ts";
-import { forgetsSaves, offerFile } from "./platform/files.ts";
 import { startMeter } from "./platform/meter.ts";
 import { type Offline, startOffline } from "./platform/offline.ts";
-import { saves } from "./platform/saves.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { openPuzzle, openPuzzles } from "./puzzles.ts";
 import { recommend } from "./recommend.ts";
-import { TIME_LIMITS, timeLimitFrom } from "./session/turnClock.ts";
 import { openSingle } from "./singleBattle.ts";
 import { knowSounds } from "./sounds.ts";
 import { loadStory, loadStoryIndex, type ReadJson } from "./story/load.ts";
-import type {
-  BattleDef,
-  LadderDef,
-  StoryIndexEntry,
-  StoryPack,
-  WorldDef,
-  WorldRecipeDef,
-} from "./story/types.ts";
+import type { BattleDef, LadderDef, StoryIndexEntry, StoryPack } from "./story/types.ts";
 import { type Opponent, opponentFrom, setupScreen } from "./ui/battle/setupScreen.ts";
 import { setVars } from "./ui/el.ts";
 import { keepPlace } from "./ui/keepPlace.ts";
@@ -50,21 +38,15 @@ import {
   freeFrom,
   isPractice,
   isPuzzles,
-  isSaves,
   ladderFrom,
   ladderHash,
   onslaughtFrom,
   puzzlesHash,
-  saveFrom,
-  saveHash,
   storyFrom,
-  worldFrom,
 } from "./ui/route.ts";
-import { type SaveEntry, type SavesNotice, savesScreen } from "./ui/savesScreen.ts";
+import type { SaveEntry } from "./ui/savesScreen.ts";
 import { themeVars } from "./ui/theme.ts";
 import { type TitleScreen, titleScreen } from "./ui/titleScreen.ts";
-import { levelFrom, worldSetup } from "./ui/world/worldSetup.ts";
-import { openWorld } from "./world.ts";
 
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("index.html has no #app element");
@@ -165,9 +147,6 @@ function showPuzzle(story: StoryPack, def: BattleDef, models: Models | null): vo
   setVars(app, themeVars(story.look.theme));
   leaveScreen = battle.start();
 }
-
-const worldTitle = (story: StoryPack, { id }: Pick<WorldDef, "id">) =>
-  `${storyText(story.texts, `world.${id}`)} – Herotactics`;
 
 const battleTitle = (story: StoryPack, def: BattleDef) =>
   `${storyText(story.texts, `battle.${def.id}`)} – Herotactics`;
@@ -272,88 +251,21 @@ function showBattle(story: StoryPack, def: BattleDef, opponent: Opponent, models
   leaveScreen = battle.start();
 }
 
-function showWorldSetup(story: StoryPack, def: WorldDef | WorldRecipeDef): void {
-  const levels = {
-    level: levelFrom(readSetting("opponent")),
-    rivals: levelFrom(readSetting("rivals")),
-    clock: timeLimitFrom(readSetting("clock")),
-  };
-  const screen = worldSetup(story, def, levels, TIME_LIMITS, (choice) => {
-    writeSetting("opponent", choice.level);
-    writeSetting("rivals", choice.rivals);
-    writeSetting("clock", choice.clock);
-    showWorld(story, createGame(story, def.id, choice));
-  });
-  show(screen, worldTitle(story, def));
-  setVars(app, themeVars(story.look.theme));
-}
-
-function showWorld(story: StoryPack, game: Game): void {
-  const def = worldsOf(story).find(({ id }) => id === game.state.world?.id);
-  if (!def) throw new Error("The game has no world");
-  let open = true;
-  const onRunning = () => {
-    // A reload then goes on with the game instead of asking how to begin it
-    if (open) history.replaceState(null, "", saveHash(story.id, `${game.id}.running`));
-  };
-  const world = openWorld(story, game, onRunning, failed);
-  show(world.element, worldTitle(story, def));
-  setVars(app, themeVars(story.look.theme));
-  const stop = world.start();
-  leaveScreen = () => {
-    open = false;
-    stop();
-  };
-}
-
-async function showSaves(story: StoryPack, notice: SavesNotice = null): Promise<void> {
-  const mine = visit;
-  const entries = await saves.list(story.id).catch(() => null);
-  if (mine !== visit) return;
-  const again = (next: SavesNotice) => {
-    if (mine === visit) void showSaves(story, next);
-  };
-  const failedTo = (error: unknown) => {
-    console.warn(error);
-    again("forbidden");
-  };
-  const screen = savesScreen(story, entries ?? [], entries ? notice : "forbidden", forgetsSaves(), {
-    onExport({ id, day }) {
-      const name = `herotactics-${story.id}-${t("world.day", { day }).replace(/\W+/g, "-")}.json`;
-      saves
-        .load(id)
-        .then((save) => (save ? offerFile(name, JSON.stringify(save)) : again("gone")))
-        .catch(failedTo);
+/** Fetched only if the build has world maps at all (scripts/lib/modes.mjs). */
+async function showWorlds(story: StoryPack, mine: number): Promise<void> {
+  const { openWorlds } = await import("./worldScreens.ts");
+  await openWorlds(story, {
+    show(screen, heading) {
+      show(screen, `${heading} – Herotactics`);
+      setVars(app, themeVars(story.look.theme));
     },
-    onDelete({ id }) {
-      saves.remove(id).then(() => again(null), failedTo);
+    onLeave(leave) {
+      leaveScreen = leave;
     },
-    onImport(file) {
-      file
-        .text()
-        .then((text) => importSave(story, text))
-        .then((error) => again(error ?? "imported"), failedTo);
-    },
+    isOpen: () => mine === visit,
+    showStory: (running) => showStory(story, running),
+    onError: failed,
   });
-  show(screen, `${t("saves.title")} – Herotactics`);
-  setVars(app, themeVars(story.look.theme));
-}
-
-/** Null where nothing was played yet, or where the browser allows no storage. */
-async function lastPlayed(story: StoryPack): Promise<SaveEntry | null> {
-  const entries = await saves.list(story.id).catch(() => []);
-  return entries.find(({ kind }) => kind === "running") ?? null;
-}
-
-async function openSave(story: StoryPack, id: string): Promise<void> {
-  const mine = visit;
-  const loaded = await loadGame(story, id).catch((error: unknown) => {
-    console.warn(error);
-    return { ok: false, reason: "damaged" } as const;
-  });
-  if (mine !== visit) return;
-  if (loaded.ok) showWorld(story, loaded.game);
-  else await showSaves(story, loaded.reason);
 }
 
 /** A game cannot go on: nothing is left but to start again. */
@@ -381,7 +293,6 @@ async function openAddress(): Promise<void> {
       knowSounds(story, entry.path);
       if (mine !== visit) return;
       const battle = story.battles.find(({ id }) => id === battleFrom(location.hash));
-      const world = worldsOf(story).find(({ id }) => id === worldFrom(location.hash));
       const ladderOf = (id: string | null) => story.ladders?.find((one) => one.id === id);
       const fight = ladderOf(fightFrom(location.hash));
       const daily = ladderOf(dailyFrom(location.hash));
@@ -389,10 +300,7 @@ async function openAddress(): Promise<void> {
       const onslaught = ladderOf(onslaughtFrom(location.hash));
       const challenge = ladderOf(challengeFrom(location.hash));
       const ladder = ladderOf(ladderFrom(location.hash)) ?? ladderOnly(story);
-      const save = saveFrom(location.hash);
-      if (save) await openSave(story, save);
-      else if (isSaves(location.hash)) await showSaves(story);
-      else if (fight) showFight(story, fight, models);
+      if (fight) showFight(story, fight, models);
       else if (daily?.free) showDaily(story, daily, models);
       else if (free?.free) showFree(story, free, models);
       else if (challenge?.free) showChallenge(story, challenge, models, codeFrom(location.hash));
@@ -402,11 +310,8 @@ async function openAddress(): Promise<void> {
       else if (isPractice(location.hash)) showPractice(story);
       else if (isPuzzles(location.hash)) showPuzzles(story);
       else if (ladder) showLadder(story, ladder, models);
-      else if (world) showWorldSetup(story, world);
-      else {
-        const running = await lastPlayed(story);
-        if (mine === visit) showStory(story, running);
-      }
+      else if (import.meta.env.WORLDS) await showWorlds(story, mine);
+      else showStory(story, null);
     } else {
       showTitle(stories);
       offline?.lookForUpdate();

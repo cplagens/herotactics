@@ -1,7 +1,7 @@
 # Herotactics
 
 > A free, open-source, turn-based strategy game that runs in the browser on phones and computers: tactical hex battles
-> in 3D and a world map with AI rivals. Works offline after the first visit. No account, no ads, no tracking.
+> in 3D with an army that grows from battle to battle. Works offline after the first visit. No account, no ads, no tracking.
 
 - Play: https://herotactics.github.io/ (nothing to install; can be added to the home screen)
 - Languages: English, German
@@ -15,8 +15,8 @@
 - The Arena: a tournament of twelve battles, from one against one to twelve against eleven. A squad joins before each
   battle, survivors gain experience and rise in rank. Six factions: humans, orcs, dark elves, demons, dwarves and
   necromancers. Kick powder kegs, push enemies into a chasm, take cover behind walls.
-- The Great Ebb: the sea has vanished and peoples race for the bare seabed. World map with cities, heroes, treaties and
-  AI rivals who play by the same rules as you, plus practice battles.
+- The Great Ebb: the sea has vanished and peoples race for the bare seabed. Single battles with heroes and
+  spells on drawn boards, and six practice battles.
 
 ## Direct addresses
 
