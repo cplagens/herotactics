@@ -14,6 +14,7 @@
 //          --wagers   how often each wager that is possible is won by somebody who does not try
 //          --way      always take the other way, where there is one
 //          --order    position of the order that is brought along where there is a choice
+//          --law      only this law in every division, by its id
 //          --boards   only show the boards as text, nothing is played: . ground, ^ hill, ~ slow, = slippery, + heals, % gives way, @ gate, > current, o circle, x closed, a d squads, capitals obstacles
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
@@ -34,10 +35,18 @@ if (isMainThread) {
   await main().catch((error) => fail(error.message));
 } else {
   const { dir, jobs, options, until } = workerData;
-  const rules = await readPack(dir);
+  const rules = underLaw(await readPack(dir), options.law);
   workOn((index) =>
     Date.now() > until ? null : playStep(rules, rules.ladders[0], { ...options, ...jobs[index] }),
   );
+}
+
+function underLaw(rules, id) {
+  if (id === undefined) return rules;
+  const [first, ...others] = rules.ladders ?? [];
+  const laws = first?.laws?.filter((law) => law.id === id) ?? [];
+  if (laws.length === 0) throw new Error(`Unknown law "${id}"`);
+  return { ...rules, ladders: [{ ...first, laws }, ...others] };
 }
 
 async function main() {
@@ -62,11 +71,12 @@ async function main() {
       wagers: { type: "boolean", default: false },
       way: { type: "boolean", default: false },
       order: { type: "string", default: "0" },
+      law: { type: "string" },
       boards: { type: "boolean", default: false },
     },
   });
   const dir = join(storiesRoot, values.story);
-  const rules = await readPack(dir);
+  const rules = underLaw(await readPack(dir), values.law);
   const { ladders = [] } = rules;
   if (!ladders[0]) throw new Error(`${values.story} has no ladder`);
   if (!HABITS.includes(values.habit)) throw new Error(`Unknown habit "${values.habit}"`);
@@ -90,6 +100,7 @@ async function main() {
         gearing: values.gear,
         way: values.way,
         order: Number(values.order),
+        law: values.law,
       },
     },
   };

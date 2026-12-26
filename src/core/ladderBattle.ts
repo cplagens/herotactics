@@ -212,7 +212,7 @@ export function battleOn(
     return { faction, squads: placed, order };
   };
   const battle = startBattle(rules, {
-    ...{ board, obstacles, goal, closing, orders, waves },
+    ...{ board, obstacles, goal, closing, waves, orders: orders > 0 ? orders + (law?.orders ?? 0) : 0 },
     sides: {
       attacker: stand(attacker, (army) => deploy(rules, free, "attacker", army)),
       defender: stand(defender, (army) => facing(free, army)),

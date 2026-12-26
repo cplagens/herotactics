@@ -46,8 +46,9 @@ colossus 82.
 **After the twelfth battle** the team goes on into the leagues (§6).
 
 **Laws of the leagues** (`laws` in `arenas.ts`): frost (more ice), powder days (more kegs), iron skin (8 shield for everybody), closing in (lava from round 7 on), thorns (more spikes), wells (more
-springs), rot (planks that hold once). To try out in free battles; the battle of the day has one on most days. Measured on 2026-12-26, league 1, battles 1, 3, 4 and 5, both sides "normal", 48
-battles: 35 won, about as many as without laws.
+springs), rot (planks that hold once), flood (currents), gold rush (one or two more pairs of chests), war cries (two orders for each side). To try out in free battles; the battle of the day has one on most days. Measured on 2026-12-26, league 1, battles 1, 3, 4 and 5, both sides "normal", 48
+battles: 35 won, about as many as without laws. The last three on the same day, battles 1, 3 and 5, 18 battles each (`--law`): flood 12 won, 20 times somebody is carried along in each; gold rush 13, 4.7 chests
+opened instead of 2; war cries 11, 3.7 orders given.
 
 **Two ways** (`ways` in `arenas.ts`): from battle 5 on and in every league, except against leaders. Measured on 2026-12-26, battles 5, 7, 8, 9 and 11, both sides "normal", 60 battles each: 33 won
 on the usual way and 33 on the other (`npm run ladder -- --way`).
@@ -126,6 +127,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The rapids | 15 × 10 | Attack first, and let the water take you where you want to be |
 | Field of pillars | 16 × 10 | Long ways, slow ground that gives cover |
 | The stone circle | 14 × 10 | Not everybody has to fall: four points for the middle win |
+| The three altars | 14 × 10 | Never enough fighters for all three places, but two are enough |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -153,6 +155,10 @@ both sides "normal", 18 battles: 24 times in each somebody is taken along, 2.7 f
 **The stone circle** (battle 8, the second battle of each league, and in free battles): four points win. Measured on 2026-12-26, battle 8, both sides "normal", 30 battles each: with three points
 20 won after 4.9 rounds, most of them without a point for the other side; with four 16 won after 6.4 rounds. No battle ended with somebody giving up.
 In the circle heads count: in league 1 the player won 18 of 18 with ten against eight, 13 of 18 since there are ten on both sides.
+
+**The three altars** (fourth battle of each league, and in free battles): three circles in a line between the armies, the one in the middle smaller. Whoever holds more of them when a round ends gets a point, four
+win. Measured on 2026-12-26, league 1, battle 4, both sides "normal", 18 battles, ten against ten: 9 won after 6.8 rounds, 4.9 points in each, so the other side nearly always gets some too. The bridges, which were
+here before, stay in the leagues as the other way.
 
 **The edge** turns into lava from round 10 on (7 health), ring by ring. Until 0.29.0 it was round 8, which was too early for the maintainer; the law "closing in" went from round 5 to 7 with it.
 With round 10, battles 7 and 11, 24 battles: the longest took 15 rounds, 10 won. Before, with round 8, measured on 2026-12-26, battles 7 and 11, both sides "normal", 24 battles with the same seeds: the longest took 12 rounds

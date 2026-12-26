@@ -292,6 +292,23 @@ export const ladder = {
     { id: "thorns", features: [{ terrain: "spikes", count: [3, 4], size: [1, 3], columns: [3, 7] }] },
     { id: "wells", features: [{ terrain: "spring", count: [2, 3], size: [1, 2], columns: [3, 7] }] },
     { id: "rot", features: [{ terrain: "planks", count: [2, 2], size: [2, 4], columns: [4, 7] }] },
+    {
+      id: "flood",
+      features: [
+        { terrain: "stream-east", turned: "stream-west", count: [1, 2], size: [2, 4], columns: [3, 6] },
+        {
+          terrain: "stream-up",
+          turned: "stream-down",
+          count: [1, 1],
+          size: [2, 4],
+          columns: [4, 7],
+          upright: true,
+        },
+      ],
+    },
+    // On top of the usual chests, for whoever wins
+    { id: "gold-rush", features: [{ obstacle: "chest", count: [1, 2], columns: [4, 6] }] },
+    { id: "war-cries", orders: 1 },
   ],
   // The same roles for both sides. Here everything is there from the start, also the leaders: nothing can be won
   free: [

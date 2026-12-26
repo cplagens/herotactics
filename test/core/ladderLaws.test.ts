@@ -55,6 +55,15 @@ test("it changes the shields, the edge or the ground, the same for both sides", 
   assert.equal(greasy("padded"), 0);
 });
 
+test("it can give both sides more orders, but only where there are any", () => {
+  const loud: LadderDef = { ...def, laws: [{ id: "loud", orders: 1 }] };
+  const ordersWith = (ladder: LadderDef) => ladderBattle(mini, ladder, army(1)).battle?.orders;
+  assert.deepEqual(ordersWith(loud), { attacker: 0, defender: 0 });
+  const rules = { ...loud, orders: { from: 1, choice: 1 } };
+  assert.deepEqual(ordersWith(rules), { attacker: 2, defender: 2 });
+  assert.deepEqual(ordersWith({ ...rules, laws: [] }), { attacker: 1, defender: 1 });
+});
+
 test("a free battle can have one as well", () => {
   const choice = readFreeChoice(mini, def, { law: "padded" });
   assert.equal(choice.law, "padded");

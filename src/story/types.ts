@@ -642,6 +642,8 @@ export type LadderFreeDef = {
 export type LadderLawDef = {
   readonly id: string;
   readonly shield?: number;
+  /** So many more orders for each side, wherever there are any. */
+  readonly orders?: number;
   readonly closing?: ClosingDef;
   readonly features?: readonly BoardFeatureDef[];
 };

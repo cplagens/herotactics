@@ -305,6 +305,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **The circle** (`circle` of a board): the hexes around the middle bring a point for each round to the side that has more squads in it when the round ends. With enough points the battle is
   won, whoever still stands; routing everybody wins as well. Squads count and not their health, so shoving somebody out is worth as much as routing them, and slow armies have to start early.
   The board is always free there. The score is always in sight. The AI does not give up while it holds the circle or leads by points.
+  Instead of one there can be three smaller ones (`apart`), in a line between the two sides: each belongs to whoever has more squads in it, and the point goes to whoever holds more of them. So the
+  question is how to share out an army, and one squad in the right place outweighs a crowd in the wrong one.
 - **The edge closes in** (`closing` of a ladder): from a given round on the outermost ring of the board turns into ground that hurts, with each further round the next one, up to the middle. The
   round before, the ring is marked and the card says so. It changes when a round begins and hurts at the end of a turn, so everybody has one turn to leave. In the end there is no safe place: a middle
   that stays only moves a long battle there.
@@ -338,10 +340,12 @@ A squad can be let go for a part of what it has cost (`refund`), except the last
 Two experienced squads of different roles can become one strong one (`merge`): that frees a place, and the player gives up two ways to fight for one that takes a lot.
 Squads have names (`names`) and remember their deeds: battles, damage, routed enemies and beaten leaders (`core/ladderDeeds.ts`). After each battle the camp names the best one. That changes nothing
 in a battle; it is the reason to miss somebody.
+**The camp** (`src/ui/ladder/campScreen.ts`) has a menu with a page each for the next battle, the army, whoever can join, the equipment and everything else; marks say where the purse is enough for something.
+Each squad has a page of its own with the tree of its talents, also those that are still to come. Every decision there can be taken back until the next battle begins: whoever has seen the board has decided.
 **Badges** (`badges`, `core/ladderBadges.ts`): goals within one battle, such as three enemies in chasms or a victory without a loss. Each comes once for the device and brings nothing else: they
 show what is possible, and nobody has to have them. Only battles of the ladder count.
-**Laws** (`laws`, `lawOf()` in `core/ladderBattle.ts`): in every division something is different in all battles, for both sides alike: more of one kind of ground or things, more shield for everybody, or an
-edge that closes in earlier. All laws come before one comes again. So the endless part asks for another army each time, and not only for a stronger one. A free battle can have a law too.
+**Laws** (`laws`, `lawOf()` in `core/ladderBattle.ts`): in every division something is different in all battles, for both sides alike: more of one kind of ground or things, more shield for everybody, one
+more order for each side, or an edge that closes in earlier. All laws come before one comes again. So the endless part asks for another army each time, and not only for a stronger one. A free battle can have a law too.
 **Choosing an order** (`orders`, `core/ladderOrders.ts`): at first everybody has the first order of their faction, from a later battle on the player picks one before each battle, and the enemies come with any of theirs.
 The camp says which, so both can be thought about together. In free battles and in the onslaught there is a choice at once.
 **Two ways** (`ways`, `core/ladderWays.ts`): the next battle can offer a second place with another faction, as many enemies and the same reward. It asks what the own army is good at, and whoever

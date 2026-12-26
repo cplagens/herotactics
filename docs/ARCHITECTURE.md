@@ -536,6 +536,8 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D78 | A battle keeps the id of the order each side has brought (`calls`, save version 13), null = the first of the faction. The choice lies in the settings `ladder`, `free` and `onslaught`, and in the text of a challenge (its version 2) | The rules find the order through the state alone, so AI, preview and replay need nothing else. Null keeps old battles as they were |
 | D79 | Boons are drawn when the onslaught begins and lie in the state (`waves.boons`, `waves.offer`, still save version 13). Taking one is a command of the squad whose turn it is; equipment becomes a unit variant as in D53 | No draw within the battle, so a replay and "undo" stay simple. The AI takes one before its search, which does not know of waves |
 | D80 | A puzzle is a `BattleDef` with `puzzle`: the defenders begin as if they had had their turn, luck is 0, and `deadline` (save version 13) ends the battle after round 1. The session keeps all states of it for "undo" | No new turn order and no scripted enemy, and because nothing depends on the AI or on luck a program can try every way and prove that there is a solution |
+| D81 | A goal stays a list of hexes (`goal.hexes`); those that hang together are one circle, found in `goal.ts` | Several circles without a new field in the state and without a new save version; one circle counts as before |
+| D82 | What was decided in the camp is taken back by keeping the former armies in memory (`before` in `src/ladder.ts`), not in storage | The state between two battles is small and plain, and nothing is drawn by chance there. A reload keeps the army and forgets the history |
 
 ## 16. Open questions for the maintainer
 

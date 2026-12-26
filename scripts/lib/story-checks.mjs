@@ -745,10 +745,13 @@ function checkLadder(ladder, pack) {
       if (!fits(pack, ladder, faction, [{ role: 0, rank: 1 }], first))
         problems.push(`${at}: onslaught: nobody of ${faction} comes for the first wave`);
   }
-  for (const { id, shield, closing, features } of ladder.laws ?? []) {
-    if (!shield && !closing && !features?.length) problems.push(`${at}: law ${id} changes nothing`);
+  for (const { id, shield, orders, closing, features } of ladder.laws ?? []) {
+    if (!shield && !orders && !closing && !features?.length)
+      problems.push(`${at}: law ${id} changes nothing`);
     if (shield !== undefined && !(Number.isSafeInteger(shield) && shield > 0))
       problems.push(`${at}: law ${id}: shield ${shield}`);
+    if (orders !== undefined && !(Number.isSafeInteger(orders) && orders > 0 && ladder.orders))
+      problems.push(`${at}: law ${id}: orders ${orders}`);
     if (closing && !(closing.from >= 1 && pack.terrain.find((one) => one.id === closing.to)?.harm))
       problems.push(`${at}: law ${id}: closing`);
     // As on a board of its own that has room for all of it
