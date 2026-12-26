@@ -1,8 +1,8 @@
 // What happens to the health of a squad outside of the attack formula: losing it, shields, poison (GAME_DESIGN §6).
 import type { BattleEvent } from "../commands.ts";
 import { type Hex, hexKey } from "../hex.ts";
-import { type Rules, terrainDef } from "../rules.ts";
-import { type BattleState, changeSquad, findSquad, type SquadId } from "./state.ts";
+import { type Rules, terrainDef, unitDef } from "../rules.ts";
+import { type BattleState, changeSquad, findSquad, isStanding, type Squad, type SquadId } from "./state.ts";
 
 export type Loss = { readonly damage: number; readonly absorbed: number; readonly health: number };
 
@@ -51,6 +51,39 @@ export function hurtByGround(
   return {
     battle: hit.battle,
     events: [{ type: "squadHarmed", squad: id, terrain, ...hit.loss }, ...routed(hit.loss.health, id)],
+  };
+}
+
+/** Health that a squad gets back if it comes to rest on this hex. */
+export function mendAt(rules: Rules, battle: BattleState, hex: Hex, { unit, health }: Squad): number {
+  const field = battle.board[hexKey(hex)];
+  if (!field || harmAt(rules, battle, hex) > 0) return 0;
+  return Math.min(terrainDef(rules, field.terrain).mends?.amount ?? 0, unitDef(rules, unit).health - health);
+}
+
+/** What the ground does to a squad that ends its turn on it: only whoever has the time to rest is healed. */
+export function restOnGround(
+  rules: Rules,
+  battle: BattleState,
+  id: SquadId,
+): { battle: BattleState; events: BattleEvent[] } {
+  const squad = findSquad(battle, id);
+  if (!squad || !isStanding(squad)) return { battle, events: [] };
+  const amount = mendAt(rules, battle, squad.hex, squad);
+  if (amount <= 0) return hurtByGround(rules, battle, id);
+  const key = hexKey(squad.hex);
+  const field = battle.board[key];
+  const to = field && terrainDef(rules, field.terrain).mends?.to;
+  if (!field || to === undefined) return { battle, events: [] };
+  const { hex, terrain: from } = field;
+  const health = squad.health + amount;
+  const healed = changeSquad(battle, id, { health });
+  return {
+    battle: { ...healed, board: { ...battle.board, [key]: { ...field, terrain: to } } },
+    events: [
+      { type: "squadHealed", squad: id, target: id, amount, health },
+      { type: "terrainChanged", squad: id, hex, from, to },
+    ],
   };
 }
 

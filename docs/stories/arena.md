@@ -64,6 +64,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The frozen lake | 12 × 8 | Whoever is pushed slides over the ice, into a hole or far away from their own |
 | Ramparts | 13 × 8 | Walls halve shots; fighters have to go around them |
 | The bridges | 14 × 10 | Narrow ways, and everyone wants to push |
+| The healing springs | 14 × 10 | Who comes first, and who needs it most? |
 | Powder store | 15 × 10 | One barrel sets off the next |
 | Field of pillars | 16 × 10 | Long ways, slow ground that gives cover |
 | Coliseum | 17 × 10 | Everything at once |
@@ -72,6 +73,10 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 
 **Ice** on the frozen lake (battle 4, and in free battles): a shove that ends on it goes on until the ice ends. Measured on 2026-12-26, battle 4, both sides "normal": 24 of 30 won, 20 of 30
 on the brink, where it was fought before.
+
+**Healing springs** (battle 9, and in free battles): eight hexes in the middle, each heals 10 health once for whoever ends a turn there hurt, and then is moss. Measured on
+2026-12-26, battle 9, both sides "normal": about seven of the eight are used in each battle. The board is
+easier for the player than the bridges were (43 of 48 won, 32 of 48 there), whatever the springs heal, so there is one more enemy: 20 of 30.
 
 **Levers and spike grates** in the same three places: a lever beside each army brings up the spikes of every grate and lets those down that are up. Each works once. Measured on 2026-12-25,
 battles 7 and 8, AI on both sides, 22 battles: 30 pulled, 22 of them hurt somebody.

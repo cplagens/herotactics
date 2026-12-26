@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ladder – AI against AI in the battles of a ladder: is each one winnable, how long does it take, how long does the AI think?
 //
-// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--gear] [--boards]
+// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--gear] [--count squadHealed] [--boards]
 //          --games    of each battle with each faction. The army is what somebody would have who won all battles before
 //          --division  battles of this one, from 1, by somebody who has won everything before. 0 = the ladder itself
 //          --level    of the enemy, as chosen by a player; --player: how well the other side plays
@@ -10,7 +10,8 @@
 //          --dare     position of the challenge that is always chosen; --talent: the one that is always chosen
 //          --merge    two become one as soon as the army is full
 //          --gear     part of the purse goes into equipment
-//          --boards   only show the boards as text, nothing is played: . ground, ~ slow, = slippery, x closed, a d squads, capitals obstacles
+//          --count    types of events, how often each happens in a battle
+//          --boards   only show the boards as text, nothing is played: . ground, ~ slow, = slippery, + heals, x closed, a d squads, capitals obstacles
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
 // Output:  one line per battle: won, rounds, squads left, slowest command; one line per faction
@@ -54,6 +55,7 @@ async function main() {
       talent: { type: "string" },
       merge: { type: "boolean", default: false },
       gear: { type: "boolean", default: false },
+      count: { type: "string" },
       boards: { type: "boolean", default: false },
     },
   });
@@ -94,5 +96,5 @@ async function main() {
     return;
   }
   const results = await inThreads(import.meta.url, data, jobs.length, availableParallelism() - 2);
-  console.log(ladderText(results));
+  console.log(ladderText(results, values.count?.split(",")));
 }

@@ -159,6 +159,7 @@ export const de = {
   "battle.by.drop": "Loslassen: ausführen.",
   "battle.by.click": "Klicken: ausführen.",
   "battle.hintMoved": "Wähle noch ein Ziel oder eine Fähigkeit. Fertig? Tippe zweimal auf die Figur.",
+  "battle.mends": "Wer hier den Zug beendet, bekommt {amount} Leben zurück.",
   "battle.harm": "Achtung: Wer hier den Zug beendet, verliert {harm} Leben.",
   "battle.hintHeal": "Heilen: Zieh die Figur auf einen verletzten Trupp (+), oder tippe ihn zweimal an.",
   "battle.pickTarget": "Tippe ein markiertes Ziel zweimal an.",
@@ -237,6 +238,8 @@ export const de = {
   "field.fire": "Feuer: kostet {harm} Leben, wer hier den Zug beendet, bis Ende von Runde {round}",
   "field.trap": "Falle ({side}): Wer als Gegner darauf kommt, bleibt hängen und verliert {harm} Leben.",
   "field.barrier": "Sperre: {side}, bis Ende von Runde {round}",
+  "field.mends":
+    "Heilt {amount} Leben, wer verletzt hier den Zug beendet, einmal. Danach ist die Quelle versiegt.",
   "field.slippery":
     "Glatt: Wer hierher gestoßen wird, rutscht weiter, bis der Boden wechselt oder etwas im Weg ist.",
   "field.harm": "Kostet {harm} Leben, wer hier den Zug beendet oder hineingestoßen wird",

@@ -1,5 +1,5 @@
 // What the panel beside the board explains: the preview, a hex with its squad, or what to do next.
-import { harmAt } from "../../core/battle/effects.ts";
+import { harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
 import { type BattleState, findSquad, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
@@ -45,6 +45,8 @@ export type Info =
       readonly ends: "now" | "then" | null;
       /** Health that it costs to end the turn where the squad goes. */
       readonly harm: number;
+      /** Health that it brings to end the turn there. */
+      readonly mends: number;
       /** How the player gets it done from here. */
       readonly by: Confirming;
     }
@@ -67,12 +69,13 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   if (shown.kind === "preview") {
     const told = (events: readonly Foreseen[]) =>
       lines(events.map((event) => foreseenText(story, battle, event)));
-    const { events, followUp, target, ends, harm, by } = shown;
+    const { events, followUp, target, ends, harm, mends, by } = shown;
     return [
       ...(followUp ? [el("p", {}, el("strong", {}, t("battle.advised")))] : []),
       ...(events.length > 0 ? [told(events)] : []),
       ...(ends ? [el("p", {}, el("strong", {}, t(`battle.ends.${ends}`)))] : []),
       ...warning(harm),
+      ...promise(mends),
       ...(followUp && followUp.length > 0 ? [el("p", {}, t("battle.then")), told(followUp)] : []),
       ...(ends === "now" ? [] : [el("p", { class: "muted" }, t(`battle.by.${by}`))]),
       ...(target ? [el("div", { class: MORE }, ...squadInfo(story, target))] : []),
@@ -99,6 +102,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   const active = findSquad(battle, battle.active);
   return [
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
+    ...promise(active ? mendAt(story, battle, active.hex, active) : 0),
     // A healer comes up now and then: said every time
     ...(healingOf(story, battle) === null ? [] : [el("p", {}, t("battle.hintHeal"))]),
     el(
@@ -111,6 +115,9 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
 
 const warning = (harm: number): HTMLElement[] =>
   harm > 0 ? [el("p", {}, el("strong", {}, t("battle.harm", { harm })))] : [];
+
+const promise = (mends: number): HTMLElement[] =>
+  mends > 0 ? [el("p", {}, el("strong", {}, t("battle.mends", { amount: mends })))] : [];
 
 const lines = (texts: readonly string[]): HTMLElement =>
   el("ul", {}, ...texts.map((text) => el("li", {}, text)));
@@ -173,7 +180,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
   const obstacle = battle.obstacles[hexKey(hex)];
   const fire = battle.fires[hexKey(hex)];
   const trap = battle.traps[hexKey(hex)];
-  const { chasm: deep, harm, slippery } = terrainDef(story, field.terrain);
+  const { chasm: deep, harm, slippery, mends } = terrainDef(story, field.terrain);
   const nameOf = (side: Side) => storyText(story.texts, `faction.${battle.sides[side]}`);
   const side = barrier && nameOf(barrier.side);
   return [
@@ -184,6 +191,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
     ...(obstacle ? obstacleInfo(story, obstacle) : []),
     ...(deep ? [el("p", {}, t("field.chasm"))] : []),
     ...(harm ? [el("p", {}, t("field.harm", { harm }))] : []),
+    ...(mends ? [el("p", {}, t("field.mends", { amount: mends.amount }))] : []),
     ...(slippery ? [el("p", {}, t("field.slippery"))] : []),
     el(
       "div",

@@ -18,6 +18,10 @@ export const terrain = [
   { id: "drifts", moveCost: 2, cover: 25 },
   // Whoever is shoved onto it slides on, over the edge if there is one
   { id: "ice", moveCost: 1, slippery: true },
+  // Dries up as soon as it has helped somebody: whoever comes first, or needs it most?
+  { id: "spring", moveCost: 1, mends: { amount: 10, to: "moss" } },
+  { id: "moss", moveCost: 1 },
+  { id: "thicket", moveCost: 2, cover: 25 },
   // Only around a leader who is nearly beaten (factions/bosses.ts)
   { id: "webs", moveCost: 3 },
   { id: "graves", moveCost: 1, harm: 5 },

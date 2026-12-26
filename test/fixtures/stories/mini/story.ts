@@ -19,6 +19,7 @@ export default {
     { id: "shaft", moveCost: null, chasm: true },
     { id: "wires", moveCost: 1, harm: 4 },
     { id: "grease", moveCost: 1, slippery: true },
+    { id: "pad", moveCost: 1, mends: { amount: 6, to: "deck" } },
   ],
   // One for each value of the catalogue
   obstacles: [
@@ -429,6 +430,7 @@ export default {
       "terrain.shaft": "Shaft",
       "terrain.wires": "Live wires",
       "terrain.grease": "Grease",
+      "terrain.pad": "Repair pad",
       "obstacle.drum": "Fuel drum",
       "obstacle.canister": "Gas canister",
       "obstacle.slab": "Armour plate",
@@ -499,6 +501,7 @@ export default {
       "terrain.shaft": "Schacht",
       "terrain.wires": "Blanke Kabel",
       "terrain.grease": "Schmierfett",
+      "terrain.pad": "Werkstattmatte",
       "obstacle.drum": "Treibstofffass",
       "obstacle.canister": "Gasflasche",
       "obstacle.slab": "Panzerplatte",

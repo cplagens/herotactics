@@ -157,6 +157,7 @@ export const en = {
   "battle.by.drop": "Let go: do it.",
   "battle.by.click": "Click: do it.",
   "battle.hintMoved": "Choose a target or an ability. Done? Tap the figure twice.",
+  "battle.mends": "Ending the turn here heals {amount} health.",
   "battle.harm": "Careful: ending the turn here costs {harm} health.",
   "battle.hintHeal": "To heal: drag the figure onto a wounded squad (+), or tap that squad twice.",
   "battle.pickTarget": "Tap a marked target twice.",
@@ -234,6 +235,8 @@ export const en = {
   "field.fire": "Fire: costs {harm} health to end a turn here, until the end of round {round}",
   "field.trap": "Trap ({side}): an enemy who comes here is held and loses {harm} health.",
   "field.barrier": "Barrier: {side}, until the end of round {round}",
+  "field.mends":
+    "Heals {amount} health of whoever is hurt and ends a turn here, once. Then the spring runs dry.",
   "field.slippery":
     "Slippery: whoever is pushed here slides on until the ground changes or something is in the way.",
   "field.harm": "Costs {harm} health to end a turn here or to be pushed in",

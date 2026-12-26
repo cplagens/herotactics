@@ -185,6 +185,7 @@ export function playStep(rules, def, { player, ...options }) {
   const { faction, step, level } = options;
   let game = ladderBattle(rules, def, armyAt(rules, def, options));
   let slowest = 0;
+  const events = {};
   while (!game.battle.winner && game.battle.round <= MAX_ROUNDS) {
     const { battle } = game;
     const { side } = findSquad(battle, battle.active);
@@ -195,17 +196,18 @@ export function playStep(rules, def, { player, ...options }) {
     const result = apply(rules, game, command);
     if (!result.ok) throw new Error(`${command.type}: ${result.reason}`);
     game = result.state;
+    for (const { type } of result.events) events[type] = (events[type] ?? 0) + 1;
   }
   const { winner, round, squads } = game.battle;
   const left = squads.filter(({ side, health }) => side === "attacker" && health > 0).length;
-  return { faction, step, won: winner === "attacker", round, left, slowest };
+  return { faction, step, won: winner === "attacker", round, left, slowest, events };
 }
 
-/** One sign for each hex: `.` ground, `a` and `d` squads, `~` slow, `=` slippery, `x` closed, capitals obstacles. */
+/** One sign for each hex: `.` ground, `a` and `d` squads, `~` slow, `=` slippery, `+` heals, `x` closed, capitals obstacles. */
 export function boardText(rules, { board, obstacles, squads }) {
   const fields = Object.entries(board);
-  const ground = ({ moveCost, slippery }) =>
-    moveCost === null ? "x" : slippery ? "=" : moveCost > 1 ? "~" : ".";
+  const ground = ({ moveCost, slippery, mends }) =>
+    moveCost === null ? "x" : mends ? "+" : slippery ? "=" : moveCost > 1 ? "~" : ".";
   const sides = new Map(squads.map(({ hex, side }) => [hexKey(hex), side[0]]));
   const rows = [];
   for (const [key, { hex, terrain }] of fields) {
@@ -217,7 +219,8 @@ export function boardText(rules, { board, obstacles, squads }) {
   return rows.map((signs, row) => `${row % 2 ? " " : ""}${signs.join(" ")}`).join("\n");
 }
 
-export function ladderText(results) {
+/** `count`: types of events, how often each happens in a battle. */
+export function ladderText(results, count = []) {
   const played = results.filter(Boolean);
   const mean = (values) => (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1);
   const lines = ["battle   won  rounds  left  slowest command"];
@@ -238,6 +241,8 @@ export function ladderText(results) {
     lines.push(`${faction}: ${own.filter(({ won }) => won).length} of ${own.length}`);
   }
   lines.push(`all: ${played.filter(({ won }) => won).length} of ${played.length}`);
+  for (const type of count)
+    lines.push(`${type}: ${mean(played.map(({ events }) => events[type] ?? 0))} per battle`);
   const missing = results.length - played.length;
   if (missing > 0) lines.push(`${missing} battles not played for lack of time`);
   return lines.join("\n");

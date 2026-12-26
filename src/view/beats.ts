@@ -135,6 +135,8 @@ export const passedAt = ({ duration, hold }: Beat, time: number): number =>
 
 function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   if (next?.type === "squadRouted") return true;
+  // A spring that has healed somebody dries up
+  if (lead.type === "squadHealed") return next?.type === "terrainChanged";
   if (lead.type === "leverPulled") return next?.type === "squadHarmed";
   if (lead.type === "groundBroke") return next?.type === "squadHarmed" || next?.type === "fireSpread";
   if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;

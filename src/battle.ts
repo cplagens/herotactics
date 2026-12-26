@@ -4,10 +4,10 @@ import { createAutomatic } from "./automatic.ts";
 import { looksInBattle, portraits, unitLooks } from "./battleLooks.ts";
 import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
-import { harmAt } from "./core/battle/effects.ts";
+import { harmAt, mendAt } from "./core/battle/effects.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
-import { isStanding, type Side } from "./core/battle/state.ts";
+import { findSquad, isStanding, type Side } from "./core/battle/state.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { flat } from "./flat.ts";
@@ -197,6 +197,8 @@ export function openBattle(
     const result = session.preview(command);
     if (!result.ok) return { info: { kind: "hex", hex, refusal: result.reason }, picture };
     const { events } = result;
+    const mover = findSquad(battle, battle.active);
+    const goes = command.type === "moveSquad" && mover ? { to: command.to, squad: mover } : null;
     const lasts = command.type === "moveSquad" && !onlyEnd(legalCommands(story, result.state, shown.viewer));
     const ends = ending ? "now" : command.type !== "moveSquad" || lasts ? null : "then";
     return {
@@ -207,6 +209,7 @@ export function openBattle(
         target: asked ? squad : null,
         ends,
         harm: command.type === "moveSquad" ? harmAt(story, battle, command.to) : 0,
+        mends: goes ? mendAt(story, battle, goes.to, goes.squad) : 0,
         by: carried ? "drop" : passing ? "click" : "tap",
       },
       picture: { ...picture, preview: previewMarks(battle, events) },

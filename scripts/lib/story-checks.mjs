@@ -128,6 +128,15 @@ function checkValues(pack) {
   for (const { id, moveCost, slippery } of terrain) {
     if (slippery && moveCost === null) problems.push(`terrain.${id}: slippery, but nobody can come here`);
   }
+  for (const { id, moveCost, harm, mends } of terrain) {
+    if (!mends) continue;
+    if (!(Number.isSafeInteger(mends.amount) && mends.amount > 0))
+      problems.push(`terrain.${id}: mends ${mends.amount}`);
+    if (moveCost === null || harm) problems.push(`terrain.${id}: nobody can rest here, so nobody is healed`);
+    const to = terrain.find((other) => other.id === mends.to);
+    if (!to || to.moveCost === null || to.mends)
+      problems.push(`terrain.${id}: dries up to "${mends.to}", where nobody can stand or which heals again`);
+  }
   for (const { id, moveCost, chasm } of terrain) {
     if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
   }

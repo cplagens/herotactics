@@ -64,6 +64,18 @@ export const boards = [
       { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Water that heals, in the middle between both: go there hurt, or keep the others away?
+  {
+    id: "springs",
+    ...{ columns: 14, rows: 10, ground: "moss" },
+    features: [
+      { terrain: "spring", count: [2, 2], size: [2, 2], columns: [5, 6] },
+      { terrain: "thicket", count: [1, 2], size: [2, 3], columns: [3, 6] },
+      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [4, 5], upright: true },
+      { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
+      { terrain: "abyss", count: [0, 1], size: [1, 2], columns: [4, 6] },
+    ],
+  },
   // A powder store: one keg sets off the next
   {
     id: "powder",
@@ -280,12 +292,12 @@ export const ladder = {
       ],
     },
     {
-      map: "bridges",
+      map: "springs",
       joins: [],
       reward: gems(12),
       foes: [
         ...foes(2, FIGHTER, SHOOTER, GUARD, CASTER, CHAMPION),
-        ...foes(1, SKIRMISHER, FAR_SHOOTER, SPECIALIST),
+        ...foes(1, SKIRMISHER, GUARD, FAR_SHOOTER, SPECIALIST),
       ],
     },
     {

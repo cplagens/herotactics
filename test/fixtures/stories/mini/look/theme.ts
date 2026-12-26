@@ -18,6 +18,7 @@ export const theme = {
     shaft: { fill: "#000000", line: "#ff5fa8" },
     wires: { fill: "#2a2440", line: "#f2e14b", texture: "barbs" },
     grease: { fill: "#5a5640", line: "#2f2c1e", shiny: true },
+    pad: { fill: "#1f4a3c", line: "#7dffb0" },
   },
   factions: {
     amber: { colour: "#ffb020" },
