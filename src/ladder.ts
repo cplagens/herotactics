@@ -39,6 +39,7 @@ import type { BadgeDef, LadderDef, StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { goalText } from "./ui/ladder/badgeCards.ts";
+import type { CampPage } from "./ui/ladder/campMenu.ts";
 import { battleText, campScreen } from "./ui/ladder/campScreen.ts";
 import { ladderSetup } from "./ui/ladder/ladderSetup.ts";
 import { ladderHash } from "./ui/route.ts";
@@ -52,6 +53,8 @@ let news: {
   readonly unlocked: readonly string[];
   readonly badges: readonly BadgeDef[];
 } | null = null;
+/** Page of the camp that is open. */
+let page: CampPage = "fight";
 /** Battles won in all games, by story and ladder. */
 let victories: Record<string, number> | null = null;
 
@@ -156,11 +159,17 @@ export function openCamp(
     return ladderSetup(story, def, level, history, picture, (choice) => {
       writeSetting("opponent", choice.level);
       news = null;
+      page = "fight";
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
       change(startLadder(def, { faction: choice.faction, difficulty: choice.level, seed }));
     });
   }
-  return campScreen(story, def, state, { news, victories: won, badges: badgesOf(story, def) }, picture, {
+  const around = { news, victories: won, badges: badgesOf(story, def) };
+  return campScreen(story, def, state, around, page, picture, {
+    onPage: (next) => {
+      page = next;
+      redraw();
+    },
     onRecruit: (unit) => change(recruit(story, def, state, unit, won)),
     onRise: (id, unit) => change(rise(story, state, id, unit)),
     onDismiss: (id) => change(dismiss(story, def, state, id)),
@@ -170,6 +179,7 @@ export function openCamp(
     onTrain: (id) => change(train(story, def, state, id)),
     onGoOn: () => {
       news = null;
+      page = "fight";
       change(nextDivision(def, state));
     },
     onChallenge: (id) => change(challenge(story, def, state, id)),
@@ -241,6 +251,7 @@ export function openFight(
       const before = rosterOf(def, state.faction, wonSoFar(story, def)).open;
       const now = after.report.won ? winOne(story, def) : wonSoFar(story, def);
       const { open } = rosterOf(def, state.faction, now);
+      page = "fight";
       news = { report: settled.report, unlocked: open.filter((unit) => !before.includes(unit)), badges };
       keep(story.id, settled.state);
     },

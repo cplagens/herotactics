@@ -5,7 +5,6 @@ import { canCarry, gearOf, waresOf } from "../../core/ladderGear.ts";
 import { itemDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { ItemDef, LadderDef, StoryPack } from "../../story/types.ts";
-import { unitName } from "../battle/names.ts";
 import { abilityText } from "../battle/squadText.ts";
 import { el } from "../el.ts";
 import { calledText, priced, valueTexts } from "./unitCards.ts";
@@ -71,22 +70,36 @@ function carrier(
   return choice;
 }
 
-/** Nothing as long as there is nothing to buy or to carry. */
-export function gearSection(story: StoryPack, def: LadderDef, state: LadderState, on: OnGear): HTMLElement[] {
+/** Page of the camp: what one has and who carries it, then what can be bought, by what it costs. */
+export function gearPage(story: StoryPack, def: LadderDef, state: LadderState, on: OnGear): HTMLElement[] {
   const owned = Object.keys(state.gear ?? {}).map((id) => itemDef(story, id));
-  const wares = state.squads.length > 0 ? waresOf(story, def, state) : [];
-  if (owned.length + wares.length === 0) return [];
+  const wares = waresOf(story, def, state);
+  const groups = new Map<string, ItemDef[]>();
+  for (const item of wares) {
+    const kind = Object.keys(item.cost).join(" ");
+    groups.set(kind, [...(groups.get(kind) ?? []), item]);
+  }
+  const group = (title: string, cards: readonly HTMLElement[]) =>
+    el("section", {}, el("h2", {}, title), el("div", { class: "city-cards" }, ...cards));
   return [
-    el(
-      "section",
-      {},
-      el("h2", {}, t("gear.title")),
-      el("p", { class: "muted" }, t("gear.info")),
-      el(
-        "div",
-        { class: "city-cards" },
-        ...owned.map((item) => itemCard(story, item, carrier(story, def, state, item, on))),
-        ...wares.map((item) => {
+    el("p", { class: "muted" }, t(owned.length + wares.length > 0 ? "gear.info" : "gear.later")),
+    ...(owned.length > 0
+      ? [
+          group(
+            t("gear.owned"),
+            owned.map((item) => itemCard(story, item, carrier(story, def, state, item, on))),
+          ),
+        ]
+      : []),
+    ...[...groups].map(([kind, items]) =>
+      group(
+        t("gear.for", {
+          price: kind
+            .split(" ")
+            .map((id) => storyText(story.texts, `resource.${id}`))
+            .join(", "),
+        }),
+        items.map((item) => {
           const label = t("gear.buyLabel", { item: itemName(story, item.id) });
           return itemCard(
             story,

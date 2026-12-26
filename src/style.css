@@ -579,6 +579,140 @@ select {
   aspect-ratio: 1;
 }
 
+/* Camp of a ladder: menu above the page, on low screens beside it */
+.camp {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+}
+
+.camp-header,
+.camp-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem var(--gap);
+  padding: 0.5rem max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+}
+
+.camp-header {
+  flex-wrap: wrap;
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+.camp-header h1 {
+  flex: 1;
+  font-size: 1.4rem;
+}
+
+.camp-menu {
+  gap: 0.375rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--muted);
+}
+
+.camp-entry {
+  position: relative;
+  flex: 1 1 auto;
+  padding: 0 0.375rem;
+}
+
+.camp-entry[aria-current] {
+  border-color: var(--accent);
+  box-shadow: inset 0 -4px 0 var(--accent);
+  font-weight: 700;
+}
+
+.camp-count {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.25rem;
+  min-width: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 0.625rem;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.camp-count.dot {
+  min-width: 0.75rem;
+  height: 0.75rem;
+  padding: 0;
+}
+
+.camp-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  overflow-y: auto;
+  padding: var(--gap) max(1.25rem, env(safe-area-inset-right)) max(var(--gap), env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+}
+
+.camp-header > *,
+.camp-page > * {
+  flex-shrink: 0;
+}
+
+.camp-page > * {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+}
+
+@media (orientation: portrait) {
+  /* Purse and battle share a line below the title */
+  .camp-header h1 {
+    flex-basis: 50%;
+  }
+
+  .camp-header .ladder-purse {
+    flex: 1;
+    font-size: 1.05rem;
+  }
+
+  .camp-entry {
+    font-size: 0.95rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .camp {
+    grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+  }
+
+  .camp-header {
+    grid-column: 1 / -1;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--muted);
+  }
+
+  .camp-menu {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    padding-right: 0.75rem;
+    border: 0;
+    border-right: 1px solid var(--muted);
+  }
+
+  .camp-entry {
+    flex: 0 0 auto;
+    padding: 0 0.875rem;
+  }
+
+  .camp-count {
+    top: 0.125rem;
+    right: 0.125rem;
+  }
+
+  .camp-page {
+    padding-left: var(--gap);
+  }
+}
+
 .ladder-progress {
   display: flex;
   align-items: center;
