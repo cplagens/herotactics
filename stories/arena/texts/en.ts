@@ -18,6 +18,8 @@ export const en = {
   "terrain.dunes": "Dunes",
   "terrain.spikes": "Spikes",
   "terrain.grate": "Spike grate",
+  "terrain.webs": "Webs",
+  "terrain.graves": "Graves",
   "terrain.abyss": "Chasm",
   "obstacle.barrel": "Powder keg",
   "obstacle.wall": "Wall",

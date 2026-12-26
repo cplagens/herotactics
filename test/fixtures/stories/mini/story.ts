@@ -136,6 +136,7 @@ export default {
       range: 1,
       steady: true,
       fury: 50,
+      upheaval: { radius: 1, to: "wires" },
     },
   ],
   spells: [

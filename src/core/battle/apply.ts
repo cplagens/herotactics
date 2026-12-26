@@ -22,6 +22,7 @@ import {
   type Squad,
 } from "./state.ts";
 import { springTrap } from "./trap.ts";
+import { breakGround } from "./upheaval.ts";
 
 type BattleResult =
   | { readonly ok: true; readonly battle: BattleState; readonly events: readonly BattleEvent[] }
@@ -52,37 +53,44 @@ export function applyBattle(
         { type: "squadMoved", squad: squad.id, path: path.hexes },
         ...caught.events,
       ];
-      const stands = findSquad(caught.battle, squad.id)?.health;
-      return stands ? { ok: true, battle: caught.battle, events } : nextTurn(rules, caught.battle, events);
+      if (!findSquad(caught.battle, squad.id)?.health) return nextTurn(rules, battle, caught.battle, events);
+      const broken = breakGround(rules, battle, caught.battle);
+      return { ok: true, battle: broken.battle, events: [...events, ...broken.events] };
     }
     case "attack": {
       const target = findSquad(battle, command.target);
       if (!target || !isStanding(target) || target.side === squad.side) return illegal("noTarget");
       if (!canReach(rules, squad, target)) return illegal("outOfRange");
       const result = strike(rules, battle, squad, target, luck);
-      return nextTurn(rules, result.battle, result.events);
+      return nextTurn(rules, battle, result.battle, result.events);
     }
     case "useAbility": {
       const result = applyAbility(rules, battle, squad, command.ability, command.target, luck);
-      return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
+      return typeof result === "string"
+        ? illegal(result)
+        : nextTurn(rules, battle, result.battle, result.events);
     }
     case "hitObstacle": {
       const result = hitObstacle(rules, battle, squad, command.target, luck);
-      return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
+      return typeof result === "string"
+        ? illegal(result)
+        : nextTurn(rules, battle, result.battle, result.events);
     }
     case "castSpell": {
       const result = castSpell(rules, battle, squad, command.spell, command.target, luck);
-      return typeof result === "string" ? illegal(result) : nextTurn(rules, result.battle, result.events);
+      return typeof result === "string"
+        ? illegal(result)
+        : nextTurn(rules, battle, result.battle, result.events);
     }
     case "wait": {
       const reason = waitRefusal(rules, battle, squad);
       if (reason) return illegal(reason);
-      return nextTurn(rules, battle, [{ type: "squadWaited", squad: squad.id }], { waited: true });
+      return nextTurn(rules, battle, battle, [{ type: "squadWaited", squad: squad.id }], { waited: true });
     }
     case "endTurn": {
-      if (battle.moved) return nextTurn(rules, battle, []);
+      if (battle.moved) return nextTurn(rules, battle, battle, []);
       const events: BattleEvent[] = [{ type: "squadDefended", squad: squad.id }];
-      return nextTurn(rules, battle, events, { acted: true, defending: true });
+      return nextTurn(rules, battle, battle, events, { acted: true, defending: true });
     }
     case "retreat": {
       const reason = retreatRefusal(battle);
@@ -126,9 +134,10 @@ function waitRefusal(rules: Rules, battle: BattleState, squad: Squad): RuleError
   return turnQueue(rules, battle).current.length > 1 ? null : "nobodyLeft";
 }
 
-/** `ending`: what becomes of the squad whose turn is over. */
+/** `start`: as it was before the command. `ending`: what becomes of the squad whose turn is over. */
 function nextTurn(
   rules: Rules,
+  start: BattleState,
   before: BattleState,
   soFar: readonly BattleEvent[],
   ending: Partial<Squad> = { acted: true },
@@ -136,8 +145,9 @@ function nextTurn(
   let battle: BattleState = { ...changeSquad(before, before.active, ending), moved: false };
   // Whoever waits is not done yet and may still get away
   const rested = ending.acted ? hurtByGround(rules, battle, battle.active) : { battle, events: [] };
-  battle = rested.battle;
-  const events = [...soFar, ...rested.events];
+  const broken = breakGround(rules, start, rested.battle);
+  battle = broken.battle;
+  const events = [...soFar, ...rested.events, ...broken.events];
 
   // More than once only if poison routs the squad whose turn begins
   for (;;) {
@@ -162,8 +172,10 @@ function nextTurn(
     }
     if (!next) throw new Error("Nobody is left to act");
     const started = startTurn(battle, next.id);
-    battle = started.battle;
-    events.push(...started.events);
+    // Poison can do it as well. It spares the squad whose turn begins, because only that one was poisoned now
+    const erupted = breakGround(rules, battle, started.battle);
+    battle = erupted.battle;
+    events.push(...started.events, ...erupted.events);
     if (findSquad(battle, next.id)?.health) return { ok: true, battle, events };
   }
 }

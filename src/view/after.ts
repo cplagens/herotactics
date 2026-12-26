@@ -39,6 +39,16 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       if (!field) return battle;
       return { ...battle, board: { ...battle.board, [key]: { ...field, terrain: event.to } } };
     }
+    case "groundBroke": {
+      const { to } = event;
+      if (to === null) return battle;
+      const board = { ...battle.board };
+      for (const hex of event.hexes) {
+        const field = board[hexKey(hex)];
+        if (field) board[hexKey(hex)] = { ...field, terrain: to };
+      }
+      return { ...battle, board };
+    }
     case "leverPulled": {
       const board = { ...battle.board };
       for (const { hex, to } of event.changed) {

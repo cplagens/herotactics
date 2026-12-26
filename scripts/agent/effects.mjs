@@ -4,7 +4,7 @@
 //
 // Usage:   npm run effects -- [hit shot barrel …] [--story arena] [--by humans.archmage.3] [--on orcs.brawler]
 //          [--times 0.2,0.36,0.5,0.75] [--terrain grass] [--place powder,yard] [--detail rich|plain] [--zoom 1.4] [--size 380x260] [--out tmp/effects.png]
-// Scenes:  hit block shot blast barrel heal shield poison rout walk surrender rest fire trap. Missing: hit shot barrel heal shield poison
+// Scenes:  hit block shot blast barrel heal shield poison rout walk surrender rest fire trap broken (--by a boss). Missing: hit shot barrel heal shield poison
 //          With --place: one row for each scene in the light and on the ground of each of these maps
 // Output:  path of the picture
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -41,7 +41,7 @@ const wish = { ...values, rows, times, width, height };
 
 // Runs in the page
 async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width, height }) {
-  const [{ Board }, { readKit }, { beatsOf, frameOf }, { startBattle }, { fromOffset, hexKey }] =
+  const [{ Board }, { readKit }, { beatsOf, frameOf }, { startBattle }, { distance, fromOffset, hexKey }] =
     await Promise.all(
       ["view3d/Board", "view3d/kit", "view/beats", "core/battle/state", "core/hex"].map(
         (name) => import(`/src/${name}.ts`),
@@ -124,6 +124,16 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
         { type: "battleEnded", winner: "attacker" },
       ],
       trap: [{ type: "trapSprung", squad: "d1", hex: goal, damage: 10, absorbed: 0, health: 5 }],
+      broken: [
+        {
+          ...{
+            type: "groundBroke",
+            squad: "a1",
+            to: pack.units.find(({ id }) => id === attacker)?.upheaval?.to ?? null,
+          },
+          hexes: [...board.values()].map(({ hex }) => hex).filter((hex) => distance(hex, start) === 1),
+        },
+      ],
       rest: null,
       fire: null,
     };

@@ -4,7 +4,7 @@ import { strikeRange } from "../../core/battle/reach.ts";
 import type { Squad } from "../../core/battle/state.ts";
 import { heroDef, itemOf, type Rules, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
-import type { AbilityDef, StoryPack } from "../../story/types.ts";
+import type { AbilityDef, StoryPack, UpheavalDef } from "../../story/types.ts";
 
 export function squadFacts(story: StoryPack, squad: Squad): string[] {
   const { health, attack, armour, speed, range, initiative } = unitDef(story, squad.unit);
@@ -42,15 +42,21 @@ export function unitFacts(rules: Rules, unit: string): string[] {
 
 /** Everything a unit can do besides its normal attack, by name. */
 export function skillTexts(story: StoryPack, unit: string): string[] {
-  const { abilities = [], range, steady, fury } = unitDef(story, unit);
+  const { abilities = [], range, steady, fury, upheaval } = unitDef(story, unit);
   return [
     ...abilities.map((ability) => `${t(`ability.${ability.use}`)}: ${abilityText(story, ability, range)}`),
     ...(steady ? [t("squad.steady")] : []),
     ...(fury ? [t("squad.fury", { percent: fury })] : []),
+    ...(upheaval ? [upheavalText(story, upheaval)] : []),
     ...(heroDef(story, unit)?.spells ?? []).map(
       (id) => `${storyText(story.texts, `spell.${id}`)}: ${abilityText(story, spellDef(story, id), range)}`,
     ),
   ];
+}
+
+function upheavalText(story: Pick<StoryPack, "texts">, { radius, to, burn }: UpheavalDef): string {
+  if (burn) return t("squad.upheavalBurns", { radius, ...burn });
+  return t("squad.upheaval", { radius, terrain: storyText(story.texts, `terrain.${to}`) });
 }
 
 /** `ownRange`: range of the normal attack, which counts if the ability has none of its own. */

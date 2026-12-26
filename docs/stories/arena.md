@@ -144,7 +144,7 @@ smokes, colossi raise dust, a spark on the barrel says that it can burst. Bubble
 
 ## 5. Ideas
 
-Bosses larger than one hex (D56 says why they are not) · bosses who change the board
+Bosses larger than one hex (D56 says why they are not)
 
 ## 6. Concept: gems, talents, a team that grows
 
@@ -220,8 +220,22 @@ faction is about. They cannot be shoved, and below half health they do more dama
 | Rune Lord | 100 | Throws bombs, sets traps (14) | +20 % |
 | King of the Dead | 100 | Poisons, heals others | +20 % |
 
+With the blow that takes them below half health, the ground around them breaks (`upheaval`), under friend and foe:
+
+| Leader | Ground | Up to | What it means |
+|---|---|---|---|
+| Iron King | Rubble | 2 hexes | Slow, and cover for whoever stays |
+| Warlord | Mud | 2 hexes | Slow: nobody gets away from him quickly |
+| Shadow Queen | Webs | 2 hexes | Costs 3 movement, and she strikes from two hexes |
+| Ember Lord | Fire | 2 hexes | 5 health for each turn in it, until the end of the next round |
+| Rune Lord | Spikes | 1 hex | 8 health for each turn in it |
+| King of the Dead | Graves | 2 hexes | 5 health for each turn in it |
+
+Measured on 2026-12-26 with it: battle 6 won 13 of 18 times, battle 12 11 of 18, the last one of league 1 9 of 24 (10 of 24 without it, same seed). So it changes how such a
+battle goes, not how hard it is.
+
 What helps against them: poison and ground that hurts go past the armour, traps hold them, and with two at once each one flanks.
-Measured on 2026-12-25, both sides "normal", 18 battles each: battle 6 won 14 times, battle 12 12 times, the last one of league 1 13 times. With larger escorts it had been 3 and 8.
+Measured on 2026-12-25, both sides "normal", 18 battles each, before the ground broke: battle 6 won 14 times, battle 12 12 times, the last one of league 1 13 times. With larger escorts it had been 3 and 8.
 
 ## 9. Seals
 

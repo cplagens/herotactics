@@ -4,6 +4,7 @@ import {
   CanvasTexture,
   Color,
   ConeGeometry,
+  CylinderGeometry,
   DodecahedronGeometry,
   Float32BufferAttribute,
   Group,
@@ -237,6 +238,11 @@ function growth(fields: readonly Field[], { terrain }: Look): InstancedMesh[] {
     {
       ...{ texture: "barbs", many: 14, geometry: new ConeGeometry(0.085, 0.62, 5).translate(0, 0.27, 0) },
       ...{ tall: false, lean: 0.25, near: 0.12, bright: 0.65 },
+    },
+    // Threads in a tangle, everywhere: this is ground that holds
+    {
+      ...{ texture: "branches", many: 16, geometry: new CylinderGeometry(0.014, 0.014, 0.75, 3) },
+      ...{ tall: false, lean: 3, near: 0.1, bright: 0.65 },
     },
   ] as const;
   return kinds.flatMap(({ texture, many, geometry, tall, lean, near, bright }) => {

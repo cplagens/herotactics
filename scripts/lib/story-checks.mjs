@@ -393,6 +393,20 @@ function checkAmounts(at, amounts = {}, resources) {
   ]);
 }
 
+function checkUpheaval(at, upheaval, terrain) {
+  if (!upheaval) return [];
+  const { radius, to, burn } = upheaval;
+  const problems = checkBurn(`${at}: upheaval`, burn);
+  if (!Number.isSafeInteger(radius) || radius < 1) problems.push(`${at}: upheaval.radius ${radius}`);
+  if ((to === undefined) === (burn === undefined))
+    problems.push(`${at}: upheaval needs either "to" or "burn"`);
+  const ground = terrain.find(({ id }) => id === to);
+  if (to !== undefined && !ground) problems.push(`${at}: upheaval names unknown terrain "${to}"`);
+  // Otherwise it could shut somebody in
+  else if (ground?.moveCost === null) problems.push(`${at}: nobody can stand on "${to}"`);
+  return problems;
+}
+
 function checkUnit(
   at,
   {
@@ -404,11 +418,12 @@ function checkUnit(
     moveCosts = {},
     abilities = [],
     steady: ______,
+    upheaval,
     ...values
   },
   terrain,
 ) {
-  const problems = checkAbilities(at, abilities, terrain);
+  const problems = [...checkAbilities(at, abilities, terrain), ...checkUpheaval(at, upheaval, terrain)];
   for (const [on, cost] of Object.entries(moveCosts)) {
     if (!terrain.some((entry) => entry.id === on))
       problems.push(`${at}: moveCosts names unknown terrain "${on}"`);

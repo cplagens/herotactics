@@ -96,6 +96,12 @@ export function eventText(
         obstacle: obstacle(event.obstacle),
         hexes: event.changed.length,
       });
+    case "groundBroke":
+      return t(event.to === null ? "event.groundBurns" : "event.groundBroke", {
+        squad: name(event.squad),
+        hexes: event.hexes.length,
+        terrain: event.to === null ? "" : storyText(story.texts, `terrain.${event.to}`),
+      });
     case "obstacleBroken":
       return t("event.obstacleBroken", { obstacle: obstacle(event.obstacle) });
     case "fireSpread":

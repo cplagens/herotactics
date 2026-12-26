@@ -14,6 +14,9 @@ export const terrain = [
   { id: "spikes", moveCost: 2, harm: 8 },
   // Spikes that are down: a lever brings them up, and lets those that are up down
   { id: "grate", moveCost: 1 },
+  // Only around a leader who is nearly beaten (factions/bosses.ts)
+  { id: "webs", moveCost: 3 },
+  { id: "graves", moveCost: 1, harm: 5 },
   { id: "abyss", moveCost: null, chasm: true },
 ] satisfies TerrainDef[];
 

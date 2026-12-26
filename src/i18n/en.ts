@@ -212,6 +212,10 @@ export const en = {
   "squad.poison": "Poison {damage}, turns: {turns}",
   "squad.defending": "defends: −25 % damage",
   "squad.steady": "Steady: nobody can push or pull this figure.",
+  "squad.upheaval":
+    "Upheaval: when its health falls below half, all ground up to {radius} hexes around it becomes: {terrain}.",
+  "squad.upheavalBurns":
+    "Upheaval: when its health falls below half, all ground up to {radius} hexes around it burns ({harm} health each turn, further rounds: {rounds}).",
   "squad.fury": "Fury: below half health {percent} % more damage.",
   "field.fire": "Fire: costs {harm} health to end a turn here, until the end of round {round}",
   "field.trap": "Trap ({side}): an enemy who comes here is held and loses {harm} health.",
@@ -263,6 +267,8 @@ export const en = {
   "event.obstacleRolled": "{obstacle} rolls {steps} hex",
   "event.obstacleLost": "{obstacle} rolls into the chasm",
   "event.obstacleBurst": "{obstacle} goes off, {hexes} hexes",
+  "event.groundBroke": "{squad}: the ground breaks. {hexes} hexes become: {terrain}",
+  "event.groundBurns": "{squad}: the ground breaks and burns, {hexes} hexes",
   "event.obstacleBroken": "{obstacle} breaks",
   "event.leverPulled": "{squad}: pulls {obstacle}, {hexes} hexes change",
   "event.fireSpread": "{hexes} hexes burn until the end of round {round}",

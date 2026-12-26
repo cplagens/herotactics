@@ -136,6 +136,7 @@ export const passedAt = ({ duration, hold }: Beat, time: number): number =>
 function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   if (next?.type === "squadRouted") return true;
   if (lead.type === "leverPulled") return next?.type === "squadHarmed";
+  if (lead.type === "groundBroke") return next?.type === "squadHarmed" || next?.type === "fireSpread";
   if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
   return (
     next?.type === "squadHit" ||
@@ -155,6 +156,7 @@ function durationOf(event: BattleEvent): number {
       return PER_ROLL * (event.path.length - 1) + (event.lost ? DEED : 0);
     case "areaStruck":
     case "obstacleBurst":
+    case "groundBroke":
       return BLAST;
     case "sideRetreated":
       return SURRENDER;
@@ -244,6 +246,11 @@ export function frameOf(beat: Beat, time: number): Frame {
         acts.set(event.squad, { clip: "kick", time: Math.min(1, IMPACT + time), towards: placeOf(goal) });
         break;
       }
+      case "groundBroke":
+        area.push(...event.hexes);
+        acts.set(event.squad, { clip: "cast", time, towards: null });
+        if (landed) bursts.push({ at: centreOf(event.squad), part: since });
+        break;
       case "leverPulled":
         area.push(...event.changed.map(({ hex }) => hex));
         acts.set(event.squad, { clip: "kick", time, towards: placeOf(event.hex) });

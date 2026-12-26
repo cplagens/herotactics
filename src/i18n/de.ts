@@ -215,6 +215,10 @@ export const de = {
   "squad.poison": "Gift {damage}, Züge: {turns}",
   "squad.defending": "verteidigt sich: −25 % Schaden",
   "squad.steady": "Standfest: Niemand kann diese Figur wegstoßen oder heranziehen.",
+  "squad.upheaval":
+    "Aufruhr: Fällt sein Leben unter die Hälfte, wird aller Boden bis {radius} Hex um ihn zu: {terrain}.",
+  "squad.upheavalBurns":
+    "Aufruhr: Fällt sein Leben unter die Hälfte, brennt aller Boden bis {radius} Hex um ihn ({harm} Leben je Zug, weitere Runden: {rounds}).",
   "squad.fury": "Zorn: Unter der Hälfte des Lebens {percent} % mehr Schaden.",
   "field.fire": "Feuer: kostet {harm} Leben, wer hier den Zug beendet, bis Ende von Runde {round}",
   "field.trap": "Falle ({side}): Wer als Gegner darauf kommt, bleibt hängen und verliert {harm} Leben.",
@@ -266,6 +270,8 @@ export const de = {
   "event.obstacleRolled": "{obstacle} rollt {steps} Hex",
   "event.obstacleLost": "{obstacle} rollt in den Abgrund",
   "event.obstacleBurst": "{obstacle} explodiert, {hexes} Hex",
+  "event.groundBroke": "{squad}: Der Boden bricht auf. {hexes} Hex werden zu: {terrain}",
+  "event.groundBurns": "{squad}: Der Boden bricht auf und brennt, {hexes} Hex",
   "event.obstacleBroken": "{obstacle} zerbricht",
   "event.leverPulled": "{squad}: legt um: {obstacle}, {hexes} Hex ändern sich",
   "event.fireSpread": "{hexes} Hex brennen bis Ende von Runde {round}",

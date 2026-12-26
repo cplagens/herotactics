@@ -137,6 +137,16 @@ export type BattleEvent =
       readonly hex: Hex;
       readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
     }
+  /**
+   * The squad has fallen below half of its health, and the ground around it changes. `to`: null if it burns, then a
+   * `fireSpread` follows. Comes before a `squadHarmed` for each squad that it hurts.
+   */
+  | {
+      readonly type: "groundBroke";
+      readonly squad: SquadId;
+      readonly hexes: readonly Hex[];
+      readonly to: string | null;
+    }
   /** Swept away by a blast. */
   | { readonly type: "obstacleBroken"; readonly obstacle: string; readonly hex: Hex }
   | {

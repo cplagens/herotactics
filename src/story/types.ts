@@ -60,6 +60,12 @@ export type TerrainDef = {
 // rounds: how many more after this one
 export type BurnDef = { readonly harm: number; readonly rounds: number };
 
+// All ground up to `radius` hexes around changes or burns, not below whoever does it. `to`: terrain that everybody can stand on
+export type UpheavalDef = { readonly radius: number } & (
+  | { readonly to: string; readonly burn?: undefined }
+  | { readonly burn: BurnDef; readonly to?: undefined }
+);
+
 // Nobody can enter its hex, nobody is stopped from attacking across it. Without further values it is only in the way
 export type ObstacleDef = {
   readonly id: string;
@@ -113,6 +119,8 @@ export type UnitDef = {
   readonly steady?: true;
   // Percent more damage when it has less than half of its health, instead of the usual less
   readonly fury?: number;
+  // What becomes of the ground around it when it falls below half of its health
+  readonly upheaval?: UpheavalDef;
   // What sets it apart from the others that the same unit can become. Text: "talent.<id>", shared by many units
   readonly talent?: string;
   // One or two (GAME_DESIGN §6). Commands name them by position

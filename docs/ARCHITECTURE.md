@@ -513,6 +513,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D55 | A lever is an obstacle that names two terrains (`lever`), pulled with the command for hitting an obstacle, and gone afterwards. `core/battle/lever.ts` | No new command and no new field in the save. Reusable, the AI pulled it eight times in each battle. Now it pays a price in the search (`LEVER` in `choose.ts`), because no rating shows that a chance is gone for both sides |
 | D56 | A boss is a unit like any other on one hex, with two values that any unit can have: `steady` and `fury`. The ladder names one for each faction (`bosses`) and the battles where it comes (`boss`) | Figures on several hexes would touch paths, shoves, distances, reach, both views and the AI. What makes a boss is that it takes long and changes on the way, and that needs only two values |
 | D57 | Of Phaser only the parts in use are built in (`scripts/lib/phaser.mjs`), and they are loaded once a screen needs them (`src/flat.ts`), like three.js for models | 685 → 468 KB of code, 93 instead of 514 KB until the title screen. Phaser has no such choice of its own; a test finds parts that are missing |
+| D58 | The ground that breaks around a boss is a value of the unit (`upheaval`, `core/battle/upheaval.ts`), worked out by comparing health before and after a command. Nothing of it is stored | No new field in the save, and the AI and the forecast see it without knowing about it |
 
 ## 16. Open questions for the maintainer
 
