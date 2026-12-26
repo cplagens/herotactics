@@ -4,7 +4,7 @@ import type { BattleEvent, RuleError } from "../commands.ts";
 import { distance, type Hex, type HexKey, hexKey } from "../hex.ts";
 import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { burstDamageOf } from "./attack.ts";
-import { hurt, routed } from "./effects.ts";
+import { hurt, isSlippery, routed } from "./effects.ts";
 import { ignite } from "./fire.ts";
 import { pullLever } from "./lever.ts";
 import { evenLuck, type Luck, withLuck } from "./luck.ts";
@@ -53,7 +53,7 @@ function kick(
   const path: Hex[] = [start];
   let at = start;
   let [struck, lost, lit] = [false, false, false];
-  while (path.length <= roll && !lost) {
+  while ((path.length <= roll || isSlippery(rules, before, at)) && !lost) {
     const next = { q: at.q + step.q, r: at.r + step.r };
     const key = hexKey(next);
     const field = before.board[key];

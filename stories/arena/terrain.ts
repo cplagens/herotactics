@@ -14,6 +14,10 @@ export const terrain = [
   { id: "spikes", moveCost: 2, harm: 8 },
   // Spikes that are down: a lever brings them up, and lets those that are up down
   { id: "grate", moveCost: 1 },
+  { id: "snow", moveCost: 1 },
+  { id: "drifts", moveCost: 2, cover: 25 },
+  // Whoever is shoved onto it slides on, over the edge if there is one
+  { id: "ice", moveCost: 1, slippery: true },
   // Only around a leader who is nearly beaten (factions/bosses.ts)
   { id: "webs", moveCost: 3 },
   { id: "graves", moveCost: 1, harm: 5 },

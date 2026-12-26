@@ -14,6 +14,10 @@ const mist: PuffDef = {
   ...{ many: 9, colours: ["#dbe8f8", "#c4d6ee"], size: [5, 8], lasts: 16000, thick: 9 },
   ...{ from: [1, 0.2], up: 0.5, turns: 0.08 },
 };
+const flakes: PuffDef = {
+  ...{ many: 40, colours: ["#ffffff", "#dcecff"], size: [0.14, 0.12], lasts: 9000, thick: 70 },
+  ...{ from: [1, 5], up: -4, turns: 0.05 },
+};
 const embers: PuffDef = {
   ...{ many: 40, colours: ["#ffd080", "#ff7a2a", "#9a2408"], size: [0.2, 0.08], lasts: 5200, glows: true },
   ...{ from: [1, 0.1], up: 5.5, turns: 0.06 },
@@ -37,6 +41,13 @@ export const moods: Readonly<Record<Board, MoodDef>> = {
     sun: { colour: "#ffe9dc", from: [18, 20, 14], strength: 92 },
     sky: { above: "#a8ccf4", side: "#dce8f6", below: "#4a5668", strength: 115 },
     air: [mist],
+  },
+  // Clear frost, the sun low over the ice
+  lake: {
+    ...{ background: "#16273c", haze: "#a8dcff" },
+    sun: { colour: "#ffe6c8", from: [-20, 18, -10], strength: 84 },
+    sky: { above: "#8fbcf2", side: "#d4e6fa", below: "#4c6482", strength: 105 },
+    air: [flakes],
   },
   // The sun is going down behind the walls
   ramparts: {

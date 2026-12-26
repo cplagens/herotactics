@@ -17,6 +17,7 @@ export const theme = {
     bulkhead: { fill: "#05060b", line: "#56608a" },
     shaft: { fill: "#000000", line: "#ff5fa8" },
     wires: { fill: "#2a2440", line: "#f2e14b", texture: "barbs" },
+    grease: { fill: "#5a5640", line: "#2f2c1e", shiny: true },
   },
   factions: {
     amber: { colour: "#ffb020" },

@@ -201,10 +201,11 @@ export function playStep(rules, def, { player, ...options }) {
   return { faction, step, won: winner === "attacker", round, left, slowest };
 }
 
-/** One sign for each hex: `.` ground, `a` and `d` squads, `~` slow, `x` closed, capitals obstacles. */
+/** One sign for each hex: `.` ground, `a` and `d` squads, `~` slow, `=` slippery, `x` closed, capitals obstacles. */
 export function boardText(rules, { board, obstacles, squads }) {
   const fields = Object.entries(board);
-  const ground = ({ moveCost }) => (moveCost === null ? "x" : moveCost > 1 ? "~" : ".");
+  const ground = ({ moveCost, slippery }) =>
+    moveCost === null ? "x" : slippery ? "=" : moveCost > 1 ? "~" : ".";
   const sides = new Map(squads.map(({ hex, side }) => [hexKey(hex), side[0]]));
   const rows = [];
   for (const [key, { hex, terrain }] of fields) {

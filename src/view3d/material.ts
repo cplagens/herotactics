@@ -28,8 +28,11 @@ export function setMetal(geometry: BufferGeometry, metal: readonly number[]): vo
 }
 
 /** For geometries with a colour and a share of metal at each corner. */
-export function mixedMaterial(): MeshStandardMaterial {
-  const material = new MeshStandardMaterial({ vertexColors: true, roughness: DULL, metalness: 0 });
+export const mixedMaterial = (): MeshStandardMaterial =>
+  mirroring(new MeshStandardMaterial({ vertexColors: true, roughness: DULL, metalness: 0 }), "mixed");
+
+/** Mirrors the sky where the geometry says so (`setMetal`). `key`: one for each kind of material. */
+export function mirroring(material: MeshStandardMaterial, key: string): MeshStandardMaterial {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float metal;\nvarying float vMetal;")
@@ -47,6 +50,6 @@ export function mixedMaterial(): MeshStandardMaterial {
       );
   };
   // Or three.js would build the same program again for each figure
-  material.customProgramCacheKey = () => "mixed";
+  material.customProgramCacheKey = () => key;
   return material;
 }

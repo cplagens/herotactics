@@ -125,6 +125,9 @@ function checkValues(pack) {
     if (!(Number.isSafeInteger(harm) && harm > 0)) problems.push(`terrain.${id}: harm ${harm}`);
     if (moveCost === null) problems.push(`terrain.${id}: nobody can stand here, so nobody comes to harm`);
   }
+  for (const { id, moveCost, slippery } of terrain) {
+    if (slippery && moveCost === null) problems.push(`terrain.${id}: slippery, but nobody can come here`);
+  }
   for (const { id, moveCost, chasm } of terrain) {
     if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
   }
@@ -906,7 +909,7 @@ function checkTheme(pack) {
     ...sameKeys("theme.factions", Object.keys(factions), ids.faction),
   ];
   const groups = { colours };
-  for (const [id, { texture, ...value }] of Object.entries(terrain)) {
+  for (const [id, { texture, shiny: _, ...value }] of Object.entries(terrain)) {
     groups[`terrain.${id}`] = value;
     if (texture !== undefined && !TEXTURES.includes(texture)) {
       problems.push(`theme.terrain.${id}: unknown texture "${texture}"`);

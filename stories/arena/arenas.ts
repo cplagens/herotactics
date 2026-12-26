@@ -27,6 +27,18 @@ export const boards = [
       { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Ice around holes: a short shove is enough, if somebody stands on the right side
+  {
+    id: "lake",
+    ...{ columns: 12, rows: 8, ground: "snow" },
+    features: [
+      { terrain: "abyss", count: [1, 1], size: [1, 2], columns: [4, 5] },
+      { terrain: "ice", count: [2, 3], size: [3, 5], columns: [3, 5] },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 5] },
+      { obstacle: "crates", count: [0, 1], columns: [3, 5] },
+      { terrain: "drifts", count: [1, 1], size: [2, 3], columns: [3, 5] },
+    ],
+  },
   // Walls against shooters, with kegs beside them
   {
     id: "ramparts",
@@ -235,7 +247,7 @@ export const ladder = {
     { map: "yard", joins: [FIGHTER], reward: gems(4), foes: foes(1, FIGHTER) },
     { map: "brink", joins: [SHOOTER, GUARD], reward: gems(5), foes: foes(1, FIGHTER, SHOOTER) },
     { map: "ramparts", joins: [], reward: gems(6), foes: foes(1, FIGHTER, FIGHTER, SHOOTER) },
-    { map: "brink", joins: [CASTER], reward: gems(7), foes: foes(1, FIGHTER, FIGHTER, GUARD, CASTER) },
+    { map: "lake", joins: [CASTER], reward: gems(7), foes: foes(1, FIGHTER, FIGHTER, GUARD, CASTER) },
     {
       map: "bridges",
       joins: [],

@@ -234,6 +234,8 @@ export const en = {
   "field.fire": "Fire: costs {harm} health to end a turn here, until the end of round {round}",
   "field.trap": "Trap ({side}): an enemy who comes here is held and loses {harm} health.",
   "field.barrier": "Barrier: {side}, until the end of round {round}",
+  "field.slippery":
+    "Slippery: whoever is pushed here slides on until the ground changes or something is in the way.",
   "field.harm": "Costs {harm} health to end a turn here or to be pushed in",
   "field.chasm": "Whoever is pushed in here is lost",
   "obstacle.shelter": "Shelter from shots: −{percent} %",

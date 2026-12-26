@@ -7,7 +7,7 @@ import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
 import { moveCostOf, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
 import { barrier } from "./barrier.ts";
-import { hurt, hurtByGround, routed } from "./effects.ts";
+import { hurt, hurtByGround, isSlippery, routed } from "./effects.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { explode, hexesAround } from "./obstacles.ts";
 import { type BattleState, changeSquad, heightAt, isBarred, isStanding, type Squad } from "./state.ts";
@@ -106,6 +106,8 @@ function shove(
   let at = target.hex;
   let drop = 0;
   for (const next of shoveLine(squad.hex, target.hex, ability)) {
+    // Its force is spent: from here on only ice carries further
+    if (path.length > ability.distance && !isSlippery(rules, before, at)) break;
     const field = before.board[hexKey(next)];
     if (!field || before.obstacles[hexKey(next)]) break;
     if (moveCostOf(rules, target.unit, field.terrain) === null) {
@@ -155,14 +157,17 @@ function plunge(before: BattleState, squad: Squad, target: Squad, path: readonly
   };
 }
 
-/** The hexes the target would pass, nearest first. */
+/** Longer than any board: how far somebody can slide at most. */
+const SLIDE = 40;
+
+/** The hexes the target would pass, nearest first, also those that only a slide leads to. */
 function shoveLine(from: Hex, target: Hex, ability: Use<"pull" | "push">): Hex[] {
-  if (ability.use === "pull") return line(target, from).slice(1, 1 + ability.distance);
+  if (ability.use === "pull") return line(target, from).slice(1);
   // Extended by whole multiples, so that the line passes exactly through the target
-  const factor = 1 + ability.distance;
+  const factor = 1 + ability.distance + SLIDE;
   const end = { q: from.q + (target.q - from.q) * factor, r: from.r + (target.r - from.r) * factor };
   const start = distance(from, target) + 1;
-  return line(from, end).slice(start, start + ability.distance);
+  return line(from, end).slice(start, start + ability.distance + SLIDE);
 }
 
 function changeTerrain(

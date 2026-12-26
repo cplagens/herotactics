@@ -173,7 +173,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
   const obstacle = battle.obstacles[hexKey(hex)];
   const fire = battle.fires[hexKey(hex)];
   const trap = battle.traps[hexKey(hex)];
-  const { chasm: deep, harm } = terrainDef(story, field.terrain);
+  const { chasm: deep, harm, slippery } = terrainDef(story, field.terrain);
   const nameOf = (side: Side) => storyText(story.texts, `faction.${battle.sides[side]}`);
   const side = barrier && nameOf(barrier.side);
   return [
@@ -184,6 +184,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
     ...(obstacle ? obstacleInfo(story, obstacle) : []),
     ...(deep ? [el("p", {}, t("field.chasm"))] : []),
     ...(harm ? [el("p", {}, t("field.harm", { harm }))] : []),
+    ...(slippery ? [el("p", {}, t("field.slippery"))] : []),
     el(
       "div",
       // Beside a squad the ground is a minor matter

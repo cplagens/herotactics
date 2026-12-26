@@ -237,6 +237,8 @@ export const de = {
   "field.fire": "Feuer: kostet {harm} Leben, wer hier den Zug beendet, bis Ende von Runde {round}",
   "field.trap": "Falle ({side}): Wer als Gegner darauf kommt, bleibt hängen und verliert {harm} Leben.",
   "field.barrier": "Sperre: {side}, bis Ende von Runde {round}",
+  "field.slippery":
+    "Glatt: Wer hierher gestoßen wird, rutscht weiter, bis der Boden wechselt oder etwas im Weg ist.",
   "field.harm": "Kostet {harm} Leben, wer hier den Zug beendet oder hineingestoßen wird",
   "field.chasm": "Wer hier hineingestoßen wird, ist verloren",
   "obstacle.shelter": "Schutz vor Schüssen: −{percent} %",

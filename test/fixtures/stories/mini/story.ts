@@ -18,6 +18,7 @@ export default {
     { id: "bulkhead", moveCost: null },
     { id: "shaft", moveCost: null, chasm: true },
     { id: "wires", moveCost: 1, harm: 4 },
+    { id: "grease", moveCost: 1, slippery: true },
   ],
   // One for each value of the catalogue
   obstacles: [
@@ -427,6 +428,7 @@ export default {
       "terrain.bulkhead": "Bulkhead",
       "terrain.shaft": "Shaft",
       "terrain.wires": "Live wires",
+      "terrain.grease": "Grease",
       "obstacle.drum": "Fuel drum",
       "obstacle.canister": "Gas canister",
       "obstacle.slab": "Armour plate",
@@ -496,6 +498,7 @@ export default {
       "terrain.bulkhead": "Schott",
       "terrain.shaft": "Schacht",
       "terrain.wires": "Blanke Kabel",
+      "terrain.grease": "Schmierfett",
       "obstacle.drum": "Treibstofffass",
       "obstacle.canister": "Gasflasche",
       "obstacle.slab": "Panzerplatte",

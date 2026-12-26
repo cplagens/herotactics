@@ -198,6 +198,11 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [ ] Decide about an Android app from the same code (`docs/UNITY.md` §5, step 2)
 - [x] Ground that hurts: spikes to push enemies into (GD §6)
 - [x] Fire that stays on the ground (GD §6, D52)
+- [x] Room for code: only the parts of Phaser in use, loaded on demand (D57)
+- [x] The ground breaks around a boss below half health (D58)
+- [x] Free battles, also for two people on one device (`docs/stories/arena.md` §1)
+- [x] Fighters have names and remember their deeds (D59)
+- [x] Slippery ground, and the frozen lake (GD §6)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

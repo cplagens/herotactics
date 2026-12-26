@@ -10,7 +10,7 @@
 //          --dare     position of the challenge that is always chosen; --talent: the one that is always chosen
 //          --merge    two become one as soon as the army is full
 //          --gear     part of the purse goes into equipment
-//          --boards   only show the boards as text, nothing is played: . ground, ~ slow, x closed, a d squads, capitals obstacles
+//          --boards   only show the boards as text, nothing is played: . ground, ~ slow, = slippery, x closed, a d squads, capitals obstacles
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
 // Output:  one line per battle: won, rounds, squads left, slowest command; one line per faction

@@ -23,6 +23,12 @@ export function routed(health: number, squad: SquadId): BattleEvent[] {
   return health === 0 ? [{ type: "squadRouted", squad }] : [];
 }
 
+/** Whether something in motion does not come to rest here by itself. */
+export function isSlippery(rules: Rules, { board }: BattleState, hex: Hex): boolean {
+  const field = board[hexKey(hex)];
+  return field !== undefined && terrainDef(rules, field.terrain).slippery === true;
+}
+
 /** Health that it costs to come to rest on this hex. */
 export function harmAt(rules: Rules, battle: BattleState, hex: Hex): number {
   const field = battle.board[hexKey(hex)];

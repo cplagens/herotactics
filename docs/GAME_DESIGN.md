@@ -264,6 +264,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Ground that hurts** (`harm`): costs health, past the armour but not past a shield. It counts for whoever comes to rest there: shoved onto it, at once; and at the
   end of a turn on it, each time. Passing through is free, also when shoved across. Whoever waits is not done yet. The preview warns before a move and as long as the
   active squad stands on it. So shoving is worth something in more places, and a good place can have its price.
+- **Slippery ground:** whoever is shoved or pulled and would come to rest there slides on, until there is other ground or something in the way, over the edge of a chasm if there is one
+  (`slippery`). Barrels roll on in the same way. Walking over it is nothing special.
 - **Fire:** a blast can leave the ground it struck burning (`burn`) until the end of a later round. It hurts like ground that hurts, friend and foe; of several only the
   strongest counts. Whoever is caught in a blast has one turn to get out, or stays and pays. Nothing burns in a chasm. A barrel kicked into fire goes off there.
 - **Chasms:** whoever is shoved into one and cannot stand there is lost, whatever health and shield they have. Nobody walks in by themselves.

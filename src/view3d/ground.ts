@@ -20,6 +20,7 @@ import {
 import { hexKey, neighbours } from "../core/hex.ts";
 import type { Field, FieldMap } from "../core/map.ts";
 import type { Theme } from "../story/types.ts";
+import { mirroring, setMetal } from "./material.ts";
 import { chance, linear, mix, type Rgb, rgbOf } from "./paint.ts";
 import { RADIUS, rim, STEP, spaceAt } from "./space.ts";
 
@@ -50,7 +51,9 @@ export function groundOf(fields: FieldMap, look: Look, isDeep: (terrain: string)
     normals: [] as number[],
     colours: [] as number[],
     uvs: [] as number[],
+    shine: [] as number[],
   };
+  let shine = 0;
   const dark = rgbOf(look.colours.background);
   const add = (corners: readonly Vector3[], colours: readonly Rgb[]) => {
     const [a, b, c] = corners as [Vector3, Vector3, Vector3];
@@ -59,6 +62,7 @@ export function groundOf(fields: FieldMap, look: Look, isDeep: (terrain: string)
       lists.places.push(corner.x, corner.y, corner.z);
       lists.normals.push(normal.x, normal.y, normal.z);
       const [r, g, b] = colours[index] ?? dark;
+      lists.shine.push(normal.y > 0.5 ? shine : 0);
       lists.colours.push(linear(r), linear(g), linear(b));
       const flat = normal.y > 0.5;
       lists.uvs.push(
@@ -70,7 +74,8 @@ export function groundOf(fields: FieldMap, look: Look, isDeep: (terrain: string)
   const solid = [...fields.values()].filter(({ terrain }) => !isDeep(terrain));
   for (const field of solid) {
     const { hex, height, terrain } = field;
-    const { fill = "#888888", line = "#444444" } = look.terrain[terrain] ?? {};
+    const { fill = "#888888", line = "#444444", shiny } = look.terrain[terrain] ?? {};
+    shine = shiny ? 1 : 0;
     const shade = 0.93 + 0.14 * chance(hex.q, hex.r, 1);
     const top = mix(BLACK, rgbOf(fill), shade);
     const edge = mix(top, rgbOf(line), 0.45);
@@ -118,16 +123,15 @@ export function groundOf(fields: FieldMap, look: Look, isDeep: (terrain: string)
   geometry.setAttribute("normal", new Float32BufferAttribute(lists.normals, 3));
   geometry.setAttribute("color", new Float32BufferAttribute(lists.colours, 3));
   geometry.setAttribute("uv", new Float32BufferAttribute(lists.uvs, 2));
-  const mesh = new Mesh(
-    geometry,
-    new MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.92,
-      map: pattern(),
-      bumpMap: grain(),
-      bumpScale: 1.5,
-    }),
-  );
+  setMetal(geometry, lists.shine);
+  const material = new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.92,
+    map: pattern(),
+    bumpMap: grain(),
+    bumpScale: 1.5,
+  });
+  const mesh = new Mesh(geometry, mirroring(material, "ground"));
   mesh.receiveShadow = true;
   mesh.castShadow = true;
   const group = new Group();

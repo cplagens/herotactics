@@ -61,6 +61,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 |---|---|---|
 | Practice yard | 9 × 6 | Kick a barrel before the enemy does |
 | The brink | 11 × 8 | Push enemies into the chasm; do not stand beside it |
+| The frozen lake | 12 × 8 | Whoever is pushed slides over the ice, into a hole or far away from their own |
 | Ramparts | 13 × 8 | Walls halve shots; fighters have to go around them |
 | The bridges | 14 × 10 | Narrow ways, and everyone wants to push |
 | Powder store | 15 × 10 | One barrel sets off the next |
@@ -68,6 +69,9 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
+
+**Ice** on the frozen lake (battle 4, and in free battles): a shove that ends on it goes on until the ice ends. Measured on 2026-12-26, battle 4, both sides "normal": 24 of 30 won, 20 of 30
+on the brink, where it was fought before.
 
 **Levers and spike grates** in the same three places: a lever beside each army brings up the spikes of every grate and lets those down that are up. Each works once. Measured on 2026-12-25,
 battles 7 and 8, AI on both sides, 22 battles: 30 pulled, 22 of them hurt somebody.

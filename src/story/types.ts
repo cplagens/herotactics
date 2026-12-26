@@ -54,6 +54,8 @@ export type TerrainDef = {
   // Health that it costs whoever ends a turn here or is shoved here. A shield helps against it, armour does not. Whoever
   // only passes through is careful. Not with moveCost null
   readonly harm?: number;
+  // Whoever is shoved here, or rolls here, goes on until there is other ground or something in the way. Not with moveCost null
+  readonly slippery?: true;
 };
 
 // The ground that a blast has struck is on fire: it does the same harm as `harm` of a terrain, the higher one counts.
@@ -571,6 +573,8 @@ export type TerrainLook = {
   readonly line: Colour;
   // Missing = smooth
   readonly texture?: GroundTexture;
+  // Mirrors the sky, only in three dimensions
+  readonly shiny?: true;
 };
 export type Theme = ThemeBasics & {
   // By terrain id and faction id
