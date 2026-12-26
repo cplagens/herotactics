@@ -11,6 +11,7 @@ import { el } from "../el.ts";
 import { practiceLink, puzzlesLink } from "../practiceScreen.ts";
 import { fightHash, freeHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { armyList, type OnSquad, squadPage } from "./armyPage.ts";
 import { badgeSection, freshBadges } from "./badgeCards.ts";
 import { type CampPage, campMenu } from "./campMenu.ts";
 import { finished, reportOf } from "./campReport.ts";
@@ -22,7 +23,7 @@ import { ladderBack } from "./ladderSetup.ts";
 import { mergeSection, type OnMerge } from "./mergeCards.ts";
 import { onslaughtLink } from "./onslaughtScreen.ts";
 import { recruitPage } from "./recruitPage.ts";
-import { squadCard, unitCard } from "./unitCards.ts";
+import { unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
   /** What the last battle has brought. */
@@ -37,15 +38,18 @@ export type LadderNews = {
   readonly badges: Badges;
 };
 
-export type OnCamp = {
+/** What is open. */
+export type CampPlace = {
+  readonly page: CampPage;
+  /** Whose page of the army it is. Null: everybody. */
+  readonly squad: string | null;
+};
+
+export type OnCamp = OnSquad & {
   readonly onPage: (page: CampPage) => void;
   readonly onRecruit: (unit: string) => void;
-  readonly onRise: (id: string, unit: string) => void;
-  readonly onTrain: (id: string) => void;
-  readonly onDismiss: (id: string) => void;
   readonly onMerge: OnMerge;
   readonly onBuy: OnGear["onBuy"];
-  readonly onGive: OnGear["onGive"];
   /** On to the next division with the same army. */
   readonly onGoOn: () => void;
   readonly onChallenge: (id: string) => void;
@@ -66,23 +70,24 @@ export function campScreen(
   def: LadderDef,
   state: LadderState,
   around: LadderNews,
-  chosen: CampPage,
+  place: CampPlace,
   picture: UnitPicture,
   on: OnCamp,
 ): HTMLElement {
   const { victories } = around;
   const step = stepOf(def, state);
   // Without an army there is only one thing to do
-  const page = state.squads.length === 0 ? "recruit" : chosen;
+  const page = state.squads.length === 0 ? "recruit" : place.page;
+  const one = state.squads.find(({ id }) => id === place.squad);
   const pages: Record<CampPage, () => readonly HTMLElement[]> = {
     fight: () => fightPage(story, def, state, around, picture, on),
-    army: () => [
-      section(
-        t("ladder.army", { count: state.squads.length, limit: def.limit }),
-        state.squads.map((squad) => squadCard(story, def, state, squad, picture, on)),
-      ),
-      ...mergeSection(story, def, state, victories, picture, on.onMerge),
-    ],
+    army: () =>
+      one
+        ? squadPage(story, def, state, one, picture, on)
+        : [
+            armyList(story, def, state, picture, on),
+            ...mergeSection(story, def, state, victories, picture, on.onMerge),
+          ],
     recruit: () => recruitPage(story, def, state, victories, picture, on.onRecruit),
     gear: () => gearPage(story, def, state, on),
     more: () => morePage(story, def, state, around.badges, on),
@@ -106,8 +111,12 @@ export function campScreen(
       ...(step || def.division ? [el("p", { class: "ladder-purse" }, purseText(story, def, state))] : []),
       ...(step && state.squads.length > 0 ? [fight] : []),
     ),
-    campMenu(page, offersOf(story, def, state, victories), on.onPage),
-    el("main", { class: "camp-page", attrs: { "data-scroll": page } }, ...pages[page]()),
+    campMenu(page, one !== undefined, offersOf(story, def, state, victories), on.onPage),
+    el(
+      "main",
+      { class: "camp-page", attrs: { "data-scroll": page === "army" && one ? one.id : page } },
+      ...pages[page](),
+    ),
   );
 }
 

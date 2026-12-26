@@ -17,7 +17,6 @@ import { canPay } from "../../core/world/economy.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
-import { orderText } from "../battle/squadText.ts";
 import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { amountsText } from "../world/worldEventText.ts";

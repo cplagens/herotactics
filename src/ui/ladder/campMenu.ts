@@ -10,11 +10,17 @@ export type CampPage = (typeof CAMP_PAGES)[number];
 const offersOn = (page: CampPage, { recruits, rises, wares }: Offers): number =>
   page === "recruit" ? recruits : page === "army" ? rises : page === "gear" ? wares : 0;
 
-export function campMenu(open: CampPage, offers: Offers, onGo: (page: CampPage) => void): HTMLElement {
+/** `deeper`: something of the open page has a page of its own, and its entry leads back. */
+export function campMenu(
+  open: CampPage,
+  deeper: boolean,
+  offers: Offers,
+  onGo: (page: CampPage) => void,
+): HTMLElement {
   const entries = CAMP_PAGES.map((page) => {
     const name = t(`camp.${page}`);
     const count = offersOn(page, offers);
-    const entry = button(name, () => page !== open && onGo(page), "camp-entry");
+    const entry = button(name, () => (page !== open || deeper) && onGo(page), "camp-entry");
     if (page === open) entry.setAttribute("aria-current", "page");
     entry.setAttribute("aria-label", count > 0 ? t("camp.offers", { name, count }) : name);
     // How many squads wait is worth a number, how much there is to buy is not

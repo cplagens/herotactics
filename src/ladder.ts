@@ -39,8 +39,7 @@ import type { BadgeDef, LadderDef, StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { goalText } from "./ui/ladder/badgeCards.ts";
-import type { CampPage } from "./ui/ladder/campMenu.ts";
-import { battleText, campScreen } from "./ui/ladder/campScreen.ts";
+import { battleText, type CampPlace, campScreen } from "./ui/ladder/campScreen.ts";
 import { ladderSetup } from "./ui/ladder/ladderSetup.ts";
 import { ladderHash } from "./ui/route.ts";
 import { levelFrom } from "./ui/world/worldSetup.ts";
@@ -53,8 +52,9 @@ let news: {
   readonly unlocked: readonly string[];
   readonly badges: readonly BadgeDef[];
 } | null = null;
+const START: CampPlace = { page: "fight", squad: null };
 /** Page of the camp that is open. */
-let page: CampPage = "fight";
+let place = START;
 /** Battles won in all games, by story and ladder. */
 let victories: Record<string, number> | null = null;
 
@@ -159,15 +159,19 @@ export function openCamp(
     return ladderSetup(story, def, level, history, picture, (choice) => {
       writeSetting("opponent", choice.level);
       news = null;
-      page = "fight";
+      place = START;
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
       change(startLadder(def, { faction: choice.faction, difficulty: choice.level, seed }));
     });
   }
   const around = { news, victories: won, badges: badgesOf(story, def) };
-  return campScreen(story, def, state, around, page, picture, {
-    onPage: (next) => {
-      page = next;
+  return campScreen(story, def, state, around, place, picture, {
+    onPage: (page) => {
+      place = { page, squad: null };
+      redraw();
+    },
+    onSquad: (squad) => {
+      place = { page: "army", squad };
       redraw();
     },
     onRecruit: (unit) => change(recruit(story, def, state, unit, won)),
@@ -179,7 +183,7 @@ export function openCamp(
     onTrain: (id) => change(train(story, def, state, id)),
     onGoOn: () => {
       news = null;
-      page = "fight";
+      place = START;
       change(nextDivision(def, state));
     },
     onChallenge: (id) => change(challenge(story, def, state, id)),
@@ -251,7 +255,7 @@ export function openFight(
       const before = rosterOf(def, state.faction, wonSoFar(story, def)).open;
       const now = after.report.won ? winOne(story, def) : wonSoFar(story, def);
       const { open } = rosterOf(def, state.faction, now);
-      page = "fight";
+      place = START;
       news = { report: settled.report, unlocked: open.filter((unit) => !before.includes(unit)), badges };
       keep(story.id, settled.state);
     },

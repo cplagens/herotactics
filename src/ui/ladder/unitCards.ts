@@ -2,7 +2,6 @@
 import {
   canDismiss,
   canTrain,
-  costOf,
   type LadderSquad,
   type LadderState,
   neededBy,
@@ -11,7 +10,6 @@ import {
   shieldOf,
 } from "../../core/ladder.ts";
 import { nameOf } from "../../core/ladderDeeds.ts";
-import { armedUnit, gearOf } from "../../core/ladderGear.ts";
 import { kindOf, unitDef } from "../../core/rules.ts";
 import { canPay } from "../../core/world/economy.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -85,85 +83,37 @@ function deedsText({ deeds }: LadderSquad): string[] {
   return [t("ladder.deeds", deeds), ...(deeds.leaders > 0 ? [t("ladder.deedsLeaders", deeds)] : [])];
 }
 
-export function squadCard(
+/** What it has learned, first how far it is on its way. */
+export function squadFacts(story: StoryPack, def: LadderDef, squad: LadderSquad): string[] {
+  return [
+    experienceText(story, def, squad),
+    ...(squad.level ? [levelText(def, squad.level)] : []),
+    ...deedsText(squad),
+  ];
+}
+
+/** Nothing for the last one, who has to stay. */
+export function leaving(
   story: StoryPack,
   def: LadderDef,
   state: LadderState,
   squad: LadderSquad,
-  picture: UnitPicture,
-  {
-    onRise,
-    onTrain,
-    onDismiss,
-  }: {
-    readonly onRise: (id: string, unit: string) => void;
-    readonly onTrain: (id: string) => void;
-    readonly onDismiss: (id: string) => void;
-  },
-): HTMLElement {
-  const talents = talentsOf(story, squad.unit);
-  const item = gearOf(state, squad.id);
-  const called = calledText(story, def, state, squad);
-  const facts = [
-    experienceText(story, def, squad),
-    ...(squad.level ? [levelText(def, squad.level)] : []),
-    ...(item ? [t("squad.carries", { item: storyText(story.texts, `item.${item}`) })] : []),
-    ...(talents.length > 0 ? [t("ladder.talents", { talents: talents.join(", ") })] : []),
-    ...deedsText(squad),
-  ];
-  const forms = risesOf(story, squad).map((unit) => {
-    const label = t("ladder.riseLabel", {
-      unit: called,
-      talent: talentText(story, unit),
-    });
-    return el(
-      "div",
-      { class: "talent" },
-      el("strong", {}, talentText(story, unit)),
-      ...gains(story, squad.unit, unit).map((text) => el("span", {}, text)),
-      priced(story, state, costOf(story, unit), t("ladder.rise"), label, () => onRise(squad.id, unit)),
-    );
-  });
-  const rises =
-    forms.length > 0
-      ? [
-          el(
-            "details",
-            { class: "talents" },
-            el("summary", { class: "button" }, t("ladder.chooseTalent")),
-            el("div", {}, ...forms),
-          ),
-        ]
-      : [];
-  return unitCard(story, armedUnit(state, squad), state.faction, picture, {
-    title: called,
-    more: facts.map((text) => el("span", {}, text)),
-    below: [
-      ...rises,
-      ...training(story, def, state, squad, onTrain),
-      ...(canDismiss(def, state) ? [leaving(story, def, squad, called, onDismiss)] : []),
-    ],
-  });
-}
-
-function leaving(
-  story: StoryPack,
-  def: LadderDef,
-  squad: LadderSquad,
   called: string,
   onDismiss: (id: string) => void,
-): HTMLElement {
+): HTMLElement[] {
+  if (!canDismiss(def, state)) return [];
   const back = amountsText(story, refundOf(story, def, squad), true);
   const text = [t("ladder.dismiss"), back].filter(Boolean).join(" · ");
   const label = `${t("ladder.dismissLabel", { unit: called })}, ${back}`;
-  return sureButton(text, t("ladder.dismissSure"), () => onDismiss(squad.id), { extra: "quiet", label });
+  const press = () => onDismiss(squad.id);
+  return [el("div", {}, sureButton(text, t("ladder.dismissSure"), press, { extra: "quiet", label }))];
 }
 
 /** "Level 2: begins each battle with shield 4". */
 export const levelText = (def: LadderDef, level: number): string =>
   t("ladder.level.now", { level, shield: shieldOf(def, level) });
 
-function training(
+export function training(
   story: StoryPack,
   def: LadderDef,
   state: LadderState,
@@ -215,7 +165,7 @@ export function valueTexts(values: Values): string[] {
 }
 
 /** Only what changes: "Health +7", "Push: …". */
-function gains(story: StoryPack, from: string, to: string): string[] {
+export function gains(story: StoryPack, from: string, to: string): string[] {
   const [before, after] = [unitDef(story, from), unitDef(story, to)];
   const values = valueTexts({
     health: after.health - before.health,
