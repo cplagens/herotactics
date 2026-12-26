@@ -625,10 +625,17 @@ function checkLadder(ladder, pack) {
   // Everything back would make every choice free
   if (!(Number.isSafeInteger(refund) && refund >= 0 && refund < 100))
     problems.push(`${at}: refund ${refund} %`);
-  const { start, consolation, challenges, steps, levels, division } = ladder;
+  const { start, consolation, challenges, steps, levels, division, rivals } = ladder;
   const rewards = Object.fromEntries(steps.map(({ reward }, index) => [`battle ${index + 1}`, reward]));
   for (const [index, { reward }] of (division?.steps ?? []).entries())
     rewards[`division battle ${index + 1}`] = reward;
+  if (rivals) {
+    rewards.rivals = rivals.price;
+    if (!ladder.names) problems.push(`${at}: rivals need names`);
+    for (const name of ["shield", "most"])
+      if (!(Number.isSafeInteger(rivals[name]) && rivals[name] > 0))
+        problems.push(`${at}: rivals.${name} ${rivals[name]}`);
+  }
   if (levels) {
     rewards.levels = levels.cost;
     for (const name of ["experience", "shield", "most"])

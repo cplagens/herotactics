@@ -3,6 +3,7 @@ import type { Amounts, LadderDef } from "../story/types.ts";
 import { challengeOf, type LadderSquad, type LadderState, stepsOf } from "./ladder.ts";
 import { readDeeds } from "./ladderDeeds.ts";
 import { readGear } from "./ladderGear.ts";
+import { readRivals } from "./ladderRival.ts";
 import type { Rules } from "./rules.ts";
 import { DIFFICULTIES } from "./state.ts";
 
@@ -40,6 +41,7 @@ export function readLadder(rules: Rules, def: LadderDef, stored: unknown): Ladde
       challenge: next,
       squads: readDeeds(def, { faction, seed, fought, squads }),
       ...readGear(rules, def, squads, state.gear),
+      ...readRivals(def, state.rivals),
     },
   };
 }

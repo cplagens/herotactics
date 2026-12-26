@@ -16,12 +16,13 @@ import {
   stepOf,
   train,
 } from "./core/ladder.ts";
-import { challenge, ladderBattle } from "./core/ladderBattle.ts";
+import { challenge, ladderBattle, rivalOf } from "./core/ladderBattle.ts";
 import { type PastArmy, readChronicle, writeDown } from "./core/ladderChronicle.ts";
 import { nameOf, tally } from "./core/ladderDeeds.ts";
 import { buy, give } from "./core/ladderGear.ts";
 import { merge } from "./core/ladderMerge.ts";
 import { readLadder } from "./core/ladderRead.ts";
+import { nameOfRival } from "./core/ladderRival.ts";
 import { language, t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
 import { hasMusic, musicOn, playMusic, turnMusic } from "./music.ts";
@@ -195,6 +196,8 @@ export function openFight(
       return name === null ? [] : [[squad.id, name]];
     }),
   );
+  const again = rivalOf(def, state);
+  if (again) called.set(again.id, nameOfRival(def, again.faction, again.rival));
   return playBattle(
     story,
     begun,

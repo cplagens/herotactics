@@ -94,6 +94,13 @@ export const en = {
     "Hold the circle: whoever has more figures in it at the end of a round gets a point, {needed} points are the victory.",
   "ladder.hills":
     "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
+  "rival.title": "Rival",
+  "rival.deeds": "Has beaten {count} of your fighters so far",
+  "rival.shield": "Begins with {amount} more shield",
+  "rival.price": "Bounty: {price}, even if you lose the battle",
+  "rival.new": "{name} has beaten one of your fighters and got away. You will meet again.",
+  "rival.stronger": "{name} got away again and grows stronger.",
+  "rival.beaten": "You have beaten {name}, the bounty is yours.",
   "ladder.boss": "Leader",
   "ladder.army": "Your army ({count} of {limit})",
   "ladder.experience": "Experience {experience} of {needed}",

@@ -32,6 +32,10 @@ const spawns = (changes) => (p) => {
 };
 const ladder = (change) => (p) => change(p.ladders[0]);
 const broken = {
+  "rivals without names": [
+    ladder((l) => (l.rivals = { shield: 0, most: 3, price: { pearls: 1 } })),
+    /rivals need names\n.*rivals\.shield 0\n.*rivals names unknown resource "pearls"/,
+  ],
   "board with a cliff": [(p) => (p.boards[0].features[2].height = 2), /map\.arcade: rubble: height 2/],
   "music for nobody": [
     (p) => (p.look.music = { pink: { file: "music/pink.mp3" } }),

@@ -4,6 +4,7 @@ import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, usual } from "./ladder.ts";
 import { armedUnit } from "./ladderGear.ts";
+import { type Rival, rivalShield, withRival } from "./ladderRival.ts";
 import { type FieldMap, readMap, readObstacles } from "./map.ts";
 import { createRng, seedRng } from "./rng.ts";
 import { type Rules, unitDef } from "./rules.ts";
@@ -24,12 +25,25 @@ export function bossOf(def: LadderDef, state: LadderState): string | null {
   return (stepOf(def, state)?.boss && def.bosses?.[foeOf(def, state)]) || null;
 }
 
+/** Whom the player meets again in the next battle, null if nobody. `id`: of its squad. */
+export function rivalOf(
+  def: LadderDef,
+  state: LadderState,
+): { readonly rival: Rival; readonly id: string; readonly faction: FactionId } | null {
+  const faction = foeOf(def, state);
+  const rival = state.rivals?.[faction];
+  const { at } = withRival(stepOf(def, state)?.foes ?? [], rival);
+  return rival && at >= 0 ? { rival, id: `d${at + 1}`, faction } : null;
+}
+
 /** The boss is the last one. */
 export function foesOf(rules: Rules, def: LadderDef, state: LadderState): readonly string[] {
   const army = def.armies[foeOf(def, state)] ?? [];
-  const foes = (stepOf(def, state)?.foes ?? []).map(({ role, rank }) => {
-    return { rank, unit: unitOf(rules, army[role], rank) };
-  });
+  const foes = withRival(stepOf(def, state)?.foes ?? [], rivalOf(def, state)?.rival).foes.map(
+    ({ role, rank }) => {
+      return { rank, unit: unitOf(rules, army[role], rank) };
+    },
+  );
   let raised = raisedBy(def, state);
   // The lowest first: they have somewhere to go
   for (const foe of foes.toSorted((a, b) => a.rank - b.rank)) {
@@ -182,6 +196,7 @@ export function battleOn(
 
 export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): GameState {
   const foe = foeOf(def, state);
+  const again = rivalOf(def, state);
   return battleOn(rules, {
     ...{ place: stepOf(def, state)?.map, seed: state.seed, fought: state.fought, closing: def.closing },
     attacker: {
@@ -195,10 +210,11 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
     },
     defender: {
       faction: foe,
-      squads: foesOf(rules, def, state).map((unit, index) => ({
-        ...{ id: `d${index + 1}`, unit },
-        shield: shieldOf(def, foeLevelOf(def, state)),
-      })),
+      squads: foesOf(rules, def, state).map((unit, index) => {
+        const id = `d${index + 1}`;
+        const more = again?.id === id ? rivalShield(def, again.rival) : 0;
+        return { id, unit, shield: shieldOf(def, foeLevelOf(def, state)) + more };
+      }),
     },
     controllers: { [state.faction]: "human", [foe]: "ai" },
     difficulty: state.difficulty,

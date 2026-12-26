@@ -495,6 +495,8 @@ export type LadderDef = {
   // By faction: proper names for the squads, the same in every language. Squads keep the position, so add only at the end.
   // At least `limit` of them. With names squads also remember their deeds. Missing = squads are only what they are
   readonly names?: Readonly<Record<string, readonly string[]>>;
+  // Enemies who have routed somebody and got away come back. Needs `names`. Missing = nobody remembers them
+  readonly rivals?: LadderRivalsDef;
   // What comes after the last battle, again and again with the same army. Missing = nothing
   readonly division?: LadderDivisionDef;
   // From this round on the edge of every board changes, ring by ring. Missing = never
@@ -502,6 +504,9 @@ export type LadderDef = {
   // Battles outside of the ladder, by size: any faction against any other, everywhere the ladder leads. Missing = none
   readonly free?: readonly LadderFreeDef[];
 };
+// Each time one gets away it comes back a level higher, up to `most`. shield: for each level, at the beginning of a battle.
+// price: for each level, for whoever routs it, whether or not the battle is won
+export type LadderRivalsDef = { readonly shield: number; readonly most: number; readonly price: Amounts };
 // When the round `from` begins, the outermost ring of the board turns into `to`, with each further round the next one,
 // up to the middle. `to` has `harm`, and everybody can stand on it
 export type ClosingDef = { readonly from: number; readonly to: string };

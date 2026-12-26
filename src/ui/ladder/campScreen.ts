@@ -5,30 +5,28 @@ import {
   type LadderReport,
   type LadderState,
   recruitsOf,
-  rewardOf,
   risesOf,
   rosterOf,
   stepOf,
   stepsOf,
 } from "../../core/ladder.ts";
-import { bossOf, challengesOf, foeLevelOf, foeOf, foesOf } from "../../core/ladderBattle.ts";
+import { nameOfRival, type RivalNews } from "../../core/ladderRival.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { button, sureButton } from "../button.ts";
-import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { type MusicSwitch, musicButton } from "../musicButton.ts";
 import { fightHash, freeHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { dailyLink } from "./dailyScreen.ts";
+import { foes } from "./foesSection.ts";
 import { freeLink } from "./freeSetup.ts";
 import { gearSection, type OnGear } from "./gearCards.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
 import { mergeSection, type OnMerge } from "./mergeCards.ts";
-import { placeInfo } from "./placeInfo.ts";
-import { calledText, levelText, priced, squadCard, unitCard } from "./unitCards.ts";
+import { calledText, priced, squadCard, unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
   /** What the last battle has brought. */
@@ -203,66 +201,16 @@ function locked(
   ];
 }
 
-/** Each kind once, with how many of it there are. */
-function foes(
-  story: StoryPack,
-  def: LadderDef,
-  state: LadderState,
-  map: string,
-  picture: UnitPicture,
-  onChallenge: (id: string) => void,
-): HTMLElement {
-  const challenges = challengesOf(story, def, state).map(({ id, raised }) => {
-    const reward = t("ladder.reward", { reward: amountsText(story, rewardOf(def, state, id)) });
-    const title = storyText(story.texts, `challenge.${id}`);
-    return { value: id, title, text: raised > 0 ? `${t("ladder.raised")} ${reward}` : reward };
-  });
-  const faction = foeOf(def, state);
-  const boss = bossOf(def, state);
-  const counts = new Map<string, number>();
-  for (const unit of foesOf(story, def, state).filter((one) => one !== boss))
-    counts.set(unit, (counts.get(unit) ?? 0) + 1);
-  return el(
-    "section",
-    {},
-    el("h2", {}, t("ladder.foes", { faction: storyText(story.texts, `faction.${faction}`) })),
-    ...(foeLevelOf(def, state) > 0 ? [el("p", {}, levelText(def, foeLevelOf(def, state)))] : []),
-    el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
-    ...placeInfo(story, map).map((text) => el("p", {}, el("strong", {}, text))),
-    ...(challenges.length > 1
-      ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, onChallenge)]
-      : []),
-    // With everything it can do: whoever knows that can prepare
-    ...(boss
-      ? [
-          el(
-            "div",
-            { class: "boss-place" },
-            unitCard(story, boss, faction, picture, {
-              more: [el("span", { class: "boss" }, t("ladder.boss"))],
-            }),
-          ),
-        ]
-      : []),
-    el(
-      "ul",
-      { class: "foes" },
-      ...[...counts].map(([unit, count]) =>
-        el(
-          "li",
-          {},
-          ...[picture(unit, faction)].flatMap((canvas) => canvas ?? []),
-          el("span", {}, count > 1 ? `${count} × ${unitName(story, unit)}` : unitName(story, unit)),
-        ),
-      ),
-    ),
-  );
+/** What became of somebody one knows, or will know from now on. */
+function rivalText(def: LadderDef, news: RivalNews | null): string[] {
+  if (!news) return [];
+  return [t(`rival.${news.kind}`, { name: nameOfRival(def, news.faction, news.rival) })];
 }
 
 function reportOf(
   story: StoryPack,
   def: LadderDef,
-  { won, earned, best, squads }: LadderReport,
+  { won, earned, best, squads, rival }: LadderReport,
   state: LadderState,
 ): HTMLElement {
   // Not those that have risen since
@@ -278,6 +226,7 @@ function reportOf(
     amountsText(story, earned, true),
     ...(hero ? [t("ladder.best", { ...best, name: called(hero.id, hero.unit) })] : []),
     ...(hero && best.leaders > 0 ? [t("ladder.bestLeader", { name: called(hero.id, hero.unit) })] : []),
+    ...rivalText(def, rival),
     ...squads.flatMap(({ id, unit, ready }) =>
       ready && waits(id) ? [t("ladder.canRise", { unit: called(id, unit) })] : [],
     ),

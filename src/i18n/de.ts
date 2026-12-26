@@ -96,6 +96,13 @@ export const de = {
     "Haltet den Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt, {needed} Punkte sind der Sieg.",
   "ladder.hills":
     "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter. Hinauf kostet einen Schritt mehr.",
+  "rival.title": "Rivale",
+  "rival.deeds": "Hat schon {count} deiner Kämpfer besiegt",
+  "rival.shield": "Beginnt mit {amount} Schild mehr",
+  "rival.price": "Kopfgeld: {price}, auch wenn du den Kampf verlierst",
+  "rival.new": "{name} hat einen deiner Kämpfer besiegt und ist entkommen. Ihr seht euch wieder.",
+  "rival.stronger": "{name} ist wieder entkommen und wird stärker.",
+  "rival.beaten": "Du hast {name} besiegt, das Kopfgeld gehört dir.",
   "ladder.boss": "Anführer",
   "ladder.army": "Deine Armee ({count} von {limit})",
   "ladder.experience": "Erfahrung {experience} von {needed}",
