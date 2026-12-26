@@ -8,6 +8,7 @@ import {
   type Side,
   type Squad,
 } from "../../core/battle/state.ts";
+import { strikesAt } from "../../core/battle/strikes.ts";
 import { distance, type Hex, type HexKey, hexKey } from "../../core/hex.ts";
 import { type Rules, terrainDef } from "../../core/rules.ts";
 import type { Distances } from "./distances.ts";
@@ -43,6 +44,8 @@ const LOOT = 25;
 const APPROACH = 2;
 /** Each point for the circle is worth so much more than the one before: the last one wins. */
 const POINT = 500;
+/** Percent of the harm of a stone that is about to fall, for whoever can still get away from below it. */
+const ESCAPES = 40;
 /** To have more squads in it now. Less than a point: the round is not over yet. */
 const HOLDS = 300;
 /** One circle of several. */
@@ -59,10 +62,14 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   const wanted = wantedBy(battle, circles, side);
   let rating = battle.goal ? chances(battle, circles, side) : 0;
   rating += LOOT * (piecesOf(battle.spoils[side]) - piecesOf(battle.spoils[otherSide(side)]));
+  const struck = new Set(strikesAt(battle, battle.round).map(hexKey));
   for (const squad of standing) {
     const { threat, way: toEnemy } = outlook(distances, battle, standing, squad);
     const way = battle.goal && squad.side === side ? toCircle(wanted, squad) : toEnemy;
-    const value = worth(rules, distances, battle, squad) + threat;
+    const value =
+      worth(rules, distances, battle, squad) +
+      threat -
+      (struck.has(hexKey(squad.hex)) ? stoneOn(battle, squad) : 0);
     // Patience ends: otherwise two careful sides could wait for each other forever
     if (squad.side === side) rating += value - way * APPROACH * battle.round;
     else rating -= value;
@@ -73,6 +80,13 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
     if (standing.some(near)) rating += (trap.side === side ? TRAP : -TRAP) * trap.harm;
   }
   return rating;
+}
+
+/** What a stone would take. As if it were lost already for whoever has had their turn. */
+function stoneOn({ strikes }: BattleState, { health, shield, acted }: Squad): number {
+  const harm = Math.min(strikes?.harm ?? 0, health + shield);
+  const loss = harm * HEALTH + (harm >= health + shield ? PRESENCE : 0);
+  return acted ? loss : Math.floor((loss * ESCAPES) / 100);
 }
 
 const piecesOf = (loot: BattleState["spoils"][Side]): number =>

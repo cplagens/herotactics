@@ -54,6 +54,13 @@ export type Goal = {
   readonly points: Readonly<Record<Side, number>>;
 };
 
+/** What falls from the sky, see strikes.ts. `plan`: the hexes for each round, the first one first. */
+export type Strikes = {
+  readonly harm: number;
+  readonly to: string;
+  readonly plan: readonly (readonly HexKey[])[];
+};
+
 /** Enemies who are still to come, see waves.ts. */
 export type Waves = {
   /** How many there are with the first one, which stands on the board from the beginning. */
@@ -89,6 +96,8 @@ export type BattleState = {
   readonly goal: Goal | null;
   /** Null: the edge stays as it is. */
   readonly closing: ClosingDef | null;
+  /** Null: nothing falls from the sky. */
+  readonly strikes: Strikes | null;
   /** What each side has taken out of chests. */
   readonly spoils: Readonly<Record<Side, Amounts>>;
   /** How many orders each side can still give. */
@@ -129,6 +138,8 @@ export type BattleSetup = {
   readonly closing?: ClosingDef | undefined;
   /** Missing = none. */
   readonly goal?: Pick<Goal, "hexes" | "needed"> | undefined;
+  /** Missing = none. */
+  readonly strikes?: Strikes | undefined;
   /** For each side. Missing = none. */
   readonly orders?: number;
   /** Missing = nobody else comes. */
@@ -200,6 +211,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     traps: {},
     goal: setup.goal ? { ...setup.goal, points: { attacker: 0, defender: 0 } } : null,
     closing: setup.closing ?? null,
+    strikes: setup.strikes ?? null,
     spoils: { attacker: {}, defender: {} },
     orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },
     calls: { attacker: attacker.order ?? null, defender: defender.order ?? null },

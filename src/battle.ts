@@ -10,6 +10,7 @@ import { dropsAt, harmAt, mendAt } from "./core/battle/effects.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
 import { findSquad, isStanding, type Side } from "./core/battle/state.ts";
+import { strikesAt } from "./core/battle/strikes.ts";
 import type { BattleCommand, Command } from "./core/commands.ts";
 import { type Hex, sameHex } from "./core/hex.ts";
 import { flat } from "./flat.ts";
@@ -186,7 +187,9 @@ export function openBattle(
       battle,
       targets: reach ? [] : targets,
       healed: reach ? [] : healed,
-      closing: battle.winner ? [] : ringAt(story, battle, battle.round + 1),
+      closing: battle.winner
+        ? []
+        : [...ringAt(story, battle, battle.round + 1), ...strikesAt(battle, battle.round)],
       chosen: hex,
       reach,
       preview: null,

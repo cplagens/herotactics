@@ -37,6 +37,7 @@ export const theme = {
     "stream-west": { fill: "#2f7fae", line: "#e2f6ff", texture: "ripples", shiny: true },
     "stream-up": { fill: "#2f7fae", line: "#e2f6ff", texture: "ripples", shiny: true },
     "stream-down": { fill: "#2f7fae", line: "#e2f6ff", texture: "ripples", shiny: true },
+    crater: { fill: "#4d4146", line: "#ff9a4a", texture: "stones" },
     lava: { fill: "#d9481c", line: "#ffc04a", texture: "cracks" },
     webs: { fill: "#6d6480", line: "#e4dcf2", texture: "branches" },
     graves: { fill: "#4f6b5c", line: "#a9d8c4", texture: "stones" },

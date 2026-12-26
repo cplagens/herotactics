@@ -58,6 +58,8 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
     case "ringClosed":
       if (event.to === null) return battle;
       return { ...battle, board: withTerrain(battle.board, event.hexes, event.to) };
+    case "stonesFell":
+      return { ...battle, board: withTerrain(battle.board, event.changed, event.to) };
     case "leverPulled": {
       const board = { ...battle.board };
       for (const { hex, to } of event.changed) {
@@ -149,6 +151,12 @@ export function goalHexes({ goal, board }: BattleState): Hex[] {
   const farthest = (hex: Hex) => Math.max(...hexes.map((other) => distance(hex, other)));
   return hexes.sort((a, b) => farthest(a) - farthest(b));
 }
+
+/** So many of them at most, from all over the list. */
+export const spread = (hexes: readonly Hex[], most: number): readonly Hex[] =>
+  hexes.length <= most
+    ? hexes
+    : Array.from({ length: most }, (_, index) => hexes[Math.floor((index * hexes.length) / most)] as Hex);
 
 function lose(
   battle: BattleState,

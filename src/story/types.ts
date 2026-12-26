@@ -287,6 +287,18 @@ export type BoardDef = {
   // apart: three smaller ones instead, one in the middle and one towards each end of the line. Whoever holds more of them
   // gets the point. Needs ten rows
   readonly circle?: { readonly points: number; readonly apart?: true };
+  readonly strikes?: StrikesDef;
+};
+// Stones fall from the sky at the end of each round `from` … `until`: so many pairs of patches, from … to, each of so many
+// hexes. They are announced when the round begins. harm: health it costs whoever is still there, a shield helps, armour does not.
+// The ground turns into `to`, which everybody can stand on
+export type StrikesDef = {
+  readonly from: number;
+  readonly until: number;
+  readonly count: readonly [number, number];
+  readonly size: readonly [number, number];
+  readonly harm: number;
+  readonly to: string;
 };
 // height: 1 = a hill, one level above everything else. Missing = level ground
 export type BoardFeatureDef = {
@@ -655,6 +667,8 @@ export type LadderLawDef = {
   /** So many more orders for each side, wherever there are any. */
   readonly orders?: number;
   readonly closing?: ClosingDef;
+  // Not on boards that have stones of their own
+  readonly strikes?: StrikesDef;
   readonly features?: readonly BoardFeatureDef[];
 };
 // Roles instead of those of the step, in turn and from the highest rank down: as many enemies, but another plan. Text:

@@ -607,6 +607,20 @@ function checkMap(map, terrainIds, obstacleIds, at = `map.${map.id}`) {
   return problems;
 }
 
+function checkStrikes(strikes, { terrain }) {
+  if (!strikes) return [];
+  const { from, until, count, size, harm, to } = strikes;
+  const isRange = ([least, most]) =>
+    Number.isSafeInteger(least) && Number.isSafeInteger(most) && 1 <= least && least <= most;
+  const ground = terrain.find(({ id }) => id === to);
+  return [
+    ...(isRange([from, until]) ? [] : [`stones from round ${from} to ${until}`]),
+    ...(isRange(count) && isRange(size) ? [] : ["stones without a number"]),
+    ...(Number.isSafeInteger(harm) && harm > 0 ? [] : [`stones with harm ${harm}`]),
+    ...(ground?.moveCost && !ground.harm ? [] : [`stones turn the ground into "${to}"`]),
+  ];
+}
+
 // Such a board never fails, it only becomes emptier than it was meant to be
 function checkBoard(board, pack) {
   const at = `map.${board.id}`;
@@ -621,6 +635,7 @@ function checkBoard(board, pack) {
   if (circle && !(Number.isSafeInteger(circle.points) && circle.points > 0))
     problems.push(`${at}: circle with ${circle.points} points`);
   if (circle?.apart && rows < 10) problems.push(`${at}: three circles need ten rows`);
+  problems.push(...checkStrikes(board.strikes, pack).map((problem) => `${at}: ${problem}`));
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;
   for (const { terrain, obstacle, height, turned, count, size = [1, 1], columns: where } of features) {
@@ -747,8 +762,9 @@ function checkLadder(ladder, pack) {
       if (!fits(pack, ladder, faction, [{ role: 0, rank: 1 }], first))
         problems.push(`${at}: onslaught: nobody of ${faction} comes for the first wave`);
   }
-  for (const { id, shield, orders, closing, features } of ladder.laws ?? []) {
-    if (!shield && !orders && !closing && !features?.length)
+  for (const { id, shield, orders, closing, strikes, features } of ladder.laws ?? []) {
+    problems.push(...checkStrikes(strikes, pack).map((problem) => `${at}: law ${id}: ${problem}`));
+    if (!shield && !orders && !closing && !strikes && !features?.length)
       problems.push(`${at}: law ${id} changes nothing`);
     if (shield !== undefined && !(Number.isSafeInteger(shield) && shield > 0))
       problems.push(`${at}: law ${id}: shield ${shield}`);

@@ -183,6 +183,19 @@ export const boards = [
       { terrain: "rubble", count: [1, 2], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Stones from the sky: every round other hexes to get away from, or to push somebody onto
+  {
+    id: "starfall",
+    ...{ columns: 14, rows: 10, ground: "ash" },
+    strikes: { from: 2, until: 12, count: [2, 3], size: [2, 4], harm: 10, to: "crater" },
+    features: [
+      { obstacle: "pillar", count: [1, 2], columns: [4, 6] },
+      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [4, 5], upright: true },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 6] },
+      { terrain: "cinders", count: [1, 2], size: [2, 3], columns: [3, 6] },
+      { terrain: "abyss", count: [0, 1], size: [1, 2], columns: [5, 6] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -309,6 +322,10 @@ export const ladder = {
     // On top of the usual chests, for whoever wins
     { id: "gold-rush", features: [{ obstacle: "chest", count: [1, 2], columns: [4, 6] }] },
     { id: "war-cries", orders: 1 },
+    {
+      id: "falling-stars",
+      strikes: { from: 2, until: 12, count: [1, 2], size: [1, 3], harm: 8, to: "crater" },
+    },
   ],
   // The laws once more, each for a single battle. After the first ones, in which the board is new enough
   twists: { from: 4, chance: 35 },
@@ -367,7 +384,18 @@ export const ladder = {
   // Only large places, because up to ten stand on each side. Not the circle: there heads count
   ways: {
     from: 5,
-    maps: ["ramparts", "bridges", "portals", "heights", "springs", "powder", "walkways", "columns", "rapids"],
+    maps: [
+      "ramparts",
+      "bridges",
+      "portals",
+      "heights",
+      "springs",
+      "powder",
+      "walkways",
+      "columns",
+      "rapids",
+      "starfall",
+    ],
   },
   // From battle 3 on: before that every gem is needed for the army. The prizes follow how rarely it happens by itself
   wagers: {
@@ -411,7 +439,7 @@ export const ladder = {
       },
       {
         map: "powder",
-        others: ["rapids", "portals"],
+        others: ["rapids", "starfall"],
         joins: [],
         reward: gems(12),
         foes: [
@@ -468,7 +496,7 @@ export const ladder = {
     },
     {
       map: "portals",
-      others: ["bridges", "lake", "springs"],
+      others: ["bridges", "lake", "springs", "starfall"],
       joins: [],
       reward: gems(7),
       foes: foes(1, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER),
@@ -483,7 +511,7 @@ export const ladder = {
     },
     {
       map: "heights",
-      others: ["ramparts", "bridges", "portals"],
+      others: ["ramparts", "bridges", "starfall"],
       joins: [],
       reward: gems(9),
       foes: [
@@ -513,7 +541,7 @@ export const ladder = {
     },
     {
       map: "walkways",
-      others: ["powder", "portals", "springs"],
+      others: ["powder", "portals", "starfall"],
       joins: [],
       reward: gems(12),
       foes: [

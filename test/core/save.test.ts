@@ -132,6 +132,14 @@ test("in a battle of an older save each side has the first order of its faction"
   assert.equal(read.save.state.battle?.deadline, null);
 });
 
+test("nothing falls from the sky in a battle of an older save", () => {
+  const save = stored(act(yard(), go(yard(), 0, 5)).state) as { state: { battle: Record<string, unknown> } };
+  const { strikes: _, ...battle } = save.state.battle;
+  const read = readSave(mini, { ...save, saveVersion: 13, state: { ...save.state, battle } });
+  assert.ok(read.ok);
+  assert.equal(read.save.state.battle?.strikes, null);
+});
+
 test("the newest stored save has the shape of today: a change of it needs a new version", () => {
   const today = shapeOf(old(`v${SAVE_VERSION}`));
   const { state } = old(`v${SAVE_VERSION}`) as Save;

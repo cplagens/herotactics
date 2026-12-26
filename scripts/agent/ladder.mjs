@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ladder – AI against AI in the battles of a ladder: is each one winnable, how long does it take, how long does the AI think?
 //
-// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--gear] [--count squadHealed] [--wagers] [--way] [--order 0] [--boards]
+// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--gear] [--count squadHealed] [--wagers] [--way] [--order 0] [--law frost] [--place starfall] [--boards]
 //          --games    of each battle with each faction. The army is what somebody would have who won all battles before
 //          --division  battles of this one, from 1, by somebody who has won everything before. 0 = the ladder itself
 //          --level    of the enemy, as chosen by a player; --player: how well the other side plays
@@ -15,6 +15,7 @@
 //          --way      always take the other way, where there is one
 //          --order    position of the order that is brought along where there is a choice
 //          --law      only this law in every division, by its id
+//          --place    every battle at this place, by the id of its board
 //          --boards   only show the boards as text, nothing is played: . ground, ^ hill, ~ slow, = slippery, + heals, % gives way, @ gate, > current, o circle, x closed, a d squads, capitals obstacles
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
@@ -35,7 +36,7 @@ if (isMainThread) {
   await main().catch((error) => fail(error.message));
 } else {
   const { dir, jobs, options, until } = workerData;
-  const rules = underLaw(await readPack(dir), options.law);
+  const rules = atPlace(underLaw(await readPack(dir), options.law), options.place);
   workOn((index) =>
     Date.now() > until ? null : playStep(rules, rules.ladders[0], { ...options, ...jobs[index] }),
   );
@@ -47,6 +48,15 @@ function underLaw(rules, id) {
   const laws = first?.laws?.filter((law) => law.id === id) ?? [];
   if (laws.length === 0) throw new Error(`Unknown law "${id}"`);
   return { ...rules, ladders: [{ ...first, laws }, ...others] };
+}
+
+function atPlace(rules, id) {
+  if (id === undefined) return rules;
+  if (!rules.boards?.some((board) => board.id === id)) throw new Error(`Unknown place "${id}"`);
+  const [first, ...others] = rules.ladders ?? [];
+  const there = (steps) => steps.map(({ others: _, ...step }) => ({ ...step, map: id }));
+  const division = first.division && { ...first.division, steps: there(first.division.steps) };
+  return { ...rules, ladders: [{ ...first, steps: there(first.steps), division }, ...others] };
 }
 
 async function main() {
@@ -72,11 +82,12 @@ async function main() {
       way: { type: "boolean", default: false },
       order: { type: "string", default: "0" },
       law: { type: "string" },
+      place: { type: "string" },
       boards: { type: "boolean", default: false },
     },
   });
   const dir = join(storiesRoot, values.story);
-  const rules = underLaw(await readPack(dir), values.law);
+  const rules = atPlace(underLaw(await readPack(dir), values.law), values.place);
   const { ladders = [] } = rules;
   if (!ladders[0]) throw new Error(`${values.story} has no ladder`);
   if (!HABITS.includes(values.habit)) throw new Error(`Unknown habit "${values.habit}"`);
@@ -101,6 +112,7 @@ async function main() {
         way: values.way,
         order: Number(values.order),
         law: values.law,
+        place: values.place,
       },
     },
   };

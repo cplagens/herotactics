@@ -1,11 +1,22 @@
 // Boards that are drawn anew for each battle (GAME_DESIGN §6). Everything comes in pairs, one turned half way around the
 // middle: each side sees the same board from its own edge, so chance never favours one of them.
-import type { BoardDef, BoardFeatureDef } from "../../story/types.ts";
-import { distance, fromOffset, type Hex, type HexKey, hexKey, neighbours, toOffset } from "../hex.ts";
+import type { BoardDef, BoardFeatureDef, StrikesDef } from "../../story/types.ts";
+import {
+  distance,
+  fromOffset,
+  type Hex,
+  type HexKey,
+  hexFrom,
+  hexKey,
+  neighbours,
+  toOffset,
+} from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
 import { createRng, type Rng, seedRng } from "../rng.ts";
 import { type Rules, terrainDef } from "../rules.ts";
 import { ZONE } from "../world/deploy.ts";
+import type { Strikes } from "./state.ts";
+import { drawStrikes } from "./strikes.ts";
 
 /** So many places are tried for each pair before the board goes without it. */
 const TRIES = 60;
@@ -13,6 +24,7 @@ const TRIES = 60;
 export type DrawnBoard = {
   readonly board: FieldMap;
   readonly obstacles: Readonly<Record<HexKey, string>>;
+  readonly strikes?: Strikes;
   readonly goal?: { readonly hexes: readonly HexKey[]; readonly needed: number };
 };
 /** What was put on the ground, by hex. */
@@ -41,8 +53,25 @@ export function drawBoard(rules: Rules, def: BoardDef, seed: number): DrawnBoard
     board.set(key, { hex, terrain: feature?.terrain ?? def.ground, height: feature?.height ?? 0 });
     if (feature?.obstacle) obstacles[key] = feature.obstacle;
   }
-  if (!def.circle) return { board, obstacles };
-  return { board, obstacles, goal: { hexes: circleOf(def).map(hexKey), needed: def.circle.points } };
+  return {
+    ...{ board, obstacles },
+    ...(def.strikes && { strikes: strikesOn(def, def.strikes, features, seed) }),
+    ...(def.circle && { goal: { hexes: circleOf(def).map(hexKey), needed: def.circle.points } }),
+  };
+}
+
+/** Only where nothing was put: a stone shall not take away what a place is about. Its own numbers, so that the board stays the same. */
+function strikesOn(def: BoardDef, strikes: StrikesDef, features: Features, seed: number): Strikes {
+  const hexes = new Map(hexesOf(def).map((hex) => [hexKey(hex), hex]));
+  const free = new Set([...hexes.keys()].filter((key) => !features.has(key)));
+  const hexOf = (key: HexKey) => hexes.get(key) ?? hexFrom(key);
+  return drawStrikes(
+    strikes,
+    free,
+    (key) => hexKey(turned(def, hexOf(key))),
+    (key) => neighbours(hexOf(key)).map(hexKey),
+    createRng(seedRng(seed, "strikes")),
+  );
 }
 
 /** The two hexes in the middle and all around them, or the three places instead. The same from both edges. */

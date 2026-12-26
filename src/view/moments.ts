@@ -5,7 +5,7 @@ import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey } from "../core/hex.ts";
 import { kindOf } from "../core/rules.ts";
 import type { EffectCue } from "../story/effect.ts";
-import { goalHexes } from "./after.ts";
+import { goalHexes, spread } from "./after.ts";
 import { along, type Beat, FALLS_FROM, IMPACT } from "./beats.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
 
@@ -171,6 +171,11 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       // Three places are enough to hear and to see it
       for (const part of [0, 1, 2])
         add("break", IMPACT, null, event.hexes[Math.floor((event.hexes.length * part) / 3)] ?? null);
+      return;
+    case "stonesFell":
+      // One after the other, as they would come
+      for (const [index, hex] of spread(event.hexes, 4).entries())
+        add("burst", IMPACT + index * CHAIN, null, hex);
       return;
     case "pointWon":
       add("shield", IMPACT / 2, null, goalHexes(after)[0] ?? null);

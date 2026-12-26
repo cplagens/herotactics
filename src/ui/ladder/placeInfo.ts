@@ -17,6 +17,7 @@ export function placeInfo({ boards = [], terrain }: StoryPack, place: string): s
     ...(board?.circle
       ? [t(board.circle.apart ? "ladder.circles" : "ladder.circle", { needed: board.circle.points })]
       : []),
+    ...(board?.strikes ? [t("ladder.strikes", { harm: board.strikes.harm })] : []),
     ...(board?.features.some(({ height }) => height) ? [t("ladder.hills", { percent: HIGH_GROUND })] : []),
     ...(board?.features.some((one) => one.terrain && brittle.has(one.terrain)) ? [t("ladder.brittle")] : []),
     ...(board?.features.some((one) => one.terrain && leading.has(one.terrain)) ? [t("ladder.gates")] : []),

@@ -145,6 +145,8 @@ export const en = {
     "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
   "ladder.brittle":
     "Brittle ground: it holds whoever ends a turn there once. After that, whoever stays or is pushed there falls.",
+  "ladder.strikes":
+    "Stones fall from the sky. You see where a round before: whoever is still there loses {harm} health.",
   "ladder.treasure":
     "Chests on the board: a figure beside one can open it instead of attacking. Whoever wins keeps what is inside. Enemies open them too.",
   "ladder.found": "From chests: {loot}",
@@ -310,6 +312,8 @@ export const en = {
   "battle.hintMoved": "Choose a target or an ability. Done? Tap the figure twice.",
   "battle.closing": "Watch the edge! In round {round} the marked hexes turn into: {terrain}.",
   "battle.mends": "Ending the turn here heals {amount} health.",
+  "battle.strikes": "Glowing hexes: stones come down there at the end of this round ({harm} health).",
+  "battle.struck": "A stone comes down here at the end of this round: −{harm} health. Get away!",
   "battle.harm": "Careful: ending the turn here costs {harm} health.",
   "battle.carried": "At the end of the turn, in the current:",
   "battle.drops": "Careful: this ground will not hold again. Whoever ends the turn here falls.",
@@ -396,6 +400,7 @@ export const en = {
   "field.cover": "Cover {percent} % against shots",
   "field.edge": "At the edge: whoever stands here can be pushed into the chasm.",
   "field.closes": "Turns into this in round {round}: {terrain}.",
+  "field.strike": "Impact: at the end of this round everybody here loses {harm} health.",
   "field.fire": "Fire: costs {harm} health to end a turn here, until the end of round {round}",
   "field.trap": "Trap ({side}): an enemy who comes here is held and loses {harm} health.",
   "field.barrier": "Barrier: {side}, until the end of round {round}",
@@ -499,6 +504,7 @@ export const en = {
   "event.trapSprung": "{squad}: caught in the trap, {damage} damage, {health} left",
   "event.squadBurned": "{squad}: {damage} damage from fire, {health} left",
   "event.ringClosed": "The edge gets dangerous: {terrain}",
+  "event.stonesFell": "Stones come down. They leave: {terrain}",
   "event.pointWon": "{side}: a point, {points} of {needed}",
   "event.squadCrashed": "{squad}: crashes into {obstacle}, {damage} damage, {health} left",
   "event.squadHarmed": "{squad}: {damage} damage ({terrain}), {health} left",

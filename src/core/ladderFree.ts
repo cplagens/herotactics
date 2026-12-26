@@ -29,7 +29,7 @@ export type FreeChoice = {
 
 /** Everywhere the ladder leads, each place once. */
 export const freePlaces = ({ steps, division }: LadderDef): readonly string[] => [
-  ...new Set([...steps, ...(division?.steps ?? [])].map(({ map }) => map)),
+  ...new Set([...steps, ...(division?.steps ?? [])].flatMap(({ map, others = [] }) => [map, ...others])),
 ];
 
 export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, seed: number): GameState {

@@ -208,6 +208,13 @@ export type BattleEvent =
   | { readonly type: "firesOut"; readonly hexes: readonly Hex[] }
   /** The edge of the board has become dangerous. Comes after `roundStarted`. */
   | { readonly type: "ringClosed"; readonly hexes: readonly Hex[]; readonly to: string }
+  /** `changed`: those of them that are `to` now. Comes after `roundStarted`, and before a `squadHarmed` for each squad below. */
+  | {
+      readonly type: "stonesFell";
+      readonly hexes: readonly Hex[];
+      readonly changed: readonly Hex[];
+      readonly to: string;
+    }
   /** More squads of this side were in the circle when the round ended. Comes after `roundStarted`. */
   | {
       readonly type: "pointWon";

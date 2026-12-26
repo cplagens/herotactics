@@ -11,7 +11,7 @@ import {
 import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey, sameHex } from "../core/hex.ts";
 import type { ClipName } from "../story/figure.ts";
-import { afterEvent, goalHexes, type Label, labelsOf } from "./after.ts";
+import { afterEvent, goalHexes, type Label, labelsOf, spread } from "./after.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
 
 export type Beat = {
@@ -74,6 +74,8 @@ const DEED = 600;
 const HOLD = { light: 40, heavy: 110, last: 420 };
 /** Fire and smoke need their time. */
 const BLAST = 1000;
+/** So many stones are seen to burst: each costs the device a cloud of its own. */
+const STONES = 4;
 const PER_STEP = 220;
 const PER_ROLL = 170;
 /** Of the time an obstacle takes to roll into a chasm. */
@@ -151,7 +153,7 @@ function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   if (lead.type === "waveCame") return next?.type === "squadHealed";
   if (lead.type === "orderGiven" || lead.type === "boonTaken")
     return next !== undefined && OF_ORDERS.has(next.type);
-  if (lead.type === "leverPulled") return next?.type === "squadHarmed";
+  if (lead.type === "leverPulled" || lead.type === "stonesFell") return next?.type === "squadHarmed";
   if (lead.type === "groundBroke") return next?.type === "squadHarmed" || next?.type === "fireSpread";
   if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
   return (
@@ -174,6 +176,7 @@ function durationOf(event: BattleEvent): number {
     case "areaStruck":
     case "obstacleBurst":
     case "groundBroke":
+    case "stonesFell":
     case "orderGiven":
     case "waveCame":
     case "boonTaken":
@@ -300,6 +303,11 @@ export function frameOf(beat: Beat, time: number): Frame {
       }
       case "ringClosed":
         area.push(...event.hexes);
+        break;
+      case "stonesFell":
+        area.push(...event.hexes);
+        if (landed)
+          for (const hex of spread(event.hexes, STONES)) bursts.push({ at: placeOf(hex), part: since });
         break;
       case "groundGave":
         area.push(event.hex);

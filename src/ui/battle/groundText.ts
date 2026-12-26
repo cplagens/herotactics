@@ -3,6 +3,7 @@ import { HIGH_GROUND } from "../../core/battle/attack.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { circlesOf } from "../../core/battle/goal.ts";
 import type { BattleState, Side } from "../../core/battle/state.ts";
+import { strikesAt } from "../../core/battle/strikes.ts";
 import { type Hex, hexKey, neighbours } from "../../core/hex.ts";
 import { terrainDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -54,6 +55,7 @@ export function groundAt(story: StoryPack, battle: BattleState, hex: Hex, going 
     ...(slippery ? [t("field.slippery")] : []),
     ...(field.height > 0 ? [t("field.high", { percent: HIGH_GROUND })] : []),
     ...(moveCost !== null && besideChasm(story, battle, hex) ? [t("field.edge")] : []),
+    ...(isStruck(battle, hex) && battle.strikes ? [t("field.strike", { harm: battle.strikes.harm })] : []),
     ...closingNote(story, battle, hex),
   ];
   return {
@@ -62,6 +64,10 @@ export function groundAt(story: StoryPack, battle: BattleState, hex: Hex, going 
     notes: going ? others : [...others, ...landing],
   };
 }
+
+/** Whether a stone comes down here at the end of this round. */
+export const isStruck = (battle: BattleState, hex: Hex): boolean =>
+  strikesAt(battle, battle.round).some((one) => hexKey(one) === hexKey(hex));
 
 const besideChasm = (story: StoryPack, { board }: BattleState, hex: Hex): boolean =>
   neighbours(hex).some((next) => {

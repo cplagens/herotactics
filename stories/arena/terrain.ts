@@ -35,6 +35,8 @@ export const terrain = [
   { id: "stream-west", moveCost: 1, flows: { to: 3, distance: 2 } },
   { id: "stream-up", moveCost: 1, flows: { to: 1, distance: 2 } },
   { id: "stream-down", moveCost: 1, flows: { to: 4, distance: 2 } },
+  // Where a stone has come down: slow, but whoever crouches in it is harder to hit
+  { id: "crater", moveCost: 2, cover: 25 },
   // Where the arena closes in (`closing` in arenas.ts)
   { id: "lava", moveCost: 1, harm: 7 },
   // Only around a leader who is nearly beaten (factions/bosses.ts)

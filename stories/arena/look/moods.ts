@@ -102,6 +102,13 @@ const places = {
     sky: { above: "#c89a94", side: "#ff9a68", below: "#7a3a28", strength: 120 },
     air: [embers],
   },
+  // Night, and the light comes from what falls
+  starfall: {
+    ...{ background: "#141430", haze: "#8a7aff" },
+    sun: { colour: "#d8d4ff", from: [14, 24, -10], strength: 100 },
+    sky: { above: "#8a8ae0", side: "#ffa878", below: "#5a4068", strength: 122 },
+    air: [embers],
+  },
   // High noon in the desert
   columns: {
     ...{ background: "#2c2a2e", haze: "#ffe0a4" },

@@ -27,6 +27,7 @@ import {
   type Side,
   type Squad,
 } from "./state.ts";
+import { fallStones } from "./strikes.ts";
 import { breakGround } from "./upheaval.ts";
 import { nextWave } from "./waves.ts";
 
@@ -205,6 +206,19 @@ function nextTurn(
       if (battle.deadline !== null && battle.round > battle.deadline) {
         events.push({ type: "battleEnded", winner: "defender" });
         return { ok: true, battle: { ...battle, winner: "defender" }, events };
+      }
+      // Before points are counted: whoever is gone holds nothing
+      const fell = fallStones(rules, battle);
+      if (fell.events.length > 0) {
+        const cracked = breakGround(rules, battle, fell.battle);
+        battle = cracked.battle;
+        events.push(...fell.events, ...cracked.events);
+        const last = winnerOf(battle);
+        // Whoever has beaten a wave is not done with the others
+        if (last && !(last === "attacker" && battle.waves?.coming.length)) {
+          events.push({ type: "battleEnded", winner: last });
+          return { ok: true, battle: { ...battle, winner: last }, events };
+        }
       }
       const counted = countPoint(battle);
       battle = counted.battle;

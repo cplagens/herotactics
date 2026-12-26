@@ -5,6 +5,7 @@ import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
 import { orderOf } from "../../core/battle/orders.ts";
 import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
+import { strikesAt } from "../../core/battle/strikes.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
 import { obstacleDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -15,8 +16,8 @@ import { MORE } from "../hudCard.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import { type Action, healingOf } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
-import { groundAt } from "./groundText.ts";
-import { fullName, type Names, unitName } from "./names.ts";
+import { groundAt, isStruck } from "./groundText.ts";
+import { fullName, type Names } from "./names.ts";
 import { type ReportEntry, reportText } from "./reportText.ts";
 import { abilityText, orderText, skillTexts, squadFacts } from "./squadText.ts";
 
@@ -127,6 +128,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   return [
     ...(story.note ? [el("p", {}, story.note)] : []),
     ...closingText(story, battle),
+    ...strikesText(battle, active),
     ...warning(active ? harmAt(story, battle, active.hex) : 0),
     ...drop(active !== undefined && dropsAt(story, battle, active.hex)),
     ...current(story, battle, driftOf(story, battle)),
@@ -161,6 +163,16 @@ function closingText(story: StoryPack, battle: BattleState): HTMLElement[] {
   if (!battle.closing || ringAt(story, battle, round).length === 0) return [];
   const terrain = storyText(story.texts, `terrain.${battle.closing.to}`);
   return [el("p", {}, el("strong", {}, t("battle.closing", { round, terrain })))];
+}
+
+/** Said for everybody in a line, and louder to whoever stands there. */
+function strikesText(battle: BattleState, active: Squad | undefined): HTMLElement[] {
+  const { strikes, round } = battle;
+  if (!strikes || strikesAt(battle, round).length === 0) return [];
+  const { harm } = strikes;
+  return active && isStruck(battle, active.hex)
+    ? [el("p", {}, el("strong", {}, t("battle.struck", { harm })))]
+    : [el("p", { class: "muted" }, t("battle.strikes", { harm }))];
 }
 
 const promise = (mends: number): HTMLElement[] =>
