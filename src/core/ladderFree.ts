@@ -3,6 +3,7 @@
 import type { LadderDef, LadderFreeDef } from "../story/types.ts";
 import { battleOn, ledArmy } from "./ladderBattle.ts";
 import { type Army, drawArmy, readArmy, sameRoles } from "./ladderCustom.ts";
+import { drawnOrder, ordersOf } from "./ladderOrders.ts";
 import { createRng, seedRng } from "./rng.ts";
 import type { Rules } from "./rules.ts";
 import { DIFFICULTIES, type Difficulty, type FactionId, type GameState } from "./state.ts";
@@ -22,6 +23,8 @@ export type FreeChoice = {
   readonly army?: Army;
   /** The enemies do not come with the same roles, but with an army that is drawn for the same budget. */
   readonly drawn?: true;
+  /** Of the own side, by id. Missing = the first of the faction. */
+  readonly order?: string;
 };
 
 /** Everywhere the ladder leads, each place once. */
@@ -43,8 +46,12 @@ export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, see
     ...{ place, seed, fought: 0, closing: def.closing },
     law: def.laws?.find(({ id }) => id === choice.law),
     orders: def.orders ? 1 : 0,
-    attacker: { faction: own, squads: squads(own, "a", army) },
-    defender: { faction: other, squads: squads(other, "d", enemies) },
+    attacker: { faction: own, squads: squads(own, "a", army), order: choice.order },
+    defender: {
+      ...{ faction: other, squads: squads(other, "d", enemies) },
+      // A second person knows the first one
+      order: opponent === "human" ? undefined : drawnOrder(rules, other, seed),
+    },
     controllers: { [own]: "human", [other]: opponent === "human" ? "human" : "ai" },
     difficulty: opponent === "human" ? "normal" : opponent,
   });
@@ -78,6 +85,7 @@ export function readFreeChoice(rules: Rules, def: LadderDef, stored: unknown): F
   const factions = Object.keys(def.armies);
   const own = among(factions, wish.own);
   const law = def.laws?.find(({ id }) => id === wish.law)?.id;
+  const order = def.orders && ordersOf(rules, own).find(({ id }) => id === wish.order)?.id;
   return {
     own,
     other: among(
@@ -91,6 +99,7 @@ export function readFreeChoice(rules: Rules, def: LadderDef, stored: unknown): F
     ),
     opponent: among<FreeChoice["opponent"]>([...DIFFICULTIES, "human"], wish.opponent, "normal"),
     ...(law !== undefined && { law }),
+    ...(order !== undefined && { order }),
     ...(def.custom && { army: readArmy(rules, def, own, wish.army) ?? def.custom.squads }),
     ...(def.custom && wish.drawn === true && { drawn: true as const }),
   };

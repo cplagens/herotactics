@@ -49,7 +49,7 @@ export function contentIds(pack) {
     terrain: ids(pack.terrain),
     obstacle: ids(pack.obstacles ?? []),
     faction: ids(pack.factions),
-    order: ids(pack.factions.flatMap(({ order }) => order ?? [])),
+    order: ids(pack.factions.flatMap(({ orders }) => orders ?? [])),
     unit: ids(pack.units),
     spell: ids(pack.spells),
     hero: ids(pack.heroes),
@@ -748,9 +748,12 @@ function checkLadder(ladder, pack) {
     }
   }
   if (ladder.orders) {
+    if (!(ladder.orders.choice >= ladder.orders.from))
+      problems.push(`${at}: orders to choose from battle ${ladder.orders.choice}`);
     if (!(ladder.orders.from >= 1)) problems.push(`${at}: orders from battle ${ladder.orders.from}`);
     for (const id of Object.keys(ladder.armies))
-      if (!pack.factions.find((one) => one.id === id)?.order) problems.push(`${at}: ${id} has no order`);
+      if (!pack.factions.find((one) => one.id === id)?.orders?.length)
+        problems.push(`${at}: ${id} has no order`);
   }
   if (ladder.treasure) {
     const { from, chance, features } = ladder.treasure;

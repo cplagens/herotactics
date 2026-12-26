@@ -4,12 +4,18 @@ import type { Amounts, LadderDef } from "../story/types.ts";
 import type { BattleState } from "./battle/state.ts";
 import { battleOn, ledArmy } from "./ladderBattle.ts";
 import { type Army, drawArmy, readArmy } from "./ladderCustom.ts";
+import { drawnOrder, ordersOf } from "./ladderOrders.ts";
 import { createRng, seedRng } from "./rng.ts";
 import type { Rules } from "./rules.ts";
 import type { FactionId, GameState } from "./state.ts";
 import { sumOf } from "./world/economy.ts";
 
-export type OnslaughtChoice = { readonly own: FactionId; readonly army: Army };
+export type OnslaughtChoice = {
+  readonly own: FactionId;
+  readonly army: Army;
+  /** By id. Missing = the first of the faction. */
+  readonly order?: string;
+};
 /** `wave`: the last one that has come. `routed`: how many enemies have fallen in all of them. */
 export type OnslaughtResult = { readonly wave: number; readonly routed: number; readonly won: boolean };
 export type OnslaughtRecords = Readonly<Record<FactionId, OnslaughtResult>>;
@@ -39,7 +45,7 @@ export function wavesOf(rules: Rules, def: LadderDef, own: FactionId, seed: numb
 export function onslaughtBattle(
   rules: Rules,
   def: LadderDef,
-  { own, army }: OnslaughtChoice,
+  { own, army, order }: OnslaughtChoice,
   seed: number,
 ): GameState {
   const [first, ...others] = wavesOf(rules, def, own, seed);
@@ -49,11 +55,11 @@ export function onslaughtBattle(
   return battleOn(rules, {
     ...{ place: placeIn(def, seed), seed, fought: 0, closing: undefined, orders },
     attacker: {
-      faction: own,
+      ...{ faction: own, order },
       squads: ledArmy(rules, def, own, army, false).map((unit, index) => ({ id: `a${index + 1}`, unit })),
     },
     // All of them come in the colours of the first
-    defender: first,
+    defender: { ...first, order: drawnOrder(rules, first.faction, seed) },
     waves: { all, every, rest, orders, since: 1, coming: others.map(({ squads }) => squads) },
     controllers: { [own]: "human", [first.faction]: "ai" },
     // Always the same, or results could not be compared
@@ -87,7 +93,7 @@ export function readOnslaught(
   def: LadderDef,
   stored: unknown,
 ): { readonly choice: OnslaughtChoice; readonly records: OnslaughtRecords } {
-  const { own, army, records } = (typeof stored === "object" && stored !== null ? stored : {}) as {
+  const { own, army, records, order } = (typeof stored === "object" && stored !== null ? stored : {}) as {
     readonly [key: string]: unknown;
   };
   const factions = Object.keys(def.armies);
@@ -99,8 +105,12 @@ export function readOnslaught(
       Number.isSafeInteger(one?.routed) &&
       typeof one?.won === "boolean",
   );
+  const brought = def.orders && ordersOf(rules, faction).find(({ id }) => id === order)?.id;
   return {
-    choice: { own: faction, army: readArmy(rules, def, faction, army) ?? def.custom?.squads ?? [] },
+    choice: {
+      ...{ own: faction, army: readArmy(rules, def, faction, army) ?? def.custom?.squads ?? [] },
+      ...(brought !== undefined && { order: brought }),
+    },
     records: Object.fromEntries(known) as OnslaughtRecords,
   };
 }

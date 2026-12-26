@@ -308,7 +308,7 @@ export const ladder = {
     { id: "league-winner", goal: { of: "finish", division: 1 } },
   ],
   // The first battle, one against one, has nobody to give an order to
-  orders: { from: 2 },
+  orders: { from: 2, choice: 4 },
   // Only large places, because up to ten stand on each side. Not the circle: there heads count
   ways: {
     from: 5,

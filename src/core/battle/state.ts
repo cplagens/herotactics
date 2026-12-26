@@ -90,6 +90,8 @@ export type BattleState = {
   readonly spoils: Readonly<Record<Side, Amounts>>;
   /** How many orders each side can still give. */
   readonly orders: Readonly<Record<Side, number>>;
+  /** Which one that is, by id. Null: the first of the faction. */
+  readonly calls: Readonly<Record<Side, string | null>>;
   /** Null: everybody is there from the beginning. */
   readonly waves: Waves | null;
   readonly squads: readonly Squad[];
@@ -127,7 +129,15 @@ export type BattleSetup = {
   /** Missing = nobody else comes. */
   readonly waves?: Waves | null;
   readonly sides: Readonly<
-    Record<Side, { readonly faction: FactionId; readonly squads: readonly Placement[] }>
+    Record<
+      Side,
+      {
+        readonly faction: FactionId;
+        readonly squads: readonly Placement[];
+        /** Id of the order it can give. Missing = the first of the faction. */
+        readonly order?: string | undefined;
+      }
+    >
   >;
 };
 
@@ -181,6 +191,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     closing: setup.closing ?? null,
     spoils: { attacker: {}, defender: {} },
     orders: { attacker: setup.orders ?? 0, defender: setup.orders ?? 0 },
+    calls: { attacker: attacker.order ?? null, defender: defender.order ?? null },
     waves: setup.waves ?? null,
     squads,
     round: 1,

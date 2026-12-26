@@ -24,6 +24,7 @@ import { type PastArmy, readChronicle, writeDown } from "./core/ladderChronicle.
 import { nameOf, tally } from "./core/ladderDeeds.ts";
 import { buy, give } from "./core/ladderGear.ts";
 import { merge } from "./core/ladderMerge.ts";
+import { takeOrder } from "./core/ladderOrders.ts";
 import { readLadder } from "./core/ladderRead.ts";
 import { settleWager, stake } from "./core/ladderWager.ts";
 import { language, t } from "./i18n/i18n.ts";
@@ -173,6 +174,7 @@ export function openCamp(
     },
     onChallenge: (id) => change(challenge(story, def, state, id)),
     onWay: (other) => change(takeWay(def, state, other)),
+    onOrder: (id) => change(takeOrder(story, def, state, id)),
     onWager: (id) => change(stake(story, def, state, id)),
     onRestart: () => {
       news = null;

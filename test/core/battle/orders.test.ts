@@ -6,6 +6,7 @@ import { ordersNow } from "../../../src/ai/battle/order.ts";
 import { apply } from "../../../src/core/apply.ts";
 import { legalBattleCommands } from "../../../src/core/battle/apply.ts";
 import { foresee } from "../../../src/core/battle/foresee.ts";
+import { orderOf } from "../../../src/core/battle/orders.ts";
 import { findSquad, type Squad } from "../../../src/core/battle/state.ts";
 import { battleEvents } from "../../../src/core/commands.ts";
 import { fromOffset, hexKey } from "../../../src/core/hex.ts";
@@ -16,7 +17,7 @@ import { onlyEnd } from "../../../src/ui/battle/choice.ts";
 import { afterEvent } from "../../../src/view/after.ts";
 import { at, battleOf, rules as mini } from "../../fixtures/battle.ts";
 
-type OrderDef = Uses<NonNullable<FactionDef["order"]>>;
+type OrderDef = Uses<NonNullable<FactionDef["orders"]>[number]>;
 type Uses<Order> = Order extends unknown ? Omit<Order, "id"> : never;
 
 const give = { type: "giveOrder", squad: "a1" } as const;
@@ -24,7 +25,7 @@ const withOrder = (order: OrderDef): Rules => ({
   ...mini,
   factions: mini.factions.map((faction) => ({
     ...faction,
-    order: { id: "all-hands", ...order } as NonNullable<FactionDef["order"]>,
+    orders: [{ id: "all-hands", ...order } as NonNullable<FactionDef["orders"]>[number]],
   })),
 });
 /** Two welders beside each other, and one alone, against two: the first enemy stands beside a1. */
@@ -153,4 +154,43 @@ test("the AI waits for a good moment, but not forever", () => {
   // One of two enemies is beside somebody
   assert.equal(ordersNow(strike, battle), false);
   assert.equal(ordersNow(strike, { ...battle, round: 4 }), true);
+});
+
+test("whoever is told to guard takes less until the next turn", () => {
+  const { battle, events } = given({ use: "guard" });
+  assert.deepEqual(
+    battle.squads.map(({ defending }) => defending),
+    [true, true, true, false, false],
+  );
+  assert.equal(events.filter(({ type }) => type === "squadDefended").length, 3);
+});
+
+test("enemies beside an own squad are pushed away from it, whatever waits there", () => {
+  const { battle, events } = given({ use: "repel", distance: 1 });
+  const before = start().battle;
+  assert.ok(before);
+  // Only d1 stands beside somebody
+  assert.notDeepEqual(findSquad(battle, "d1")?.hex, findSquad(before, "d1")?.hex);
+  assert.deepEqual(findSquad(battle, "d2")?.hex, findSquad(before, "d2")?.hex);
+  assert.deepEqual(events[1]?.type === "squadShoved" && [events[1].squad, events[1].target], ["a1", "d1"]);
+});
+
+test("a side gives the order it has brought, or else the first of its faction", () => {
+  const rules = {
+    factions: [
+      {
+        id: "amber",
+        orders: [
+          { id: "one", use: "reload" as const },
+          { id: "two", use: "guard" as const },
+        ],
+      },
+    ],
+  };
+  const { battle } = start();
+  assert.ok(battle);
+  const brought = (attacker: string | null) =>
+    orderOf(rules, { ...battle, calls: { attacker, defender: null } }, "attacker")?.id;
+  assert.deepEqual([brought("two"), brought(null), brought("gone")], ["two", "one", "one"]);
+  assert.equal(orderOf(rules, battle, "defender"), null);
 });

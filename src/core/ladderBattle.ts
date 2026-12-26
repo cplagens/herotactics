@@ -11,6 +11,7 @@ import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle, type Waves } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, stepsOf, takeBack, usual } from "./ladder.ts";
 import { armedUnit } from "./ladderGear.ts";
+import { foeOrder, orderChoice, ordersIn } from "./ladderOrders.ts";
 import { otherWay, usualFoe } from "./ladderWays.ts";
 import { type FieldMap, readMap, readObstacles } from "./map.ts";
 import { createRng, seedRng } from "./rng.ts";
@@ -106,12 +107,6 @@ export function treasureOf(
   return createRng(seedRng(seed, `treasure ${fought}`)).int(100) < treasure.chance ? treasure.features : [];
 }
 
-/** How many orders each side can give in the next battle. */
-export const ordersIn = (
-  { orders }: LadderDef,
-  { division = 0, won }: Pick<LadderState, "division" | "won">,
-): number => (orders && (division > 0 || won + 1 >= orders.from) ? 1 : 0);
-
 /** What can be chosen for the next battle: the usual one, and those that change it as much as they promise. */
 export function challengesOf(
   rules: Rules,
@@ -169,6 +164,8 @@ type Army = {
   readonly faction: FactionId;
   /** `shield`: with which it begins. */
   readonly squads: readonly { readonly id: string; readonly unit: string; readonly shield?: number }[];
+  /** Missing = the first of the faction. */
+  readonly order?: string | undefined;
 };
 
 /** Two armies on a map or a board, everybody in full health. */
@@ -205,14 +202,14 @@ export function battleOn(
   ]);
   const closing = law?.closing ?? ordinary;
   const free = new Map([...board].filter(([key]) => !Object.hasOwn(obstacles, key)));
-  const stand = ({ faction, squads }: Army, put: (army: Fresh) => Placement[]) => {
+  const stand = ({ faction, squads, order }: Army, put: (army: Fresh) => Placement[]) => {
     const fresh = squads.map(({ id, unit }) => ({ id, unit, health: unitDef(rules, unit).health }));
     const shields = new Map(squads.map(({ id, shield = 0 }) => [id, shield + (law?.shield ?? 0)]));
     const placed = put(fresh).map((squad) => {
       const shield = shields.get(squad.id) ?? 0;
       return shield > 0 ? { ...squad, shield } : squad;
     });
-    return { faction, squads: placed };
+    return { faction, squads: placed, order };
   };
   const battle = startBattle(rules, {
     ...{ board, obstacles, goal, closing, orders, waves },
@@ -240,7 +237,10 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
     treasure: treasureOf(def, state),
     orders: ordersIn(def, state),
     attacker: {
-      faction: state.faction,
+      ...{
+        faction: state.faction,
+        order: orderChoice(rules, def, state).length > 0 ? state.order : undefined,
+      },
       // Nobody can take a level away: it is there again in every battle
       squads: state.squads.map((squad) => ({
         id: squad.id,
@@ -249,7 +249,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
       })),
     },
     defender: {
-      faction: foe,
+      ...{ faction: foe, order: foeOrder(rules, def, state, foe) },
       squads: foesOf(rules, def, state).map((unit, index) => ({
         ...{ id: `d${index + 1}`, unit },
         shield: shieldOf(def, foeLevelOf(def, state)),

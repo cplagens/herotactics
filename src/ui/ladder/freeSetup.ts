@@ -1,6 +1,7 @@
 // Before a free battle: who against whom, how many, where, and who plays the other side.
 import type { DailyResult } from "../../core/ladderDaily.ts";
 import { type FreeChoice, freePlaces, sizeOf, unitsOf } from "../../core/ladderFree.ts";
+import { ordersOf } from "../../core/ladderOrders.ts";
 import { DIFFICULTIES } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
@@ -13,6 +14,7 @@ import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { resultText } from "./battleSheet.ts";
 import { freeArmy } from "./freeArmy.ts";
+import { orderCards } from "./orderCards.ts";
 import { placeInfo } from "./placeInfo.ts";
 
 /** Out of the way of the ladder, but easy to find. Nothing if the story has no free battles. */
@@ -126,6 +128,11 @@ export function freeSetup(
       (id) => onChange({ ...choice, size: id }),
     ),
     ...freeArmy(story, def, choice, picture, onChange),
+    ...(def.orders
+      ? orderCards(story, ordersOf(story, choice.own), choice.order, (order) =>
+          onChange({ ...choice, order }),
+        )
+      : []),
     choiceCards(
       "place",
       t("free.place"),

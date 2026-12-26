@@ -61,14 +61,16 @@ them, 60 battles (`npm run ladder -- --wagers`): an enemy in a chasm 12 of 24, t
 
 **Orders** (`factions/orders.ts`): from battle 2 on, in the leagues, in free battles and in the battle of the day, once for each side.
 
-| Faction | Order | Its moment |
-|---|---|---|
-| Humans | Shield wall: shield 8 for whoever stands beside another own fighter | A line that stands together, before the enemy strikes |
-| Orcs | Bloodlust: 6 damage to every enemy beside an orc | In the middle of the crowd |
-| Dark elves | Serpent's bite: every enemy who is hurt is poisoned, 3 for 2 turns | After the first round of blows |
-| Demons | Hellfire: the ground burns below every enemy, 6 at the end of a turn | When they cannot leave, or want to stay |
-| Dwarves | Reload: all abilities are ready | After the bombs |
-| Necromancers | Bones, rise: 7 health for everybody who is hurt | When many are hurt and nobody has fallen yet |
+| Faction | First order | Its moment | Second order, to choose from battle 4 on | Its moment |
+|---|---|---|---|---|
+| Humans | Shield wall: shield 8 for whoever stands beside another own fighter | A line that stands together, before the enemy strikes | Prayer: 6 health for everybody who is hurt | After the first blows |
+| Orcs | Bloodlust: 6 damage to every enemy beside an orc | In the middle of the crowd | War cry: every enemy beside an orc is pushed one hex away | They stand beside a chasm or a spiked post |
+| Dark elves | Serpent's bite: every enemy who is hurt is poisoned, 3 for 2 turns | After the first round of blows | Veil of night: everybody defends until their next turn | When the enemy is about to strike |
+| Demons | Hellfire: the ground burns below every enemy, 6 at the end of a turn | When they cannot leave, or want to stay | Ember pact: all abilities are ready | After blasts and pulls |
+| Dwarves | Reload: all abilities are ready | After the bombs | Hammer blow: as the war cry | To get room for bombs |
+| Necromancers | Bones, rise: 7 health for everybody who is hurt | When many are hurt and nobody has fallen yet | Plague wind: as the serpent's bite | After the first round of blows |
+
+Measured on 2026-12-26, battles 4, 5 and 7, both sides "normal", 54 battles each: 33 won with the first order, 37 with the second (`npm run ladder -- --order 1`).
 
 Measured on 2026-12-26, battles 3, 5, 6, 7 and 9, both sides "normal", 120 battles: both sides give theirs in nearly every battle, 85 won. The dwarves win least, 21 of 40, as many as before with the same seeds.
 

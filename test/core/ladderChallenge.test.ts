@@ -54,10 +54,19 @@ test("whatever this version does not know is refused, and not replaced", () => {
   const code = challengeCode(mini, def, challenge(custom));
   const parts = code.split(".");
   const changed = (index: number, value: string) => parts.with(index, value).join(".");
-  const odd = ["", "x", "1.2.3", code.slice(0, 20), `${code}.1`, changed(0, "2"), changed(1, "nobody")];
+  const odd = [
+    "",
+    "x",
+    "1.2.3",
+    code.slice(0, 20),
+    `${code}.1`,
+    changed(0, "1"),
+    changed(9, "gone"),
+    changed(1, "nobody"),
+  ];
   odd.push(changed(3, "moon"), changed(5, "human"), changed(6, "gravity"), changed(7, "0-9"), changed(7, ""));
-  odd.push(changed(9, "-1"), changed(9, "4294967296"), changed(9, "1e3"), changed(10, "2"));
-  odd.push(changed(11, "NaN"), changed(12, "3"), changed(14, "101"));
+  odd.push(changed(10, "-1"), changed(10, "4294967296"), changed(10, "1e3"), changed(11, "2"));
+  odd.push(changed(12, "NaN"), changed(13, "3"), changed(15, "101"));
   for (const one of odd) assert.equal(readChallenge(mini, def, one), null, one);
   assert.equal(readChallenge(mini, { ...def, free: undefined } as unknown as LadderDef, code), null);
 });

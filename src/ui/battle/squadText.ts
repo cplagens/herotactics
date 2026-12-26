@@ -103,6 +103,10 @@ export function orderText(order: OrderDef): string {
       return t("order.heal", { amount: order.amount });
     case "reload":
       return t("order.reload");
+    case "guard":
+      return t("order.guard");
+    case "repel":
+      return t("order.repel", { hexes: order.distance });
     case "strike":
       return t("order.strike", { harm: order.harm });
     case "poison":

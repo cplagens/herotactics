@@ -64,6 +64,7 @@ export function campScreen(
     readonly onGoOn: () => void;
     readonly onChallenge: (id: string) => void;
     readonly onWay: (other: boolean) => void;
+    readonly onOrder: (id: string) => void;
     /** Null: on nothing. */
     readonly onWager: (id: string | null) => void;
     readonly onRestart: () => void;

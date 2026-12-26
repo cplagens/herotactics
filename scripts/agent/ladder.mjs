@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ladder – AI against AI in the battles of a ladder: is each one winnable, how long does it take, how long does the AI think?
 //
-// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--gear] [--count squadHealed] [--wagers] [--way] [--boards]
+// Usage:   npm run ladder -- [--story arena] [--games 1] [--level normal] [--player hard] [--faction orcs] [--steps 1,12] [--division 1] [--seconds 50] [--seed 1] [--veteran] [--habit mixed] [--dare 0] [--talent brawn] [--merge] [--gear] [--count squadHealed] [--wagers] [--way] [--order 0] [--boards]
 //          --games    of each battle with each faction. The army is what somebody would have who won all battles before
 //          --division  battles of this one, from 1, by somebody who has won everything before. 0 = the ladder itself
 //          --level    of the enemy, as chosen by a player; --player: how well the other side plays
@@ -13,6 +13,7 @@
 //          --count    types of events, how often each happens in a battle
 //          --wagers   how often each wager that is possible is won by somebody who does not try
 //          --way      always take the other way, where there is one
+//          --order    position of the order that is brought along where there is a choice
 //          --boards   only show the boards as text, nothing is played: . ground, ^ hill, ~ slow, = slippery, + heals, % gives way, @ gate, > current, o circle, x closed, a d squads, capitals obstacles
 //          --seconds  no new battles after this time; the output says how many are missing
 // Example: npm run ladder -- --steps 12 --faction dwarves
@@ -60,6 +61,7 @@ async function main() {
       count: { type: "string" },
       wagers: { type: "boolean", default: false },
       way: { type: "boolean", default: false },
+      order: { type: "string", default: "0" },
       boards: { type: "boolean", default: false },
     },
   });
@@ -87,6 +89,7 @@ async function main() {
         merging: values.merge,
         gearing: values.gear,
         way: values.way,
+        order: Number(values.order),
       },
     },
   };

@@ -227,6 +227,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Challenge: a free battle passed on to a friend as a link, with the result to beat (GD §6, D76)
 - [x] Spiked posts: obstacles that hurt whoever is shoved against them (GD §6)
 - [x] Currents that take somebody along, and the rapids (GD §6, D77)
+- [x] A second order for each faction, chosen before the battle (GD §6, D78)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

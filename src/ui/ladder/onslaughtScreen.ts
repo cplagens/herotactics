@@ -1,5 +1,6 @@
 // Before an onslaught: whom one leads, with which army, and how far each faction has got.
 import type { OnslaughtChoice, OnslaughtRecords, OnslaughtResult } from "../../core/ladderOnslaught.ts";
+import { ordersOf } from "../../core/ladderOrders.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { button } from "../button.ts";
@@ -8,6 +9,7 @@ import { el } from "../el.ts";
 import { ladderHash, onslaughtHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { armyBuilder } from "./freeArmy.ts";
+import { orderCards } from "./orderCards.ts";
 
 /** Beside the free battles. Nothing if the story has none. */
 export const onslaughtLink = (story: StoryPack, def: LadderDef): HTMLElement[] =>
@@ -78,6 +80,11 @@ export function onslaughtScreen(
       : []),
     el("p", {}, t("onslaught.info", { waves, every, rest })),
     choiceCards("own", t("ladder.faction"), factions, choice.own, (own) => onChange({ ...choice, own })),
+    ...(def.orders
+      ? orderCards(story, ordersOf(story, choice.own), choice.order, (order) =>
+          onChange({ ...choice, order }),
+        )
+      : []),
     ...armyBuilder(story, def, choice, picture, (army) => onChange({ ...choice, army })),
   );
 }

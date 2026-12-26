@@ -15,7 +15,7 @@ const FALL_DAMAGE = 3;
 export const SLIDE = 40;
 
 type Step = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
-type Shove = Extract<AbilityDef, { use: "pull" | "push" }>;
+export type Shove = Extract<AbilityDef, { use: "pull" | "push" }>;
 
 /** Along the line between the two. */
 export function shove(

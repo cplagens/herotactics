@@ -1,13 +1,13 @@
 // Ground that moves (GAME_DESIGN §6): whoever comes to rest in a current is taken along, at the end of their own turn or
 // when somebody has shoved them into it.
 
-import type { BattleEvent } from "../commands.ts";
-import { DIRECTIONS, type Hex, hexKey } from "../hex.ts";
+import type { BattleEvent, RuleError } from "../commands.ts";
+import { DIRECTIONS, type Hex, hexKey, sameHex } from "../hex.ts";
 import { type Rules, terrainDef, unitDef } from "../rules.ts";
 import { restOnGround } from "./effects.ts";
 import type { Foreseen } from "./foresee.ts";
-import { moveAlong, SLIDE } from "./shove.ts";
-import { type BattleState, findSquad, isStanding, type SquadId } from "./state.ts";
+import { moveAlong, type Shove, SLIDE, shove } from "./shove.ts";
+import { type BattleState, findSquad, isStanding, type Squad, type SquadId } from "./state.ts";
 
 type Step = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
 
@@ -30,6 +30,21 @@ export function carry(rules: Rules, battle: BattleState, id: SquadId): Step | nu
   const { path, events } = moved;
   const carried: BattleEvent[] = path.length > 1 ? [{ type: "squadCarried", squad: id, path }] : [];
   return { battle: moved.battle, events: [...carried, ...events] };
+}
+
+/** Shoved into a current, the target goes on from there. */
+export function shoveOn(
+  rules: Rules,
+  battle: BattleState,
+  squad: Squad,
+  target: Squad,
+  ability: Shove,
+): Step | RuleError {
+  const shoved = shove(rules, battle, squad, target, ability);
+  if (typeof shoved === "string") return shoved;
+  const there = findSquad(shoved.battle, target.id);
+  const carried = there && !sameHex(there.hex, target.hex) ? carry(rules, shoved.battle, target.id) : null;
+  return carried ? { battle: carried.battle, events: [...shoved.events, ...carried.events] } : shoved;
 }
 
 /** For a preview: what a current will do with the active squad if it ends its turn where it stands. */

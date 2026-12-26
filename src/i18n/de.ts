@@ -396,6 +396,10 @@ export const de = {
   "order.poison": "Befehl: Alle verletzten Gegner sind vergiftet: {amount} Schaden, {turns} Züge lang.",
   "order.burn":
     "Befehl: Unter jedem Gegner brennt der Boden. Wer dort den Zug beendet, verliert {harm} Leben.",
+  "order.guard": "Befehl: Alle eigenen Kämpfer verteidigen bis zu ihrem nächsten Zug: 25 % weniger Schaden.",
+  "order.repel":
+    "Befehl: Jeder Gegner neben einem eigenen Kämpfer wird {hexes} Hex weggestoßen, auch in Abgründe und gegen Stacheln.",
+  "order.title": "Dein Befehl, einmal im Kampf",
   "order.nobody": "Gerade hätte niemand etwas davon.",
   "ability.pull": "Heranziehen",
   "ability.push": "Wegstoßen",

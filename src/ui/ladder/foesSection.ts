@@ -8,9 +8,9 @@ import {
   foeOf,
   foesOf,
   lawOf,
-  ordersIn,
   treasureOf,
 } from "../../core/ladderBattle.ts";
+import { foeOrder, orderChoice, ordersIn } from "../../core/ladderOrders.ts";
 import { wagersOf } from "../../core/ladderWager.ts";
 import { otherWay, usualFoe, type Way } from "../../core/ladderWays.ts";
 import { canPay } from "../../core/world/economy.ts";
@@ -23,6 +23,7 @@ import { el } from "../el.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { goalText } from "./badgeCards.ts";
+import { orderCards, orderLine } from "./orderCards.ts";
 import { lawText, placeInfo } from "./placeInfo.ts";
 import { levelText, unitCard } from "./unitCards.ts";
 
@@ -37,6 +38,7 @@ export function foes(
     readonly onChallenge: (id: string) => void;
     readonly onWager: (id: string | null) => void;
     readonly onWay: (other: boolean) => void;
+    readonly onOrder: (id: string) => void;
   },
 ): HTMLElement {
   const challenges = challengesOf(story, def, state).map(({ id, raised }) => {
@@ -46,6 +48,7 @@ export function foes(
   });
   const faction = foeOf(def, state);
   const boss = bossOf(def, state);
+  const choice = orderChoice(story, def, state);
   const counts = new Map<string, number>();
   for (const unit of foesOf(story, def, state).filter((one) => one !== boss))
     counts.set(unit, (counts.get(unit) ?? 0) + 1);
@@ -60,7 +63,13 @@ export function foes(
     ...[...placeInfo(story, map), ...(treasureOf(def, state).length > 0 ? [t("ladder.treasure")] : [])].map(
       (text) => el("p", {}, el("strong", {}, text)),
     ),
-    ...(ordersIn(def, state) > 0 ? [state.faction, faction] : []).flatMap((one) => orderLine(story, one)),
+    ...(ordersIn(def, state) > 0
+      ? [
+          ...(choice.length > 0 ? [] : orderLine(story, state.faction)),
+          ...orderLine(story, faction, foeOrder(story, def, state, faction)),
+          ...orderCards(story, choice, state.order, on.onOrder),
+        ]
+      : []),
     ...(challenges.length > 1
       ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, on.onChallenge)]
       : []),
@@ -90,17 +99,6 @@ export function foes(
       ),
     ),
   );
-}
-
-/** What a faction can call once: both sides have one, and whoever knows the other can prepare. */
-function orderLine({ texts, factions }: StoryPack, faction: string): HTMLElement[] {
-  const order = factions.find(({ id }) => id === faction)?.order;
-  if (!order) return [];
-  const names = {
-    faction: storyText(texts, `faction.${faction}`),
-    order: storyText(texts, `order.${order.id}`),
-  };
-  return [el("p", { class: "muted" }, t("ladder.order", { ...names, info: orderText(order) }))];
 }
 
 /** Where to, and against whom. Nothing if there is only one way. */

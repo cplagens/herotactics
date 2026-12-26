@@ -25,7 +25,7 @@ export default {
   ],
   terrain,
   obstacles,
-  factions: Object.keys(ladder.armies).map((id) => ({ id, order: orders[id as keyof typeof orders] })),
+  factions: Object.keys(ladder.armies).map((id) => ({ id, orders: orders[id as keyof typeof orders] })),
   units: [...units, ...Object.values(bosses)],
   spells: [],
   heroes: [],

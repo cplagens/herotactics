@@ -44,6 +44,8 @@ export type LadderState = {
   readonly way?: true;
   /** What the player has staked something on in the next battle, by id. Missing = nothing. */
   readonly wager?: string;
+  /** Which order the army brings along, by id. Missing = the first of the faction. */
+  readonly order?: string;
 };
 
 /** What became of the army in a battle, in the order of the army. */

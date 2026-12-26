@@ -295,8 +295,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
     is hurt at once, and again if they are still there at the end of their turn. The lever breaks off with it: it is about the right moment, not about pulling it to and fro.
   - **Chests** (`loot`): any squad next to one can open it instead of attacking. What was inside counts for its side, and the chest is gone. A ladder can put some in the middle of the board (`treasure`):
     whoever wins the battle takes it home, after a defeat it is lost. So a blow less now is worth something later, and enemies who open one take it away.
-- **Orders** (`order` of a faction): each side can give one once in a battle, in the turn of any own squad and without using that up. It touches everybody it fits at once, and each faction has another one: a shield for whoever stands beside
-  an own squad, health for all who are hurt, all abilities ready again, a blow against all enemies beside an own squad, poison for all enemies who are hurt, fire below all enemies. So each has a moment to wait for or to bring about, and the
+- **Orders** (`orders` of a faction): each side brings one along and can give it once in a battle, in the turn of any own squad and without using that up. It touches everybody it fits at once, and each faction has its own ones to choose from: a shield for whoever stands beside
+  an own squad, cover for everybody until their next turn, a push for all enemies beside an own squad, health for all who are hurt, all abilities ready again, a blow against all enemies beside an own squad, poison for all enemies who are hurt, fire below all enemies. So each has a moment to wait for or to bring about, and the
   other side can spoil it. The preview shows whom it would touch, and an order that would do nothing cannot be given. A turn still ends by itself if nothing but the order is left to do. Both sides see whether the other still has theirs.
 - **Magic:** heroes have spell power (named by the story), 1–2 spells per battle that matter instead of ten small ones.
   - A spell is an effect from the list above with stronger values. It takes the action of the hero and ends the turn.
@@ -342,6 +342,8 @@ in a battle; it is the reason to miss somebody.
 show what is possible, and nobody has to have them. Only battles of the ladder count.
 **Laws** (`laws`, `lawOf()` in `core/ladderBattle.ts`): in every division something is different in all battles, for both sides alike: more of one kind of ground or things, more shield for everybody, or an
 edge that closes in earlier. All laws come before one comes again. So the endless part asks for another army each time, and not only for a stronger one. A free battle can have a law too.
+**Choosing an order** (`orders`, `core/ladderOrders.ts`): at first everybody has the first order of their faction, from a later battle on the player picks one before each battle, and the enemies come with any of theirs.
+The camp says which, so both can be thought about together. In free battles and in the onslaught there is a choice at once.
 **Two ways** (`ways`, `core/ladderWays.ts`): the next battle can offer a second place with another faction, as many enemies and the same reward. It asks what the own army is good at, and whoever
 is stuck at one place tries the other. The choice is open again after each battle, and never where a boss is waiting.
 **Wagers** (`wagers`, `core/ladderWager.ts`): before a battle the player can stake a little on doing more than winning, with the same goals as the badges. Only what this very board and these

@@ -140,6 +140,7 @@ const OF_ORDERS: ReadonlySet<BattleEvent["type"]> = new Set([
   "squadShielded",
   "squadHealed",
   "squadPoisoned",
+  "squadDefended",
   "fireSpread",
 ]);
 

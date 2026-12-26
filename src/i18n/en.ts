@@ -387,6 +387,10 @@ export const en = {
   "order.strike": "Order: every enemy beside one of your fighters loses {harm} health.",
   "order.poison": "Order: all enemies who are hurt are poisoned: {amount} damage for {turns} turns.",
   "order.burn": "Order: the ground below every enemy burns. Whoever ends a turn there loses {harm} health.",
+  "order.guard": "Order: all your fighters defend until their next turn: 25 % less damage.",
+  "order.repel":
+    "Order: every enemy beside one of your fighters is pushed {hexes} hex away, also into chasms and against spikes.",
+  "order.title": "Your order, once in the battle",
   "order.nobody": "Right now it would do nothing for anybody.",
   "ability.pull": "Pull",
   "ability.push": "Push",

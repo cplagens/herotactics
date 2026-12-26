@@ -25,6 +25,7 @@ import { challengesOf, ladderBattle, takeWay } from "../../src/core/ladderBattle
 import { tally } from "../../src/core/ladderDeeds.ts";
 import { buy, canCarry, give, waresOf } from "../../src/core/ladderGear.ts";
 import { merge, mergedForms, mergersOf } from "../../src/core/ladderMerge.ts";
+import { orderChoice, takeOrder } from "../../src/core/ladderOrders.ts";
 import { wagersOf } from "../../src/core/ladderWager.ts";
 import { otherWay } from "../../src/core/ladderWays.ts";
 import { terrainDef, unitDef } from "../../src/core/rules.ts";
@@ -70,6 +71,7 @@ export function armyAt(
     merging,
     gearing,
     way = false,
+    order = 0,
   },
 ) {
   let state = startLadder(def, { faction, difficulty: level, seed });
@@ -79,6 +81,8 @@ export function armyAt(
     const offered = challengesOf(rules, def, state);
     const daring = (offered[dare] ?? offered[0]).id;
     state = spend(rules, def, state, { seed, veteran, habit, talent, merging, gearing });
+    const brought = orderChoice(rules, def, state)[order];
+    if (brought) state = takeOrder(rules, def, state, brought.id);
     if (state.won === step && (state.division ?? 0) === division)
       return takeWay(
         def,

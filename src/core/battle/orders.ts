@@ -1,20 +1,36 @@
-// Orders (GAME_DESIGN §6): each faction has one, for a few times in a battle. It costs no turn and touches everybody it
+// Orders (GAME_DESIGN §6): each side has brought one, for a few times in a battle. It costs no turn and touches everybody it
 // fits at once, so what matters is the moment.
 import type { OrderDef } from "../../story/types.ts";
 import type { BattleEvent, RuleError } from "../commands.ts";
 import { distance, hexKey } from "../hex.ts";
 import { type Rules, unitDef } from "../rules.ts";
+import { shoveOn } from "./current.ts";
 import { hurt, routed } from "./effects.ts";
 import { ignite } from "./fire.ts";
-import { type BattleState, changeSquad, isStanding, type Side, type Squad } from "./state.ts";
+import { type BattleState, changeSquad, findSquad, isStanding, type Side, type Squad } from "./state.ts";
 
 type Step = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
 
-export const orderOf = (
+export function orderOf(
   rules: Pick<Rules, "factions">,
-  { sides }: Pick<BattleState, "sides">,
+  { sides, calls }: Pick<BattleState, "sides" | "calls">,
   side: Side,
-): OrderDef | null => rules.factions.find(({ id }) => id === sides[side])?.order ?? null;
+): OrderDef | null {
+  const { orders = [] } = rules.factions.find(({ id }) => id === sides[side]) ?? {};
+  return orders.find(({ id }) => id === calls[side]) ?? orders[0] ?? null;
+}
+
+/** An own squad beside the enemy pushes it away: the first one that can. Null: nobody. */
+function repelled(rules: Rules, battle: BattleState, foe: Squad, distance: number): Step | null {
+  if (unitDef(rules, foe.unit).steady) return null;
+  for (const own of battle.squads) {
+    if (own.side === foe.side || !isStanding(own) || !isBeside(own, foe)) continue;
+    const step = shoveOn(rules, battle, own, foe, { use: "push", range: 1, distance });
+    if (typeof step !== "string") return step;
+  }
+  return null;
+}
+const isBeside = (one: Squad, other: Squad) => distance(one.hex, other.hex) === 1;
 
 /** Whom the order of this side would touch now. */
 export function orderTargets(rules: Rules, battle: BattleState, side: Side): readonly Squad[] {
@@ -31,6 +47,10 @@ export function orderTargets(rules: Rules, battle: BattleState, side: Side): rea
       return own.filter((squad) => besideOwn(squad) && squad.shield < order.amount);
     case "heal":
       return own.filter(isHurt);
+    case "guard":
+      return own.filter(({ defending }) => !defending);
+    case "repel":
+      return foes.filter((squad) => repelled(rules, battle, squad, order.distance) !== null);
     case "reload":
       return own.filter(({ reload }) => reload.some((turns) => turns > 0));
     case "strike":
@@ -73,7 +93,16 @@ export function giveOrder(rules: Rules, before: BattleState, { id: squad, side }
   }
   for (const target of targets) {
     const { id } = target;
-    if (order.use === "shield") {
+    if (order.use === "repel") {
+      // Where it stands by now: somebody else may have been pushed out of its way, or into it
+      const now = findSquad(battle, id);
+      const step = now && isStanding(now) ? repelled(rules, battle, now, order.distance) : null;
+      battle = step?.battle ?? battle;
+      events.push(...(step?.events ?? []));
+    } else if (order.use === "guard") {
+      battle = changeSquad(battle, id, { defending: true });
+      events.push({ type: "squadDefended", squad: id });
+    } else if (order.use === "shield") {
       battle = changeSquad(battle, id, { shield: order.amount });
       events.push({ type: "squadShielded", squad, target: id, shield: order.amount });
     } else if (order.use === "heal") {
