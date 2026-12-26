@@ -472,6 +472,18 @@ export const ladder = {
         { obstacle: "spike-lever", count: [1, 1], columns: [3, 6] },
       ],
     },
+    // One ballista for each army, wherever they fight
+    { id: "siege", features: [{ obstacle: "ballista", count: [1, 1], columns: [4, 6] }] },
+    // The throne court everywhere: no army is so large that it could do without its best one
+    { id: "crowned-heads", captains: { shield: 36 } },
+    // The clockwork everywhere
+    {
+      ...{ id: "drumbeat", rhythm: { every: 2, swap: ["grate", "spikes"] } },
+      features: [
+        { terrain: "grate", count: [1, 2], size: [2, 3], columns: [4, 7] },
+        { terrain: "spikes", count: [1, 2], size: [2, 3], columns: [4, 7] },
+      ],
+    },
     {
       id: "falling-stars",
       strikes: { from: 2, until: 12, count: [1, 2], size: [1, 3], harm: 8, to: "crater" },
@@ -522,6 +534,19 @@ export const ladder = {
         roles: [GUARD, CASTER, SPECIALIST, FIGHTER, GUARD, SHOOTER, CASTER],
         features: [{ obstacle: "cage", count: [1, 1], columns: [5, 6] }],
       },
+      {
+        id: "besiegers",
+        roles: [SHOOTER, GUARD, SPECIALIST, FIGHTER, GUARD, FAR_SHOOTER, SKIRMISHER],
+        features: [{ obstacle: "ballista", count: [1, 1], columns: [4, 6] }],
+      },
+      // Over grass they grow, anywhere else they only lie there
+      {
+        id: "thornkeepers",
+        roles: [CASTER, GUARD, SHOOTER, SPECIALIST, FIGHTER, GUARD, SKIRMISHER],
+        features: [{ terrain: "brambles", count: [2, 2], size: [2, 3], columns: [4, 6] }],
+      },
+      // Whatever somebody has built up, now they have to find its weakness
+      { id: "mirror", roles: [FIGHTER, SHOOTER, GUARD, CASTER, CHAMPION], mirror: true },
       // Two that come with more or with fewer than usual
       {
         id: "swarm",

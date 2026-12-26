@@ -55,6 +55,8 @@ Since 0.34.0 also gale (after every third round a gust of one hex), late riders 
 gale 11 of 19 won, late riders 4 of 7, hill country 11 of 24.
 Since 0.35.0 fog (mist as on the misty moor), prisoners (two cages, as in the dungeons) and machinery (grates everywhere, a lever for each army). Measured on 2026-12-26, league 1, battles 3 and 5, both sides "normal":
 fog 15 of 24 won, prisoners 14 of 21, machinery 13 of 21, where 0.8 levers are pulled.
+Since 0.36.0 siege (a ballista for each army), crowned heads (captains with 36 more shield, not where there are circles or reserves) and drumbeat (grates and spikes that change places after every second round). Measured on 2026-12-26, league 1, battles 3 and 5, both sides "normal":
+siege 20 of 24 won, crowned heads 14 of 24 after 4 to 8 rounds, drumbeat 18 of 24.
 
 **Never the same tournament twice.** The maintainer asked on 2026-12-26 that battles do not become the same from some point on. Four things are drawn for each game, each league and each battle:
 - **Places** (`others` of a step): from battle 3 on and in the leagues each battle has two to five places it can be fought at. Measured on 2026-12-26, battles 3, 4, 5, 7, 9 and 11, both sides "normal": 27 of 36 won.
@@ -62,6 +64,7 @@ fog 15 of 24 won, prisoners 14 of 21, machinery 13 of 21, where 0.8 levers are p
   since 0.34.0 trappers (they bring spikes), swarm (a quarter comes a rank lower, and as many beginners with them) and old guard (a quarter stays at home, and twice as many come a rank higher). Measured on 2026-12-26, battles 7, 9 and 10, both sides "normal":
   swarm 8 of 18 won, old guard 26 of 36; trappers, battles 8 and 9, 6 of 9. Since 0.35.0 lookout (shooters who bring hills), raiders (fast ones who bring two chests) and jailers (guards and casters who bring two cages): battles 7, 9 and 10,
   lookout 20 of 31 won, raiders 17 of 24, battles 7 and 9, jailers 17 of 22. The camp names the plan beforehand,
+  Since 0.36.0 besiegers (shooters and guards who bring two ballistas), thornkeepers (casters and guards behind brambles) and mirror image (the roles of the player's own army): battles 7, 9 and 10, besiegers 9 of 18 won, thornkeepers 13 of 18, mirror image 10 of 18.
   so that an army can be made ready for it.
 - **A law for one battle** (`twists`): from battle 4 on in 35 of 100 battles, one of the laws of the leagues. Plans and laws together, battles 5, 7, 9, 10 and 11, both sides "normal": 17 of 30 won.
 - **Another way to win**: circles, altars, and captains (§2).

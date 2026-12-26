@@ -678,6 +678,12 @@ function checkRhythm({ rhythm, ground, features }, { terrain }) {
   ];
 }
 
+function checkCaptains(captains) {
+  return !captains || (Number.isSafeInteger(captains.shield) && captains.shield >= 0)
+    ? []
+    : [`captains with shield ${captains.shield}`];
+}
+
 function checkReserves(reserves) {
   if (!reserves) return [];
   const { from, part } = reserves;
@@ -728,8 +734,7 @@ function checkBoard(board, pack) {
   if (circle && !(Number.isSafeInteger(circle.points) && circle.points > 0))
     problems.push(`${at}: circle with ${circle.points} points`);
   if (circle?.apart && rows < 10) problems.push(`${at}: three circles need ten rows`);
-  if (board.captains && !(Number.isSafeInteger(board.captains.shield) && board.captains.shield >= 0))
-    problems.push(`${at}: captains with shield ${board.captains.shield}`);
+  problems.push(...checkCaptains(board.captains).map((problem) => `${at}: ${problem}`));
   problems.push(...checkStrikes(board.strikes, pack).map((problem) => `${at}: ${problem}`));
   problems.push(...checkRhythm(board, pack).map((problem) => `${at}: ${problem}`));
   problems.push(...checkReserves(board.reserves).map((problem) => `${at}: ${problem}`));
@@ -864,12 +869,15 @@ function checkLadder(ladder, pack) {
   }
   for (const law of ladder.laws ?? []) {
     const { id, features, ...rules } = law;
-    const { shield, orders, wounds, silence, closing, strikes, wind, mist, reserves } = rules;
+    const { shield, orders, wounds, silence, closing, strikes, wind, mist, reserves, rhythm, captains } =
+      rules;
     const weather = [
       ...checkStrikes(strikes, pack),
       ...checkWind(wind),
       ...checkMist(mist),
       ...checkReserves(reserves),
+      ...checkRhythm({ rhythm, ground: "", features: features ?? [] }, pack),
+      ...checkCaptains(captains),
     ];
     problems.push(...weather.map((problem) => `${at}: law ${id}: ${problem}`));
     if (!Object.values(rules).some(Boolean) && !features?.length)

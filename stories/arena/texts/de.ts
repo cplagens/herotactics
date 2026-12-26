@@ -267,6 +267,15 @@ export const de = {
   "doctrine.jailers": "Kerkermeister",
   "doctrine.jailers.info":
     "Wächter und Zauberer, zwischen euch zwei Käfige. Wer einen öffnet, hat einen Kämpfer mehr. Schnelle Figuren sind zuerst dort.",
+  "doctrine.besiegers": "Belagerer",
+  "doctrine.besiegers.info":
+    "Schützen und Wächter, dazu zwei Ballisten auf dem Feld. Stell dich nicht in eine Reihe, und sei zuerst an der Balliste.",
+  "doctrine.thornkeepers": "Dornenhüter",
+  "doctrine.thornkeepers.info":
+    "Zauberer und Wächter hinter Dornenranken, die über Gras weiterwuchern. Brenn sie nieder, oder stoß Gegner hinein.",
+  "doctrine.mirror": "Spiegelbild",
+  "doctrine.mirror.info":
+    "Sie kommen mit denselben Rollen wie du. Was wäre gegen deine eigene Armee das beste Mittel?",
   "doctrine.swarm": "Schwarm",
   "doctrine.swarm.info":
     "Mehr Gegner als sonst, aber schwächere. Nutze Angriffe, die viele auf einmal treffen.",
@@ -340,6 +349,14 @@ export const de = {
   "law.palisades": "Palisaden",
   "law.palisades.info":
     "Überall stehen Palisaden und Stachelpfosten. Beide sind aus Holz: Feuer brennt sie nieder.",
+  "law.siege": "Belagerung",
+  "law.siege.info":
+    "Bei jeder Armee steht eine Balliste. Wer daneben steht, kann sie abfeuern: Der Bolzen trifft alle in einer Reihe.",
+  "law.crowned-heads": "Gekrönte Häupter",
+  "law.crowned-heads.info":
+    "Jede Armee hat einen Hauptmann mit 36 Schild. Fällt er, ist der Kampf entschieden. Gilt nicht, wo es um Kreise geht oder Reserven kommen.",
+  "law.drumbeat": "Trommelschlag",
+  "law.drumbeat.info": "Überall liegen Roste und Stacheln, die nach jeder zweiten Runde die Plätze tauschen.",
   "law.war-cries": "Schlachtrufe",
   "law.war-cries.info": "Jede Seite kann ihren Befehl zweimal geben.",
   "badge.deep-end": "Mit Aussicht",

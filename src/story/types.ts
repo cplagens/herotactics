@@ -717,6 +717,10 @@ export type LadderLawDef = {
   readonly mist?: MistDef;
   // Not on boards with captains or with reserves of their own
   readonly reserves?: ReservesDef;
+  // Not on boards that have a rhythm of their own. The ground for it comes with `features`
+  readonly rhythm?: RhythmDef;
+  // Not on boards with captains of their own, with a circle or with reserves
+  readonly captains?: { readonly shield: number };
   readonly features?: readonly BoardFeatureDef[];
 };
 // Roles instead of those of the step, in turn and from the highest rank down: as many enemies, but another plan. Text:
@@ -729,6 +733,8 @@ export type LadderDoctrineDef = {
   // A quarter of the army for something else. numbers: they come a rank lower, and as many beginners with them. ranks: the lowest
   // quarter stays at home, and twice as many of the others come a rank higher
   readonly trade?: "numbers" | "ranks";
+  // They come with the roles of the player's own army, whoever has the highest rank first. `roles` then does not matter
+  readonly mirror?: true;
 };
 // Two squads of different roles, both at least on the rank `from`, become one of `role` on the rank `to`. Only where that
 // role can be recruited as well, and never with one that has it already

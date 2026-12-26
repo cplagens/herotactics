@@ -262,6 +262,14 @@ export const en = {
   "doctrine.jailers": "Jailers",
   "doctrine.jailers.info":
     "Guards and casters, and two cages between you. Whoever opens one has one fighter more. Fast figures get there first.",
+  "doctrine.besiegers": "Besiegers",
+  "doctrine.besiegers.info":
+    "Shooters and guards, and two ballistas on the field. Do not stand in a line, and be at the ballista first.",
+  "doctrine.thornkeepers": "Thornkeepers",
+  "doctrine.thornkeepers.info":
+    "Casters and guards behind brambles that spread over grass. Burn them down, or shove enemies into them.",
+  "doctrine.mirror": "Mirror image",
+  "doctrine.mirror.info": "They come with the same roles as you. What would work best against your own army?",
   "doctrine.swarm": "Swarm",
   "doctrine.swarm.info": "More enemies than usual, but weaker ones. Use attacks that hit many at once.",
   "doctrine.veterans": "Old guard",
@@ -331,6 +339,15 @@ export const en = {
   "law.palisades": "Palisades",
   "law.palisades.info":
     "There are palisades and spiked posts everywhere. Both are made of wood: fire burns them down.",
+  "law.siege": "Siege",
+  "law.siege.info":
+    "Each army has a ballista. Whoever stands beside it can fire it: the bolt hits everybody in a line.",
+  "law.crowned-heads": "Crowned heads",
+  "law.crowned-heads.info":
+    "Each army has a captain with 36 shield. When one falls, the battle is decided. Not where there are circles to hold or reserves to come.",
+  "law.drumbeat": "Drumbeat",
+  "law.drumbeat.info":
+    "There are grates and spikes everywhere, and after every second round they change places.",
   "law.war-cries": "War cries",
   "law.war-cries.info": "Each side can give its order twice.",
   "badge.deep-end": "Room with a view",

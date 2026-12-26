@@ -12,6 +12,7 @@ import { challengeOf, type LadderState, shieldOf, stepOf, takeBack, usual } from
 import { doctrineOf, lawsOf, rolesOf } from "./ladderChance.ts";
 import { armedUnit } from "./ladderGear.ts";
 import { type Drawn, type Fresh, groundOf } from "./ladderGround.ts";
+import { originOf } from "./ladderMerge.ts";
 import { foeOrder, orderChoice, ordersIn } from "./ladderOrders.ts";
 import { otherWay, usualFoe } from "./ladderWays.ts";
 import { createRng, seedRng } from "./rng.ts";
@@ -41,7 +42,9 @@ export function bossOf(def: LadderDef, state: LadderState): string | null {
 /** The boss is the last one. */
 export function foesOf(rules: Rules, def: LadderDef, state: LadderState): readonly string[] {
   const army = def.armies[foeOf(def, state)] ?? [];
-  const foes = rolesOf(def, state, stepOf(def, state)?.foes ?? []).map(({ role, rank }) => {
+  const own = state.squads.map(({ unit }) => originOf(rules, unit)).toSorted((a, b) => b.rank - a.rank);
+  const roles = own.map(({ first }) => def.armies[state.faction]?.indexOf(first) ?? 0);
+  const foes = rolesOf(def, state, stepOf(def, state)?.foes ?? [], roles).map(({ role, rank }) => {
     return { rank, unit: unitOf(rules, army[role], rank) };
   });
   let raised = raisedBy(def, state);
@@ -167,16 +170,9 @@ export function battleOn(
   },
 ): GameState {
   const more = [...laws.flatMap(({ features = [] }) => features), ...planned, ...treasure];
-  const [stones] = laws.flatMap((law) => law.strikes ?? []);
-  const [gusts] = laws.flatMap((law) => law.wind ?? []);
-  const [fog] = laws.flatMap((law) => law.mist ?? []);
-  const [riders] = laws.flatMap((law) => law.reserves ?? []);
-  const { facing, ...ground } = groundOf(rules, place, drawn, more, {
-    ...(stones && { strikes: stones }),
-    ...(gusts && { wind: gusts }),
-    ...(fog && { mist: fog }),
-    ...(riders && { reserves: riders }),
-  });
+  // Of two laws with the same thing the first one counts
+  const weather = Object.assign({}, ...laws.toReversed()) as Partial<LadderLawDef>;
+  const { facing, ...ground } = groundOf(rules, place, drawn, more, weather);
   const { board, obstacles } = ground;
   // The earliest counts
   const [closing] = [ordinary, ...laws.map((law) => law.closing)]

@@ -101,6 +101,22 @@ test("it can bring wind, and riders who come later, but not where there are capt
   assert.equal(on(true).reserves, null);
 });
 
+test("it can bring captains, but not where there is another way to win, and a rhythm", () => {
+  const rhythm = { every: 2, swap: ["grease", "wires"] } as const;
+  const laws = [{ id: "chiefs", captains: { shield: 7 }, rhythm, reserves: { from: 3, part: 2 } }];
+  const on = (change: Partial<NonNullable<StoryPack["boards"]>[number]>) => {
+    const boards = mini.boards?.map((one) => ({ ...one, ...change })) ?? [];
+    return ladderBattle({ ...mini, boards }, { ...def, laws }, army(1)).battle ?? assert.fail();
+  };
+  const chiefs = on({});
+  assert.deepEqual([chiefs.captains?.shield, chiefs.reserves], [7, null]);
+  assert.deepEqual(chiefs.rhythm, rhythm);
+  assert.ok(chiefs.squads.every(({ shield }) => shield === 7));
+  assert.equal(on({ circle: { points: 3 } }).captains, null);
+  assert.equal(on({ reserves: { from: 2, part: 2 } }).captains, null);
+  assert.equal(on({ captains: { shield: 2 } }).captains?.shield, 2);
+});
+
 test("a free battle can have one as well", () => {
   const choice = readFreeChoice(mini, def, { law: "padded" });
   assert.equal(choice.law, "padded");

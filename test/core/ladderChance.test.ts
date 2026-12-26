@@ -82,6 +82,22 @@ test("a plan can trade numbers for ranks, a quarter of the army at most", () => 
   assert.deepEqual(ranks("ranks", 3, 3, 3, 3), [3, 3, 3]);
 });
 
+test("a plan can mirror the army of the player, its highest ranks first", () => {
+  const kinds = [{ id: "ranged", roles: [1, 1], mirror: true as const }];
+  const plan: LadderDef = { ...def, doctrines: { from: 2, chance: 100, kinds } };
+  const foes = [1, 2, 1].map((rank) => ({ role: 0, rank }));
+  assert.deepEqual(
+    rolesOf(plan, army(), foes, [1, 0]).map(({ role }) => role),
+    [1, 0, 1],
+  );
+  const squad = (id: string, unit: string) => ({ id, unit, experience: 0 });
+  const squads = [squad("a1", "slinger")];
+  const mirrored = (all: LadderState["squads"]) => new Set(foesOf(mini, plan, army({ squads: all })));
+  assert.equal(mirrored(squads).size, 1);
+  assert.notDeepEqual(mirrored(squads), mirrored([squad("a1", "welder")]));
+  assert.equal(mirrored([...squads, squad("a2", "welder")]).size, 2);
+});
+
 test("a doctrine can bring something onto the board", () => {
   const features = [{ terrain: "grease", count: [2, 2], size: [2, 2], columns: [3, 5] }] as const;
   const kinds = [{ id: "ranged", roles: [1, 0], features }];

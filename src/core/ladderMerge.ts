@@ -6,7 +6,7 @@ import { putAway } from "./ladderGear.ts";
 import { type Rules, unitDef } from "./rules.ts";
 
 /** What a unit was at the beginning, and its rank today, from 1. */
-function originOf(rules: Rules, unit: string): { readonly first: string; readonly rank: number } {
+export function originOf(rules: Rules, unit: string): { readonly first: string; readonly rank: number } {
   const former = formerOf(rules, unit);
   if (former === undefined) return { first: unit, rank: 1 };
   const { first, rank } = originOf(rules, former);

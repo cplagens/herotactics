@@ -54,10 +54,17 @@ const PART = 4;
 const MASTER = 3;
 
 /** Of other roles than the step says, and with some plans fewer or more of them. The highest ranks go to what comes first. */
-export function rolesOf(def: LadderDef, state: Place, foes: LadderStepDef["foes"]): LadderStepDef["foes"] {
+export function rolesOf(
+  def: LadderDef,
+  state: Place,
+  foes: LadderStepDef["foes"],
+  /** Of the player's army, for a plan that mirrors them. */
+  own: readonly number[] = [],
+): LadderStepDef["foes"] {
   const doctrine = doctrineOf(def, state);
   if (!doctrine) return foes;
-  const { roles, trade } = doctrine;
+  const { trade, mirror } = doctrine;
+  const roles = mirror && own.length > 0 ? own : doctrine.roles;
   return traded(foes, trade).map(({ rank, role }, index) => ({
     rank,
     role: roles[index % roles.length] ?? role,

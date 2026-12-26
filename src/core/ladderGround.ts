@@ -1,5 +1,5 @@
 // The place of a battle of a ladder: drawn anew if it is a board, always the same if it is a map.
-import type { BoardFeatureDef, MistDef, ReservesDef, StrikesDef, WindDef } from "../story/types.ts";
+import type { BoardFeatureDef, LadderLawDef } from "../story/types.ts";
 import { drawBoard, turned } from "./battle/board.ts";
 import type { Placement } from "./battle/state.ts";
 import type { LadderState } from "./ladder.ts";
@@ -14,12 +14,7 @@ export type Fresh = Parameters<typeof deploy>[3];
 export type Drawn = Pick<LadderState, "seed" | "fought">;
 
 /** What a law adds to a place that has nothing of the kind. */
-type Weather = {
-  readonly strikes?: StrikesDef;
-  readonly wind?: WindDef;
-  readonly mist?: MistDef;
-  readonly reserves?: ReservesDef;
-};
+type Weather = Pick<LadderLawDef, "strikes" | "wind" | "mist" | "reserves" | "rhythm" | "captains">;
 
 /** Nothing but the ground. */
 const PLAIN = {
@@ -38,7 +33,7 @@ export function groundOf(
   place: string | undefined,
   { seed, fought }: Drawn,
   more: readonly BoardFeatureDef[] = [],
-  { strikes: stones, wind: gusts, mist: fog, reserves: riders }: Weather = {},
+  { strikes: stones, wind: gusts, mist: fog, reserves: riders, rhythm: beat, captains: chiefs }: Weather = {},
 ) {
   const found = rules.boards?.find(({ id }) => id === place);
   if (found) {
@@ -46,13 +41,17 @@ export function groundOf(
     const wind = found.wind ?? gusts;
     const mist = found.mist ?? fog;
     const features = [...found.features, ...more];
-    // The captain could be among those who come later
-    const reserves = found.reserves ?? (found.captains ? undefined : riders);
+    const rhythm = found.rhythm ?? beat;
+    // One way to win besides the usual one is enough. And the captain could be among those who come later
+    const captains = found.captains ?? (found.circle || found.reserves ? undefined : chiefs);
+    const reserves = found.reserves ?? (captains ? undefined : riders);
     const def = {
       ...{ ...found, features },
       ...(strikes && { strikes }),
       ...(wind && { wind }),
       ...(mist && { mist }),
+      ...(rhythm && { rhythm }),
+      ...(captains && { captains }),
       ...(reserves && { reserves }),
     };
     // After a defeat another one, but whoever leaves a battle halfway finds the same again
