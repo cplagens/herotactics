@@ -288,7 +288,7 @@ function reportOf(
 }
 
 /** Asks once more, unless there is nothing to lose. */
-const restart = ({ squads, won }: LadderState, onRestart: () => void): HTMLElement =>
-  squads.length === 0 || won === 0
+const restart = ({ squads, won, division = 0 }: LadderState, onRestart: () => void): HTMLElement =>
+  squads.length === 0 || (won === 0 && division === 0)
     ? button(t("ladder.again"), onRestart)
     : sureButton(t("ladder.again"), t("ladder.sure"), onRestart);

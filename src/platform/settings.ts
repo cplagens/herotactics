@@ -10,6 +10,7 @@ export type Setting =
   | "meter"
   | "moved"
   | "ladder"
+  | "chronicle"
   | "free"
   | "daily"
   | "victories"

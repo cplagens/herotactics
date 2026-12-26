@@ -17,13 +17,15 @@ import {
   train,
 } from "./core/ladder.ts";
 import { challenge, ladderBattle } from "./core/ladderBattle.ts";
+import { type PastArmy, readChronicle, writeDown } from "./core/ladderChronicle.ts";
 import { nameOf, tally } from "./core/ladderDeeds.ts";
 import { buy, give } from "./core/ladderGear.ts";
 import { merge } from "./core/ladderMerge.ts";
 import { readLadder } from "./core/ladderRead.ts";
-import { t } from "./i18n/i18n.ts";
+import { language, t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
+import { dateText, today } from "./platform/today.ts";
 import { recommend } from "./recommend.ts";
 import { playBattle } from "./singleBattle.ts";
 import type { LadderDef, StoryPack } from "./story/types.ts";
@@ -44,6 +46,28 @@ let victories: Record<string, number> | null = null;
 function keep(story: string, state: LadderState | null): void {
   kept = { story, state };
   writeSetting("ladder", JSON.stringify(kept));
+}
+
+/** Earlier armies by story and ladder, as they are stored: read only by the ladder that knows them. */
+let past: Readonly<Record<string, unknown>> | null = null;
+
+function chronicleOf(story: StoryPack, def: LadderDef): readonly PastArmy[] {
+  if (!past) {
+    try {
+      const stored: unknown = JSON.parse(readSetting("chronicle") ?? "null");
+      past = typeof stored === "object" && stored !== null ? { ...stored } : {};
+    } catch {
+      past = {};
+    }
+  }
+  return readChronicle(story, def, past[`${story.id}/${def.id}`]);
+}
+
+/** The army goes for good, what it has done stays. */
+function letGo(story: StoryPack, def: LadderDef, state: LadderState): void {
+  const after = writeDown(def, chronicleOf(story, def), state, today());
+  past = { ...past, [`${story.id}/${def.id}`]: after };
+  writeSetting("chronicle", JSON.stringify(past));
 }
 
 function wonSoFar(story: StoryPack, def: LadderDef): number {
@@ -111,7 +135,12 @@ export function openCamp(
   };
   if (!state) {
     const level = levelFrom(readSetting("opponent"));
-    return ladderSetup(story, def, level, won, picture, (choice) => {
+    const history = {
+      victories: won,
+      chronicle: chronicleOf(story, def),
+      dateOf: (day: number) => dateText(day, language()),
+    };
+    return ladderSetup(story, def, level, history, picture, (choice) => {
       writeSetting("opponent", choice.level);
       news = null;
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
@@ -133,6 +162,7 @@ export function openCamp(
     onChallenge: (id) => change(challenge(story, def, state, id)),
     onRestart: () => {
       news = null;
+      letGo(story, def, state);
       change(null);
     },
     recommend,

@@ -207,6 +207,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] The stone circle: battles that are won by holding the middle (GD §6, D60)
 - [x] The edge of the board closes in from round 8 on (GD §6, D61)
 - [x] Battle of the day, the same for everybody, with a result to pass on (`docs/stories/arena.md` §1, D62)
+- [x] Earlier armies and their best fighters stay in a chronicle (`docs/stories/arena.md` §1)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

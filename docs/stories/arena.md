@@ -53,6 +53,9 @@ out here.
 luck included, as often as they like. One star for the victory, two if half of the army still stands, three if it also has half of its health. The device remembers the best result of the day and
 how many days in a row were won. "Challenge friends" passes on a text with the result.
 
+**Earlier armies** (`src/core/ladderChronicle.ts`): whoever begins anew finds the army that has gone below the choice of a faction, with how far it got and its three best fighters. Each faction says
+how far the player has come with it: that is what to beat next, or a reason to try another one. An army without a victory leaves nothing.
+
 ## 2. Boards
 
 Asked for by the maintainer on 2026-12-25: every battle has a new board, fair for both sides. The place of a battle says what can lie there

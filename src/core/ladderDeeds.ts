@@ -55,7 +55,7 @@ export function readDeeds(def: LadderDef, army: Army): readonly LadderSquad[] {
   return done;
 }
 
-const areDeeds = (deeds: unknown): deeds is Deeds =>
+export const areDeeds = (deeds: unknown): deeds is Deeds =>
   typeof deeds === "object" &&
   deeds !== null &&
   ["battles", "damage", "routed", "leaders"].every((key) => {

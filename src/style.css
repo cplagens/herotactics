@@ -597,6 +597,12 @@ select {
   margin-top: 0.5rem;
 }
 
+.more-armies summary {
+  min-height: var(--touch);
+  align-content: center;
+  cursor: pointer;
+}
+
 .talents summary {
   width: fit-content;
   cursor: pointer;

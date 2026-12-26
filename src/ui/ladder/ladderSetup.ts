@@ -1,5 +1,6 @@
 // Before a ladder: whom to lead, and how strong the AI is.
 import { rosterOf } from "../../core/ladder.ts";
+import type { PastArmy } from "../../core/ladderChronicle.ts";
 import { DIFFICULTIES, type Difficulty, type FactionId } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
@@ -8,6 +9,7 @@ import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { freeHash, storyHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { chronicleSection, farthestText } from "./chronicle.ts";
 import { dailyLink } from "./dailyScreen.ts";
 import { freeLink } from "./freeSetup.ts";
 
@@ -33,15 +35,24 @@ export function ladderSetup(
   story: StoryPack,
   def: LadderDef,
   chosen: Difficulty,
-  /** Over all games. */
-  victories: number,
+  {
+    victories,
+    chronicle,
+    dateOf,
+  }: {
+    /** Over all games. */
+    readonly victories: number;
+    readonly chronicle: readonly PastArmy[];
+    /** How a day is written. */
+    readonly dateOf: (day: number) => string;
+  },
   picture: UnitPicture,
   onStart: (choice: LadderChoice) => void,
 ): HTMLElement {
   const factions = Object.keys(def.armies).map((faction) => ({
     value: faction,
     title: storyText(story.texts, `faction.${faction}`),
-    text: storyText(story.texts, `faction.${faction}.intro`),
+    text: [storyText(story.texts, `faction.${faction}.intro`), ...farthestText(chronicle, faction)].join(" "),
     pictures: rosterOf(def, faction, victories).open.flatMap((unit) => picture(unit, faction) ?? []),
   }));
   let choice: LadderChoice = { faction: factions[0]?.value ?? "", level: chosen };
@@ -77,5 +88,6 @@ export function ladderSetup(
     choiceCards("level", t("ladder.level"), levels, chosen, (level) => {
       choice = { ...choice, level };
     }),
+    ...chronicleSection(story, def, chronicle, picture, dateOf),
   );
 }
