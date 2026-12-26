@@ -94,6 +94,8 @@ export const de = {
   "ladder.place": "Ort: {map}",
   "ladder.circle":
     "Haltet den Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt, {needed} Punkte sind der Sieg.",
+  "ladder.hills":
+    "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter. Hinauf kostet einen Schritt mehr.",
   "ladder.boss": "Anführer",
   "ladder.army": "Deine Armee ({count} von {limit})",
   "ladder.experience": "Erfahrung {experience} von {needed}",
@@ -269,6 +271,7 @@ export const de = {
     "Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt. {needed} Punkte sind der Sieg.",
   "field.slippery":
     "Glatt: Wer hierher gestoßen wird, rutscht weiter, bis der Boden wechselt oder etwas im Weg ist.",
+  "field.high": "Von hier oben triffst du alles, was tiefer steht, {percent} % härter.",
   "field.harm": "Kostet {harm} Leben, wer hier den Zug beendet oder hineingestoßen wird",
   "field.chasm": "Wer hier hineingestoßen wird, ist verloren",
   "obstacle.shelter": "Schutz vor Schüssen: −{percent} %",

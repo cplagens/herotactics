@@ -32,6 +32,7 @@ const spawns = (changes) => (p) => {
 };
 const ladder = (change) => (p) => change(p.ladders[0]);
 const broken = {
+  "board with a cliff": [(p) => (p.boards[0].features[2].height = 2), /map\.arcade: rubble: height 2/],
   "music for nobody": [
     (p) => (p.look.music = { pink: { file: "music/pink.mp3" } }),
     /music: "pink" is no faction/,

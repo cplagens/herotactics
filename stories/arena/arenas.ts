@@ -64,6 +64,18 @@ export const boards = [
       { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Hills in the middle: from above everybody hits harder, but going up takes time, and there is room for few
+  {
+    id: "heights",
+    ...{ columns: 14, rows: 8, ground: "moss" },
+    features: [
+      { terrain: "heath", height: 1, count: [1, 1], size: [5, 6], columns: [5, 6] },
+      { terrain: "heath", height: 1, count: [1, 1], size: [2, 3], columns: [4, 5] },
+      { terrain: "abyss", count: [0, 1], size: [1, 2], columns: [4, 6] },
+      { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
+      { terrain: "thicket", count: [1, 1], size: [2, 2], columns: [3, 5] },
+    ],
+  },
   // Water that heals, in the middle between both: go there hurt, or keep the others away?
   {
     id: "springs",
@@ -289,7 +301,7 @@ export const ladder = {
       foes: foes(1, FIGHTER, SHOOTER),
     },
     {
-      map: "ramparts",
+      map: "heights",
       joins: [],
       reward: gems(9),
       foes: [

@@ -22,12 +22,12 @@ import { type MusicSwitch, musicButton } from "../musicButton.ts";
 import { fightHash, freeHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
-import { circleInfo } from "./circleInfo.ts";
 import { dailyLink } from "./dailyScreen.ts";
 import { freeLink } from "./freeSetup.ts";
 import { gearSection, type OnGear } from "./gearCards.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
 import { mergeSection, type OnMerge } from "./mergeCards.ts";
+import { placeInfo } from "./placeInfo.ts";
 import { calledText, levelText, priced, squadCard, unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
@@ -228,7 +228,7 @@ function foes(
     el("h2", {}, t("ladder.foes", { faction: storyText(story.texts, `faction.${faction}`) })),
     ...(foeLevelOf(def, state) > 0 ? [el("p", {}, levelText(def, foeLevelOf(def, state)))] : []),
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
-    ...circleInfo(story, map).map((text) => el("p", {}, el("strong", {}, text))),
+    ...placeInfo(story, map).map((text) => el("p", {}, el("strong", {}, text))),
     ...(challenges.length > 1
       ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, onChallenge)]
       : []),

@@ -8,7 +8,7 @@ import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { ladderHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
-import { circleInfo } from "./circleInfo.ts";
+import { placeInfo } from "./placeInfo.ts";
 
 /** Out of the way of the ladder, but easy to find. Nothing if the story has no free battles. */
 export const freeLink = (def: LadderDef, href: string): HTMLElement[] =>
@@ -89,7 +89,7 @@ export function freeSetup(
         title: text(`map.${place}`),
         text: [
           ...(story.boards?.some(({ id }) => id === place) ? [t("free.placeInfo")] : []),
-          ...circleInfo(story, place),
+          ...placeInfo(story, place),
         ].join(". "),
       })),
       choice.place,

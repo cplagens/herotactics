@@ -571,10 +571,12 @@ function checkBoard(board, pack) {
   if (circle && !(Number.isSafeInteger(circle.points) && circle.points > 0))
     problems.push(`${at}: circle with ${circle.points} points`);
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
-  for (const { terrain, obstacle, count, size = [1, 1], columns: where } of features) {
+  for (const { terrain, obstacle, height, count, size = [1, 1], columns: where } of features) {
     const name = `${at}: ${terrain ?? obstacle}`;
     const known = terrain ? cost(terrain) !== undefined : pack.obstacles?.some(({ id }) => id === obstacle);
     if (!known) problems.push(`${name} is unknown`);
+    // Two levels are a cliff, and then somebody could be walled in
+    if (height !== undefined && (height !== 1 || !cost(terrain))) problems.push(`${name}: height ${height}`);
     if (!isRange(count, 0, MAX_BOARD)) problems.push(`${name}: count ${count}`);
     if (!isRange(size, 1, MAX_BOARD)) problems.push(`${name}: size ${size}`);
     // Closer to the edge the armies stand

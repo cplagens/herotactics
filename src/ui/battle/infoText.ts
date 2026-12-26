@@ -1,4 +1,5 @@
 // What the panel beside the board explains: the preview, a hex with its squad, or what to do next.
+import { HIGH_GROUND } from "../../core/battle/attack.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
@@ -206,6 +207,7 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
       : []),
     ...(mends ? [el("p", {}, t("field.mends", { amount: mends.amount }))] : []),
     ...(slippery ? [el("p", {}, t("field.slippery"))] : []),
+    ...(field.height > 0 ? [el("p", {}, t("field.high", { percent: HIGH_GROUND }))] : []),
     el(
       "div",
       // Beside a squad the ground is a minor matter

@@ -27,6 +27,7 @@ export const theme = {
     ice: { fill: "#7fc4ea", line: "#3f7fb0", shiny: true },
     spring: { fill: "#3fc7b4", line: "#d8fff2", texture: "ripples", shiny: true },
     moss: { fill: "#6f9a52", line: "#3f5c30" },
+    heath: { fill: "#b7a552", line: "#6d5a34", texture: "reeds" },
     thicket: { fill: "#4f7d3c", line: "#2b4a22", texture: "branches" },
     lava: { fill: "#d9481c", line: "#ffc04a", texture: "cracks" },
     webs: { fill: "#6d6480", line: "#e4dcf2", texture: "branches" },

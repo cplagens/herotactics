@@ -92,6 +92,8 @@ export const en = {
   "ladder.place": "Place: {map}",
   "ladder.circle":
     "Hold the circle: whoever has more figures in it at the end of a round gets a point, {needed} points are the victory.",
+  "ladder.hills":
+    "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
   "ladder.boss": "Leader",
   "ladder.army": "Your army ({count} of {limit})",
   "ladder.experience": "Experience {experience} of {needed}",
@@ -266,6 +268,7 @@ export const en = {
     "Circle: whoever has more figures in it at the end of a round gets a point. {needed} points are the victory.",
   "field.slippery":
     "Slippery: whoever is pushed here slides on until the ground changes or something is in the way.",
+  "field.high": "From up here you hit everything lower down {percent} % harder.",
   "field.harm": "Costs {harm} health to end a turn here or to be pushed in",
   "field.chasm": "Whoever is pushed in here is lost",
   "obstacle.shelter": "Shelter from shots: −{percent} %",

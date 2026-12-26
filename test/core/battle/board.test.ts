@@ -45,6 +45,22 @@ test("where the armies stand, there is nothing but ground", () => {
   }
 });
 
+test("hills rise by one level, the same on both sides, and nowhere else", () => {
+  const hills = {
+    ...arcade,
+    features: [{ terrain: "rubble", height: 1, count: [2, 2], columns: [3, 5] }],
+  } as const;
+  for (const seed of seeds.slice(0, 10)) {
+    const { board } = drawBoard(mini, hills, seed);
+    const high = [...board.values()].filter(({ height }) => height > 0);
+    assert.equal(high.length, 4);
+    for (const { hex, terrain, height } of board.values()) {
+      assert.equal(height, terrain === "rubble" ? 1 : 0);
+      assert.equal(board.get(hexKey(turned(hills, hex)))?.height, height);
+    }
+  }
+});
+
 test("no single hex closes the way, even where there is hardly room", () => {
   // Would fill the middle twice over
   const full = { ...arcade, features: [{ obstacle: "slab", count: [20, 20], columns: [3, 5] }] } as const;

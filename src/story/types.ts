@@ -246,6 +246,7 @@ export type BoardDef = {
   // many the victory. Nothing else is put there. Missing = only routing everybody wins
   readonly circle?: { readonly points: number };
 };
+// height: 1 = a hill, one level above everything else. Missing = level ground
 export type BoardFeatureDef = {
   // Pairs, from … to: one for each side
   readonly count: readonly [number, number];
@@ -257,8 +258,8 @@ export type BoardFeatureDef = {
   // One hex in each row, across the way to the enemy. Missing = in any direction
   readonly upright?: true;
 } & (
-  | { readonly terrain: string; readonly obstacle?: undefined }
-  | { readonly obstacle: string; readonly terrain?: undefined }
+  | { readonly terrain: string; readonly height?: 1; readonly obstacle?: undefined }
+  | { readonly obstacle: string; readonly terrain?: undefined; readonly height?: undefined }
 );
 
 // A kind of place on the world map that can be taken by entering it

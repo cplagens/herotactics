@@ -21,6 +21,8 @@ export const terrain = [
   // Dries up as soon as it has helped somebody: whoever comes first, or needs it most?
   { id: "spring", moveCost: 1, mends: { amount: 10, to: "moss" } },
   { id: "moss", moveCost: 1 },
+  // On the hills
+  { id: "heath", moveCost: 1 },
   { id: "thicket", moveCost: 2, cover: 25 },
   // Where the arena closes in (`closing` in arenas.ts)
   { id: "lava", moveCost: 1, harm: 7 },

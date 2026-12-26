@@ -210,13 +210,13 @@ export function boardText(rules, { board, obstacles, squads, goal }) {
     moveCost === null ? "x" : mends ? "+" : slippery ? "=" : moveCost > 1 ? "~" : ".";
   const sides = new Map(squads.map(({ hex, side }) => [hexKey(hex), side[0]]));
   const rows = [];
-  for (const [key, { hex, terrain }] of fields) {
+  for (const [key, { hex, terrain, height }] of fields) {
     const { column, row } = toOffset(hex);
     rows[row] ??= [];
     rows[row][column] =
       sides.get(key) ??
       obstacles[key]?.[0].toUpperCase() ??
-      (goal?.hexes.includes(key) ? "o" : ground(terrainDef(rules, terrain)));
+      (goal?.hexes.includes(key) ? "o" : height > 0 ? "^" : ground(terrainDef(rules, terrain)));
   }
   return rows.map((signs, row) => `${row % 2 ? " " : ""}${signs.join(" ")}`).join("\n");
 }

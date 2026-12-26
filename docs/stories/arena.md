@@ -70,6 +70,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The brink | 11 × 8 | Push enemies into the chasm; do not stand beside it |
 | The frozen lake | 12 × 8 | Whoever is pushed slides over the ice, into a hole or far away from their own |
 | Ramparts | 13 × 8 | Walls halve shots; fighters have to go around them |
+| The heights | 14 × 8 | Up on the hill one hits harder, but there is room for few |
 | The bridges | 14 × 10 | Narrow ways, and everyone wants to push |
 | The healing springs | 14 × 10 | Who comes first, and who needs it most? |
 | Powder store | 15 × 10 | One barrel sets off the next |
@@ -85,6 +86,9 @@ on the brink, where it was fought before.
 **Healing springs** (battle 9, and in free battles): eight hexes in the middle, each heals 10 health once for whoever ends a turn there hurt, and then is moss. Measured on
 2026-12-26, battle 9, both sides "normal": about seven of the eight are used in each battle. The board is
 easier for the player than the bridges were (43 of 48 won, 32 of 48 there), whatever the springs heal, so there is one more enemy: 20 of 30.
+
+**The heights** (battle 7, and in free battles): two hills for each side, one level high (`height` of a feature). High ground gives 15 %, going up costs a step more, kegs do not roll up. Measured on
+2026-12-26, battle 7, both sides "normal", 30 battles: 12 won after 8.4 rounds, on the ramparts before 13 after 9.7.
 
 **The stone circle** (battle 8, the second battle of each league, and in free battles): four points win. Measured on 2026-12-26, battle 8, both sides "normal", 30 battles each: with three points
 20 won after 4.9 rounds, most of them without a point for the other side; with four 16 won after 6.4 rounds. No battle ended with somebody giving up.

@@ -9,7 +9,7 @@ import { type BattleState, changeSquad, findSquad, heightAt, isStanding, type Sq
 /** Percent. */
 const WOUNDED = -25;
 const FLANKING = 25;
-const HIGH_GROUND = 15;
+export const HIGH_GROUND = 15;
 const DEFENDING = -25;
 
 export function canReach(rules: Rules, squad: Squad, target: Squad): boolean {

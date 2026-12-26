@@ -56,6 +56,13 @@ export const moods: Readonly<Record<Board, MoodDef>> = {
     sky: { above: "#9a9ce0", side: "#ffb48a", below: "#57404a" },
     air: [{ ...pollen, colours: ["#ffd8a0", "#ffb070"] }],
   },
+  // A windy afternoon, high above everything
+  heights: {
+    ...{ background: "#1a2c4a", haze: "#a8d0ff" },
+    sun: { colour: "#fff0cc", from: [-18, 20, 14], strength: 104 },
+    sky: { above: "#9cc4fa", side: "#f0e8d0", below: "#5c6440", strength: 108 },
+    air: [{ ...mist, thick: 6 }, pollen],
+  },
   // Morning in the woods, light through the leaves
   springs: {
     ...{ background: "#142a2a", haze: "#a4f0c8" },

@@ -48,7 +48,7 @@ export function drawBoard(rules: Rules, def: BoardDef, seed: number): DrawnBoard
   for (const hex of hexesOf(def)) {
     const key = hexKey(hex);
     const feature = features.get(key);
-    board.set(key, { hex, terrain: feature?.terrain ?? def.ground, height: 0 });
+    board.set(key, { hex, terrain: feature?.terrain ?? def.ground, height: feature?.height ?? 0 });
     if (feature?.obstacle) obstacles[key] = feature.obstacle;
   }
   if (!def.circle) return { board, obstacles };
