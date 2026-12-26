@@ -253,7 +253,7 @@ stories/great-ebb/
   finds.ts        places with choices that are gone afterwards
   skills.ts       what heroes can learn, three paths per faction
   maps/  campaign/  maps of battles, and `worlds`: map, starts and places of a game on the world map; `recipes`: the same, drawn anew from a number
-  battles.ts      single battles: map, factions, who stands where; `practice: true` = lesson, with the text `battle.<id>.lesson`
+  battles.ts      single battles: map, factions, who stands where; `practice: true` = lesson, with the text `battle.<id>.lesson`; `captains` as on a board
   texts/          en.ts, de.ts: all names and texts of the story
   look/           theme.ts (colours, font, map style, effects), assets.ts (key → file), images, sound
   retired.ts      replacements for removed ids
