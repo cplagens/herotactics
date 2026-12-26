@@ -2,8 +2,8 @@
 import type { BurnDef } from "../../story/types.ts";
 import type { BattleEvent, RuleError } from "../commands.ts";
 import { distance, type Hex, type HexKey, hexKey } from "../hex.ts";
-import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
-import { burstDamageOf } from "./attack.ts";
+import { obstacleDef, type Rules, terrainDef } from "../rules.ts";
+import { burstDamageOf, shootsTo } from "./attack.ts";
 import { hurt, isSlippery, routed } from "./effects.ts";
 import { ignite } from "./fire.ts";
 import { pullLever } from "./lever.ts";
@@ -36,7 +36,7 @@ export function hitObstacle(
   if (lever) return away === 1 ? pullLever(rules, battle, squad, { obstacle: id, hex, lever }) : "outOfRange";
   if (loot) return away === 1 ? openChest(battle, squad, { obstacle: id, hex, loot }) : "outOfRange";
   if (away === 1 && roll) return kick(rules, battle, squad, id, hex, roll, luck);
-  if (away > Math.max(1, unitDef(rules, squad.unit).range)) return "outOfRange";
+  if (away > 1 && !shootsTo(rules, battle, squad, hex)) return "outOfRange";
   if (!blast) return "noEffect";
   return away <= blast.radius ? "tooClose" : burst(rules, battle, squad, hex, true, luck);
 }

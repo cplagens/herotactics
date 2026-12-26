@@ -127,7 +127,7 @@ export const de = {
     "Zieh den Hebel, solange die Gegner auf den Rosten stehen: Die Stacheln verletzen sie sofort, und noch einmal, wenn sie dort ihren Zug beenden. Er geht nur einmal.",
   "battle.hill": "Von oben herab",
   "battle.hill.lesson":
-    "Bring deine Schützen auf den Hügel, bevor die Orks da sind: Wer höher steht als sein Ziel, trifft 15 % härter. Der Axtkämpfer hält ihnen den Rücken frei.",
+    "Bring deine Schützen auf den Hügel, bevor die Orks da sind: Wer höher steht als sein Ziel, trifft 15 % härter, und Schützen schießen ein Feld weiter. Der Axtkämpfer hält ihnen den Rücken frei.",
   "battle.hook": "Am Haken",
   "battle.hook.lesson":
     "Lauf nicht durch die Stacheln zu den Schützen. Zieh sie mit den Haken hinein: Das kostet sie Leben, und danach stehen sie vor deiner Axt.",
@@ -287,7 +287,8 @@ export const de = {
   "law.late-riders.info":
     "Der Schnellste von je vier fehlt am Anfang und kommt in Runde 3 von der Flanke, auf beiden Seiten.",
   "law.hill-country": "Hügelland",
-  "law.hill-country.info": "Überall liegen mehr Hügel. Von oben schlägt man härter zu.",
+  "law.hill-country.info":
+    "Überall liegen mehr Hügel. Von oben trifft man härter, und Schützen schießen weiter.",
   "law.weariness": "Erschöpfung",
   "law.weariness.info": "Alle beginnen jeden Kampf mit einem Viertel weniger Leben.",
   "law.hush": "Stille",

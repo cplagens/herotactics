@@ -253,6 +253,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Six more puzzles, with two pairs of gates, water under ice and a lever behind a gate
 - [x] Grounds with a surface of their own, patches of colour, flowers, high bushes and drifts, asked for by the maintainer (LOOK §2, L6)
 - [x] Chests say what they are good for: beside one, when it is opened and afterwards, asked for by the maintainer; none in free battles, where nothing can be won
+- [x] From high ground an attack at a distance goes one hex further, asked for by the maintainer (GD §6)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

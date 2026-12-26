@@ -1,6 +1,7 @@
 // How far a kind of unit has to walk until it can hit a target. Every rating asks this many times: hence hexes as
 // numbers in flat lists, and a memory for each board. Squads in the way are ignored, they will move on.
 
+import { rangeFrom } from "../../core/battle/attack.ts";
 import {
   type BattleState,
   findSquad,
@@ -24,6 +25,8 @@ export type Profile = {
   readonly armour: number;
   readonly speed: number;
   readonly range: number;
+  /** Whether that is an ability, which does not go further from above. */
+  readonly thrown: boolean;
   /** Closer than this it cannot use that attack. */
   readonly nearest: number;
 };
@@ -135,10 +138,11 @@ function layoutOf(board: Board): Layout {
 
 function profileOf(rules: Rules, unit: string): Profile {
   const { armour, speed, attack, range, abilities = [] } = unitDef(rules, unit);
-  const normal = { attack, armour, speed, range, nearest: 1 };
+  const normal = { attack, armour, speed, range, thrown: false, nearest: 1 };
   for (const ability of abilities) {
     if (ability.use === "blast" && ability.attack > attack) {
-      return { ...normal, attack: ability.attack, range: ability.range, nearest: ability.radius + 1 };
+      const { attack: harder, range: far, radius } = ability;
+      return { ...normal, attack: harder, range: far, thrown: true, nearest: radius + 1 };
     }
   }
   return normal;
@@ -174,7 +178,7 @@ function wayOf(layout: Layout, costs: readonly number[], profile: Profile): Way 
 function walkBack(
   { heights, next, away }: Layout,
   costs: readonly number[],
-  { range, nearest }: Profile,
+  { range, thrown, nearest }: Profile,
   target: number,
 ): Int16Array {
   const size = costs.length;
@@ -182,7 +186,8 @@ function walkBack(
   const open: number[] = [];
   for (let hex = 0; hex < size; hex++) {
     const far = away[target * size + hex] ?? 0;
-    if (far < nearest || far > range || !costs[hex]) continue;
+    const most = thrown ? range : rangeFrom(range, heights[hex] ?? 0, heights[target] ?? 0);
+    if (far < nearest || far > most || !costs[hex]) continue;
     best[hex] = 0;
     open.push(hex);
   }

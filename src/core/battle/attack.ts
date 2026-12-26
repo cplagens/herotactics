@@ -1,6 +1,6 @@
 // Attack, damage and counterattack (GAME_DESIGN §6). `damageOf` is the formula, luck comes on top (luck.ts).
 import type { BattleEvent } from "../commands.ts";
-import { distance, hexKey, line } from "../hex.ts";
+import { distance, type Hex, hexKey, line } from "../hex.ts";
 import { obstacleDef, type Rules, terrainDef, unitDef } from "../rules.ts";
 import { hurt, routed } from "./effects.ts";
 import { type Luck, withLuck } from "./luck.ts";
@@ -10,15 +10,30 @@ import { type BattleState, changeSquad, findSquad, heightAt, isStanding, type Sq
 const WOUNDED = -25;
 const FLANKING = 25;
 export const HIGH_GROUND = 15;
+/** Hexes further from above, for whoever does not need to stand beside the target anyway. */
+export const HIGH_RANGE = 1;
 const DEFENDING = -25;
 
-export function canReach(rules: Rules, squad: Squad, target: Squad): boolean {
-  return distance(squad.hex, target.hex) <= unitDef(rules, squad.unit).range;
+/** How far an attack of the unit goes from one height to another. */
+export const rangeFrom = (range: number, from: number, to: number): number =>
+  range > 1 && from > to ? range + HIGH_RANGE : range;
+
+/** Whether an attack from where the squad stands goes as far as `hex`. */
+export function shootsTo(rules: Rules, battle: BattleState, squad: Squad, hex: Hex): boolean {
+  const range = rangeFrom(
+    unitDef(rules, squad.unit).range,
+    heightAt(battle, squad.hex),
+    heightAt(battle, hex),
+  );
+  return distance(squad.hex, hex) <= range;
 }
+
+export const canReach = (rules: Rules, battle: BattleState, squad: Squad, target: Squad): boolean =>
+  shootsTo(rules, battle, squad, target.hex);
 
 export function attackTargets(rules: Rules, battle: BattleState, squad: Squad): Squad[] {
   return battle.squads.filter(
-    (other) => other.side !== squad.side && isStanding(other) && canReach(rules, squad, other),
+    (other) => other.side !== squad.side && isStanding(other) && canReach(rules, battle, squad, other),
   );
 }
 

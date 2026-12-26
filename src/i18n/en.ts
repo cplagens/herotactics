@@ -142,7 +142,7 @@ export const en = {
   "ladder.circles":
     "Three circles: whoever holds more of them at the end of a round gets a point, {needed} points are the victory. A circle belongs to whoever has more figures in it.",
   "ladder.hills":
-    "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
+    "Hills: whoever stands higher than the target hits {percent} % harder, and shooters shoot {hexes} hex further. Going up costs one step more.",
   "ladder.brittle":
     "Brittle ground: it holds whoever ends a turn there once. After that, whoever stays or is pushed there falls.",
   "ladder.strikes":
@@ -445,7 +445,8 @@ export const en = {
     "Gate: whoever stops here or is pushed here comes out of the other one at once, if it is free. After that one can still attack.",
   "field.slippery":
     "Slippery: whoever is pushed here slides on until the ground changes or something is in the way.",
-  "field.high": "From up here you hit everything lower down {percent} % harder.",
+  "field.high":
+    "From up here you hit everything lower down {percent} % harder, and shooters reach it from {hexes} hex further away.",
   "field.harm": "Costs {harm} health to end a turn here or to be pushed in",
   "field.chasm": "Whoever is pushed in here is lost",
   "obstacle.shelter": "Shelter from shots: −{percent} %",

@@ -2,9 +2,10 @@
 import type { AbilityDef } from "../../story/types.ts";
 import { distance, type Hex } from "../hex.ts";
 import { heroDef, type Rules, spellDef, unitDef } from "../rules.ts";
+import { rangeFrom } from "./attack.ts";
 import { farEnd } from "./gate.ts";
 import { moveTargets } from "./move.ts";
-import type { BattleState, Squad } from "./state.ts";
+import { type BattleState, heightAt, type Squad } from "./state.ts";
 
 export type Reach = {
   /** Where it can go, without the hex it stands on. */
@@ -30,7 +31,8 @@ export function reachOf(rules: Rules, battle: BattleState, squad: Squad): Reach 
     .filter((hex) =>
       stands.some((stand) => {
         const steps = distance(stand, hex);
-        return steps > 0 && steps <= far;
+        const shot = rangeFrom(range, heightAt(battle, stand), heightAt(battle, hex));
+        return steps > 0 && steps <= Math.max(far, shot);
       }),
     );
   return { moves, strikes };

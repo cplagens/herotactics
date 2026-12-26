@@ -37,6 +37,17 @@ test("high ground also counts from a distance, once for any difference", () => {
   assert.deepEqual(damages(raised(level, 1, 2, 3), "a1", "d1"), [5]);
 });
 
+test("from high ground an attack at a distance goes one hex further, but only downwards", () => {
+  const level = battleOf([at("slinger", 0, 2)], [at("slinger", 4, 2)]);
+  const shot: Command = { type: "attack", squad: "a1", target: "d1" };
+  assert.equal(refusal(level, shot), "outOfRange");
+  assert.equal(damages(raised(level, 0, 2, 1), "a1", "d1").length, 1);
+  assert.equal(refusal(raised(raised(level, 0, 2, 1), 4, 2, 1), shot), "outOfRange");
+  // Nobody swings an axe further
+  const near = battleOf([at("welder", 2, 2)], [at("welder", 4, 2)]);
+  assert.equal(refusal(raised(near, 2, 2, 1), shot), "outOfRange");
+});
+
 test("cover weakens attacks from a distance, not those from the next hex", () => {
   assert.deepEqual(damages(battleOf([at("slinger", 0, 0)], [at("welder", 2, 0)]), "a1", "d1"), [3]);
   assert.deepEqual(damages(battleOf([at("slinger", 1, 0)], [at("welder", 3, 0)]), "a1", "d1"), [4]);

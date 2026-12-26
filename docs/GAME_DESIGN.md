@@ -235,7 +235,7 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
 - **Position counts,** for counterattacks too:
   - **Flanking** +25 %: an attack from a neighbouring hex while another own squad also stands next to the target, but not
     next to the attacker.
-  - **High ground** +15 %: the attacker stands higher than the target, at any distance.
+  - **High ground** +15 %: the attacker stands higher than the target, at any distance. Whoever has a range of 2 or more also attacks 1 hex further then, abilities do not.
   - **Cover:** terrain such as coral and wrecks weakens attacks from a distance on whoever stands in it, by a percentage from the story.
   - **Zones of control:** entering a hex next to an enemy ends the movement. Leaving one is free.
 - **Height:** one level up costs 1 movement point more, down costs nothing extra. Two levels or more in one step are a

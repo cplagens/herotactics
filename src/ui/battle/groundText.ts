@@ -1,5 +1,5 @@
 // What a hex of the battlefield is like, in words: its ground, and what lies on it or is about to happen there.
-import { HIGH_GROUND } from "../../core/battle/attack.ts";
+import { HIGH_GROUND, HIGH_RANGE } from "../../core/battle/attack.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { circlesOf } from "../../core/battle/goal.ts";
 import { turnsIn } from "../../core/battle/rhythm.ts";
@@ -55,7 +55,7 @@ export function groundAt(story: StoryPack, battle: BattleState, hex: Hex, going 
       : []),
     ...(leads ? [t("field.leads")] : []),
     ...(slippery ? [t("field.slippery")] : []),
-    ...(field.height > 0 ? [t("field.high", { percent: HIGH_GROUND })] : []),
+    ...(field.height > 0 ? [t("field.high", { percent: HIGH_GROUND, hexes: HIGH_RANGE })] : []),
     ...(moveCost !== null && besideChasm(story, battle, hex) ? [t("field.edge")] : []),
     ...(isStruck(battle, hex) && battle.strikes ? [t("field.strike", { harm: battle.strikes.harm })] : []),
     ...turningNote(story, battle, field.terrain),

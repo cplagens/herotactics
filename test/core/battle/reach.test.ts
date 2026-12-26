@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { reachOf, strikePower, strikeRange } from "../../../src/core/battle/reach.ts";
 import type { BattleState, Squad } from "../../../src/core/battle/state.ts";
 import { fromOffset, hexKey } from "../../../src/core/hex.ts";
-import { at, battleOf, rules } from "../../fixtures/battle.ts";
+import { at, battleOf, raised, rules } from "../../fixtures/battle.ts";
 
 function reach(
   unit: string,
@@ -25,6 +25,15 @@ test("reach of an enemy that is not on turn: its moves, and its range from each 
   const { goes, strikes } = reach("slinger");
   assert.ok(goes(3, 4) && !goes(4, 4) && !goes(0, 4));
   assert.ok(strikes(4, 4) && strikes(1, 4) && !strikes(0, 0));
+});
+
+test("from high ground its range is one hex longer", () => {
+  const { battle } = raised(battleOf([at("welder", 0, 0)], [at("slinger", 4, 2)]), 4, 2, 1);
+  const squad = battle?.squads.find(({ id }) => id === "d1");
+  assert.ok(battle && squad);
+  const { strikes } = reachOf(rules, { ...battle, active: "d1", moved: true }, squad);
+  const keys = strikes.map(hexKey);
+  assert.ok(keys.includes(hexKey(fromOffset(0, 2))));
 });
 
 test("a squad that has moved this turn strikes only from where it stands", () => {

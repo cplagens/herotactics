@@ -160,6 +160,8 @@ easier for the player than the bridges were (43 of 48 won, 32 of 48 there), what
 
 **The heights** (battle 7, and in free battles): two hills for each side, one level high (`height` of a feature). High ground gives 15 %, going up costs a step more, kegs do not roll up. Measured on
 2026-12-26, battle 7, both sides "normal", 30 battles: 12 won after 8.4 rounds, on the ramparts before 13 after 9.7.
+Since 0.35.0 whoever has a range of 2 or more also attacks one hex further from up there, asked for by the maintainer. Measured on 2026-12-26, battles 4, 7 and 9, both sides "normal": 49 of 89 won, without it 61 of 96 with
+the same seeds; against an army of shooters (plan "volley"), battles 7 and 9, 19 of 36, without it 14 of 31. So it helps both sides alike and no kind of army more than others.
 
 **The gates** (battle 5, in the leagues as the other way, and in free battles): a pair of moon gates and one of sun gates, each from one half into the other. Measured on 2026-12-26, battle 5, both sides
 "normal", 30 battles: 3.5 times somebody passes in each battle, 19 won after 8.2 rounds. The bridges, which were here before, stay in the leagues.

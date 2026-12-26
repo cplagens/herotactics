@@ -147,7 +147,7 @@ export const de = {
   "ladder.circles":
     "Drei Kreise: Wer am Ende einer Runde mehr davon hält, bekommt einen Punkt, {needed} Punkte sind der Sieg. Ein Kreis gehört dem, der mehr Figuren darin hat.",
   "ladder.hills":
-    "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter. Hinauf kostet einen Schritt mehr.",
+    "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter, und Schützen schießen {hexes} Hex weiter. Hinauf kostet einen Schritt mehr.",
   "ladder.brittle":
     "Brüchiger Boden: Er hält einmal, wenn dort jemand den Zug beendet. Wer danach stehen bleibt oder hineingestoßen wird, stürzt ab.",
   "ladder.strikes":
@@ -453,7 +453,8 @@ export const de = {
     "Tor: Wer hier stehen bleibt oder hierher gestoßen wird, kommt sofort aus dem anderen heraus, wenn es frei ist. Danach kann man noch angreifen.",
   "field.slippery":
     "Glatt: Wer hierher gestoßen wird, rutscht weiter, bis der Boden wechselt oder etwas im Weg ist.",
-  "field.high": "Von hier oben triffst du alles, was tiefer steht, {percent} % härter.",
+  "field.high":
+    "Von hier oben triffst du alles, was tiefer steht, {percent} % härter, und Schützen schießen darauf {hexes} Hex weiter.",
   "field.harm": "Kostet {harm} Leben, wer hier den Zug beendet oder hineingestoßen wird",
   "field.chasm": "Wer hier hineingestoßen wird, ist verloren",
   "obstacle.shelter": "Schutz vor Schüssen: −{percent} %",

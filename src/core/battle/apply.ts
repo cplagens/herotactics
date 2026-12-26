@@ -70,7 +70,7 @@ export function applyBattle(
     case "attack": {
       const target = findSquad(battle, command.target);
       if (!target || !isStanding(target) || target.side === squad.side) return illegal("noTarget");
-      if (!canReach(rules, squad, target)) return illegal("outOfRange");
+      if (!canReach(rules, battle, squad, target)) return illegal("outOfRange");
       const result = strike(rules, battle, squad, target, luck);
       return nextTurn(rules, battle, result.battle, result.events);
     }

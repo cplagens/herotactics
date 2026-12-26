@@ -125,7 +125,7 @@ export const en = {
     "Pull the lever while the enemies stand on the grates: the spikes hurt them at once, and again if they end their turn there. It works only once.",
   "battle.hill": "From above",
   "battle.hill.lesson":
-    "Get your shooters onto the hill before the orcs arrive: whoever stands higher than the target hits 15 % harder. The axeman keeps the enemies off them.",
+    "Get your shooters onto the hill before the orcs arrive: whoever stands higher than the target hits 15 % harder, and shooters shoot one hex further. The axeman keeps the enemies off them.",
   "battle.hook": "On the hook",
   "battle.hook.lesson":
     "Do not walk through the spikes to the archers. Pull them in with your hooks: that costs them health, and then they stand in front of your axe.",
@@ -278,7 +278,8 @@ export const en = {
   "law.late-riders.info":
     "The fastest of every four is missing at first and comes from the flank in round 3, on both sides.",
   "law.hill-country": "Hill country",
-  "law.hill-country.info": "There are more hills everywhere. From above everybody hits harder.",
+  "law.hill-country.info":
+    "There are more hills everywhere. From above everybody hits harder, and shooters shoot further.",
   "law.weariness": "Weariness",
   "law.weariness.info": "Everybody begins each battle with a quarter less health.",
   "law.hush": "Hush",

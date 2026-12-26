@@ -1,5 +1,5 @@
 // What a place asks for besides routing everybody, before the battle: whoever knows it brings the right ones.
-import { HIGH_GROUND } from "../../core/battle/attack.ts";
+import { HIGH_GROUND, HIGH_RANGE } from "../../core/battle/attack.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
 
@@ -22,7 +22,9 @@ export function placeInfo({ boards = [], terrain }: StoryPack, place: string): s
     ...(board?.rhythm ? [t("ladder.rhythm", { rounds: board.rhythm.every })] : []),
     ...(board?.reserves ? [t("ladder.reserves", { round: board.reserves.from })] : []),
     ...(board?.wind ? [t("ladder.wind", { rounds: board.wind.every, hexes: board.wind.force })] : []),
-    ...(board?.features.some(({ height }) => height) ? [t("ladder.hills", { percent: HIGH_GROUND })] : []),
+    ...(board?.features.some(({ height }) => height)
+      ? [t("ladder.hills", { percent: HIGH_GROUND, hexes: HIGH_RANGE })]
+      : []),
     ...(board?.features.some((one) => one.terrain && brittle.has(one.terrain)) ? [t("ladder.brittle")] : []),
     ...(board?.features.some((one) => one.terrain && leading.has(one.terrain)) ? [t("ladder.gates")] : []),
     ...(board?.features.some((one) => one.terrain && flowing.has(one.terrain)) ? [t("ladder.currents")] : []),
