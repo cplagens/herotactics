@@ -46,6 +46,7 @@ export const en = {
   "map.battle": "Battle: {name}",
   "practice.title": "Practice",
   "practice.intro": "Small battles with one idea each. Best played in order.",
+  "practice.leave": "← Back",
   "practice.back": "← Practice",
   "ladder.battle": "Battle {now} of {all}",
   "ladder.start": "Let’s go",

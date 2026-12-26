@@ -3,6 +3,7 @@ import type { StoryPack } from "../../src/story/types.ts";
 import { boards, items, ladder } from "./arenas.ts";
 import { bosses } from "./factions/bosses.ts";
 import { units } from "./factions/units.ts";
+import { lessons, maps } from "./lessons.ts";
 import { models } from "./look/models.ts";
 import { music } from "./look/music.ts";
 import { sounds } from "./look/sounds.ts";
@@ -28,10 +29,10 @@ export default {
   spells: [],
   heroes: [],
   skills: [],
-  maps: [],
+  maps,
   boards,
   items,
-  battles: [],
+  battles: lessons,
   ladders: [ladder],
   outposts: [],
   finds: [],

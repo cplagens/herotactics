@@ -338,9 +338,9 @@ async function openAddress(): Promise<void> {
       else if (daily?.free) showDaily(story, daily, models);
       else if (free?.free) showFree(story, free, models);
       else if (battle) showSetup(story, battle, models);
+      else if (isPractice(location.hash)) showPractice(story);
       else if (ladder) showLadder(story, ladder, models);
       else if (world) showWorldSetup(story, world);
-      else if (isPractice(location.hash)) showPractice(story);
       else {
         const running = await lastPlayed(story);
         if (mine === visit) showStory(story, running);

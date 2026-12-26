@@ -17,6 +17,12 @@ export function backLink(story: StoryPack, { practice }: BattleDef): HTMLElement
     : el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("battle.back"));
 }
 
+/** Nothing where there is nothing to practise. */
+export const practiceLink = (story: StoryPack): HTMLElement[] =>
+  practiceBattles(story).length > 0
+    ? [el("a", { class: "button", attrs: { href: practiceHash(story.id) } }, t("practice.title"))]
+    : [];
+
 export function practiceScreen(story: StoryPack): HTMLElement {
   const card = (def: BattleDef, index: number) =>
     el(
@@ -31,7 +37,7 @@ export function practiceScreen(story: StoryPack): HTMLElement {
     el(
       "header",
       { class: "setup-header" },
-      el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("battle.back")),
+      el("a", { class: "button", attrs: { href: storyHash(story.id) } }, t("practice.leave")),
       el("h1", {}, t("practice.title")),
     ),
     el("p", {}, t("practice.intro")),

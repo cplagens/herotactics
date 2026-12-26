@@ -1,0 +1,165 @@
+// The training ground: small battles, always the same, each about one thing that wins them. The enemies begin
+// at the easiest level. Measured with scripts/agent/lessons.mjs.
+import type { BattleDef, MapDef } from "../../src/story/types.ts";
+
+const legend = { g: "grass", s: "snow", i: "ice", x: "abyss", f: "flagstone", h: "heath", m: "moss" };
+const more = { d: "sand", p: "spikes", r: "grate", u: "dunes" };
+
+export const maps = [
+  {
+    id: "drill-yard",
+    legend: { g: legend.g },
+    rows: [
+      "g0 g0 g0 g0 g0 g0 g0 g0 g0",
+      "g0 g0 g0 g0 g0 g0 g0 g0 g0",
+      "g0 g0 g0 g0 g0 g0 g0 g0 g0",
+      "g0 g0 g0 g0 g0 g0 g0 g0 g0",
+      "g0 g0 g0 g0 g0 g0 g0 g0 g0",
+      "g0 g0 g0 g0 g0 g0 g0 g0 g0",
+    ],
+    obstacles: [
+      { obstacle: "barrel", column: 4, row: 2 },
+      { obstacle: "barrel", column: 5, row: 4 },
+      { obstacle: "crates", column: 3, row: 0 },
+    ],
+  },
+  // A narrow way between two holes
+  {
+    id: "drill-ledge",
+    legend: { f: legend.f, x: legend.x },
+    rows: [
+      "f0 f0 f0 x0 x0 f0 f0 f0 f0",
+      "f0 f0 f0 x0 x0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 f0 f0 f0 f0",
+      "f0 f0 f0 x0 x0 f0 f0 f0 f0",
+      "f0 f0 f0 x0 x0 f0 f0 f0 f0",
+    ],
+  },
+  {
+    id: "drill-ice",
+    legend: { s: legend.s, i: legend.i, x: legend.x },
+    rows: [
+      "s0 s0 s0 s0 i0 i0 s0 s0 s0",
+      "s0 s0 s0 i0 i0 i0 i0 x0 s0",
+      "s0 s0 s0 i0 i0 i0 i0 i0 x0",
+      "s0 s0 s0 i0 i0 i0 i0 x0 s0",
+      "s0 s0 s0 i0 i0 i0 i0 i0 s0",
+      "s0 s0 s0 s0 i0 i0 s0 s0 s0",
+    ],
+  },
+  {
+    id: "drill-lever",
+    legend: { d: more.d, r: more.r },
+    rows: [
+      "d0 d0 d0 d0 d0 d0 d0 d0 d0",
+      "d0 d0 d0 d0 r0 r0 r0 r0 d0",
+      "d0 d0 d0 d0 r0 r0 r0 r0 d0",
+      "d0 d0 d0 d0 r0 r0 r0 r0 d0",
+      "d0 d0 d0 d0 r0 r0 r0 r0 d0",
+      "d0 d0 d0 d0 d0 d0 d0 d0 d0",
+    ],
+    obstacles: [{ obstacle: "spike-lever", column: 2, row: 1 }],
+  },
+  {
+    id: "drill-hill",
+    legend: { m: legend.m, h: legend.h },
+    rows: [
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 h1 h1 m0 m0 m0 m0 m0 m0",
+      "m0 m0 h1 h1 h1 m0 m0 m0 m0 m0",
+      "m0 m0 h1 h1 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0 m0",
+      "m0 m0 m0 m0 m0 m0 m0 m0 m0 m0",
+    ],
+  },
+  // Spikes in front of whoever shoots
+  {
+    id: "drill-hook",
+    legend: { d: more.d, p: more.p, u: more.u },
+    rows: [
+      "d0 d0 d0 d0 d0 p0 d0 d0 d0",
+      "d0 d0 d0 d0 p0 p0 d0 d0 d0",
+      "d0 d0 d0 d0 p0 p0 d0 d0 d0",
+      "d0 d0 d0 d0 p0 p0 d0 d0 d0",
+      "d0 d0 d0 d0 d0 p0 d0 d0 d0",
+      "d0 u0 u0 d0 d0 d0 d0 d0 d0",
+    ],
+  },
+] satisfies MapDef[];
+
+const at = (unit: string, column: number, row: number) => ({ unit, column, row });
+
+export const lessons = [
+  {
+    ...{ id: "keg-ahead", map: "drill-yard", practice: true },
+    attacker: {
+      faction: "humans",
+      squads: [at("humans.swordsman", 3, 2), at("humans.crossbow", 1, 3)],
+    },
+    defender: {
+      faction: "orcs",
+      squads: [at("orcs.thrower", 6, 2), at("orcs.thrower", 5, 1), at("orcs.brawler", 5, 3)],
+    },
+  },
+  {
+    ...{ id: "ledge", map: "drill-ledge", practice: true },
+    attacker: {
+      faction: "necromancers",
+      squads: [at("necromancers.boneguard", 2, 2), at("necromancers.boneguard", 2, 3)],
+    },
+    defender: {
+      faction: "demons",
+      squads: [at("demons.fiend", 6, 2), at("demons.fiend", 6, 3)],
+    },
+  },
+  {
+    ...{ id: "slide", map: "drill-ice", practice: true },
+    attacker: {
+      faction: "darkelves",
+      squads: [at("darkelves.witch", 1, 2), at("darkelves.witch", 1, 3), at("darkelves.blade", 2, 4)],
+    },
+    defender: {
+      faction: "dwarves",
+      squads: [at("dwarves.golem", 5, 2), at("dwarves.shieldbearer", 5, 3)],
+    },
+  },
+  {
+    ...{ id: "right-moment", map: "drill-lever", practice: true },
+    attacker: {
+      faction: "humans",
+      squads: [at("humans.lancer", 2, 2), at("humans.crossbow", 1, 1), at("humans.guard", 2, 3)],
+    },
+    defender: {
+      faction: "necromancers",
+      squads: [
+        at("necromancers.skeleton", 5, 1),
+        at("necromancers.skeleton", 5, 2),
+        at("necromancers.skeleton", 5, 3),
+        at("necromancers.archer", 7, 2),
+      ],
+    },
+  },
+  {
+    ...{ id: "hill", map: "drill-hill", practice: true },
+    attacker: {
+      faction: "dwarves",
+      squads: [at("dwarves.marksman", 1, 1), at("dwarves.marksman", 1, 3), at("dwarves.axeman", 1, 2)],
+    },
+    defender: {
+      faction: "orcs",
+      squads: [at("orcs.brawler", 8, 1), at("orcs.brawler", 8, 2), at("orcs.brawler", 8, 3)],
+    },
+  },
+  {
+    ...{ id: "hook", map: "drill-hook", practice: true },
+    attacker: {
+      faction: "dwarves",
+      squads: [at("dwarves.hookman", 2, 1), at("dwarves.hookman", 2, 3), at("dwarves.axeman", 2, 2)],
+    },
+    defender: {
+      faction: "darkelves",
+      squads: [at("darkelves.archer", 6, 1), at("darkelves.archer", 6, 2)],
+    },
+  },
+] satisfies BattleDef[];

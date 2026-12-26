@@ -8,6 +8,7 @@ import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { opponentName } from "../battle/setupScreen.ts";
 import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
+import { practiceLink } from "../practiceScreen.ts";
 import { freeHash, storyHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { badgeSection } from "./badgeCards.ts";
@@ -17,9 +18,10 @@ import { freeLink } from "./freeSetup.ts";
 
 export type LadderChoice = { readonly faction: FactionId; readonly level: Difficulty };
 
-/** A story that is nothing but a ladder has no screen of its own to go back to. */
+/** A story that is nothing but a ladder, perhaps with something to practise, has no screen of its own to go back to. */
 export const ladderOnly = ({ worlds, recipes, battles, ladders = [] }: StoryPack): LadderDef | null =>
-  (worlds.length + recipes.length + battles.length === 0 && ladders[0]) || null;
+  (worlds.length + recipes.length + battles.filter(({ practice }) => !practice).length === 0 && ladders[0]) ||
+  null;
 
 export const ladderBack = (story: StoryPack): HTMLElement =>
   ladderOnly(story)
@@ -84,7 +86,13 @@ export function ladderSetup(
       el("button", { class: "button primary", attrs: { type: "submit" } }, t("ladder.start")),
     ),
     el("p", {}, storyText(story.texts, "story.intro")),
-    el("div", { class: "camp-ways" }, ...dailyLink(story, def), ...freeLink(def, freeHash(story.id, def.id))),
+    el(
+      "div",
+      { class: "camp-ways" },
+      ...dailyLink(story, def),
+      ...freeLink(def, freeHash(story.id, def.id)),
+      ...practiceLink(story),
+    ),
     ...(victories > 0 ? [el("p", { class: "muted" }, victoriesText(def, victories))] : []),
     choiceCards("faction", t("ladder.faction"), factions, choice.faction, (faction) => {
       choice = { ...choice, faction };

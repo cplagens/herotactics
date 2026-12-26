@@ -64,6 +64,30 @@ export const de = {
   "free.fray": "Gefecht",
   "free.with-leaders": "Mit den Anführern",
   "free.great-battle": "Große Schlacht",
+  "map.drill-yard": "Übungshof",
+  "map.drill-ledge": "Der schmale Steg",
+  "map.drill-ice": "Die Eisfläche",
+  "map.drill-lever": "Der Rostboden",
+  "map.drill-hill": "Der Hügel",
+  "map.drill-hook": "Der Stachelgraben",
+  "battle.keg-ahead": "Fass voraus",
+  "battle.keg-ahead.lesson":
+    "Tritt das Fass an, statt zuzuschlagen: Es rollt geradeaus von deiner Figur weg und explodiert am ersten Hindernis. Drei Gegner stehen genau richtig.",
+  "battle.ledge": "Einen Schritt zu weit",
+  "battle.ledge.lesson":
+    "Die Gegner sind stärker als du. Lass sie auf den Steg kommen und stoß sie dann in den Abgrund: Dort hilft kein Leben und keine Rüstung.",
+  "battle.slide": "Auf glattem Eis",
+  "battle.slide.lesson":
+    "Den Golem schlägt man kaum. Stoß ihn über das Eis: Er rutscht weiter, bis das Eis endet, und dahinter ist ein Loch.",
+  "battle.right-moment": "Der richtige Moment",
+  "battle.right-moment.lesson":
+    "Zieh den Hebel, solange die Gegner auf den Rosten stehen: Die Stacheln verletzen sie sofort, und noch einmal, wenn sie dort ihren Zug beenden. Er geht nur einmal.",
+  "battle.hill": "Von oben herab",
+  "battle.hill.lesson":
+    "Bring deine Schützen auf den Hügel, bevor die Orks da sind: Wer höher steht als sein Ziel, trifft 15 % härter. Der Axtkämpfer hält ihnen den Rücken frei.",
+  "battle.hook": "Am Haken",
+  "battle.hook.lesson":
+    "Lauf nicht durch die Stacheln zu den Schützen. Zieh sie mit den Haken hinein: Das kostet sie Leben, und danach stehen sie vor deiner Axt.",
   "badge.deep-end": "Mit Aussicht",
   "badge.clean-sweep": "Kehraus",
   "badge.powder-keg": "Kettenreaktion",

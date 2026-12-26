@@ -62,6 +62,30 @@ export const en = {
   "free.fray": "Fray",
   "free.with-leaders": "With the leaders",
   "free.great-battle": "Great battle",
+  "map.drill-yard": "Drill yard",
+  "map.drill-ledge": "The narrow ledge",
+  "map.drill-ice": "The sheet of ice",
+  "map.drill-lever": "The grated floor",
+  "map.drill-hill": "The hill",
+  "map.drill-hook": "The spiked ditch",
+  "battle.keg-ahead": "Keg ahead",
+  "battle.keg-ahead.lesson":
+    "Kick the keg instead of striking: it rolls straight away from your figure and goes off at the first thing in its way. Three enemies stand just right.",
+  "battle.ledge": "One step too far",
+  "battle.ledge.lesson":
+    "The enemies are stronger than you. Let them come onto the ledge, then push them into the chasm: neither health nor armour helps there.",
+  "battle.slide": "On thin ice",
+  "battle.slide.lesson":
+    "Blows hardly hurt the golem. Push him across the ice: he slides on until it ends, and behind it there is a hole.",
+  "battle.right-moment": "The right moment",
+  "battle.right-moment.lesson":
+    "Pull the lever while the enemies stand on the grates: the spikes hurt them at once, and again if they end their turn there. It works only once.",
+  "battle.hill": "From above",
+  "battle.hill.lesson":
+    "Get your shooters onto the hill before the orcs arrive: whoever stands higher than the target hits 15 % harder. The axeman keeps the enemies off them.",
+  "battle.hook": "On the hook",
+  "battle.hook.lesson":
+    "Do not walk through the spikes to the archers. Pull them in with your hooks: that costs them health, and then they stand in front of your axe.",
   "badge.deep-end": "Room with a view",
   "badge.clean-sweep": "Clean sweep",
   "badge.powder-keg": "Chain reaction",

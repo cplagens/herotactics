@@ -2,9 +2,6 @@
 // enough on it for the colours of the factions.
 import type { PuffDef } from "../../../src/story/effect.ts";
 import type { MoodDef } from "../../../src/story/model.ts";
-import type { boards } from "../arenas.ts";
-
-type Board = (typeof boards)[number]["id"];
 
 const pollen: PuffDef = {
   ...{ many: 26, colours: ["#fff6c8", "#ffe9a0"], size: [0.16, 0.12], lasts: 9000, glows: true, thick: 60 },
@@ -27,7 +24,7 @@ const sand: PuffDef = {
   ...{ from: [1, 0.2], up: 0.6, turns: 0.12 },
 };
 
-export const moods: Readonly<Record<Board, MoodDef>> = {
+const places = {
   // Before noon on a meadow
   yard: {
     ...{ background: "#1c2a40", haze: "#9cc4ff" },
@@ -105,4 +102,12 @@ export const moods: Readonly<Record<Board, MoodDef>> = {
     sky: { above: "#a8aee8", side: "#ffc88a", below: "#7a5438" },
     air: [sand, { ...pollen, colours: ["#fff0b8", "#ffc860"] }],
   },
+} satisfies Readonly<Record<string, MoodDef>>;
+
+// A lesson borrows the light of the place that shows the same later
+const lent = {
+  ...{ "drill-yard": places.yard, "drill-ledge": places.brink, "drill-ice": places.lake },
+  ...{ "drill-lever": places.coliseum, "drill-hill": places.heights, "drill-hook": places.powder },
 };
+
+export const moods: Readonly<Record<string, MoodDef>> = { ...places, ...lent };

@@ -48,6 +48,7 @@ export const de = {
   "map.battle": "Kampf: {name}",
   "practice.title": "Übungen",
   "practice.intro": "Kleine Kämpfe mit je einer Idee. Am besten der Reihe nach.",
+  "practice.leave": "← Zurück",
   "practice.back": "← Übungen",
   "ladder.battle": "Kampf {now} von {all}",
   "ladder.start": "Los geht’s",

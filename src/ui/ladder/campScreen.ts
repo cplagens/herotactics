@@ -18,6 +18,7 @@ import { unitName } from "../battle/names.ts";
 import { button, sureButton } from "../button.ts";
 import { el } from "../el.ts";
 import { type MusicSwitch, musicButton } from "../musicButton.ts";
+import { practiceLink } from "../practiceScreen.ts";
 import { fightHash, freeHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
@@ -146,6 +147,7 @@ export function campScreen(
       { class: "camp-ways" },
       ...dailyLink(story, def),
       ...freeLink(def, freeHash(story.id, def.id)),
+      ...practiceLink(story),
       musicButton(on.music),
       restart(state, on.onRestart),
     ),
