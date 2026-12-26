@@ -12,6 +12,7 @@ import type { AbilityDef, StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
 import { describeField } from "../fieldPanel.ts";
 import { MORE } from "../hudCard.ts";
+import { amountsText } from "../world/worldEventText.ts";
 import { type Action, healingOf } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
 import { fullName, type Names, unitName } from "./names.ts";
@@ -174,7 +175,7 @@ function squadInfo(story: Told, squad: Squad): Node[] {
 }
 
 function obstacleInfo(story: StoryPack, id: string): Node[] {
-  const { shelter, roll, blast, breaks, lever } = obstacleDef(story, id);
+  const { shelter, roll, blast, breaks, lever, loot } = obstacleDef(story, id);
   const nameOf = (terrain: string) => storyText(story.texts, `terrain.${terrain}`);
   const known = [
     ...(shelter ? [t("obstacle.shelter", { percent: shelter })] : []),
@@ -182,6 +183,7 @@ function obstacleInfo(story: StoryPack, id: string): Node[] {
     ...(blast ? [t("obstacle.blast", { attack: blast.attack, radius: blast.radius })] : []),
     ...(blast?.burn ? [t("abilityInfo.burn", { ...blast.burn })] : []),
     ...(lever ? [t("obstacle.lever", { one: nameOf(lever[0]), other: nameOf(lever[1]) })] : []),
+    ...(loot ? [t("obstacle.loot", { loot: amountsText(story, loot) })] : []),
     ...(breaks ? [t("obstacle.breaks")] : []),
   ];
   return [

@@ -112,6 +112,14 @@ test("a battle of an older save is only about routing everybody, and its edge st
   assert.equal(read.save.state.battle?.closing, null);
 });
 
+test("nobody has taken anything yet in a battle of an older save", () => {
+  const save = stored(act(yard(), go(yard(), 0, 5)).state) as { state: { battle: Record<string, unknown> } };
+  const { spoils: _, ...battle } = save.state.battle;
+  const read = readSave(mini, { ...save, saveVersion: 11, state: { ...save.state, battle } });
+  assert.ok(read.ok);
+  assert.deepEqual(read.save.state.battle?.spoils, { attacker: {}, defender: {} });
+});
+
 test("the newest stored save has the shape of today: a change of it needs a new version", () => {
   const today = shapeOf(old(`v${SAVE_VERSION}`));
   const { state } = old(`v${SAVE_VERSION}`) as Save;

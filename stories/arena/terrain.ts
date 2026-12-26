@@ -41,4 +41,6 @@ export const obstacles = [
   { id: "crates", breaks: true },
   { id: "pillar", shelter: 25 },
   { id: "spike-lever", lever: ["grate", "spikes"] },
+  // Only where the tournament puts them (`treasure` in arenas.ts)
+  { id: "chest", loot: { gems: 2 } },
 ] satisfies ObstacleDef[];

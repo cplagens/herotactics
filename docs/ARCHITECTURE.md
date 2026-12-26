@@ -527,6 +527,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D69 | The other way to a battle is one flag in the setting `ladder` (`way`); where it leads is worked out from the seed (`core/ladderWays.ts`), and `stepOf()` and `foeOf()` answer for the way that was chosen | Everything that asks for the next battle follows by itself: rewards, wagers, board, AI, camp. Nothing to keep in step with the setting |
 | D70 | A law changes only what a battle begins with (`LadderLawDef`: shield, edge, more features on the board), handed to `battleOn()`. Which one holds is worked out from the seed and the division | No rule asks for a law, so save, AI and preview need nothing new, and a law is data. Whatever would need a new rule is ground or an obstacle first |
 | D71 | An army of the own in a free battle is a list of roles and ranks (`core/ladderCustom.ts`) in the setting `free`, priced with what the units cost in the ladder | No second price list to balance, and the army stays valid for another faction. One that no longer fits after an update is replaced by the first one |
+| D72 | What comes out of chests is counted in the battle (`spoils`, save version 12) and handed over by `afterBattle()`, only after a victory | The AI rates states, so it has to be in the state for the enemy to want it too. Kept after a defeat, it would pay to grab a chest and retreat, again and again |
 
 ## 16. Open questions for the maintainer
 

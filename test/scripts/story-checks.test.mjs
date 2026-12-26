@@ -268,6 +268,19 @@ const broken = {
     (p) => (p.texts.en["difficulty.easy"] = "Drizzle"),
     /texts\/en: "difficulty\.hard" is missing/,
   ],
+  "empty chest": [
+    (p) => (p.obstacles.find(({ loot }) => loot).loot = {}),
+    /obstacle\.safe: the chest is empty/,
+  ],
+  "treasure without a chest": [
+    (p) =>
+      (p.ladders[0].treasure = {
+        from: 1,
+        chance: 50,
+        features: [{ obstacle: "drum", count: [1, 1], columns: [3, 4] }],
+      }),
+    /ladder\.roster: treasure without a chest/,
+  ],
   "missing language": [(p) => delete p.texts.de, /texts\/de is missing/],
   "unknown texture": [
     (p) => (p.look.theme.terrain.deck.texture = "lawn"),

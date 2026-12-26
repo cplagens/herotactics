@@ -88,6 +88,8 @@ export type ObstacleDef = {
   // Two terrains. Whoever stands next to it can pull it, once: everywhere on the board one becomes the other, and the other way
   // round. Both have to be ground that everybody can stand on
   readonly lever?: readonly [string, string];
+  // Whoever stands next to it can open it, once: this is for their side, and only the caller of the battle knows what for
+  readonly loot?: Amounts;
 };
 
 // By resource id, integers
@@ -512,6 +514,13 @@ export type LadderDef = {
   // What is different in all battles of a division, a law for each one in turn. They can be chosen in free battles too.
   // Text: "law.<id>" and "law.<id>.info". Missing = every division is like the others
   readonly laws?: readonly LadderLawDef[];
+  // Put on the board of a battle on top of its own things, from battle `from` on (1 = the first) and in every division, in so
+  // many of 100 battles. features: obstacles with `loot`, for the purse of whoever wins the battle. Missing = never
+  readonly treasure?: {
+    readonly from: number;
+    readonly chance: number;
+    readonly features: readonly BoardFeatureDef[];
+  };
   // Battles outside of the ladder, by size: any faction against any other, everywhere the ladder leads. Missing = none
   readonly free?: readonly LadderFreeDef[];
   // One more size: the player puts the army together, up to `limit` squads for this budget. It begins with `squads`. Prices: `cost`

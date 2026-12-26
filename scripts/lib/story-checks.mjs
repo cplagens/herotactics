@@ -169,7 +169,7 @@ function checkValues(pack) {
     for (const [name, value] of Object.entries(values))
       if (!Number.isSafeInteger(value) || value === 0) problems.push(`item.${id}: ${name} ${value}`);
   }
-  for (const obstacle of pack.obstacles ?? []) problems.push(...checkObstacle(obstacle, terrain));
+  for (const obstacle of pack.obstacles ?? []) problems.push(...checkObstacle(obstacle, terrain, resources));
   for (const unit of units) {
     problems.push(...checkUnit(`unit.${unit.id}`, unit, terrain));
     problems.push(...checkAmounts(`unit.${unit.id}: upkeep`, unit.upkeep, resources));
@@ -214,7 +214,7 @@ function checkValues(pack) {
   return problems;
 }
 
-function checkObstacle({ id, shelter = 0, roll, blast, lever }, terrain) {
+function checkObstacle({ id, shelter = 0, roll, blast, breaks, lever, loot }, terrain, resources) {
   const problems = [];
   const at = `obstacle.${id}`;
   if (!Number.isSafeInteger(shelter) || shelter < 0 || shelter > 100)
@@ -226,6 +226,11 @@ function checkObstacle({ id, shelter = 0, roll, blast, lever }, terrain) {
       problems.push(`${at}: ${name} ${value} is not a positive integer`);
   }
   if (lever && (roll || blast)) problems.push(`${at}: a lever neither rolls nor goes off`);
+  if (loot) {
+    if (roll || blast || breaks || lever) problems.push(`${at}: a chest does nothing else`);
+    if (Object.keys(loot).length === 0) problems.push(`${at}: the chest is empty`);
+    problems.push(...checkAmounts(`${at}: loot`, loot, resources));
+  }
   if (lever && lever[0] === lever[1]) problems.push(`${at}: lever changes nothing`);
   for (const one of lever ?? []) {
     const ground = terrain.find((entry) => entry.id === one);
@@ -631,6 +636,10 @@ function checkBattle(battle, pack) {
 
 // Plays through it once with every faction, without the battles
 function checkLadder(ladder, pack) {
+  const roomFor = (id, features) => ({
+    ...{ id, columns: MAX_BOARD, rows: 10, ground: pack.boards?.[0]?.ground },
+    features,
+  });
   const at = `ladder.${ladder.id}`;
   const problems = [];
   const { victory, defeat } = ladder.experience;
@@ -691,15 +700,15 @@ function checkLadder(ladder, pack) {
       problems.push(`${at}: law ${id}: closing`);
     // As on a board of its own that has room for all of it
     if (features?.length) {
-      const board = {
-        id: `law ${id}`,
-        columns: MAX_BOARD,
-        rows: 10,
-        ground: pack.boards?.[0]?.ground,
-        features,
-      };
-      problems.push(...checkBoard(board, pack));
+      problems.push(...checkBoard(roomFor(`law ${id}`, features), pack));
     }
+  }
+  if (ladder.treasure) {
+    const { from, chance, features } = ladder.treasure;
+    if (!(from >= 1 && chance >= 1 && chance <= 100)) problems.push(`${at}: treasure never comes`);
+    if (!features.some(({ obstacle }) => pack.obstacles?.find(({ id }) => id === obstacle)?.loot))
+      problems.push(`${at}: treasure without a chest`);
+    problems.push(...checkBoard(roomFor("treasure", features), pack));
   }
   if (ladder.wagers) {
     const { from, offers, stake, goals } = ladder.wagers;

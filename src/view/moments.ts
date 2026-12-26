@@ -98,6 +98,10 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       add("kick", 0, event.squad, event.hex);
       add("block", IMPACT, null, event.hex);
       return;
+    case "lootTaken":
+      add("kick", 0, event.squad, event.hex);
+      add("heal", IMPACT / 2, null, event.hex);
+      return;
     case "groundBroke":
       add("burst", IMPACT, event.squad, hexOf(event.squad));
       for (const hex of event.hexes) add("break", IMPACT + CHAIN, null, hex);

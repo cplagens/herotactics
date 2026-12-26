@@ -220,6 +220,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Two ways to the next battle: another place, another faction (GD §6, D69)
 - [x] Wagers: a gem on doing more than winning (GD §6, `docs/stories/arena.md` §1, D68)
 - [x] Ground that gives way, and the rotten walkways (GD §6, `docs/stories/arena.md` §2)
+- [x] Chests in the middle of the board, for whoever wins (GD §6, D72)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

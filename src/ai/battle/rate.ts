@@ -38,6 +38,8 @@ const COVER = 6;
 /** One point of harm of a trap that an enemy is close to. Less than a blow: they can go around it. */
 const TRAP = 3;
 const TRAP_NEAR = 4;
+/** Each piece out of a chest. Nobody dies for it, but it is worth more than a scratch. */
+const LOOT = 25;
 /** One movement point between a squad and the nearest enemy, for each round so far. */
 const APPROACH = 2;
 /** Each point for the circle is worth so much more than the one before: the last one wins. */
@@ -54,6 +56,7 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   const standing = battle.squads.filter(isStanding);
   const circle = battle.goal && goalFields(battle, battle.goal);
   let rating = circle ? chances(battle, side) : 0;
+  rating += LOOT * (piecesOf(battle.spoils[side]) - piecesOf(battle.spoils[otherSide(side)]));
   for (const squad of standing) {
     const { threat, way: toEnemy } = outlook(distances, battle, standing, squad);
     const way = circle ? toCircle(circle, squad) : toEnemy;
@@ -69,6 +72,9 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   }
   return rating;
 }
+
+const piecesOf = (loot: BattleState["spoils"][Side]): number =>
+  Object.values(loot).reduce((sum, amount) => sum + amount, 0);
 
 /** What the points so far are worth, and that somebody is about to get the next one. */
 function chances(battle: BattleState, side: Side): number {

@@ -285,6 +285,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   - **Breaking** (crates): a blast sweeps it away.
   - **Levers:** any squad next to one can pull it instead of attacking. Two kinds of ground swap all over the board, for friend and foe. Whoever stands where it gets dangerous
     is hurt at once, and again if they are still there at the end of their turn. The lever breaks off with it: it is about the right moment, not about pulling it to and fro.
+  - **Chests** (`loot`): any squad next to one can open it instead of attacking. What was inside counts for its side, and the chest is gone. A ladder can put some in the middle of the board (`treasure`):
+    whoever wins the battle takes it home, after a defeat it is lost. So a blow less now is worth something later, and enemies who open one take it away.
 - **Magic:** heroes have spell power (named by the story), 1–2 spells per battle that matter instead of ten small ones.
   - A spell is an effect from the list above with stronger values. It takes the action of the hero and ends the turn.
   - It costs spell power. That lasts for the whole battle and does not come back during it.

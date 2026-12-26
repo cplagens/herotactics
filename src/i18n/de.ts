@@ -111,6 +111,9 @@ export const de = {
     "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter. Hinauf kostet einen Schritt mehr.",
   "ladder.brittle":
     "Brüchiger Boden: Er hält einmal, wenn dort jemand den Zug beendet. Wer danach stehen bleibt oder hineingestoßen wird, stürzt ab.",
+  "ladder.treasure":
+    "Truhen auf dem Brett: Eine Figur daneben kann sie öffnen, statt anzugreifen. Den Inhalt behält, wer siegt. Gegner öffnen sie auch.",
+  "ladder.found": "Aus Truhen: {loot}",
   "law.title": "Gilt ein Gesetz?",
   "law.none": "Keines",
   "law.noneText": "Alles wie gewohnt.",
@@ -340,6 +343,7 @@ export const de = {
   "obstacle.blast": "Explodiert bei Treffern: Angriff {attack}, Radius {radius}",
   "obstacle.breaks": "Eine Explosion zerstört es",
   "obstacle.lever": "Umlegen von nebenan, nur einmal: {one} und {other} tauschen auf dem ganzen Brett",
+  "obstacle.loot": "Öffnen von nebenan, statt anzugreifen: {loot}, wenn deine Seite siegt",
   "obstacle.blocks": "Versperrt den Weg",
   "ability.pull": "Heranziehen",
   "ability.push": "Wegstoßen",
@@ -385,6 +389,7 @@ export const de = {
   "event.groundBurns": "{squad}: Der Boden bricht auf und brennt, {hexes} Hex",
   "event.obstacleBroken": "{obstacle} zerbricht",
   "event.leverPulled": "{squad}: legt um: {obstacle}, {hexes} Hex ändern sich",
+  "event.lootTaken": "{squad} öffnet {obstacle}: {loot}",
   "event.fireSpread": "{hexes} Hex brennen bis Ende von Runde {round}",
   "event.firesOut": "Das Feuer auf {hexes} Hex ist aus",
   "event.trapSet": "{squad}: stellt eine Falle ({harm} Leben)",

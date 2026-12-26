@@ -1,5 +1,6 @@
 // The next battle of a ladder: who the enemies are, how strong they come, and on what ground.
 import type {
+  BoardFeatureDef,
   ClosingDef,
   LadderChallengeDef,
   LadderDef,
@@ -96,6 +97,15 @@ function raisedBy(def: LadderDef, state: LadderState): number {
 export const foeLevelOf = (def: LadderDef, { division = 0 }: Pick<LadderState, "division">): number =>
   division * (def.division?.level ?? 0);
 
+/** What lies on the board of the next battle for whoever fetches it. Always the same for the same battle. */
+export function treasureOf(
+  { treasure, steps }: LadderDef,
+  { division = 0, won, seed, fought }: LadderState,
+): readonly BoardFeatureDef[] {
+  if (!treasure || (division === 0 && (won + 1 < treasure.from || won >= steps.length))) return [];
+  return createRng(seedRng(seed, `treasure ${fought}`)).int(100) < treasure.chance ? treasure.features : [];
+}
+
 /** What can be chosen for the next battle: the usual one, and those that change it as much as they promise. */
 export function challengesOf(
   rules: Rules,
@@ -131,7 +141,7 @@ function groundOf(
   rules: Rules,
   place: string | undefined,
   { seed, fought }: Drawn,
-  more: LadderLawDef["features"] = [],
+  more: readonly BoardFeatureDef[] = [],
 ) {
   const found = rules.boards?.find(({ id }) => id === place);
   if (found) {
@@ -166,6 +176,7 @@ export function battleOn(
     difficulty,
     closing: ordinary,
     law,
+    treasure = [],
     ...drawn
   }: Drawn & {
     readonly place: string | undefined;
@@ -175,9 +186,13 @@ export function battleOn(
     readonly difficulty: Difficulty;
     readonly closing: ClosingDef | undefined;
     readonly law?: LadderLawDef | null | undefined;
+    readonly treasure?: readonly BoardFeatureDef[];
   },
 ): GameState {
-  const { board, obstacles, goal, facing } = groundOf(rules, place, drawn, law?.features);
+  const { board, obstacles, goal, facing } = groundOf(rules, place, drawn, [
+    ...(law?.features ?? []),
+    ...treasure,
+  ]);
   const closing = law?.closing ?? ordinary;
   const free = new Map([...board].filter(([key]) => !Object.hasOwn(obstacles, key)));
   const stand = ({ faction, squads }: Army, put: (army: Fresh) => Placement[]) => {
@@ -212,6 +227,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
   return battleOn(rules, {
     ...{ place: stepOf(def, state)?.map, seed: state.seed, fought: state.fought, closing: def.closing },
     law: lawOf(def, state),
+    treasure: treasureOf(def, state),
     attacker: {
       faction: state.faction,
       // Nobody can take a level away: it is there again in every battle

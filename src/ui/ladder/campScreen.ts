@@ -235,7 +235,7 @@ function wagerText(story: StoryPack, def: LadderDef, wager: LadderReport["wager"
 function reportOf(
   story: StoryPack,
   def: LadderDef,
-  { won, earned, best, squads, wager }: LadderReport,
+  { won, earned, found, best, squads, wager }: LadderReport,
   state: LadderState,
 ): HTMLElement {
   // Not those that have risen since
@@ -249,6 +249,7 @@ function reportOf(
   const hero = best && squads.find(({ id }) => id === best.id);
   const lines = [
     amountsText(story, earned, true),
+    ...(found ? [t("ladder.found", { loot: amountsText(story, found, true) })] : []),
     ...wagerText(story, def, wager),
     ...(hero ? [t("ladder.best", { ...best, name: called(hero.id, hero.unit) })] : []),
     ...(hero && best.leaders > 0 ? [t("ladder.bestLeader", { name: called(hero.id, hero.unit) })] : []),

@@ -109,6 +109,9 @@ export const en = {
     "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
   "ladder.brittle":
     "Brittle ground: it holds whoever ends a turn there once. After that, whoever stays or is pushed there falls.",
+  "ladder.treasure":
+    "Chests on the board: a figure beside one can open it instead of attacking. Whoever wins keeps what is inside. Enemies open them too.",
+  "ladder.found": "From chests: {loot}",
   "law.title": "Does a law hold?",
   "law.none": "None",
   "law.noneText": "Everything as usual.",
@@ -336,6 +339,7 @@ export const en = {
   "obstacle.blast": "Goes off when hit: attack {attack}, radius {radius}",
   "obstacle.breaks": "A blast destroys it",
   "obstacle.lever": "Pull it from beside, only once: {one} and {other} swap all over the board",
+  "obstacle.loot": "Open it from beside, instead of attacking: {loot} if your side wins",
   "obstacle.blocks": "In the way",
   "ability.pull": "Pull",
   "ability.push": "Push",
@@ -381,6 +385,7 @@ export const en = {
   "event.groundBurns": "{squad}: the ground breaks and burns, {hexes} hexes",
   "event.obstacleBroken": "{obstacle} breaks",
   "event.leverPulled": "{squad}: pulls {obstacle}, {hexes} hexes change",
+  "event.lootTaken": "{squad} opens {obstacle}: {loot}",
   "event.fireSpread": "{hexes} hexes burn until the end of round {round}",
   "event.firesOut": "The fire on {hexes} hexes is out",
   "event.trapSet": "{squad}: sets a trap ({harm} health)",

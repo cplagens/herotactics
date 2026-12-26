@@ -3,6 +3,7 @@ import type { Foreseen, Span } from "../../core/battle/foresee.ts";
 import type { BattleState } from "../../core/battle/state.ts";
 import type { BattleEvent } from "../../core/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
+import { amountsText } from "../world/worldEventText.ts";
 import { type Names, squadName } from "./names.ts";
 
 /** What may happen, with both ends where luck decides. */
@@ -98,6 +99,12 @@ export function eventText(
         squad: name(event.squad),
         obstacle: obstacle(event.obstacle),
         hexes: event.changed.length,
+      });
+    case "lootTaken":
+      return t("event.lootTaken", {
+        squad: name(event.squad),
+        obstacle: obstacle(event.obstacle),
+        loot: amountsText(story, event.loot, true),
       });
     case "groundBroke":
       return t(event.to === null ? "event.groundBurns" : "event.groundBroke", {

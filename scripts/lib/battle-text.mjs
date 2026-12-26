@@ -132,6 +132,8 @@ export function eventText(event) {
       return `${event.obstacle} on ${place(event.hex)} goes off`;
     case "leverPulled":
       return `${event.squad} pulls ${event.obstacle}: ${event.changed.map(({ hex, to }) => `${place(hex)} > ${to}`).join(", ")}`;
+    case "lootTaken":
+      return `${event.squad} opens ${event.obstacle} on ${place(event.hex)}: ${JSON.stringify(event.loot)}`;
     case "groundBroke":
       return `the ground breaks around ${event.squad}: ${event.hexes.map(place).join(" ")} > ${event.to ?? "fire"}`;
     case "obstacleBroken":

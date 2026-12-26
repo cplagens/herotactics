@@ -30,6 +30,7 @@ export default {
     { id: "slab", shelter: 50 },
     { id: "locker", breaks: true },
     { id: "switch", lever: ["deck", "wires"] },
+    { id: "safe", loot: { credits: 4 } },
   ],
   factions: [
     { id: "amber", income: { credits: 10, parts: 1 } },
@@ -446,6 +447,7 @@ export default {
       "obstacle.slab": "Armour plate",
       "obstacle.locker": "Box",
       "obstacle.switch": "Switch",
+      "obstacle.safe": "Safe",
       "faction.amber": "Amber crew",
       "faction.violet": "Violet crew",
       "faction.strays": "Strays",
@@ -520,6 +522,7 @@ export default {
       "obstacle.slab": "Panzerplatte",
       "obstacle.locker": "Kiste",
       "obstacle.switch": "Schalter",
+      "obstacle.safe": "Tresor",
       "faction.amber": "Gelbe Mannschaft",
       "faction.violet": "Violette Mannschaft",
       "faction.strays": "Streuner",

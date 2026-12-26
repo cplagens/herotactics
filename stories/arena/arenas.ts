@@ -221,6 +221,9 @@ export const ladder = {
   ],
   // Most battles are decided by then, and for the others there is no hiding in a corner
   closing: { from: 8, to: "lava" },
+  // In the middle, as far from both: whoever opens one does not strike in that turn. Not in the first battles, where one
+  // fighter more or less decides
+  treasure: { from: 3, chance: 50, features: [{ obstacle: "chest", count: [1, 1], columns: [4, 6] }] },
   // One for each league. What it puts on the ground comes on top of what the place has itself
   laws: [
     { id: "frost", features: [{ terrain: "ice", count: [2, 3], size: [3, 5], columns: [3, 6] }] },

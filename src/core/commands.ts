@@ -1,4 +1,5 @@
 // Everything that can be asked of the game and everything it can answer (ARCHITECTURE §5).
+import type { Amounts } from "../story/types.ts";
 import type { Side, SquadId } from "./battle/state.ts";
 import type { Hex } from "./hex.ts";
 import type { GameState } from "./state.ts";
@@ -144,6 +145,15 @@ export type BattleEvent =
       readonly obstacle: string;
       readonly hex: Hex;
       readonly changed: readonly { readonly hex: Hex; readonly to: string }[];
+    }
+  /** Out of a chest, which is gone. */
+  | {
+      readonly type: "lootTaken";
+      readonly squad: SquadId;
+      readonly side: Side;
+      readonly obstacle: string;
+      readonly hex: Hex;
+      readonly loot: Amounts;
     }
   /**
    * The squad has fallen below half of its health, and the ground around it changes. `to`: null if it burns, then a

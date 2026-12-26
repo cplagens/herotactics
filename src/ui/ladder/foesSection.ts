@@ -1,7 +1,15 @@
 // Whom the player meets in the next battle of a ladder, and where: enough to choose the right ones for it.
 import type { LadderState } from "../../core/ladder.ts";
 import { rewardOf, stepsOf } from "../../core/ladder.ts";
-import { bossOf, challengesOf, foeLevelOf, foeOf, foesOf, lawOf } from "../../core/ladderBattle.ts";
+import {
+  bossOf,
+  challengesOf,
+  foeLevelOf,
+  foeOf,
+  foesOf,
+  lawOf,
+  treasureOf,
+} from "../../core/ladderBattle.ts";
 import { wagersOf } from "../../core/ladderWager.ts";
 import { otherWay, usualFoe, type Way } from "../../core/ladderWays.ts";
 import { canPay } from "../../core/world/economy.ts";
@@ -47,7 +55,9 @@ export function foes(
     ...(foeLevelOf(def, state) > 0 ? [el("p", {}, levelText(def, foeLevelOf(def, state)))] : []),
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
     ...[lawOf(def, state)?.id ?? []].flat().map((id) => el("p", {}, el("strong", {}, lawText(story, id)))),
-    ...placeInfo(story, map).map((text) => el("p", {}, el("strong", {}, text))),
+    ...[...placeInfo(story, map), ...(treasureOf(def, state).length > 0 ? [t("ladder.treasure")] : [])].map(
+      (text) => el("p", {}, el("strong", {}, text)),
+    ),
     ...(challenges.length > 1
       ? [choiceCards("challenge", t("ladder.challenge"), challenges, state.challenge, on.onChallenge)]
       : []),

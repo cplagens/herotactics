@@ -50,6 +50,8 @@ export type LadderState = {
 export type LadderReport = {
   readonly won: boolean;
   readonly earned: Amounts;
+  /** Out of chests, on top of `earned`. Missing: nothing. */
+  readonly found?: Amounts;
   /** Who has done most, null if nobody has. */
   readonly best: (Feat & { readonly id: string }) | null;
   /** Missing: nothing was staked. */
@@ -280,6 +282,8 @@ export function afterBattle(
     return { squad: { ...squad, experience }, learned, ready };
   });
   const earned = won ? rewardOf(def, state, state.challenge) : def.consolation;
+  // Not after a defeat: otherwise it would pay to run for the chests and to retreat
+  const found = won ? battle.spoils.attacker : {};
   // For one battle only
   const { wager: _wager, way: _way, ...rest } = state;
   return {
@@ -287,13 +291,14 @@ export function afterBattle(
       ...rest,
       won: state.won + (won ? 1 : 0),
       fought: state.fought + 1,
-      purse: sumOf(state.purse, earned),
+      purse: sumOf(sumOf(state.purse, earned), found),
       challenge: usual(def).id,
       squads: after.map(({ squad }) => squad),
     },
     report: {
       won,
       earned,
+      ...(Object.keys(found).length > 0 && { found }),
       best: bestOf(state.squads, feats),
       squads: after.map(({ squad: { id, unit }, learned, ready }) => ({ id, unit, learned, ready })),
     },

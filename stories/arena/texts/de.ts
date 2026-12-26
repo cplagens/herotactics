@@ -36,6 +36,7 @@ export const de = {
   "obstacle.crates": "Kisten",
   "obstacle.pillar": "Säule",
   "obstacle.spike-lever": "Hebel",
+  "obstacle.chest": "Schatztruhe",
   "faction.humans": "Menschen",
   "faction.orcs": "Orks",
   "faction.darkelves": "Dunkelelfen",

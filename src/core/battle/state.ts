@@ -1,5 +1,5 @@
 // State of a battle and how one begins (GAME_DESIGN §6).
-import type { ClosingDef } from "../../story/types.ts";
+import type { Amounts, ClosingDef } from "../../story/types.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../hex.ts";
 import type { Field, FieldMap } from "../map.ts";
 import { heroDef, moveCostOf, type Rules, unitDef } from "../rules.ts";
@@ -72,6 +72,8 @@ export type BattleState = {
   readonly goal: Goal | null;
   /** Null: the edge stays as it is. */
   readonly closing: ClosingDef | null;
+  /** What each side has taken out of chests. */
+  readonly spoils: Readonly<Record<Side, Amounts>>;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -152,6 +154,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     traps: {},
     goal: setup.goal ? { ...setup.goal, points: { attacker: 0, defender: 0 } } : null,
     closing: setup.closing ?? null,
+    spoils: { attacker: {}, defender: {} },
     squads,
     round: 1,
     active: first.id,

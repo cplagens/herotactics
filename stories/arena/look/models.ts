@@ -518,6 +518,23 @@ export const models: ModelsLook = {
       ],
     },
     pillar: { thing: "pillar", size: [0.72, 0.6] },
+    // Not to be taken for a keg: dark violet, with gold on it and beside it
+    chest: {
+      ...{ thing: "chest_gold", size: 0.95, turn: 25, shines: true },
+      paint: [
+        ["#9b5a45", "#5d3a8e"],
+        ["#98a4aa", GOLD],
+      ],
+      extra: [
+        [0.5, 0.42],
+        [-0.55, 0.3],
+        [0.2, 0.62],
+        [-0.25, 0.58],
+      ].map(([x = 0, z = 0]) => ({
+        ...{ shape: "ball" as const, bone: "", paint: GOLD },
+        ...{ at: [x, 0.05, z] as const, size: [0.13, 0.04, 0.13] as const },
+      })),
+    },
   },
   effects,
   moods,
