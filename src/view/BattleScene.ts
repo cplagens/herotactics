@@ -1,6 +1,7 @@
 // The battlefield: ground, squads as figures, and what the chosen command would do. Shows what it is given and
 // reports hexes; what a tap means is decided outside.
 import type Phaser from "phaser";
+import { holderOf } from "../core/battle/goal.ts";
 import type { Reach } from "../core/battle/reach.ts";
 import type { BattleState, Squad, SquadId } from "../core/battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
@@ -8,6 +9,7 @@ import type { Field, FieldMap } from "../core/map.ts";
 import type { FactionId } from "../core/state.ts";
 import type { Colour } from "../story/types.ts";
 import type { Label } from "./after.ts";
+import { goalHexes } from "./after.ts";
 import { type Frame, flagOf } from "./beats.ts";
 import { headingTo, headingToNearest, turnTowards } from "./figures/facing.ts";
 import { clipOf, type Moment } from "./figures/pose.ts";
@@ -173,6 +175,10 @@ export class BattleScene extends HexScene {
     const { battle, targets, chosen, reach, preview, motion } = this.picture;
     const { surface, accent, text } = this.theme.colours;
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
+    const holder = holderOf(battle);
+    const circle = goalHexes(battle);
+    const owner = (holder && this.theme.factions[battle.sides[holder]]?.colour) ?? accent;
+    this.border(marks, circle, owner);
     for (const key of Object.keys(battle.fires) as HexKey[]) {
       const hex = battle.board[key]?.hex;
       if (hex) marks.fillStyle(toNumber(FIRE), 0.55).fillPoints(vectors(this.cornersOf(hex, 0.8)), true);
@@ -213,21 +219,26 @@ export class BattleScene extends HexScene {
     if (reach) {
       for (const hex of reach.moves)
         this.tile(marks, hex, this.theme.factions[reach.faction]?.colour ?? accent);
-      const rim = rimOf(reach.strikes).map(({ hex, edge }) => {
-        const corners = this.cornersOf(hex);
-        return vectors([corners[edge], corners[(edge + 1) % 6]].filter((corner) => corner !== undefined));
-      });
-      for (const [width, colour] of [
-        [6, surface],
-        [3, text],
-      ] as const) {
-        marks.lineStyle(width, toNumber(colour), 1);
-        for (const edge of rim) marks.strokePoints(edge);
-      }
+      this.border(marks, reach.strikes, text);
     }
     if (chosen) {
       marks.fillStyle(toNumber(accent), 0.35).fillPoints(vectors(this.cornersOf(chosen, 0.94)), true);
       this.outline(marks, chosen);
+    }
+  }
+
+  /** One line around all of them. */
+  private border(marks: Graphics, hexes: readonly Hex[], front: Colour): void {
+    const rim = rimOf(hexes).map(({ hex, edge }) => {
+      const corners = this.cornersOf(hex);
+      return vectors([corners[edge], corners[(edge + 1) % 6]].filter((corner) => corner !== undefined));
+    });
+    for (const [width, colour] of [
+      [6, this.theme.colours.surface],
+      [3, front],
+    ] as const) {
+      marks.lineStyle(width, toNumber(colour), 1);
+      for (const edge of rim) marks.strokePoints(edge);
     }
   }
 

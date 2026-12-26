@@ -67,6 +67,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The healing springs | 14 × 10 | Who comes first, and who needs it most? |
 | Powder store | 15 × 10 | One barrel sets off the next |
 | Field of pillars | 16 × 10 | Long ways, slow ground that gives cover |
+| The stone circle | 14 × 10 | Not everybody has to fall: four points for the middle win |
 | Coliseum | 17 × 10 | Everything at once |
 
 **Spikes** on the ramparts, in the field of pillars and in the coliseum: 8 health for whoever is pushed in or ends a turn there, as much as a blow. Slow to cross.
@@ -77,6 +78,9 @@ on the brink, where it was fought before.
 **Healing springs** (battle 9, and in free battles): eight hexes in the middle, each heals 10 health once for whoever ends a turn there hurt, and then is moss. Measured on
 2026-12-26, battle 9, both sides "normal": about seven of the eight are used in each battle. The board is
 easier for the player than the bridges were (43 of 48 won, 32 of 48 there), whatever the springs heal, so there is one more enemy: 20 of 30.
+
+**The stone circle** (battle 8, the second battle of each league, and in free battles): four points win. Measured on 2026-12-26, battle 8, both sides "normal", 30 battles each: with three points
+20 won after 4.9 rounds, most of them without a point for the other side; with four 16 won after 6.4 rounds. No battle ended with somebody giving up.
 
 **Levers and spike grates** in the same three places: a lever beside each army brings up the spikes of every grate and lets those down that are up. Each works once. Measured on 2026-12-25,
 battles 7 and 8, AI on both sides, 22 battles: 30 pulled, 22 of them hurt somebody.

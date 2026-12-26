@@ -1,6 +1,15 @@
 // How good a battle looks for one side: health, threat, position (ARCHITECTURE §6). Integers only.
-import { type BattleState, heightAt, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
-import { distance, type HexKey, hexKey } from "../../core/hex.ts";
+import { holderOf } from "../../core/battle/goal.ts";
+import {
+  type BattleState,
+  type Goal,
+  heightAt,
+  isStanding,
+  otherSide,
+  type Side,
+  type Squad,
+} from "../../core/battle/state.ts";
+import { distance, type Hex, type HexKey, hexKey } from "../../core/hex.ts";
 import { type Rules, terrainDef } from "../../core/rules.ts";
 import type { Distances } from "./distances.ts";
 
@@ -31,6 +40,10 @@ const TRAP = 3;
 const TRAP_NEAR = 4;
 /** One movement point between a squad and the nearest enemy, for each round so far. */
 const APPROACH = 2;
+/** Each point for the circle is worth so much more than the one before: the last one wins. */
+const POINT = 500;
+/** To have more squads in it now. Less than a point: the round is not over yet. */
+const HOLDS = 300;
 
 /**
  * Not the exact opposite for the other side: only the own way to the enemy counts. If both did, going there would
@@ -39,9 +52,11 @@ const APPROACH = 2;
 export function rate(rules: Rules, distances: Distances, battle: BattleState, side: Side): number {
   if (battle.winner) return battle.winner === side ? VICTORY - battle.round : battle.round - VICTORY;
   const standing = battle.squads.filter(isStanding);
-  let rating = 0;
+  const circle = battle.goal && goalFields(battle, battle.goal);
+  let rating = circle ? chances(battle, side) : 0;
   for (const squad of standing) {
-    const { threat, way } = outlook(distances, battle, standing, squad);
+    const { threat, way: toEnemy } = outlook(distances, battle, standing, squad);
+    const way = circle ? toCircle(circle, squad) : toEnemy;
     const value = worth(rules, distances, battle, squad) + threat;
     // Patience ends: otherwise two careful sides could wait for each other forever
     if (squad.side === side) rating += value - way * APPROACH * battle.round;
@@ -54,6 +69,28 @@ export function rate(rules: Rules, distances: Distances, battle: BattleState, si
   }
   return rating;
 }
+
+/** What the points so far are worth, and that somebody is about to get the next one. */
+function chances(battle: BattleState, side: Side): number {
+  const other = otherSide(side);
+  const worthOf = (points: number) => (POINT * points * (points + 1)) / 2;
+  const { [side]: own = 0, [other]: theirs = 0 } = battle.goal?.points ?? {};
+  const holder = holderOf(battle);
+  const holds = (points: number) => HOLDS * (points + 1);
+  return (
+    worthOf(own) - worthOf(theirs) + (holder === side ? holds(own) : holder === other ? -holds(theirs) : 0)
+  );
+}
+
+const known = new WeakMap<Goal["hexes"], readonly Hex[]>();
+function goalFields({ board }: BattleState, { hexes }: Goal): readonly Hex[] {
+  const fields = known.get(hexes) ?? hexes.flatMap((key) => board[key]?.hex ?? []);
+  known.set(hexes, fields);
+  return fields;
+}
+
+const toCircle = (circle: readonly Hex[], { hex }: Squad): number =>
+  Math.min(...circle.map((field) => distance(field, hex)));
 
 function worth(rules: Rules, distances: Distances, battle: BattleState, squad: Squad): number {
   const { attack } = distances.profile(squad.unit);

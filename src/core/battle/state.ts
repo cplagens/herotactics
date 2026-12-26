@@ -46,6 +46,13 @@ export type Fires = Readonly<Record<HexKey, Fire>>;
 export type Trap = { readonly side: Side; readonly harm: number };
 export type Traps = Readonly<Record<HexKey, Trap>>;
 
+/** A circle that brings points, see goal.ts. `needed` of them are the victory. */
+export type Goal = {
+  readonly hexes: readonly HexKey[];
+  readonly needed: number;
+  readonly points: Readonly<Record<Side, number>>;
+};
+
 export type Obstacles = Readonly<Record<HexKey, string>>;
 
 export type BattleState = {
@@ -60,6 +67,8 @@ export type BattleState = {
   /** Hexes that burn: they hurt both sides. */
   readonly fires: Fires;
   readonly traps: Traps;
+  /** Null: only routing everybody wins. */
+  readonly goal: Goal | null;
   readonly squads: readonly Squad[];
   /** From 1. */
   readonly round: number;
@@ -86,6 +95,8 @@ export type BattleSetup = {
   readonly board: FieldMap;
   /** Missing = none. */
   readonly obstacles?: Obstacles;
+  /** Missing = none. */
+  readonly goal?: Pick<Goal, "hexes" | "needed"> | undefined;
   readonly sides: Readonly<
     Record<Side, { readonly faction: FactionId; readonly squads: readonly Placement[] }>
   >;
@@ -134,6 +145,7 @@ export function startBattle(rules: Rules, setup: BattleSetup): BattleState {
     obstacles,
     fires: {},
     traps: {},
+    goal: setup.goal ? { ...setup.goal, points: { attacker: 0, defender: 0 } } : null,
     squads,
     round: 1,
     active: first.id,

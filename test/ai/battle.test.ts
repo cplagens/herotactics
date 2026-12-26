@@ -234,3 +234,11 @@ test("draws no barrier where it keeps nobody away", () => {
     battle = result.battle;
   }
 });
+
+test("the AI goes for the circle when it is empty, and an enemy who is not in it can wait", () => {
+  const start = battleOf([at("welder", 0, 2)], [at("welder", 4, 4)]);
+  const battle = battleIn(start);
+  const goal = { hexes: [hexKey(fromOffset(2, 2))], needed: 1, points: { attacker: 0, defender: 0 } };
+  const { after } = turnOf({ ...start, battle: { ...battle, goal } });
+  assert.deepEqual(after.squads.find(({ id }) => id === "a1")?.hex, fromOffset(2, 2));
+});

@@ -101,6 +101,18 @@ export const boards = [
       { obstacle: "spike-lever", count: [1, 1], columns: [3, 6] },
     ],
   },
+  // Not about routing everybody: whoever has more in the circle of stones when a round ends gets a point
+  {
+    id: "stone-circle",
+    ...{ columns: 14, rows: 10, ground: "grass" },
+    circle: { points: 4 },
+    features: [
+      { obstacle: "pillar", count: [2, 3], columns: [4, 6] },
+      { terrain: "rubble", count: [1, 2], size: [2, 3], columns: [3, 6] },
+      { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
+      { obstacle: "crates", count: [0, 1], columns: [3, 5] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -211,7 +223,7 @@ export const ladder = {
         ],
       },
       {
-        map: "brink",
+        map: "stone-circle",
         joins: [],
         reward: gems(11),
         foes: [
@@ -283,7 +295,7 @@ export const ladder = {
       ],
     },
     {
-      map: "columns",
+      map: "stone-circle",
       joins: [],
       reward: gems(11),
       foes: [

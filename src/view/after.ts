@@ -2,7 +2,7 @@
 import { withFire } from "../core/battle/fire.ts";
 import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
 import type { BattleEvent } from "../core/commands.ts";
-import { type Hex, hexKey } from "../core/hex.ts";
+import { distance, type Hex, hexKey } from "../core/hex.ts";
 
 export type Label = { readonly hex: Hex; readonly text: string };
 
@@ -99,6 +99,11 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       const left = Object.entries(battle.fires).filter(([key]) => !gone.has(key));
       return { ...battle, fires: Object.fromEntries(left) };
     }
+    case "pointWon": {
+      const { goal } = battle;
+      if (!goal) return battle;
+      return { ...battle, goal: { ...goal, points: { ...goal.points, [event.side]: event.points } } };
+    }
     case "trapSet": {
       const { side, harm } = event;
       return { ...battle, traps: { ...battle.traps, [hexKey(event.hex)]: { side, harm } } };
@@ -112,6 +117,13 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
     case "squadWaited":
       return battle;
   }
+}
+
+/** The circle, its middle first. */
+export function goalHexes({ goal, board }: BattleState): Hex[] {
+  const hexes = (goal?.hexes ?? []).flatMap((key) => board[key]?.hex ?? []);
+  const farthest = (hex: Hex) => Math.max(...hexes.map((other) => distance(hex, other)));
+  return hexes.sort((a, b) => farthest(a) - farthest(b));
 }
 
 function lose(
@@ -128,6 +140,10 @@ export function labelsOf(battle: BattleState, events: readonly BattleEvent[]): L
     return squad ? [{ hex: squad.hex, text }] : [];
   };
   return events.flatMap((event) => {
+    if (event.type === "pointWon")
+      return goalHexes(battle)
+        .slice(0, 1)
+        .map((hex) => ({ hex, text: "+1" }));
     if (event.type === "squadHit") return label(event.target, `−${event.damage}`);
     if (
       event.type === "squadFell" ||

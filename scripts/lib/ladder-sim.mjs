@@ -203,8 +203,8 @@ export function playStep(rules, def, { player, ...options }) {
   return { faction, step, won: winner === "attacker", round, left, slowest, events };
 }
 
-/** One sign for each hex: `.` ground, `a` and `d` squads, `~` slow, `=` slippery, `+` heals, `x` closed, capitals obstacles. */
-export function boardText(rules, { board, obstacles, squads }) {
+/** One sign for each hex: `.` ground, `a` and `d` squads, `~` slow, `=` slippery, `+` heals, `o` circle, `x` closed, capitals obstacles. */
+export function boardText(rules, { board, obstacles, squads, goal }) {
   const fields = Object.entries(board);
   const ground = ({ moveCost, slippery, mends }) =>
     moveCost === null ? "x" : mends ? "+" : slippery ? "=" : moveCost > 1 ? "~" : ".";
@@ -214,7 +214,9 @@ export function boardText(rules, { board, obstacles, squads }) {
     const { column, row } = toOffset(hex);
     rows[row] ??= [];
     rows[row][column] =
-      sides.get(key) ?? obstacles[key]?.[0].toUpperCase() ?? ground(terrainDef(rules, terrain));
+      sides.get(key) ??
+      obstacles[key]?.[0].toUpperCase() ??
+      (goal?.hexes.includes(key) ? "o" : ground(terrainDef(rules, terrain)));
   }
   return rows.map((signs, row) => `${row % 2 ? " " : ""}${signs.join(" ")}`).join("\n");
 }

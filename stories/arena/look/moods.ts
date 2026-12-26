@@ -84,6 +84,13 @@ export const moods: Readonly<Record<Board, MoodDef>> = {
     sky: { above: "#b8d4f4", side: "#ffeccb", below: "#94744a" },
     air: [sand],
   },
+  // Dusk over an old place, the first stars are out
+  "stone-circle": {
+    ...{ background: "#1e1c3a", haze: "#a48cf0" },
+    sun: { colour: "#ffcfa0", from: [-18, 18, 12], strength: 98 },
+    sky: { above: "#8f8ae0", side: "#d8a8c8", below: "#4a4a58", strength: 118 },
+    air: [{ ...pollen, colours: ["#e4d4ff", "#b8a0ff"] }],
+  },
   // The last battle, in the gold of the evening
   coliseum: {
     ...{ background: "#2c1f2e", haze: "#ffb45a" },

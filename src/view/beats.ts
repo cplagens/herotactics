@@ -11,7 +11,7 @@ import {
 import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey, sameHex } from "../core/hex.ts";
 import type { ClipName } from "../story/figure.ts";
-import { afterEvent, type Label, labelsOf } from "./after.ts";
+import { afterEvent, goalHexes, type Label, labelsOf } from "./after.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
 
 export type Beat = {
@@ -248,6 +248,9 @@ export function frameOf(beat: Beat, time: number): Frame {
         acts.set(event.squad, { clip: "kick", time: Math.min(1, IMPACT + time), towards: placeOf(goal) });
         break;
       }
+      case "pointWon":
+        area.push(...goalHexes(before));
+        break;
       case "groundBroke":
         area.push(...event.hexes);
         acts.set(event.squad, { clip: "cast", time, towards: null });

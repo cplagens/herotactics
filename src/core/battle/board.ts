@@ -2,6 +2,7 @@
 // middle: each side sees the same board from its own edge, so chance never favours one of them.
 import type { BoardDef, BoardFeatureDef } from "../../story/types.ts";
 import {
+  distance,
   findPath,
   fromOffset,
   type Hex,
@@ -19,7 +20,11 @@ import { ZONE } from "../world/deploy.ts";
 /** So many places are tried for each pair before the board goes without it. */
 const TRIES = 60;
 
-export type DrawnBoard = { readonly board: FieldMap; readonly obstacles: Readonly<Record<HexKey, string>> };
+export type DrawnBoard = {
+  readonly board: FieldMap;
+  readonly obstacles: Readonly<Record<HexKey, string>>;
+  readonly goal?: { readonly hexes: readonly HexKey[]; readonly needed: number };
+};
 /** What was put on the ground, by hex. */
 type Features = ReadonlyMap<HexKey, BoardFeatureDef>;
 
@@ -46,7 +51,17 @@ export function drawBoard(rules: Rules, def: BoardDef, seed: number): DrawnBoard
     board.set(key, { hex, terrain: feature?.terrain ?? def.ground, height: 0 });
     if (feature?.obstacle) obstacles[key] = feature.obstacle;
   }
-  return { board, obstacles };
+  if (!def.circle) return { board, obstacles };
+  return { board, obstacles, goal: { hexes: circleOf(def).map(hexKey), needed: def.circle.points } };
+}
+
+/** The two hexes in the middle and all around them, the same from both edges. */
+export function circleOf(def: BoardDef): Hex[] {
+  const row = def.rows / 2 - 1;
+  // Every second row is shifted by half a hex: so the two are always neighbours
+  const one = fromOffset(Math.floor((def.columns - (row % 2)) / 2), row);
+  const middles = [one, turned(def, one)];
+  return hexesOf(def).filter((hex) => middles.some((middle) => distance(hex, middle) <= 1));
 }
 
 const between = (rng: Rng, [least, most]: readonly [number, number]) => least + rng.int(most - least + 1);
@@ -83,8 +98,10 @@ function grown(
   rng: Rng,
 ): Hex[] | null {
   const own = new Set<HexKey>();
+  const circle = new Set(def.circle ? circleOf(def).map(hexKey) : []);
   const isFree = (hex: Hex) => {
     const { column, row } = toOffset(hex);
+    if (circle.has(hexKey(hex))) return false;
     const inside = column >= columns[0] && column < def.columns - columns[0] && row >= 0 && row < def.rows;
     return inside && !taken.has(hexKey(hex)) && !own.has(hexKey(hex)) && !own.has(hexKey(turned(def, hex)));
   };

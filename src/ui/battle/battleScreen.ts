@@ -16,6 +16,7 @@ import { keyList, withKey } from "../keys.ts";
 import { menu } from "../menu.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, commandsOf, sameAction } from "./choice.ts";
+import { circleBar } from "./circleBar.ts";
 import { eventText } from "./eventText.ts";
 import { type Info, infoOf } from "./infoText.ts";
 import { fullName, type Names } from "./names.ts";
@@ -76,6 +77,7 @@ export function battleScreen(
   const story = frame.called ? { ...pack, called: frame.called } : pack;
   const board = boardArea(t("battle.board"));
   const order = orderBar(story, letters, portraits, handlers.onInspect);
+  const circle = circleBar(story);
   const heading = el("h2");
   const card = hudCard(heading);
   const next = withKey(button(t("battle.next"), handlers.onNext, "by-key"), "N");
@@ -147,6 +149,7 @@ export function battleScreen(
       el("h1", { class: "visually-hidden" }, frame.title),
       order.element,
     ),
+    circle.element,
     // In sight: figures hide each other, so this is needed all the time
     turnButtons(handlers.onTurn),
     el("div", { class: "hud-bottom" }, card.element, buttons),
@@ -192,6 +195,7 @@ export function battleScreen(
       const { battle } = latest.state;
       if (!battle) return;
       order.update(battle);
+      circle.update(battle);
       const active = findSquad(battle, battle.active);
       const round = t("battle.round", { round: battle.round });
       heading.textContent = active && !battle.winner ? `${fullName(story, active)} · ${round}` : round;

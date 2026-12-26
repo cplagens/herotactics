@@ -6,6 +6,7 @@ import { attackTargets, canReach, strike } from "./attack.ts";
 import { endBarriers } from "./barrier.ts";
 import { restOnGround, startTurn } from "./effects.ts";
 import { endFires } from "./fire.ts";
+import { countPoint } from "./goal.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { movePath, moveTargets } from "./move.ts";
 import { hitObstacle, obstacleTargets } from "./obstacles.ts";
@@ -163,6 +164,13 @@ function nextTurn(
       const squads = battle.squads.map((squad) => ({ ...squad, ...fresh }));
       battle = { ...battle, squads, round: battle.round + 1 };
       events.push({ type: "roundStarted", round: battle.round });
+      const counted = countPoint(battle);
+      battle = counted.battle;
+      events.push(...counted.events);
+      if (counted.winner) {
+        events.push({ type: "battleEnded", winner: counted.winner });
+        return { ok: true, battle: { ...battle, winner: counted.winner }, events };
+      }
       const ended = endBarriers(battle);
       battle = ended.battle;
       const out = endFires(battle);

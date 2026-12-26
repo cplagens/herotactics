@@ -277,6 +277,30 @@
   }
 }
 
+/* What the battle is about, if not only about routing everybody. Below the menu, away from the buttons at the right edge */
+.circle-bar {
+  position: absolute;
+  top: calc(max(0.25rem, env(safe-area-inset-top)) + 3.625rem);
+  left: max(0.375rem, env(safe-area-inset-left));
+  display: flex;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.circle-bar[hidden] {
+  display: none;
+}
+
+.circle-bar span {
+  padding-left: 0.375rem;
+  border-left: 0.25rem solid var(--faction, var(--muted));
+}
+
 /* Order of the squads */
 .order-bar {
   flex: 0 1 auto;
@@ -487,7 +511,8 @@
   }
 
   /* The order of the squads has a row of its own here, below the menu */
-  .battle-screen > .turn-buttons {
+  .battle-screen > .turn-buttons,
+  .circle-bar {
     top: calc(max(0.25rem, env(safe-area-inset-top)) + 6.875rem);
   }
 

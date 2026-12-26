@@ -191,6 +191,9 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
     ...(obstacle ? obstacleInfo(story, obstacle) : []),
     ...(deep ? [el("p", {}, t("field.chasm"))] : []),
     ...(harm ? [el("p", {}, t("field.harm", { harm }))] : []),
+    ...(battle.goal?.hexes.includes(hexKey(hex))
+      ? [el("p", {}, t("field.circle", { needed: battle.goal.needed }))]
+      : []),
     ...(mends ? [el("p", {}, t("field.mends", { amount: mends.amount }))] : []),
     ...(slippery ? [el("p", {}, t("field.slippery"))] : []),
     el(

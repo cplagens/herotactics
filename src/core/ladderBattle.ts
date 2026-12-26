@@ -117,12 +117,12 @@ function groundOf(rules: Rules, place: string | undefined, { seed, fought }: Dra
     // As if they came from the left as well, then turned: so equal armies stand equally
     const facing = (free: FieldMap, army: Fresh): Placement[] =>
       deploy(rules, free, "attacker", army).map((one) => ({ ...one, hex: turned(def, one.hex) }));
-    return { ...drawn, facing };
+    return { goal: undefined, ...drawn, facing };
   }
   const map = rules.maps.find(({ id }) => id === place);
   if (!map) throw new Error(`Unknown map "${place}"`);
   const facing = (free: FieldMap, army: Fresh) => deploy(rules, free, "defender", army);
-  return { board: readMap(map), obstacles: readObstacles(map), facing };
+  return { board: readMap(map), obstacles: readObstacles(map), goal: undefined, facing };
 }
 
 type Army = {
@@ -149,7 +149,7 @@ export function battleOn(
     readonly difficulty: Difficulty;
   },
 ): GameState {
-  const { board, obstacles, facing } = groundOf(rules, place, drawn);
+  const { board, obstacles, goal, facing } = groundOf(rules, place, drawn);
   const free = new Map([...board].filter(([key]) => !Object.hasOwn(obstacles, key)));
   const stand = ({ faction, squads }: Army, put: (army: Fresh) => Placement[]) => {
     const fresh = squads.map(({ id, unit }) => ({ id, unit, health: unitDef(rules, unit).health }));
@@ -161,8 +161,7 @@ export function battleOn(
     return { faction, squads: placed };
   };
   const battle = startBattle(rules, {
-    board,
-    obstacles,
+    ...{ board, obstacles, goal },
     sides: {
       attacker: stand(attacker, (army) => deploy(rules, free, "attacker", army)),
       defender: stand(defender, (army) => facing(free, army)),

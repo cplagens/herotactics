@@ -164,6 +164,13 @@ export type BattleEvent =
     }
   /** Burnt down. Comes after `roundStarted`. */
   | { readonly type: "firesOut"; readonly hexes: readonly Hex[] }
+  /** More squads of this side were in the circle when the round ended. Comes after `roundStarted`. */
+  | {
+      readonly type: "pointWon";
+      readonly side: Side;
+      readonly points: number;
+      readonly needed: number;
+    }
   /** By the ground it was shoved to or has ended its turn on. */
   | {
       readonly type: "squadHarmed";

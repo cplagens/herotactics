@@ -9,8 +9,10 @@ import {
   MeshBasicMaterial,
   Vector3,
 } from "three";
+import { holderOf } from "../core/battle/goal.ts";
 import { type Hex, type HexKey, hexKey } from "../core/hex.ts";
 import type { Colour, Theme } from "../story/types.ts";
+import { goalHexes } from "../view/after.ts";
 import type { BattlePicture } from "../view/BattleScene.ts";
 import { FIRE } from "../view/fire.ts";
 import { rimOf } from "../view/hexLayout.ts";
@@ -142,6 +144,10 @@ export function markPicture(
   const { accent, text, highlight } = theme.colours;
   const factionColour = (id: string) => theme.factions[id]?.colour ?? accent;
   marks.clear();
+  const holder = holderOf(battle);
+  const circle = goalHexes(battle);
+  for (const hex of circle) marks.tile(hex, holder ? factionColour(battle.sides[holder]) : text, 0.16, 0.97);
+  if (circle.length > 0) marks.border(circle, holder ? factionColour(battle.sides[holder]) : highlight);
   for (const key of Object.keys(battle.fires)) {
     const hex = battle.board[key as HexKey]?.hex;
     if (hex) marks.tile(hex, FIRE, 0.38, 0.93);

@@ -219,6 +219,12 @@ export default {
         { terrain: "rubble", count: [0, 1], columns: [3, 5] },
       ],
     },
+    {
+      id: "airlock",
+      ...{ columns: 10, rows: 6, ground: "deck" },
+      circle: { points: 2 },
+      features: [{ obstacle: "slab", count: [1, 2], columns: [3, 4] }],
+    },
   ],
   items: [
     {
@@ -480,6 +486,7 @@ export default {
       "building.clinic": "Clinic",
       "building.tower": "Tower",
       "map.arcade": "Arcade",
+      "map.airlock": "Airlock",
       "map.hangar": "Hangar",
       "battle.drill": "Drill",
       "item.clamp": "Clamp",
@@ -551,6 +558,7 @@ export default {
       "building.clinic": "Klinik",
       "building.tower": "Turm",
       "map.arcade": "Arkade",
+      "map.airlock": "Luftschleuse",
       "map.hangar": "Hangar",
       "battle.drill": "Übung",
       "item.clamp": "Klemme",

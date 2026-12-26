@@ -1,4 +1,5 @@
 // When a side should leave the field (GAME_DESIGN §6). Without this, every won battle ends in a hunt for the last squads.
+import { holderOf } from "../../core/battle/goal.ts";
 import { retreatRefusal } from "../../core/battle/retreat.ts";
 import { type BattleState, findSquad, isStanding, otherSide, type Side } from "../../core/battle/state.ts";
 import type { Rules } from "../../core/rules.ts";
@@ -10,6 +11,9 @@ const HOPELESS = 3;
 export function givesUp(rules: Rules, battle: BattleState): boolean {
   const side = findSquad(battle, battle.active)?.side;
   if (!side || retreatRefusal(battle)) return false;
+  // A few can still win by points
+  const { goal } = battle;
+  if (goal && (holderOf(battle) === side || goal.points[side] > goal.points[otherSide(side)])) return false;
   return strengthOf(rules, battle, side) * HOPELESS <= strengthOf(rules, battle, otherSide(side));
 }
 

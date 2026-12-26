@@ -5,6 +5,7 @@ import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey } from "../core/hex.ts";
 import { kindOf } from "../core/rules.ts";
 import type { EffectCue } from "../story/effect.ts";
+import { goalHexes } from "./after.ts";
 import { along, type Beat, FALLS_FROM, IMPACT } from "./beats.ts";
 import { type Spot, spotOf } from "./hexLayout.ts";
 
@@ -130,6 +131,9 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
       return;
     case "squadHealed":
       add("heal", IMPACT / 2, event.squad, hexOf(event.target));
+      return;
+    case "pointWon":
+      add("shield", IMPACT / 2, null, goalHexes(after)[0] ?? null);
       return;
     case "squadShielded":
       add("shield", IMPACT / 2, event.squad, hexOf(event.target));

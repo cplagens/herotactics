@@ -73,6 +73,8 @@ export const de = {
   "ladder.joinLabel": "{unit} anwerben",
   "ladder.foes": "Nächster Gegner: {faction}",
   "ladder.place": "Ort: {map}",
+  "ladder.circle":
+    "Haltet den Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt, {needed} Punkte sind der Sieg.",
   "ladder.boss": "Anführer",
   "ladder.army": "Deine Armee ({count} von {limit})",
   "ladder.experience": "Erfahrung {experience} von {needed}",
@@ -151,6 +153,8 @@ export const de = {
   "battle.board":
     "Kampffeld. Die Pfeiltasten wählen ein Feld, die Vorschau steht daneben. „Nächstes Ziel“ geht alle Möglichkeiten durch.",
   "battle.order": "Reihenfolge",
+  "battle.circle": "Kreis, {needed} Punkte:",
+  "battle.circlePoints": "{side} {points}",
   "battle.round": "Runde {round}",
   "battle.active": "am Zug",
   "battle.log": "Verlauf",
@@ -240,6 +244,8 @@ export const de = {
   "field.barrier": "Sperre: {side}, bis Ende von Runde {round}",
   "field.mends":
     "Heilt {amount} Leben, wer verletzt hier den Zug beendet, einmal. Danach ist die Quelle versiegt.",
+  "field.circle":
+    "Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt. {needed} Punkte sind der Sieg.",
   "field.slippery":
     "Glatt: Wer hierher gestoßen wird, rutscht weiter, bis der Boden wechselt oder etwas im Weg ist.",
   "field.harm": "Kostet {harm} Leben, wer hier den Zug beendet oder hineingestoßen wird",
@@ -298,6 +304,7 @@ export const de = {
   "event.trapSet": "{squad}: stellt eine Falle ({harm} Leben)",
   "event.trapSprung": "{squad}: sitzt in der Falle, {damage} Schaden, noch {health}",
   "event.squadBurned": "{squad}: {damage} Schaden durch Feuer, noch {health}",
+  "event.pointWon": "{side}: ein Punkt für den Kreis, {points} von {needed}",
   "event.squadHarmed": "{squad}: {damage} Schaden ({terrain}), noch {health}",
   "event.poisonHurt": "{squad}: {damage} Giftschaden, noch {health}",
   "event.squadRouted": "{squad}: aufgerieben",

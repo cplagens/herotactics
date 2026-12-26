@@ -105,6 +105,12 @@ export function eventText(
       return t("event.fireSpread", { hexes: event.hexes.length, round: event.until });
     case "firesOut":
       return t("event.firesOut", { hexes: event.hexes.length });
+    case "pointWon":
+      return t("event.pointWon", {
+        side: storyText(story.texts, `faction.${battle.sides[event.side]}`),
+        points: event.points,
+        needed: event.needed,
+      });
     case "squadHarmed": {
       const values = { squad: name(event.squad), damage: event.damage, health: event.health };
       if (event.terrain === null) return t("event.squadBurned", values);

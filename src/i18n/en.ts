@@ -71,6 +71,8 @@ export const en = {
   "ladder.joinLabel": "Recruit {unit}",
   "ladder.foes": "Next enemy: {faction}",
   "ladder.place": "Place: {map}",
+  "ladder.circle":
+    "Hold the circle: whoever has more figures in it at the end of a round gets a point, {needed} points are the victory.",
   "ladder.boss": "Leader",
   "ladder.army": "Your army ({count} of {limit})",
   "ladder.experience": "Experience {experience} of {needed}",
@@ -149,6 +151,8 @@ export const en = {
   "battle.board":
     "Battlefield. The arrow keys choose a hex, the preview is next to it. “Next target” steps through everything you can do.",
   "battle.order": "Turn order",
+  "battle.circle": "Circle, {needed} points:",
+  "battle.circlePoints": "{side} {points}",
   "battle.round": "Round {round}",
   "battle.active": "acts now",
   "battle.log": "Log",
@@ -237,6 +241,8 @@ export const en = {
   "field.barrier": "Barrier: {side}, until the end of round {round}",
   "field.mends":
     "Heals {amount} health of whoever is hurt and ends a turn here, once. Then the spring runs dry.",
+  "field.circle":
+    "Circle: whoever has more figures in it at the end of a round gets a point. {needed} points are the victory.",
   "field.slippery":
     "Slippery: whoever is pushed here slides on until the ground changes or something is in the way.",
   "field.harm": "Costs {harm} health to end a turn here or to be pushed in",
@@ -295,6 +301,7 @@ export const en = {
   "event.trapSet": "{squad}: sets a trap ({harm} health)",
   "event.trapSprung": "{squad}: caught in the trap, {damage} damage, {health} left",
   "event.squadBurned": "{squad}: {damage} damage from fire, {health} left",
+  "event.pointWon": "{side}: a point for the circle, {points} of {needed}",
   "event.squadHarmed": "{squad}: {damage} damage ({terrain}), {health} left",
   "event.poisonHurt": "{squad}: {damage} poison damage, {health} left",
   "event.squadRouted": "{squad}: routed",

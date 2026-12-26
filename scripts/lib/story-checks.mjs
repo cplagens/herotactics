@@ -559,7 +559,7 @@ function checkMap(map, terrainIds, obstacleIds, at = `map.${map.id}`) {
 // Such a board never fails, it only becomes emptier than it was meant to be
 function checkBoard(board, pack) {
   const at = `map.${board.id}`;
-  const { columns, rows, ground, features } = board;
+  const { columns, rows, ground, features, circle } = board;
   if (![columns, rows].every((size) => Number.isSafeInteger(size) && size >= 2 && size <= MAX_BOARD))
     return [`${at}: ${columns} × ${rows} hexes`];
   if (rows % 2 !== 0) return [`${at}: ${rows} rows, but only an even number is fair`];
@@ -567,6 +567,8 @@ function checkBoard(board, pack) {
     Number.isSafeInteger(from) && Number.isSafeInteger(to) && least <= from && from <= to && to <= most;
   const cost = (id) => pack.terrain.find((terrain) => terrain.id === id)?.moveCost;
   const problems = [];
+  if (circle && !(Number.isSafeInteger(circle.points) && circle.points > 0))
+    problems.push(`${at}: circle with ${circle.points} points`);
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   for (const { terrain, obstacle, count, size = [1, 1], columns: where } of features) {
     const name = `${at}: ${terrain ?? obstacle}`;
