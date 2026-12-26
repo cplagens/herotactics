@@ -1,8 +1,9 @@
 // Between two battles of a ladder: a menu with a page for the next battle, the army, whoever can join, what they can carry,
 // and everything besides. Purse and battle are always in sight.
-import { type LadderReport, type LadderState, stepOf, stepsOf } from "../../core/ladder.ts";
+import { type LadderReport, type LadderState, stepOf } from "../../core/ladder.ts";
 import type { Badges } from "../../core/ladderBadges.ts";
 import { offersOf } from "../../core/ladderOffers.ts";
+import { stepsOf } from "../../core/ladderWays.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { BadgeDef, LadderDef, StoryPack } from "../../story/types.ts";
 import { button, sureButton } from "../button.ts";

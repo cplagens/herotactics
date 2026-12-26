@@ -5,7 +5,7 @@ import { afterBattle, findLadder, type LadderState, startLadder, stepOf } from "
 import { foeOf, foesOf, ladderBattle, takeWay } from "../../src/core/ladderBattle.ts";
 import { readLadder } from "../../src/core/ladderRead.ts";
 import { stake, wagersOf } from "../../src/core/ladderWager.ts";
-import { otherWay } from "../../src/core/ladderWays.ts";
+import { otherWay, usualStep } from "../../src/core/ladderWays.ts";
 import type { LadderDef } from "../../src/story/types.ts";
 import mini from "../fixtures/stories/mini/story.ts";
 
@@ -25,7 +25,7 @@ const army = (change: Partial<LadderState> = {}): LadderState => ({
   won: 1,
   ...change,
 });
-const wayOf = (state: LadderState, of = def) => otherWay(of, state, of.steps[state.won]);
+const wayOf = (state: LadderState, of = def) => otherWay(of, state);
 
 test("the other way leads elsewhere and to somebody else, and stays the same", () => {
   const way = wayOf(army());
@@ -65,4 +65,20 @@ test("after the battle the choice is open again, and storage keeps it until then
   assert.ok(battle);
   for (const winner of ["attacker", "defender"] as const)
     assert.equal(afterBattle(mini, def, other, { ...battle, winner }).state.way, undefined);
+});
+
+test("the place of a battle is drawn for each game and each division, and none comes twice", () => {
+  const [step] = def.steps;
+  assert.ok(step);
+  const maps = ["hangar", "arcade", "yard"];
+  const drawn = { ...step, map: "hangar", others: ["arcade", "yard"] };
+  const wide = { ...def, steps: [drawn, drawn, { ...step, map: "ring" }, drawn] };
+  const placesOf = (seed: number) => [0, 1, 3].map((won) => usualStep(wide, { seed, won })?.map ?? "");
+  const all = Array.from({ length: 12 }, (_, seed) => placesOf(seed));
+  for (const places of all) assert.deepEqual([...places].sort(), [...maps].sort());
+  assert.ok(new Set(all.map((places) => places.join())).size > 3);
+  assert.deepEqual(placesOf(4), placesOf(4));
+  // Where there is nothing to draw everything stays as it is written
+  assert.equal(usualStep(wide, { seed: 1, won: 2 })?.map, "ring");
+  assert.equal(usualStep(def, { seed: 1, won: 0 }), def.steps[0]);
 });

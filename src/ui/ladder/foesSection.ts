@@ -1,6 +1,6 @@
 // Whom the player meets in the next battle of a ladder, and where: enough to choose the right ones for it.
 import type { LadderState } from "../../core/ladder.ts";
-import { rewardOf, stepsOf } from "../../core/ladder.ts";
+import { rewardOf } from "../../core/ladder.ts";
 import {
   bossOf,
   challengesOf,
@@ -12,7 +12,7 @@ import {
 } from "../../core/ladderBattle.ts";
 import { foeOrder, orderChoice, ordersIn } from "../../core/ladderOrders.ts";
 import { wagersOf } from "../../core/ladderWager.ts";
-import { otherWay, usualFoe, type Way } from "../../core/ladderWays.ts";
+import { otherWay, usualFoe, usualStep, type Way } from "../../core/ladderWays.ts";
 import { canPay } from "../../core/world/economy.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
@@ -107,8 +107,8 @@ function ways(
   state: LadderState,
   onWay: (other: boolean) => void,
 ): HTMLElement[] {
-  const usual = stepsOf(def, state)[state.won];
-  const other = otherWay(def, state, usual);
+  const usual = usualStep(def, state);
+  const other = otherWay(def, state);
   if (!usual || !other) return [];
   const card = (value: string, { map, foe }: Way) => ({
     value,

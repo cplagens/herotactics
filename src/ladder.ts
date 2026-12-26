@@ -15,7 +15,6 @@ import {
   rosterOf,
   startLadder,
   stepOf,
-  stepsOf,
   train,
 } from "./core/ladder.ts";
 import { achievedIn, newBadges } from "./core/ladderBadges.ts";
@@ -27,6 +26,7 @@ import { merge } from "./core/ladderMerge.ts";
 import { takeOrder } from "./core/ladderOrders.ts";
 import { readLadder } from "./core/ladderRead.ts";
 import { settleWager, stake } from "./core/ladderWager.ts";
+import { stepsOf } from "./core/ladderWays.ts";
 import { language, t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
 import { musicChannel, playMusic } from "./music.ts";

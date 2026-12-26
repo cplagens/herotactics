@@ -4,7 +4,7 @@ import type { Amounts, LadderChallengeDef, LadderDef, LadderStepDef } from "../s
 import type { BattleState } from "./battle/state.ts";
 import { addDeeds, bestOf, type Deeds, type Feat, freshName } from "./ladderDeeds.ts";
 import { putAway } from "./ladderGear.ts";
-import { otherWay } from "./ladderWays.ts";
+import { otherWay, usualStep } from "./ladderWays.ts";
 import { type Rules, unitDef } from "./rules.ts";
 import type { Difficulty, FactionId } from "./state.ts";
 import { canPay, minus, sumOf } from "./world/economy.ts";
@@ -79,18 +79,13 @@ export function startLadder(
   return { ladder: def.id, faction, difficulty, seed, ...begin };
 }
 
-type Place = Pick<LadderState, "won" | "division"> & Partial<Pick<LadderState, "way" | "seed" | "faction">>;
-
-/** The battles of the series, or of a division. */
-export const stepsOf = (def: LadderDef, { division = 0 }: Pick<LadderState, "division">) =>
-  division > 0 ? (def.division?.steps ?? []) : def.steps;
+type Place = Pick<LadderState, "won" | "division" | "way" | "seed" | "faction">;
 
 /** The next battle, null after the last one. */
 export function stepOf(def: LadderDef, state: Place): LadderStepDef | null {
-  const step = stepsOf(def, state)[state.won];
-  const { way, seed, faction } = state;
-  if (!step || !way || seed === undefined || faction === undefined) return step ?? null;
-  return { ...step, map: otherWay(def, { ...state, seed, faction }, step)?.map ?? step.map };
+  const step = usualStep(def, state);
+  if (!step || !state.way) return step ?? null;
+  return { ...step, map: otherWay(def, state)?.map ?? step.map };
 }
 
 /** After the last battle: the same army against stronger enemies. */

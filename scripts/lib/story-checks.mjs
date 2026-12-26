@@ -4,10 +4,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, isAbsolute, join, normalize } from "node:path";
 import { drawBoard } from "../../src/core/battle/board.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
-import { costOf, recruit, recruitsOf, startLadder, stepsOf } from "../../src/core/ladder.ts";
+import { costOf, recruit, recruitsOf, startLadder } from "../../src/core/ladder.ts";
 import { challenge, challengesOf, foesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
 import { fits } from "../../src/core/ladderCustom.ts";
 import { freeBattle, freePlaces, readFreeChoice } from "../../src/core/ladderFree.ts";
+import { stepsOf } from "../../src/core/ladderWays.ts";
 import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
 import { DEFENDERS } from "../../src/core/world/city.ts";
@@ -808,6 +809,37 @@ function checkLadder(ladder, pack) {
       problems.push(`${at}: challenge ${id} raises ${raised} %`);
     if (!(Number.isSafeInteger(reward) && reward > 0))
       problems.push(`${at}: challenge ${id} brings ${reward} %`);
+  }
+  // Everybody has to find room wherever a battle can be drawn to
+  for (const [series, name] of [
+    [steps, "battle"],
+    [division?.steps ?? [], "battle of a division"],
+  ]) {
+    for (const [index, { map, others }] of series.entries()) {
+      if (!others) continue;
+      if (others.length === 0 || new Set([map, ...others]).size <= others.length)
+        problems.push(`${at}: ${name} ${index + 1}: a place is there twice, or no other one`);
+      for (const other of others) {
+        const there = { ...ladder, steps: [{ ...series[index], map: other, others: undefined }] };
+        const [faction] = Object.keys(ladder.armies);
+        try {
+          const state = startLadder(there, { faction, difficulty: "normal", seed: 0 });
+          const unit = ladder.armies[faction][0];
+          const squads = Array.from({ length: ladder.limit }, (_, at) => ({
+            id: `a${at + 1}`,
+            unit,
+            experience: 0,
+          }));
+          ladderBattle(
+            pack,
+            { ...there, ways: undefined, unlocks: undefined, gear: undefined },
+            { ...state, squads },
+          );
+        } catch (error) {
+          problems.push(`${at}: ${name} ${index + 1} at "${other}": ${error.message}`);
+        }
+      }
+    }
   }
   const { closing } = ladder;
   if (closing) {

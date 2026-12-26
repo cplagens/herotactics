@@ -17,7 +17,6 @@ import {
   risesOf,
   startLadder,
   stepOf,
-  stepsOf,
   train,
 } from "../../src/core/ladder.ts";
 import { achievedIn, fulfils } from "../../src/core/ladderBadges.ts";
@@ -27,7 +26,7 @@ import { buy, canCarry, give, waresOf } from "../../src/core/ladderGear.ts";
 import { merge, mergedForms, mergersOf } from "../../src/core/ladderMerge.ts";
 import { orderChoice, takeOrder } from "../../src/core/ladderOrders.ts";
 import { wagersOf } from "../../src/core/ladderWager.ts";
-import { otherWay } from "../../src/core/ladderWays.ts";
+import { otherWay, stepsOf } from "../../src/core/ladderWays.ts";
 import { terrainDef, unitDef } from "../../src/core/rules.ts";
 import { canPay, sumOf } from "../../src/core/world/economy.ts";
 
@@ -84,11 +83,7 @@ export function armyAt(
     const brought = orderChoice(rules, def, state)[order];
     if (brought) state = takeOrder(rules, def, state, brought.id);
     if (state.won === step && (state.division ?? 0) === division)
-      return takeWay(
-        def,
-        { ...state, fought, challenge: daring },
-        way && otherWay(def, state, stepsOf(def, state)[step]) !== null,
-      );
+      return takeWay(def, { ...state, fought, challenge: daring }, way && otherWay(def, state) !== null);
     const learned = Math.floor((def.experience.victory * STANDS) / 100);
     const squads = state.squads.map((squad) => ({
       ...squad,

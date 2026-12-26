@@ -9,7 +9,7 @@ import type {
 } from "../story/types.ts";
 import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle, type Waves } from "./battle/state.ts";
-import { challengeOf, type LadderState, shieldOf, stepOf, stepsOf, takeBack, usual } from "./ladder.ts";
+import { challengeOf, type LadderState, shieldOf, stepOf, takeBack, usual } from "./ladder.ts";
 import { armedUnit } from "./ladderGear.ts";
 import { foeOrder, orderChoice, ordersIn } from "./ladderOrders.ts";
 import { otherWay, usualFoe } from "./ladderWays.ts";
@@ -21,7 +21,7 @@ import { deploy } from "./world/deploy.ts";
 
 /** On the way that the player has chosen. */
 export function foeOf(def: LadderDef, state: LadderState): FactionId {
-  const other = state.way ? otherWay(def, state, stepsOf(def, state)[state.won]) : null;
+  const other = state.way ? otherWay(def, state) : null;
   return other?.foe ?? usualFoe(def, state);
 }
 
@@ -29,7 +29,7 @@ export function foeOf(def: LadderDef, state: LadderState): FactionId {
 export function takeWay(def: LadderDef, state: LadderState, other: boolean): LadderState {
   const { way: _, ...usual } = takeBack(def, state);
   if (!other) return usual;
-  if (!otherWay(def, usual, stepsOf(def, usual)[usual.won])) throw new Error("There is no other way now");
+  if (!otherWay(def, usual)) throw new Error("There is no other way now");
   return { ...usual, way: true };
 }
 

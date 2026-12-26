@@ -676,6 +676,9 @@ export type LadderChallengeDef = { readonly id: string; readonly raised: number;
 export type LadderStepDef = {
   // A map or a board
   readonly map: string;
+  // It can be at one of these instead: drawn for each game and each division, and none of them twice while there are others.
+  // Missing = always there
+  readonly others?: readonly string[];
   // Roles that can be recruited from this battle on
   readonly joins: readonly number[];
   // For the victory

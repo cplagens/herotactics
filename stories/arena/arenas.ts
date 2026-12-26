@@ -377,6 +377,7 @@ export const ladder = {
     steps: [
       {
         map: "ramparts",
+        others: ["heights", "springs", "walkways"],
         joins: [],
         reward: gems(11),
         foes: [
@@ -386,6 +387,7 @@ export const ladder = {
       },
       {
         map: "stone-circle",
+        others: ["altars"],
         joins: [],
         reward: gems(11),
         foes: [
@@ -396,6 +398,7 @@ export const ladder = {
       },
       {
         map: "powder",
+        others: ["rapids", "portals"],
         joins: [],
         reward: gems(12),
         foes: [
@@ -405,6 +408,7 @@ export const ladder = {
       },
       {
         map: "altars",
+        others: ["stone-circle"],
         joins: [],
         reward: gems(12),
         foes: [
@@ -415,6 +419,7 @@ export const ladder = {
       },
       {
         map: "columns",
+        others: ["bridges", "portals", "rapids"],
         joins: [],
         reward: gems(13),
         foes: [
@@ -434,16 +439,30 @@ export const ladder = {
   steps: [
     { map: "yard", joins: [FIGHTER], reward: gems(4), foes: foes(1, FIGHTER) },
     { map: "brink", joins: [SHOOTER, GUARD], reward: gems(5), foes: foes(1, FIGHTER, SHOOTER) },
-    { map: "ramparts", joins: [], reward: gems(6), foes: foes(1, FIGHTER, FIGHTER, SHOOTER) },
-    { map: "lake", joins: [CASTER], reward: gems(7), foes: foes(1, FIGHTER, FIGHTER, GUARD, CASTER) },
+    {
+      map: "ramparts",
+      others: ["brink", "heights"],
+      joins: [],
+      reward: gems(6),
+      foes: foes(1, FIGHTER, FIGHTER, SHOOTER),
+    },
+    {
+      map: "lake",
+      others: ["ramparts", "heights"],
+      joins: [CASTER],
+      reward: gems(7),
+      foes: foes(1, FIGHTER, FIGHTER, GUARD, CASTER),
+    },
     {
       map: "portals",
+      others: ["bridges", "lake", "springs"],
       joins: [],
       reward: gems(7),
       foes: foes(1, FIGHTER, FIGHTER, SHOOTER, GUARD, CASTER),
     },
     {
       map: "powder",
+      others: ["columns", "ramparts"],
       joins: [CHAMPION],
       reward: { ...gems(8), ...seals(1) },
       boss: true,
@@ -451,6 +470,7 @@ export const ladder = {
     },
     {
       map: "heights",
+      others: ["ramparts", "bridges", "portals"],
       joins: [],
       reward: gems(9),
       foes: [
@@ -460,6 +480,7 @@ export const ladder = {
     },
     {
       map: "stone-circle",
+      others: ["altars"],
       joins: [],
       reward: gems(11),
       foes: [
@@ -469,6 +490,7 @@ export const ladder = {
     },
     {
       map: "springs",
+      others: ["columns", "heights", "bridges"],
       joins: [],
       reward: gems(12),
       foes: [
@@ -478,6 +500,7 @@ export const ladder = {
     },
     {
       map: "walkways",
+      others: ["powder", "portals", "springs"],
       joins: [],
       reward: gems(12),
       foes: [
@@ -487,6 +510,7 @@ export const ladder = {
     },
     {
       map: "rapids",
+      others: ["columns", "walkways", "bridges"],
       joins: [],
       reward: gems(13),
       foes: [
