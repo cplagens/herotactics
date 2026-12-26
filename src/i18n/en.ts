@@ -139,6 +139,8 @@ export const en = {
   "ladder.place": "Place: {map}",
   "ladder.circle":
     "Hold the circle: whoever has more figures in it at the end of a round gets a point, {needed} points are the victory.",
+  "ladder.circles":
+    "Three circles: whoever holds more of them at the end of a round gets a point, {needed} points are the victory. A circle belongs to whoever has more figures in it.",
   "ladder.hills":
     "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
   "ladder.brittle":
@@ -292,6 +294,7 @@ export const en = {
   "battle.nextWave": "next one in round {round} at the latest",
   "battle.lastWave": "the last one",
   "battle.circle": "Circle, {needed} points:",
+  "battle.circles": "Three circles, {needed} points:",
   "battle.circlePoints": "{side} {points}",
   "battle.round": "Round {round}",
   "battle.active": "acts now",
@@ -393,6 +396,8 @@ export const en = {
   "field.barrier": "Barrier: {side}, until the end of round {round}",
   "field.mends":
     "Heals {amount} health of whoever is hurt and ends a turn here, once. Then the spring runs dry.",
+  "field.circles":
+    "Circle: it belongs to whoever has more figures in it. Whoever holds more circles at the end of a round gets a point. {needed} points are the victory.",
   "field.circle":
     "Circle: whoever has more figures in it at the end of a round gets a point. {needed} points are the victory.",
   "field.gives": "Holds once: whoever ends a turn here or is pushed here cracks it. The next one falls.",
@@ -489,7 +494,7 @@ export const en = {
   "event.trapSprung": "{squad}: caught in the trap, {damage} damage, {health} left",
   "event.squadBurned": "{squad}: {damage} damage from fire, {health} left",
   "event.ringClosed": "The edge gets dangerous: {terrain}",
-  "event.pointWon": "{side}: a point for the circle, {points} of {needed}",
+  "event.pointWon": "{side}: a point, {points} of {needed}",
   "event.squadCrashed": "{squad}: crashes into {obstacle}, {damage} damage, {health} left",
   "event.squadHarmed": "{squad}: {damage} damage ({terrain}), {health} left",
   "event.poisonHurt": "{squad}: {damage} poison damage, {health} left",

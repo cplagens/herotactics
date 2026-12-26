@@ -1,5 +1,6 @@
 // Where a battle is about a circle: what it is about, and how many points each side has. Always in sight, because with it
 // a battle can be over although everybody still stands.
+import { circlesOf } from "../../core/battle/goal.ts";
 import type { BattleState, Side } from "../../core/battle/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { StoryPack } from "../../story/types.ts";
@@ -25,7 +26,13 @@ export function circleBar(story: StoryPack): {
       element.hidden = !battle.goal;
       if (!battle.goal) return;
       element.replaceChildren(
-        el("strong", {}, t("battle.circle", { needed: battle.goal.needed })),
+        el(
+          "strong",
+          {},
+          t(circlesOf(battle).length > 1 ? "battle.circles" : "battle.circle", {
+            needed: battle.goal.needed,
+          }),
+        ),
         score(battle, "attacker"),
         score(battle, "defender"),
       );

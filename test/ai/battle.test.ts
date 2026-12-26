@@ -242,3 +242,13 @@ test("the AI goes for the circle when it is empty, and an enemy who is not in it
   const { after } = turnOf({ ...start, battle: { ...battle, goal } });
   assert.deepEqual(after.squads.find(({ id }) => id === "a1")?.hex, fromOffset(2, 2));
 });
+
+test("with several circles the AI goes for one that is not held yet", () => {
+  const start = battleOf([at("welder", 0, 0), at("welder", 2, 0)], [at("welder", 4, 4)]);
+  const battle = battleIn(start);
+  const hexes = [0, 2, 4].map((row) => hexKey(fromOffset(2, row)));
+  const goal = { hexes, needed: 2, points: { attacker: 0, defender: 0 } };
+  const { after } = turnOf({ ...start, battle: { ...battle, goal } });
+  // On its way up to the middle one: the one above has somebody already
+  assert.deepEqual(after.squads.find(({ id }) => id === "a1")?.hex, fromOffset(1, 2));
+});

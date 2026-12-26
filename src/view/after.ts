@@ -2,9 +2,10 @@
 import { afterBoon } from "../core/battle/boons.ts";
 import { withTerrain } from "../core/battle/closing.ts";
 import { cleared, withFire } from "../core/battle/fire.ts";
+import { circlesOf, leaderOf } from "../core/battle/goal.ts";
 import { afterLoot } from "../core/battle/loot.ts";
 import { afterOrder } from "../core/battle/orders.ts";
-import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
+import { type BattleState, changeSquad, findSquad, type Side, type SquadId } from "../core/battle/state.ts";
 import { afterWave } from "../core/battle/waves.ts";
 import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey } from "../core/hex.ts";
@@ -135,7 +136,14 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
   }
 }
 
-/** The circle, its middle first. */
+/** Each circle, and who has more squads in it. */
+export const circlePlaces = (battle: BattleState): { hexes: Hex[]; holder: Side | null }[] =>
+  circlesOf(battle).map(({ hexes, lead }) => ({
+    hexes: [...hexes].flatMap((key) => battle.board[key]?.hex ?? []),
+    holder: leaderOf(lead),
+  }));
+
+/** Everything that brings points, the middle first. */
 export function goalHexes({ goal, board }: BattleState): Hex[] {
   const hexes = (goal?.hexes ?? []).flatMap((key) => board[key]?.hex ?? []);
   const farthest = (hex: Hex) => Math.max(...hexes.map((other) => distance(hex, other)));

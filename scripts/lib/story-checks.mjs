@@ -618,6 +618,7 @@ function checkBoard(board, pack) {
   const problems = [];
   if (circle && !(Number.isSafeInteger(circle.points) && circle.points > 0))
     problems.push(`${at}: circle with ${circle.points} points`);
+  if (circle?.apart && rows < 10) problems.push(`${at}: three circles need ten rows`);
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;
   for (const { terrain, obstacle, height, turned, count, size = [1, 1], columns: where } of features) {

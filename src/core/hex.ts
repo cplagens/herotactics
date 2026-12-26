@@ -20,6 +20,11 @@ export function hexKey(hex: Hex): HexKey {
   return `${hex.q},${hex.r}`;
 }
 
+export function hexFrom(key: HexKey): Hex {
+  const [q = 0, r = 0] = key.split(",").map(Number);
+  return { q, r };
+}
+
 export function sameHex(a: Hex, b: Hex): boolean {
   return a.q === b.q && a.r === b.r;
 }

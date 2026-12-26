@@ -45,12 +45,21 @@ export function drawBoard(rules: Rules, def: BoardDef, seed: number): DrawnBoard
   return { board, obstacles, goal: { hexes: circleOf(def).map(hexKey), needed: def.circle.points } };
 }
 
-/** The two hexes in the middle and all around them, the same from both edges. */
+/** The two hexes in the middle and all around them, or the three places instead. The same from both edges. */
 export function circleOf(def: BoardDef): Hex[] {
   const row = def.rows / 2 - 1;
   // Every second row is shifted by half a hex: so the two are always neighbours
   const one = fromOffset(Math.floor((def.columns - (row % 2)) / 2), row);
   const middles = [one, turned(def, one)];
+  if (def.circle?.apart) {
+    const above = fromOffset(Math.floor((def.columns - 1) / 2), 1);
+    const ends = [above, turned(def, above)];
+    // In the middle only what touches both, otherwise the three would grow together
+    return hexesOf(def).filter(
+      (hex) =>
+        middles.every((middle) => distance(hex, middle) <= 1) || ends.some((end) => distance(hex, end) <= 1),
+    );
+  }
   return hexesOf(def).filter((hex) => middles.some((middle) => distance(hex, middle) <= 1));
 }
 

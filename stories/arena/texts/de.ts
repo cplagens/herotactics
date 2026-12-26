@@ -91,6 +91,7 @@ export const de = {
   "map.springs": "Die Heilquellen",
   "map.powder": "Pulverlager",
   "map.columns": "Säulenfeld",
+  "map.altars": "Die drei Altäre",
   "map.stone-circle": "Der Steinkreis",
   "map.coliseum": "Kolosseum",
   "ladder.tournament": "Das Turnier",

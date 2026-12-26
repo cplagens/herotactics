@@ -116,6 +116,13 @@ const places = {
     sky: { above: "#8f8ae0", side: "#d8a8c8", below: "#4a4a58", strength: 118 },
     air: [{ ...pollen, colours: ["#e4d4ff", "#b8a0ff"] }],
   },
+  // A temple by night: candlelight from the side, cold sky above
+  altars: {
+    ...{ background: "#141c30", haze: "#5f8fd0" },
+    sun: { colour: "#ffd9a0", from: [16, 20, 12], strength: 104 },
+    sky: { above: "#7f9ce0", side: "#e0b080", below: "#3c4258", strength: 116 },
+    air: [{ ...pollen, colours: ["#ffe2a8", "#ffc46a"] }],
+  },
   // The last battle, in the gold of the evening
   coliseum: {
     ...{ background: "#2c1f2e", haze: "#ffb45a" },

@@ -144,6 +144,8 @@ export const de = {
   "ladder.place": "Ort: {map}",
   "ladder.circle":
     "Haltet den Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt, {needed} Punkte sind der Sieg.",
+  "ladder.circles":
+    "Drei Kreise: Wer am Ende einer Runde mehr davon hält, bekommt einen Punkt, {needed} Punkte sind der Sieg. Ein Kreis gehört dem, der mehr Figuren darin hat.",
   "ladder.hills":
     "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter. Hinauf kostet einen Schritt mehr.",
   "ladder.brittle":
@@ -298,6 +300,7 @@ export const de = {
   "battle.nextWave": "nächste spätestens in Runde {round}",
   "battle.lastWave": "die letzte",
   "battle.circle": "Kreis, {needed} Punkte:",
+  "battle.circles": "Drei Kreise, {needed} Punkte:",
   "battle.circlePoints": "{side} {points}",
   "battle.round": "Runde {round}",
   "battle.active": "am Zug",
@@ -400,6 +403,8 @@ export const de = {
   "field.barrier": "Sperre: {side}, bis Ende von Runde {round}",
   "field.mends":
     "Heilt {amount} Leben, wer verletzt hier den Zug beendet, einmal. Danach ist die Quelle versiegt.",
+  "field.circles":
+    "Kreis: Er gehört dem, der mehr Figuren darin hat. Wer am Ende einer Runde mehr Kreise hält, bekommt einen Punkt. {needed} Punkte sind der Sieg.",
   "field.circle":
     "Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt. {needed} Punkte sind der Sieg.",
   "field.gives":
@@ -500,7 +505,7 @@ export const de = {
   "event.trapSprung": "{squad}: sitzt in der Falle, {damage} Schaden, noch {health}",
   "event.squadBurned": "{squad}: {damage} Schaden durch Feuer, noch {health}",
   "event.ringClosed": "Der Rand wird gefährlich: {terrain}",
-  "event.pointWon": "{side}: ein Punkt für den Kreis, {points} von {needed}",
+  "event.pointWon": "{side}: ein Punkt, {points} von {needed}",
   "event.squadCrashed": "{squad}: prallt gegen {obstacle}, {damage} Schaden, noch {health}",
   "event.squadHarmed": "{squad}: {damage} Schaden ({terrain}), noch {health}",
   "event.poisonHurt": "{squad}: {damage} Giftschaden, noch {health}",

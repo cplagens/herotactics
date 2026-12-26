@@ -171,6 +171,18 @@ export const boards = [
       { obstacle: "crates", count: [0, 1], columns: [3, 5] },
     ],
   },
+  // Three places to hold, and never enough squads for all of them: two are enough
+  {
+    id: "altars",
+    ...{ columns: 14, rows: 10, ground: "flagstone" },
+    circle: { points: 4, apart: true },
+    features: [
+      { obstacle: "pillar", count: [1, 2], columns: [3, 6] },
+      { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 4], upright: true },
+      { obstacle: "barrel", count: [1, 1], columns: [3, 5] },
+      { terrain: "rubble", count: [1, 2], size: [2, 3], columns: [3, 5] },
+    ],
+  },
   // Everything at once
   {
     id: "coliseum",
@@ -375,12 +387,13 @@ export const ladder = {
         ],
       },
       {
-        map: "bridges",
+        map: "altars",
         joins: [],
         reward: gems(12),
         foes: [
           ...foes(3, FIGHTER, SHOOTER, GUARD),
-          ...foes(2, FIGHTER, SKIRMISHER, CASTER, FAR_SHOOTER, SPECIALIST, CHAMPION),
+          // As many as the player has, as in the stone circle
+          ...foes(2, FIGHTER, SKIRMISHER, GUARD, CASTER, FAR_SHOOTER, SPECIALIST, CHAMPION),
         ],
       },
       {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { givesUp } from "../../../src/ai/battle/giveUp.ts";
 import { circleOf, drawBoard, turned } from "../../../src/core/battle/board.ts";
-import { holderOf } from "../../../src/core/battle/goal.ts";
+import { circlesOf, holderOf } from "../../../src/core/battle/goal.ts";
 import type { Goal } from "../../../src/core/battle/state.ts";
 import { fromOffset, hexKey } from "../../../src/core/hex.ts";
 import type { GameState } from "../../../src/core/state.ts";
@@ -74,4 +74,33 @@ test("the AI does not give up while it is ahead by points", () => {
   assert.equal(givesUp(rules, withCircle(later).battle ?? assert.fail()), true);
   const ahead = withCircle(later, { attacker: 1, defender: 0 });
   assert.equal(givesUp(rules, ahead.battle ?? assert.fail()), false);
+});
+
+/** Three circles of one hex each, in the column in the middle. */
+const three = (state: GameState): NonNullable<GameState["battle"]> => {
+  assert.ok(state.battle);
+  const hexes = [0, 2, 4].map((row) => hexKey(fromOffset(2, row)));
+  return { ...state.battle, goal: { hexes, needed: 2, points: NONE } };
+};
+
+test("of several circles whoever holds more gets the point, however many squads crowd in one", () => {
+  const more = three(battleOf([at("welder", 2, 0), at("welder", 2, 2)], [at("welder", 2, 4)]));
+  assert.deepEqual(
+    circlesOf(more).map(({ lead }) => lead),
+    [1, 1, -1],
+  );
+  assert.equal(holderOf(more), "attacker");
+  assert.equal(holderOf(three(battleOf([at("welder", 2, 0)], [at("welder", 2, 4)]))), null);
+});
+
+test("three circles lie apart, are free, and the same from both edges", () => {
+  const base: BoardDef = mini.boards.find(({ id }) => id === "airlock") ?? assert.fail();
+  for (const columns of [13, 14, 15]) {
+    const def: BoardDef = { ...base, columns, rows: 10, circle: { points: 3, apart: true } };
+    const all = circleOf(def).map(hexKey);
+    for (const hex of circleOf(def)) assert.ok(all.includes(hexKey(turned(def, hex))));
+    const goal = { hexes: all, needed: 3, points: NONE };
+    const sizes = circlesOf({ goal, squads: [] }).map(({ hexes }) => hexes.size);
+    assert.deepEqual(sizes, [7, 4, 7]);
+  }
 });

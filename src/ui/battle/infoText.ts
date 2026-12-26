@@ -4,6 +4,7 @@ import { ringAt } from "../../core/battle/closing.ts";
 import { driftOf } from "../../core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
+import { circlesOf } from "../../core/battle/goal.ts";
 import { orderOf } from "../../core/battle/orders.ts";
 import { type BattleState, findSquad, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
@@ -239,7 +240,15 @@ function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
     ...(deep ? [el("p", {}, t("field.chasm"))] : []),
     ...(harm ? [el("p", {}, t("field.harm", { harm }))] : []),
     ...(battle.goal?.hexes.includes(hexKey(hex))
-      ? [el("p", {}, t("field.circle", { needed: battle.goal.needed }))]
+      ? [
+          el(
+            "p",
+            {},
+            t(circlesOf(battle).length > 1 ? "field.circles" : "field.circle", {
+              needed: battle.goal.needed,
+            }),
+          ),
+        ]
       : []),
     ...(mends ? [el("p", {}, t("field.mends", { amount: mends.amount }))] : []),
     ...(gives ? [el("p", {}, t(terrainDef(story, gives).chasm ? "field.drops" : "field.gives"))] : []),

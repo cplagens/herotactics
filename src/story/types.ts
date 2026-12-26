@@ -283,8 +283,10 @@ export type BoardDef = {
   // Drawn in this order: what needs most room comes first
   readonly features: readonly BoardFeatureDef[];
   // The hexes around the middle are a circle: whoever has more squads in it when a round ends gets a point, and with so
-  // many the victory. Nothing else is put there. Missing = only routing everybody wins
-  readonly circle?: { readonly points: number };
+  // many the victory. Nothing else is put there. Missing = only routing everybody wins.
+  // apart: three smaller ones instead, one in the middle and one towards each end of the line. Whoever holds more of them
+  // gets the point. Needs ten rows
+  readonly circle?: { readonly points: number; readonly apart?: true };
 };
 // height: 1 = a hill, one level above everything else. Missing = level ground
 export type BoardFeatureDef = {

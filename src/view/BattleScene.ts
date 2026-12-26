@@ -1,7 +1,6 @@
 // The battlefield: ground, squads as figures, and what the chosen command would do. Shows what it is given and
 // reports hexes; what a tap means is decided outside.
 import type Phaser from "phaser";
-import { holderOf } from "../core/battle/goal.ts";
 import type { Reach } from "../core/battle/reach.ts";
 import type { BattleState, Squad, SquadId } from "../core/battle/state.ts";
 import { type Hex, type HexKey, hexKey, sameHex } from "../core/hex.ts";
@@ -9,7 +8,7 @@ import type { Field, FieldMap } from "../core/map.ts";
 import type { FactionId } from "../core/state.ts";
 import type { Colour } from "../story/types.ts";
 import type { Label } from "./after.ts";
-import { goalHexes } from "./after.ts";
+import { circlePlaces } from "./after.ts";
 import { type Frame, flagOf } from "./beats.ts";
 import { headingTo, headingToNearest, turnTowards } from "./figures/facing.ts";
 import { clipOf, type Moment } from "./figures/pose.ts";
@@ -179,10 +178,10 @@ export class BattleScene extends HexScene {
     marks.fillStyle(toNumber(FIRE), 0.35);
     for (const hex of closing) marks.fillPoints(vectors(this.cornersOf(hex, 0.5)), true);
     const taken = new Set(battle.squads.filter(({ health }) => health > 0).map(({ hex }) => hexKey(hex)));
-    const holder = holderOf(battle);
-    const circle = goalHexes(battle);
-    const owner = (holder && this.theme.factions[battle.sides[holder]]?.colour) ?? accent;
-    this.border(marks, circle, owner);
+    for (const { hexes, holder } of circlePlaces(battle)) {
+      const owner = (holder && this.theme.factions[battle.sides[holder]]?.colour) ?? accent;
+      this.border(marks, hexes, owner);
+    }
     for (const key of Object.keys(battle.fires) as HexKey[]) {
       const hex = battle.board[key]?.hex;
       if (hex) marks.fillStyle(toNumber(FIRE), 0.55).fillPoints(vectors(this.cornersOf(hex, 0.8)), true);

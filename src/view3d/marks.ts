@@ -9,10 +9,9 @@ import {
   MeshBasicMaterial,
   Vector3,
 } from "three";
-import { holderOf } from "../core/battle/goal.ts";
 import { type Hex, type HexKey, hexKey } from "../core/hex.ts";
 import type { Colour, Theme } from "../story/types.ts";
-import { goalHexes } from "../view/after.ts";
+import { circlePlaces } from "../view/after.ts";
 import type { BattlePicture } from "../view/BattleScene.ts";
 import { FIRE } from "../view/fire.ts";
 import { rimOf } from "../view/hexLayout.ts";
@@ -146,10 +145,10 @@ export function markPicture(
   marks.clear();
   // Smaller than burning ground: this is only what is about to come
   for (const hex of closing) marks.ring(hex, FIRE, 0.75, 0.5, 0.72);
-  const holder = holderOf(battle);
-  const circle = goalHexes(battle);
-  for (const hex of circle) marks.tile(hex, holder ? factionColour(battle.sides[holder]) : text, 0.16, 0.97);
-  if (circle.length > 0) marks.border(circle, holder ? factionColour(battle.sides[holder]) : highlight);
+  for (const { hexes, holder } of circlePlaces(battle)) {
+    for (const hex of hexes) marks.tile(hex, holder ? factionColour(battle.sides[holder]) : text, 0.16, 0.97);
+    marks.border(hexes, holder ? factionColour(battle.sides[holder]) : highlight);
+  }
   for (const key of Object.keys(battle.fires)) {
     const hex = battle.board[key as HexKey]?.hex;
     if (hex) marks.tile(hex, FIRE, 0.38, 0.93);

@@ -1,8 +1,7 @@
 // How good a battle looks for one side: health, threat, position (ARCHITECTURE §6). Integers only.
-import { holderOf } from "../../core/battle/goal.ts";
+import { balanceOf, type Circle, circlesOf, leaderOf } from "../../core/battle/goal.ts";
 import {
   type BattleState,
-  type Goal,
   heightAt,
   isStanding,
   otherSide,
@@ -46,6 +45,8 @@ const APPROACH = 2;
 const POINT = 500;
 /** To have more squads in it now. Less than a point: the round is not over yet. */
 const HOLDS = 300;
+/** One circle of several. */
+const CIRCLE = 80;
 
 /**
  * Not the exact opposite for the other side: only the own way to the enemy counts. If both did, going there would
@@ -54,12 +55,13 @@ const HOLDS = 300;
 export function rate(rules: Rules, distances: Distances, battle: BattleState, side: Side): number {
   if (battle.winner) return battle.winner === side ? VICTORY - battle.round : battle.round - VICTORY;
   const standing = battle.squads.filter(isStanding);
-  const circle = battle.goal && goalFields(battle, battle.goal);
-  let rating = circle ? chances(battle, side) : 0;
+  const circles = circlesOf(battle);
+  const wanted = wantedBy(battle, circles, side);
+  let rating = battle.goal ? chances(battle, circles, side) : 0;
   rating += LOOT * (piecesOf(battle.spoils[side]) - piecesOf(battle.spoils[otherSide(side)]));
   for (const squad of standing) {
     const { threat, way: toEnemy } = outlook(distances, battle, standing, squad);
-    const way = circle ? toCircle(circle, squad) : toEnemy;
+    const way = battle.goal && squad.side === side ? toCircle(wanted, squad) : toEnemy;
     const value = worth(rules, distances, battle, squad) + threat;
     // Patience ends: otherwise two careful sides could wait for each other forever
     if (squad.side === side) rating += value - way * APPROACH * battle.round;
@@ -77,26 +79,51 @@ const piecesOf = (loot: BattleState["spoils"][Side]): number =>
   Object.values(loot).reduce((sum, amount) => sum + amount, 0);
 
 /** What the points so far are worth, and that somebody is about to get the next one. */
-function chances(battle: BattleState, side: Side): number {
+function chances(battle: BattleState, circles: readonly Circle[], side: Side): number {
   const other = otherSide(side);
   const worthOf = (points: number) => (POINT * points * (points + 1)) / 2;
   const { [side]: own = 0, [other]: theirs = 0 } = battle.goal?.points ?? {};
-  const holder = holderOf(battle);
+  const more = balanceOf(circles);
+  const holder = leaderOf(more);
   const holds = (points: number) => HOLDS * (points + 1);
   return (
-    worthOf(own) - worthOf(theirs) + (holder === side ? holds(own) : holder === other ? -holds(theirs) : 0)
+    worthOf(own) -
+    worthOf(theirs) +
+    (holder === side ? holds(own) : holder === other ? -holds(theirs) : 0) +
+    // With several circles each of them is a step towards the point
+    (circles.length > 1 ? CIRCLE * (side === "attacker" ? more : -more) : 0)
   );
 }
 
-const known = new WeakMap<Goal["hexes"], readonly Hex[]>();
-function goalFields({ board }: BattleState, { hexes }: Goal): readonly Hex[] {
-  const fields = known.get(hexes) ?? hexes.flatMap((key) => board[key]?.hex ?? []);
+type Wanted = { readonly fields: readonly Hex[]; readonly wanted: boolean };
+
+const known = new WeakMap<ReadonlySet<HexKey>, readonly Hex[]>();
+function fieldsOf({ board }: BattleState, hexes: ReadonlySet<HexKey>): readonly Hex[] {
+  const fields = known.get(hexes) ?? [...hexes].flatMap((key) => board[key]?.hex ?? []);
   known.set(hexes, fields);
   return fields;
 }
 
-const toCircle = (circle: readonly Hex[], { hex }: Squad): number =>
-  Math.min(...circle.map((field) => distance(field, hex)));
+/** Whoever holds a circle already need not send anybody else there. */
+function wantedBy(battle: BattleState, circles: readonly Circle[], side: Side): readonly Wanted[] {
+  const sign = side === "attacker" ? 1 : -1;
+  return circles.map(({ hexes, lead }) => ({
+    fields: fieldsOf(battle, hexes),
+    wanted: lead * sign <= 0,
+  }));
+}
+
+function toCircle(circles: readonly Wanted[], { hex }: Squad): number {
+  let [nearest, any] = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
+  for (const { fields, wanted } of circles) {
+    let way = Number.POSITIVE_INFINITY;
+    for (const field of fields) way = Math.min(way, distance(field, hex));
+    any = Math.min(any, way);
+    // Whoever is in one helps to hold it
+    if (wanted || way === 0) nearest = Math.min(nearest, way);
+  }
+  return Number.isFinite(nearest) ? nearest : any;
+}
 
 function worth(rules: Rules, distances: Distances, battle: BattleState, squad: Squad): number {
   const { attack } = distances.profile(squad.unit);

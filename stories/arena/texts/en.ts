@@ -89,6 +89,7 @@ export const en = {
   "map.springs": "The healing springs",
   "map.powder": "Powder store",
   "map.columns": "Field of pillars",
+  "map.altars": "The three altars",
   "map.stone-circle": "The stone circle",
   "map.coliseum": "Coliseum",
   "ladder.tournament": "The tournament",
