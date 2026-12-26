@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.30.0 – 2026-12-26
+
+Puzzles, gifts between the waves, a second order for each faction, spiked posts and rapids.
+
+- Puzzles: twelve positions to be won in a single round. The enemies only strike back, there is no luck, and you can take everything back. You find them in the camp and where you choose your faction.
+- Onslaught: after each wave you have beaten you choose one of three boons, such as a shield for everybody, a fallen fighter who returns, or a piece of equipment.
+- A second order for each faction. From battle 4 on you pick one before each battle, and the enemies come with either of theirs. Free battles and the onslaught let you choose at once.
+- Spiked posts: whoever is shoved against one is hurt.
+- The rapids, a new place. Whoever ends a turn in the water is carried along, perhaps over the edge.
+- The edge of the arena turns to lava two rounds later than before.
+- Links to challenges from older versions no longer work.
+
 ## 0.29.0 – 2026-12-26
 
 Gold in the middle of the board, gates, an order for each faction, wave after wave of enemies, and battles you can send to friends.
