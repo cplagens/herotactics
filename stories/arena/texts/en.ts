@@ -204,6 +204,27 @@ export const en = {
   "battle.riddle-driftwood": "Heavy driftwood",
   "battle.riddle-driftwood.lesson":
     "One of the three is too strong for any blow. Find the place from which it slides into the deep.",
+  "map.riddle-floe-place": "Drift ice",
+  "battle.riddle-floe": "Drift ice",
+  "battle.riddle-floe.lesson": "The hook only has to get the enemy to the water. The current does the rest.",
+  "map.riddle-twogates-place": "Two pairs of gates",
+  "battle.riddle-twogates": "Two pairs of gates",
+  "battle.riddle-twogates.lesson":
+    "Which gate leads where? And whoever stays on the gate over there shuts it for the others.",
+  "map.riddle-cellar-place": "The lever in the cellar",
+  "battle.riddle-cellar": "The lever in the cellar",
+  "battle.riddle-cellar.lesson":
+    "Look at what your enemies stand on. The lever for it is closer than it seems.",
+  "map.riddle-meltwater-place": "Meltwater",
+  "battle.riddle-meltwater": "Meltwater",
+  "battle.riddle-meltwater.lesson": "The best place to strike from is not always one to stay in.",
+  "map.riddle-backdoor-place": "Through the back door",
+  "battle.riddle-backdoor": "Through the back door",
+  "battle.riddle-backdoor.lesson": "Two enemies, two bangs. Only one of them is in your pocket.",
+  "map.riddle-threshold-place": "Three ways",
+  "battle.riddle-threshold": "Three ways",
+  "battle.riddle-threshold.lesson":
+    "The reaper is unhurt, but stands in a bad place. Each of your three takes another way.",
   "doctrine.trappers": "Trappers",
   "doctrine.trappers.info": "They bring spikes and want to push you in. Keep away, or push first.",
   "doctrine.swarm": "Swarm",

@@ -100,8 +100,8 @@ come with the same roles or as a surprise for the same price). Units that are st
 out here. Against drawn armies, 20 battles each, AI on both sides "normal": ten squads with few ranks win 12, drawn ones 8, three
 masters with four beginners 3. So numbers are worth more than ranks, as in the tournament itself; drawn armies have at least seven squads for that reason.
 
-**Puzzles** (`puzzles.ts`): twelve positions on five small grounds, two or three fighters each, from easy to hard, and since 0.31.0 six more with a river and rotten planks, again from easy to hard. Found by a program that plays through everything a round can bring and then gives the enemies just as much health
-as that takes away (`npm run puzzles -- --find <map> --with squadFell`), chosen by hand. 2 to 53 ways to win, at most 11 % of the first turns are right (the last six: 3 to 215 ways, at most 8 %). A test proves on every check that all can still be
+**Puzzles** (`puzzles.ts`): twelve positions on five small grounds, two or three fighters each, from easy to hard, and since 0.31.0 six more with a river and rotten planks, and since 0.34.0 six with two pairs of gates, water under ice and a lever behind a gate. Found by a program that plays through everything a round can bring and then gives the enemies just as much health
+as that takes away (`npm run puzzles -- --find <map> --with squadFell`), chosen by hand. 2 to 53 ways to win, at most 11 % of the first turns are right (the second six: 3 to 215 ways, at most 8 %; the third: 7 to 32, at most 9 %). A test proves on every check that all can still be
 solved: whoever changes a unit or a rule finds out there, and adapts the puzzle.
 
 **Onslaught** (`onslaught` in `arenas.ts`): from the same places. Eight waves on one of four large boards (ramparts, springs, heights, columns), the first for 12 gems, each further one for 4 more, the last one with a

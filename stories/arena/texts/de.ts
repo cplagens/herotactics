@@ -207,6 +207,28 @@ export const de = {
   "battle.riddle-driftwood": "Schweres Treibgut",
   "battle.riddle-driftwood.lesson":
     "Einer der drei ist zu stark für jeden Schlag. Such den Platz, von dem aus er in die Tiefe rutscht.",
+  "map.riddle-floe-place": "Treibeis",
+  "battle.riddle-floe": "Treibeis",
+  "battle.riddle-floe.lesson":
+    "Der Haken muss den Gegner nur bis ans Wasser bringen. Den Rest erledigt die Strömung.",
+  "map.riddle-twogates-place": "Zwei Paar Tore",
+  "battle.riddle-twogates": "Zwei Paar Tore",
+  "battle.riddle-twogates.lesson":
+    "Welches Tor führt wohin? Und wer drüben auf dem Tor stehen bleibt, macht es für die anderen zu.",
+  "map.riddle-cellar-place": "Der Hebel im Keller",
+  "battle.riddle-cellar": "Der Hebel im Keller",
+  "battle.riddle-cellar.lesson":
+    "Sieh nach, worauf deine Gegner stehen. Der Hebel dazu ist näher, als er aussieht.",
+  "map.riddle-meltwater-place": "Schmelzwasser",
+  "battle.riddle-meltwater": "Schmelzwasser",
+  "battle.riddle-meltwater.lesson": "Der beste Platz zum Zuschlagen ist nicht immer einer zum Bleiben.",
+  "map.riddle-backdoor-place": "Durch die Hintertür",
+  "battle.riddle-backdoor": "Durch die Hintertür",
+  "battle.riddle-backdoor.lesson": "Zwei Gegner, zwei Knalle. Nur einen davon hast du in der Tasche.",
+  "map.riddle-threshold-place": "Drei Wege",
+  "battle.riddle-threshold": "Drei Wege",
+  "battle.riddle-threshold.lesson":
+    "Der Schnitter ist unverletzt, aber er steht schlecht. Jeder deiner drei nimmt einen anderen Weg.",
   "doctrine.trappers": "Fallensteller",
   "doctrine.trappers.info":
     "Sie bringen Stacheln mit und wollen dich hineinstoßen. Halte Abstand, oder stoß zuerst.",

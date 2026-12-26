@@ -198,6 +198,9 @@ const lent = {
   "riddle-farewell-place": places.rapids,
   "riddle-flasks-place": places.walkways,
   "riddle-driftwood-place": places.rapids,
+  ...{ "riddle-floe-place": places.lake, "riddle-meltwater-place": places.lake },
+  ...{ "riddle-twogates-place": places.portals, "riddle-threshold-place": places.portals },
+  ...{ "riddle-cellar-place": places.coliseum, "riddle-backdoor-place": places.coliseum },
 };
 
 export const moods: Readonly<Record<string, MoodDef>> = { ...places, ...lent };

@@ -84,6 +84,42 @@ const grounds = {
       "a0 a0 a0 a0 a0 a0 a0 a0",
     ],
   },
+  // Two pairs of gates: which one leads where it helps?
+  doors: {
+    legend: { g: "moss", m: "moon-gate", s: "sun-gate", x: "abyss", t: "thicket" },
+    rows: [
+      "g0 s0 g0 g0 x0 g0 g0 g0",
+      "g0 g0 g0 x0 x0 g0 m0 g0",
+      "g0 g0 m0 g0 x0 g0 g0 x0",
+      "g0 g0 g0 g0 x0 x0 g0 g0",
+      "g0 t0 g0 g0 g0 x0 s0 g0",
+      "g0 g0 g0 g0 t0 g0 g0 g0",
+    ],
+  },
+  // Over the ice into the water, and with the water over the edge
+  floes: {
+    legend: { s: "snow", i: "ice", d: "stream-down", e: "stream-east", x: "abyss", r: "drifts" },
+    rows: [
+      "s0 s0 s0 i0 i0 d0 s0 s0",
+      "s0 s0 i0 i0 i0 d0 i0 s0",
+      "s0 r0 s0 i0 d0 i0 i0 s0",
+      "s0 s0 s0 i0 d0 i0 i0 x0",
+      "s0 s0 i0 i0 x0 s0 r0 s0",
+      "s0 s0 s0 e0 e0 x0 s0 s0",
+    ],
+  },
+  // Spikes that rise where a gate lets people out
+  cellar: {
+    legend: { d: "sand", r: "grate", p: "spikes", m: "moon-gate", x: "abyss" },
+    rows: [
+      "d0 d0 d0 d0 r0 r0 d0 d0",
+      "d0 m0 d0 r0 r0 d0 r0 d0",
+      "d0 d0 d0 d0 p0 r0 m0 r0",
+      "d0 d0 d0 r0 r0 d0 r0 d0",
+      "d0 d0 d0 d0 x0 p0 r0 d0",
+      "d0 d0 d0 d0 x0 d0 d0 d0",
+    ],
+  },
 } satisfies Readonly<Record<string, Pick<MapDef, "legend" | "rows">>>;
 
 const obstacle = (id: string, column: number, row: number) => ({ obstacle: id, column, row });
@@ -195,6 +231,36 @@ export const puzzleMaps = [
     id: "riddle-driftwood-place",
     ...grounds.river,
     obstacles: [obstacle("thorn-post", 6, 5), obstacle("barrel", 5, 4)],
+  },
+  {
+    id: "riddle-floe-place",
+    ...grounds.floes,
+    obstacles: [obstacle("barrel", 4, 2), obstacle("thorn-post", 5, 3)],
+  },
+  {
+    id: "riddle-twogates-place",
+    ...grounds.doors,
+    obstacles: [obstacle("barrel", 5, 1), obstacle("thorn-post", 2, 0)],
+  },
+  {
+    id: "riddle-cellar-place",
+    ...grounds.cellar,
+    obstacles: [obstacle("spike-lever", 5, 2), obstacle("barrel", 5, 0)],
+  },
+  {
+    id: "riddle-meltwater-place",
+    ...grounds.floes,
+    obstacles: [obstacle("barrel", 3, 0), obstacle("thorn-post", 2, 3)],
+  },
+  {
+    id: "riddle-backdoor-place",
+    ...grounds.cellar,
+    obstacles: [obstacle("spike-lever", 2, 5), obstacle("barrel", 5, 3)],
+  },
+  {
+    id: "riddle-threshold-place",
+    ...grounds.doors,
+    obstacles: [obstacle("barrel", 3, 0), obstacle("thorn-post", 5, 5)],
   },
 ] satisfies MapDef[];
 
@@ -323,7 +389,7 @@ export const puzzles = [
     },
     defender: { faction: "orcs", squads: [hurt("orcs.berserker", 7, 3, 13), hurt("orcs.basher", 7, 2, 24)] },
   },
-  // The last six have a river and rotten planks, and begin with an easy one again
+  // These six have a river and rotten planks, and begin with an easy one again
   {
     ...{ id: "riddle-cracks", map: "riddle-cracks-place", puzzle: true },
     attacker: { faction: "dwarves", squads: [at("dwarves.bombardier", 0, 5), at("dwarves.hookman", 2, 5)] },
@@ -379,6 +445,73 @@ export const puzzles = [
     defender: {
       faction: "orcs",
       squads: [hurt("orcs.hurler", 6, 2, 8), hurt("orcs.basher", 7, 0, 7), at("orcs.basher", 5, 5)],
+    },
+  },
+  // Six more with two pairs of gates, water under ice and a lever behind a gate, and again from easy to hard
+  {
+    ...{ id: "riddle-floe", map: "riddle-floe-place", puzzle: true },
+    attacker: { faction: "demons", squads: [at("demons.spitter", 0, 3), at("demons.tormentor", 3, 3)] },
+    defender: {
+      faction: "dwarves",
+      squads: [hurt("dwarves.marksman", 5, 4, 8), hurt("dwarves.hookman", 7, 1, 13)],
+    },
+  },
+  {
+    ...{ id: "riddle-twogates", map: "riddle-twogates-place", puzzle: true },
+    attacker: {
+      faction: "necromancers",
+      squads: [
+        at("necromancers.plague", 1, 4),
+        at("necromancers.boneguard", 0, 0),
+        at("necromancers.boneguard", 1, 2),
+      ],
+    },
+    defender: {
+      faction: "darkelves",
+      squads: [
+        hurt("darkelves.knifer", 7, 3, 7),
+        hurt("darkelves.weaver", 7, 4, 15),
+        at("darkelves.nighthunter", 4, 4),
+      ],
+    },
+  },
+  {
+    ...{ id: "riddle-cellar", map: "riddle-cellar-place", puzzle: true },
+    attacker: { faction: "darkelves", squads: [at("darkelves.warden", 2, 5), at("darkelves.witch", 2, 1)] },
+    defender: {
+      faction: "orcs",
+      squads: [hurt("orcs.berserker", 4, 1, 8), hurt("orcs.thrower", 4, 3, 8), at("orcs.brawler", 5, 5)],
+    },
+  },
+  {
+    ...{ id: "riddle-meltwater", map: "riddle-meltwater-place", puzzle: true },
+    attacker: {
+      faction: "humans",
+      squads: [at("humans.grenadier", 3, 3), at("humans.guard", 3, 5), at("humans.guard", 2, 1)],
+    },
+    defender: { faction: "orcs", squads: [hurt("orcs.thrower", 4, 2, 16), at("orcs.hurler", 3, 4)] },
+  },
+  {
+    ...{ id: "riddle-backdoor", map: "riddle-backdoor-place", puzzle: true },
+    attacker: {
+      faction: "dwarves",
+      squads: [at("dwarves.shieldbearer", 3, 4), at("dwarves.bombardier", 1, 0)],
+    },
+    defender: { faction: "orcs", squads: [hurt("orcs.brawler", 7, 4, 22), hurt("orcs.berserker", 7, 3, 22)] },
+  },
+  {
+    ...{ id: "riddle-threshold", map: "riddle-threshold-place", puzzle: true },
+    attacker: {
+      faction: "orcs",
+      squads: [at("orcs.shaman", 0, 2), at("orcs.brewer", 0, 5), at("orcs.basher", 0, 4)],
+    },
+    defender: {
+      faction: "necromancers",
+      squads: [
+        hurt("necromancers.skeleton", 7, 1, 5),
+        at("necromancers.reaper", 6, 2),
+        hurt("necromancers.plague", 3, 2, 7),
+      ],
     },
   },
 ] satisfies BattleDef[];
