@@ -56,8 +56,8 @@ test("it changes the shields, the edge or the ground, the same for both sides", 
 });
 
 test("a free battle can have one as well", () => {
-  const choice = readFreeChoice(def, { law: "padded" });
+  const choice = readFreeChoice(mini, def, { law: "padded" });
   assert.equal(choice.law, "padded");
   assert.ok(freeBattle(mini, def, choice, 1).battle?.squads.every(({ shield }) => shield === 6));
-  assert.equal(readFreeChoice(def, { law: "gravity" }).law, undefined);
+  assert.equal(readFreeChoice(mini, def, { law: "gravity" }).law, undefined);
 });

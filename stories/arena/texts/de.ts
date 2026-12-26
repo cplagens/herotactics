@@ -67,6 +67,7 @@ export const de = {
   "free.fray": "Gefecht",
   "free.with-leaders": "Mit den Anführern",
   "free.great-battle": "Große Schlacht",
+  "free.own-army": "Eigene Armee",
   "map.drill-yard": "Übungshof",
   "map.drill-ledge": "Der schmale Steg",
   "map.drill-ice": "Die Eisfläche",

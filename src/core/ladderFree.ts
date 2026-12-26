@@ -2,6 +2,8 @@
 // same roles. For trying things out, and for two people on one device.
 import type { LadderDef, LadderFreeDef } from "../story/types.ts";
 import { battleOn, ledArmy } from "./ladderBattle.ts";
+import { type Army, drawArmy, readArmy, sameRoles } from "./ladderCustom.ts";
+import { createRng, seedRng } from "./rng.ts";
 import type { Rules } from "./rules.ts";
 import { DIFFICULTIES, type Difficulty, type FactionId, type GameState } from "./state.ts";
 
@@ -16,6 +18,10 @@ export type FreeChoice = {
   readonly opponent: Difficulty | "human";
   /** Missing = none. */
   readonly law?: string;
+  /** For the size `custom` of the ladder. */
+  readonly army?: Army;
+  /** The enemies do not come with the same roles, but with an army that is drawn for the same budget. */
+  readonly drawn?: true;
 };
 
 /** Everywhere the ladder leads, each place once. */
@@ -25,18 +31,31 @@ export const freePlaces = ({ steps, division }: LadderDef): readonly string[] =>
 
 export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, seed: number): GameState {
   const { own, other, place, size, opponent } = choice;
-  const army = def.free?.find(({ id }) => id === size);
+  const army = sizeOf(def, choice);
   if (!army) throw new Error(`"${def.id}" has no free battle "${size}"`);
-  const squads = (faction: FactionId, prefix: string) =>
-    unitsOf(rules, def, faction, army).map((unit, index) => ({ id: `${prefix}${index + 1}`, unit }));
+  const surprise = def.custom?.id === size && choice.drawn;
+  const enemies = surprise
+    ? { ...army, squads: drawArmy(rules, def, other, createRng(seedRng(seed, "army"))) }
+    : { ...army, squads: sameRoles(rules, def, other, army.squads) };
+  const squads = (faction: FactionId, prefix: string, those: LadderFreeDef) =>
+    unitsOf(rules, def, faction, those).map((unit, index) => ({ id: `${prefix}${index + 1}`, unit }));
   return battleOn(rules, {
     ...{ place, seed, fought: 0, closing: def.closing },
     law: def.laws?.find(({ id }) => id === choice.law),
-    attacker: { faction: own, squads: squads(own, "a") },
-    defender: { faction: other, squads: squads(other, "d") },
+    attacker: { faction: own, squads: squads(own, "a", army) },
+    defender: { faction: other, squads: squads(other, "d", enemies) },
     controllers: { [own]: "human", [other]: opponent === "human" ? "human" : "ai" },
     difficulty: opponent === "human" ? "normal" : opponent,
   });
+}
+
+/** Who comes, as chosen. */
+export function sizeOf(
+  def: LadderDef,
+  { size, army }: Pick<FreeChoice, "size" | "army">,
+): LadderFreeDef | undefined {
+  if (size === def.custom?.id) return { id: size, squads: army ?? def.custom.squads };
+  return def.free?.find(({ id }) => id === size);
 }
 
 /** Who comes for a faction, its leader last. */
@@ -48,7 +67,7 @@ export const unitsOf = (
 ): readonly string[] => ledArmy(rules, def, faction, squads, boss === true);
 
 /** From a setting of the device, which may be old or broken: what does not fit is replaced by the first one there is. */
-export function readFreeChoice(def: LadderDef, stored: unknown): FreeChoice {
+export function readFreeChoice(rules: Rules, def: LadderDef, stored: unknown): FreeChoice {
   const wish = (typeof stored === "object" && stored !== null ? stored : {}) as Record<string, unknown>;
   const among = <Value extends string>(all: readonly Value[], wished: unknown, usual = all[0]): Value => {
     const found = all.find((one) => one === wished) ?? usual;
@@ -66,10 +85,12 @@ export function readFreeChoice(def: LadderDef, stored: unknown): FreeChoice {
     ),
     place: among(freePlaces(def), wish.place),
     size: among(
-      (def.free ?? []).map(({ id }) => id),
+      [...(def.free ?? []), ...(def.custom ? [def.custom] : [])].map(({ id }) => id),
       wish.size,
     ),
     opponent: among<FreeChoice["opponent"]>([...DIFFICULTIES, "human"], wish.opponent, "normal"),
     ...(law !== undefined && { law }),
+    ...(def.custom && { army: readArmy(rules, def, own, wish.army) ?? def.custom.squads }),
+    ...(def.custom && wish.drawn === true && { drawn: true as const }),
   };
 }

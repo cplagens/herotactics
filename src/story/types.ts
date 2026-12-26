@@ -514,6 +514,9 @@ export type LadderDef = {
   readonly laws?: readonly LadderLawDef[];
   // Battles outside of the ladder, by size: any faction against any other, everywhere the ladder leads. Missing = none
   readonly free?: readonly LadderFreeDef[];
+  // One more size: the player puts the army together, up to `limit` squads for this budget. It begins with `squads`. Prices: `cost`
+  // of the units, all ranks before included, so every unit of the armies needs one. Needs `free`. Text: "free.<id>"
+  readonly custom?: Pick<LadderFreeDef, "id" | "squads"> & { readonly budget: Amounts };
 };
 // The catalogue of goals (core/ladderBadges.ts), all of them within one battle
 export type BadgeDef = {

@@ -14,7 +14,7 @@ import { freeSetup } from "./ui/ladder/freeSetup.ts";
 /** Also here, because a browser may forbid storage. */
 let chosen: unknown = null;
 
-function choiceOf(def: LadderDef): FreeChoice {
+function choiceOf(story: StoryPack, def: LadderDef): FreeChoice {
   if (!chosen) {
     try {
       chosen = JSON.parse(readSetting("free") ?? "null");
@@ -22,7 +22,7 @@ function choiceOf(def: LadderDef): FreeChoice {
       // Begins with the first of everything
     }
   }
-  return readFreeChoice(def, chosen);
+  return readFreeChoice(story, def, chosen);
 }
 
 /** `redraw` shows this anew. */
@@ -32,7 +32,7 @@ export function openFree(
   models: Models | null,
   { redraw, onStart }: { readonly redraw: () => void; readonly onStart: () => void },
 ): HTMLElement {
-  return freeSetup(story, def, choiceOf(def), ladderPicture(story, models), {
+  return freeSetup(story, def, choiceOf(story, def), ladderPicture(story, models), {
     onChange(choice) {
       chosen = choice;
       writeSetting("free", JSON.stringify(choice));
@@ -48,7 +48,7 @@ export function openFreeBattle(
   models: Models | null,
   on: { readonly again: () => void; readonly back: () => void; readonly error: (error: unknown) => void },
 ): OpenBattle {
-  const choice = choiceOf(def);
+  const choice = choiceOf(story, def);
   const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
   const frame = {
     title: `${t("free.title")}: ${storyText(story.texts, `map.${choice.place}`)}`,

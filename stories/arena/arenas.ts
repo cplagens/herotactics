@@ -244,6 +244,11 @@ export const ladder = {
       ],
     },
   ],
+  // Between a fray (46) and a great battle (105): ten beginners cost about half of it, four masters all
+  custom: {
+    ...{ id: "own-army", budget: gems(60) },
+    squads: foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION),
+  },
   // From what happens by itself to what has to be planned. Each points at something the boards or the ladder offer
   badges: [
     { id: "deep-end", goal: { of: "chasm", count: 1 } },

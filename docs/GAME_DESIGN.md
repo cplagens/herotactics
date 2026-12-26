@@ -335,6 +335,7 @@ is stuck at one place tries the other. The choice is open again after each battl
 enemies allow is on offer, one wager for each battle, and it counts after a defeat too. So the same battle can be fought in another way, and whoever wants none of it just wins.
 A ladder can also offer **free battles** (`free`, `core/ladderFree.ts`): any faction against any other at any of its places, with the same roles on both sides, against the AI or for two
 people on one device. Everything is unlocked there and nothing can be won, so it never stands in for the ladder: it is for trying things out and for playing together.
+One size can be an **army of the own** (`custom`, `core/ladderCustom.ts`): the player picks squads and ranks for a budget, and the enemies come with the same roles or with an army drawn for the same budget.
 
 From the free battles also comes the **battle of the day** (`core/ladderDaily.ts`): the date is the seed, so it is the same for everybody without any server. The best result of the day counts, and a
 text with it can be passed on. The game itself sends nothing.

@@ -6,6 +6,7 @@ import { drawBoard } from "../../src/core/battle/board.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
 import { costOf, recruit, recruitsOf, startLadder, stepsOf } from "../../src/core/ladder.ts";
 import { challenge, challengesOf, foesOf, ladderBattle } from "../../src/core/ladderBattle.ts";
+import { fits } from "../../src/core/ladderCustom.ts";
 import { freeBattle, freePlaces, readFreeChoice } from "../../src/core/ladderFree.ts";
 import { readMap } from "../../src/core/map.ts";
 import { DIFFICULTIES } from "../../src/core/state.ts";
@@ -56,7 +57,14 @@ export function contentIds(pack) {
     battle: ids(pack.battles),
     ladder: ids(pack.ladders ?? []),
     challenge: [...new Set((pack.ladders ?? []).flatMap(({ challenges }) => ids(challenges)))],
-    free: [...new Set((pack.ladders ?? []).flatMap(({ free = [] }) => ids(free)))],
+    free: [
+      ...new Set(
+        (pack.ladders ?? []).flatMap(({ free = [], custom }) => [
+          ...ids(free),
+          ...(custom ? [custom.id] : []),
+        ]),
+      ),
+    ],
     badge: [...new Set((pack.ladders ?? []).flatMap(({ badges = [] }) => ids(badges)))],
     law: [...new Set((pack.ladders ?? []).flatMap(({ laws = [] }) => ids(laws)))],
     item: ids(pack.items ?? []),
@@ -662,6 +670,19 @@ function checkLadder(ladder, pack) {
       if (![...pack.maps, ...(pack.boards ?? [])].some(({ id }) => id === map))
         problems.push(`${at}: a way to unknown map "${map}"`);
   }
+  if (ladder.custom) {
+    const { id, budget, squads } = ladder.custom;
+    rewards[`free.${id}`] = budget;
+    if (!ladder.free) problems.push(`${at}: free.${id} without free battles`);
+    for (const [faction, army] of Object.entries(ladder.armies)) {
+      const free = army.filter(
+        (unit) => !pack.units.some((one) => one.id === unit && Object.keys(one.cost ?? {}).length > 0),
+      );
+      if (free.length > 0) problems.push(`${at}: free.${id}: ${free.join(", ")} would cost nothing`);
+      else if (squads.length === 0 || !fits(pack, ladder, faction, squads))
+        problems.push(`${at}: free.${id}: ${faction} cannot begin with these squads`);
+    }
+  }
   for (const { id, shield, closing, features } of ladder.laws ?? []) {
     if (!shield && !closing && !features?.length) problems.push(`${at}: law ${id} changes nothing`);
     if (shield !== undefined && !(Number.isSafeInteger(shield) && shield > 0))
@@ -776,7 +797,7 @@ function checkLadder(ladder, pack) {
       }
       for (const { id } of ladder.free ?? []) {
         for (const place of freePlaces(ladder)) {
-          const own = { ...readFreeChoice(ladder, { own: faction }), size: id, place };
+          const own = { ...readFreeChoice(pack, ladder, { own: faction }), size: id, place };
           if (freeBattle(pack, ladder, own, 0).battle.squads.length < 2)
             throw new Error(`free.${id} is empty`);
         }

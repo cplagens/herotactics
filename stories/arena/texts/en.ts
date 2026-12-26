@@ -65,6 +65,7 @@ export const en = {
   "free.fray": "Fray",
   "free.with-leaders": "With the leaders",
   "free.great-battle": "Great battle",
+  "free.own-army": "An army of your own",
   "map.drill-yard": "Drill yard",
   "map.drill-ledge": "The narrow ledge",
   "map.drill-ice": "The sheet of ice",

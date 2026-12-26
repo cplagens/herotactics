@@ -1,5 +1,5 @@
 // Before a free battle: who against whom, how many, where, and who plays the other side.
-import { type FreeChoice, freePlaces, unitsOf } from "../../core/ladderFree.ts";
+import { type FreeChoice, freePlaces, sizeOf, unitsOf } from "../../core/ladderFree.ts";
 import { DIFFICULTIES } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
@@ -7,7 +7,9 @@ import { opponentName } from "../battle/setupScreen.ts";
 import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { ladderHash } from "../route.ts";
+import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { freeArmy } from "./freeArmy.ts";
 import { placeInfo } from "./placeInfo.ts";
 
 /** Out of the way of the ladder, but easy to find. Nothing if the story has no free battles. */
@@ -24,7 +26,7 @@ export function freeSetup(
 ): HTMLElement {
   const text = (key: string) => storyText(story.texts, key);
   const sizes = def.free ?? [];
-  const size = sizes.find(({ id }) => id === choice.size);
+  const size = sizeOf(def, choice);
   // Drawn once for each question: a picture can only be in one place
   const factions = () =>
     Object.keys(def.armies).map((faction) => ({
@@ -73,14 +75,26 @@ export function freeSetup(
     choiceCards(
       "size",
       t("free.size"),
-      sizes.map((one) => ({
-        value: one.id,
-        title: text(`free.${one.id}`),
-        text: t("free.sizeInfo", { count: unitsOf(story, def, choice.own, one).length }),
-      })),
+      [
+        ...sizes.map((one) => ({
+          value: one.id,
+          title: text(`free.${one.id}`),
+          text: t("free.sizeInfo", { count: unitsOf(story, def, choice.own, one).length }),
+        })),
+        ...(def.custom
+          ? [
+              {
+                value: def.custom.id,
+                title: text(`free.${def.custom.id}`),
+                text: t("free.customInfo", { budget: amountsText(story, def.custom.budget) }),
+              },
+            ]
+          : []),
+      ],
       choice.size,
       (id) => onChange({ ...choice, size: id }),
     ),
+    ...freeArmy(story, def, choice, picture, onChange),
     choiceCards(
       "place",
       t("free.place"),

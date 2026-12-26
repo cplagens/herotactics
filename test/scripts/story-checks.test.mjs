@@ -59,6 +59,10 @@ const broken = {
     ladder((l) => (l.steps[0].joins = [7])),
     /ladder\.roster, amber: nobody can join before battle 1/,
   ],
+  "army of one's own for nothing": [
+    ladder((l) => (l.custom = { id: "mine", budget: { credits: 1 }, squads: [{ role: 0, rank: 1 }] })),
+    /free\.mine: \w+(, \w+)* would cost nothing/,
+  ],
   "laws that change nothing": [
     ladder(
       (l) =>

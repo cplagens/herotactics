@@ -63,8 +63,10 @@ an enemy in a chasm 8, two hurt by a lever 2, four beaten by one fighter 2, no l
 `npm run lessons`, 20 battles each: a strong learner wins 19 or 20, a weak one 10 (keg) to 20 (hook). They bring no victories, gems or badges.
 
 **Free battle** (`free` in `arenas.ts`): from the camp and the choice of a faction. Skirmish (three each, first rank), fray (six, second rank), with the leaders (four and the
-leader of each faction, the only way to lead one oneself) and great battle (nine, four of them of the third rank). Units that are still locked in the tournament can be tried
-out here.
+leader of each faction, the only way to lead one oneself), great battle (nine, four of them of the third rank) and an army of your own (up to ten for 60 gems, ranks included; the enemies
+come with the same roles or as a surprise for the same price). Units that are still locked in the tournament can be tried
+out here. Against drawn armies, 20 battles each, AI on both sides "normal": ten squads with few ranks win 12, drawn ones 8, three
+masters with four beginners 3. So numbers are worth more than ranks, as in the tournament itself; drawn armies have at least seven squads for that reason.
 
 **Battle of the day** (`src/core/ladderDaily.ts`): from the same places. The date draws both factions, the place and the size of a free battle, the enemy is always "normal". Everybody has the same one,
 luck included, as often as they like. One star for the victory, two if half of the army still stands, three if it also has half of its health. The device remembers the best result of the day and

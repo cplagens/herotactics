@@ -215,6 +215,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Badges: goals within one battle, kept by the device (`docs/stories/arena.md` §1, D66)
 - [x] Hills on the boards, and the heights (`docs/stories/arena.md` §2)
 - [x] Music and sounds each have a volume, in the camp and in the battle menu
+- [x] An army of your own in free battles (GD §6, `docs/stories/arena.md` §1, D71)
 - [x] A law for each league (GD §6, `docs/stories/arena.md` §1, D70)
 - [x] Two ways to the next battle: another place, another faction (GD §6, D69)
 - [x] Wagers: a gem on doing more than winning (GD §6, `docs/stories/arena.md` §1, D68)

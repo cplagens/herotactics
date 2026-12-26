@@ -41,10 +41,10 @@ test("each place of the ladder can be chosen, once", () => {
 });
 
 test("whatever does not fit in a remembered choice falls back to the first one", () => {
-  assert.deepEqual(readFreeChoice(def, choice), choice);
+  assert.deepEqual(readFreeChoice(mini, def, choice), choice);
   const usual = { own: "amber", other: "violet", place: "hangar", size: "pair", opponent: "normal" };
   for (const broken of [null, 5, "x", {}, { own: "nobody", place: 3, opponent: "god" }])
-    assert.deepEqual(readFreeChoice(def, broken), usual);
+    assert.deepEqual(readFreeChoice(mini, def, broken), usual);
   // Nobody fights against themselves
-  assert.deepEqual(readFreeChoice(def, { ...choice, other: "violet" }), choice);
+  assert.deepEqual(readFreeChoice(mini, def, { ...choice, other: "violet" }), choice);
 });

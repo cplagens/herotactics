@@ -222,11 +222,15 @@ export function train(rules: Rules, def: LadderDef, state: LadderState, id: stri
   };
 }
 
+/** With every rank before it. */
+export function worthOf(rules: Rules, unit: string): Amounts {
+  const former = formerOf(rules, unit);
+  return former === undefined ? costOf(rules, unit) : sumOf(worthOf(rules, former), costOf(rules, unit));
+}
+
 /** What comes back when somebody leaves: a part of everything that was paid for them, rounded down. */
 export function refundOf(rules: Rules, def: LadderDef, { unit, level = 0 }: LadderSquad): Amounts {
-  let paid: Amounts = {};
-  for (let one: string | undefined = unit; one !== undefined; one = formerOf(rules, one))
-    paid = sumOf(paid, costOf(rules, one));
+  let paid = worthOf(rules, unit);
   for (let now = 0; now < level; now++) paid = sumOf(paid, def.levels?.cost ?? {});
   const part = (amount: number) => Math.floor((amount * (def.refund ?? 0)) / 100);
   return Object.fromEntries(Object.entries(paid).map(([resource, amount]) => [resource, part(amount)]));
