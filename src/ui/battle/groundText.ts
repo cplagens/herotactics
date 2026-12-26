@@ -1,0 +1,80 @@
+// What a hex of the battlefield is like, in words: its ground, and what lies on it or is about to happen there.
+import { HIGH_GROUND } from "../../core/battle/attack.ts";
+import { ringAt } from "../../core/battle/closing.ts";
+import { circlesOf } from "../../core/battle/goal.ts";
+import type { BattleState, Side } from "../../core/battle/state.ts";
+import { type Hex, hexKey, neighbours } from "../../core/hex.ts";
+import { terrainDef } from "../../core/rules.ts";
+import { storyText, t } from "../../i18n/i18n.ts";
+import type { StoryPack } from "../../story/types.ts";
+import { describeField } from "../fieldPanel.ts";
+
+export type Ground = {
+  readonly name: string;
+  /** A few words each, for everybody who stands or walks here. */
+  readonly facts: readonly string[];
+  /** Whole sentences: what sets this hex apart, most of them have none. */
+  readonly notes: readonly string[];
+};
+
+/** Rounds ahead in which the edge is said to come: more would only be a number. */
+const SOON = 3;
+
+/** `going`: what would happen to the squad on its way there is told already, so only the rest. Null: no such hex. */
+export function groundAt(story: StoryPack, battle: BattleState, hex: Hex, going = false): Ground | null {
+  const key = hexKey(hex);
+  const field = battle.board[key];
+  if (!field) return null;
+  const { name, facts } = describeField(story, field);
+  const def = terrainDef(story, field.terrain);
+  const { chasm, cover, harm, slippery, mends, gives, leads, flows, moveCost } = def;
+  const nameOf = (side: Side) => storyText(story.texts, `faction.${battle.sides[side]}`);
+  const barrier = battle.barriers[key];
+  const fire = battle.fires[key];
+  const trap = battle.traps[key];
+  const landing = [
+    ...(fire ? [t("field.fire", { harm: fire.harm, round: fire.until })] : []),
+    ...(harm ? [t("field.harm", { harm })] : []),
+    ...(mends ? [t("field.mends", { amount: mends.amount })] : []),
+    ...(gives ? [t(terrainDef(story, gives).chasm ? "field.drops" : "field.gives")] : []),
+    ...(flows ? [t("field.flows", { hexes: flows.distance })] : []),
+  ];
+  const others = [
+    ...(barrier ? [t("field.barrier", { side: nameOf(barrier.side), round: barrier.until })] : []),
+    ...(trap ? [t("field.trap", { side: nameOf(trap.side), harm: trap.harm })] : []),
+    ...(chasm ? [t("field.chasm")] : []),
+    ...(battle.goal?.hexes.includes(key)
+      ? [
+          t(circlesOf(battle).length > 1 ? "field.circles" : "field.circle", {
+            needed: battle.goal.needed,
+          }),
+        ]
+      : []),
+    ...(leads ? [t("field.leads")] : []),
+    ...(slippery ? [t("field.slippery")] : []),
+    ...(field.height > 0 ? [t("field.high", { percent: HIGH_GROUND })] : []),
+    ...(moveCost !== null && besideChasm(story, battle, hex) ? [t("field.edge")] : []),
+    ...closingNote(story, battle, hex),
+  ];
+  return {
+    name,
+    facts: [...facts, ...(cover ? [t("field.cover", { percent: cover })] : [])],
+    notes: going ? others : [...others, ...landing],
+  };
+}
+
+const besideChasm = (story: StoryPack, { board }: BattleState, hex: Hex): boolean =>
+  neighbours(hex).some((next) => {
+    const field = board[hexKey(next)];
+    return field !== undefined && terrainDef(story, field.terrain).chasm === true;
+  });
+
+function closingNote(story: StoryPack, battle: BattleState, hex: Hex): string[] {
+  if (!battle.closing) return [];
+  const terrain = storyText(story.texts, `terrain.${battle.closing.to}`);
+  for (let round = battle.round + 1; round <= battle.round + SOON; round++) {
+    const closes = ringAt(story, battle, round).some((one) => hexKey(one) === hexKey(hex));
+    if (closes) return [t("field.closes", { round, terrain })];
+  }
+  return [];
+}

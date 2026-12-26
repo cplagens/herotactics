@@ -44,6 +44,7 @@ export function openArrange(
     const squad = at(hex);
     return squad?.side === SIDE ? squad : null;
   };
+  const isMine = (hex: Hex) => zoneOf(story, battle, SIDE).some((one) => sameHex(one, hex));
   const picture = (): BattlePicture => {
     const foe = asked && !held ? at(asked) : undefined;
     const reach = foe ? { ...reachOf(story, battle, foe), faction: sides[foe.side] } : null;
@@ -53,8 +54,8 @@ export function openArrange(
   };
   const show = () => {
     draw(picture());
-    // The ground says nothing that matters now, and the card would lie on the figures
-    const about = asked && at(asked) ? asked : null;
+    // Where the own squads stand the ground says nothing that matters now, and the card would lie on the figures
+    const about = asked && (at(asked) || (!held && !isMine(asked))) ? asked : null;
     screen.update({ battle, asked: about, held: held !== null, changed: battle !== before });
   };
   /** Whether the held squad could go there. */

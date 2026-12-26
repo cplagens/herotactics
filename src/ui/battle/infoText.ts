@@ -1,23 +1,21 @@
 // What the panel beside the board explains: the preview, a hex with its squad, or what to do next.
-import { HIGH_GROUND } from "../../core/battle/attack.ts";
 import { ringAt } from "../../core/battle/closing.ts";
 import { driftOf } from "../../core/battle/current.ts";
 import { dropsAt, harmAt, mendAt } from "../../core/battle/effects.ts";
 import type { Foreseen } from "../../core/battle/foresee.ts";
-import { circlesOf } from "../../core/battle/goal.ts";
 import { orderOf } from "../../core/battle/orders.ts";
-import { type BattleState, findSquad, isStanding, type Side, type Squad } from "../../core/battle/state.ts";
+import { type BattleState, findSquad, isStanding, type Squad } from "../../core/battle/state.ts";
 import { type Hex, hexKey, sameHex } from "../../core/hex.ts";
-import { obstacleDef, spellDef, terrainDef, unitDef } from "../../core/rules.ts";
+import { obstacleDef, spellDef, unitDef } from "../../core/rules.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
 import type { Refusal } from "../../session/session.ts";
 import type { AbilityDef, StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
-import { describeField } from "../fieldPanel.ts";
 import { MORE } from "../hudCard.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import { type Action, healingOf } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
+import { groundAt } from "./groundText.ts";
 import { fullName, type Names, unitName } from "./names.ts";
 import { type ReportEntry, reportText } from "./reportText.ts";
 import { abilityText, orderText, skillTexts, squadFacts } from "./squadText.ts";
@@ -47,6 +45,8 @@ export type Info =
       readonly followUp: readonly Foreseen[] | null;
       /** The squad it is aimed at. */
       readonly target: Squad | null;
+      /** The free hex that the squad is sent to. */
+      readonly to: Hex | null;
       /** The turn is over with it (`now`), or right after it, because nothing would be left to do (`then`). */
       readonly ends: "now" | "then" | null;
       /** Health that it costs to end the turn where the squad goes. */
@@ -78,7 +78,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
   }
   if (shown.kind === "preview") {
     const told = (events: readonly Foreseen[]) => foretold(story, battle, events);
-    const { events, followUp, target, ends, harm, mends, drops, flow, by } = shown;
+    const { events, followUp, target, to, ends, harm, mends, drops, flow, by } = shown;
     const order =
       by === "press" && orderOf(story, battle, findSquad(battle, battle.active)?.side ?? "attacker");
     return [
@@ -92,6 +92,7 @@ export function infoOf(story: Told, battle: BattleState, action: Action, shown: 
       ...promise(mends),
       ...(followUp && followUp.length > 0 ? [el("p", {}, t("battle.then")), told(followUp)] : []),
       ...(ends === "now" ? [] : [el("p", { class: "muted" }, t(`battle.by.${by}`))]),
+      ...goalInfo(story, battle, to),
       ...(target ? [el("div", { class: MORE }, ...squadInfo(story, target))] : []),
     ];
   }
@@ -219,49 +220,28 @@ function obstacleInfo(story: StoryPack, id: string): Node[] {
   ];
 }
 
+const paragraphs = (texts: readonly string[]): HTMLElement[] => texts.map((text) => el("p", {}, text));
+
 function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
-  const field = battle.board[hexKey(hex)];
-  if (!field) return [];
-  const ground = describeField(story, field);
+  const ground = groundAt(story, battle, hex);
+  if (!ground) return [];
   const squad = battle.squads.find((candidate) => isStanding(candidate) && sameHex(candidate.hex, hex));
-  const barrier = battle.barriers[hexKey(hex)];
   const obstacle = battle.obstacles[hexKey(hex)];
-  const fire = battle.fires[hexKey(hex)];
-  const trap = battle.traps[hexKey(hex)];
-  const { chasm: deep, harm, slippery, mends, gives, leads, flows } = terrainDef(story, field.terrain);
-  const nameOf = (side: Side) => storyText(story.texts, `faction.${battle.sides[side]}`);
-  const side = barrier && nameOf(barrier.side);
+  // Beside a squad the ground is a minor matter
+  const minor = Boolean(squad || obstacle);
   return [
-    ...(barrier && side ? [el("p", {}, t("field.barrier", { side, round: barrier.until }))] : []),
-    ...(fire ? [el("p", {}, t("field.fire", { harm: fire.harm, round: fire.until }))] : []),
-    ...(trap ? [el("p", {}, t("field.trap", { side: nameOf(trap.side), harm: trap.harm }))] : []),
     ...(squad ? squadInfo(story, squad) : []),
     ...(obstacle ? obstacleInfo(story, obstacle) : []),
-    ...(deep ? [el("p", {}, t("field.chasm"))] : []),
-    ...(harm ? [el("p", {}, t("field.harm", { harm }))] : []),
-    ...(battle.goal?.hexes.includes(hexKey(hex))
-      ? [
-          el(
-            "p",
-            {},
-            t(circlesOf(battle).length > 1 ? "field.circles" : "field.circle", {
-              needed: battle.goal.needed,
-            }),
-          ),
-        ]
-      : []),
-    ...(mends ? [el("p", {}, t("field.mends", { amount: mends.amount }))] : []),
-    ...(gives ? [el("p", {}, t(terrainDef(story, gives).chasm ? "field.drops" : "field.gives"))] : []),
-    ...(leads ? [el("p", {}, t("field.leads"))] : []),
-    ...(flows ? [el("p", {}, t("field.flows", { hexes: flows.distance }))] : []),
-    ...(slippery ? [el("p", {}, t("field.slippery"))] : []),
-    ...(field.height > 0 ? [el("p", {}, t("field.high", { percent: HIGH_GROUND }))] : []),
-    el(
-      "div",
-      // Beside a squad the ground is a minor matter
-      { class: squad || obstacle ? MORE : "" },
-      el("p", {}, el("strong", {}, ground.name)),
-      facts(ground.facts),
-    ),
+    ...(minor ? paragraphs(ground.notes) : []),
+    el("div", { class: minor ? MORE : "" }, el("p", {}, el("strong", {}, ground.name)), facts(ground.facts)),
+    // The name first: what follows is about it
+    ...(minor ? [] : paragraphs(ground.notes)),
   ];
+}
+
+/** Where the squad would go. What happens to it there is part of the preview. */
+function goalInfo(story: Told, battle: BattleState, hex: Hex | null): Node[] {
+  const ground = hex && groundAt(story, battle, hex, true);
+  if (!ground) return [];
+  return [facts([ground.name, ...ground.facts]), ...paragraphs(ground.notes)];
 }

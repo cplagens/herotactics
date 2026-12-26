@@ -224,6 +224,7 @@ export function openBattle(
         events,
         followUp,
         target: asked ? squad : null,
+        to: command.type === "moveSquad" ? command.to : null,
         ends,
         harm: goes ? harmAt(story, battle, goes.to) : 0,
         mends: goes ? mendAt(story, battle, goes.to, goes.squad) : 0,

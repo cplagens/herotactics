@@ -4,10 +4,11 @@ import { apply, legalCommands } from "../../src/core/apply.ts";
 import { foresee } from "../../src/core/battle/foresee.ts";
 import { battleGame } from "../../src/core/battle/fromStory.ts";
 import type { BattleCommand } from "../../src/core/commands.ts";
-import { fromOffset } from "../../src/core/hex.ts";
+import { fromOffset, hexKey } from "../../src/core/hex.ts";
 import type { GameState } from "../../src/core/state.ts";
 import { BASIC, commandAt, commandsOf, onlyEnd, targetHex, wishAt } from "../../src/ui/battle/choice.ts";
 import { eventText, foreseenText } from "../../src/ui/battle/eventText.ts";
+import { groundAt } from "../../src/ui/battle/groundText.ts";
 import { unitLetters } from "../../src/ui/battle/names.ts";
 import { previewMarks } from "../../src/ui/battle/preview.ts";
 import { squadFacts } from "../../src/ui/battle/squadText.ts";
@@ -213,4 +214,32 @@ test("no two units share their letters", () => {
   assert.equal(letters.size, mini.units.length + mini.heroes.length);
   assert.equal(new Set(letters.values()).size, letters.size);
   assert.equal(letters.get("welder"), "We");
+});
+
+test("a free hex tells what its ground is like, and on the way there only what the preview does not say", () => {
+  const { battle } = battleOf([at("welder", 0, 0)], [at("slinger", 4, 4)]);
+  assert.ok(battle);
+  const hex = fromOffset(2, 0);
+  assert.deepEqual(groundAt(rules, battle, hex), {
+    name: "Rubble",
+    facts: ["Height 0", "Movement cost 2", "Cover 25 % against shots"],
+    notes: [],
+  });
+  const key = hexKey(hex);
+  const beside = hexKey(fromOffset(3, 0));
+  const field = battle.board[beside];
+  assert.ok(field);
+  const wild = {
+    ...battle,
+    fires: { [key]: { harm: 5, until: 2 } },
+    board: { ...battle.board, [beside]: { ...field, terrain: "shaft" } },
+    closing: { from: 2, to: "wires" },
+  };
+  const notes = groundAt(rules, wild, hex)?.notes ?? [];
+  assert.equal(notes.length, 3);
+  assert.match(notes[0] ?? "", /^At the edge/);
+  assert.match(notes[1] ?? "", /round 2/);
+  assert.match(notes[2] ?? "", /^Fire: costs 5/);
+  assert.equal(groundAt(rules, wild, hex, true)?.notes.length, 2);
+  assert.equal(groundAt(rules, battle, fromOffset(9, 9)), null);
 });

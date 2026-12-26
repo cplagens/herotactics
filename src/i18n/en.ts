@@ -391,6 +391,9 @@ export const en = {
   "squad.upheavalBurns":
     "Upheaval: when its health falls below half, all ground up to {radius} hexes around it burns ({harm} health each turn, further rounds: {rounds}).",
   "squad.fury": "Fury: below half health {percent} % more damage.",
+  "field.cover": "Cover {percent} % against shots",
+  "field.edge": "At the edge: whoever stands here can be pushed into the chasm.",
+  "field.closes": "Turns into this in round {round}: {terrain}.",
   "field.fire": "Fire: costs {harm} health to end a turn here, until the end of round {round}",
   "field.trap": "Trap ({side}): an enemy who comes here is held and loses {harm} health.",
   "field.barrier": "Barrier: {side}, until the end of round {round}",
