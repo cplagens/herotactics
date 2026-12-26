@@ -37,6 +37,7 @@ export const en = {
   "obstacle.wall": "Wall",
   "obstacle.crates": "Crates",
   "obstacle.pillar": "Pillar",
+  "obstacle.thorn-post": "Spiked post",
   "obstacle.spike-lever": "Lever",
   "obstacle.chest": "Treasure chest",
   "order.shield-wall": "Shield wall",

@@ -141,6 +141,11 @@ export function eventText(
       const terrain = storyText(story.texts, `terrain.${event.terrain}`);
       return t("event.squadHarmed", { ...values, terrain });
     }
+    case "squadCrashed": {
+      const { damage, absorbed, health } = event;
+      const values = { squad: name(event.squad), obstacle: obstacle(event.obstacle), damage, health };
+      return t("event.squadCrashed", values) + shield(absorbed);
+    }
     case "trapSet":
       return t("event.trapSet", { squad: name(event.squad), harm: event.harm });
     case "trapSprung": {

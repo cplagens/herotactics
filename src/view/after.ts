@@ -26,6 +26,7 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return lose(hex ? cleared(battle, hex) : battle, event.squad, event);
     }
     case "squadHarmed":
+    case "squadCrashed":
       return lose(battle, event.squad, event);
     case "poisonHurt": {
       const poison = findSquad(battle, event.squad)?.poison;
@@ -161,6 +162,7 @@ export function labelsOf(battle: BattleState, events: readonly BattleEvent[]): L
     if (
       event.type === "squadFell" ||
       event.type === "squadHarmed" ||
+      event.type === "squadCrashed" ||
       event.type === "trapSprung" ||
       event.type === "poisonHurt" ||
       event.type === "sideRetreated"

@@ -45,7 +45,7 @@ export const boards = [
     ...{ columns: 13, rows: 8, ground: "grass" },
     features: [
       { obstacle: "wall", count: [2, 3], size: [2, 2], columns: [3, 5], upright: true },
-      { obstacle: "pillar", count: [1, 1], columns: [5, 6] },
+      { obstacle: "thorn-post", count: [1, 1], columns: [4, 6] },
       { obstacle: "barrel", count: [1, 2], columns: [4, 6] },
       { terrain: "mud", count: [0, 1], size: [2, 4], columns: [4, 6] },
       { terrain: "spikes", count: [1, 2], size: [1, 2], columns: [4, 6] },
@@ -130,7 +130,8 @@ export const boards = [
     ...{ columns: 16, rows: 10, ground: "sand" },
     features: [
       { obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 5], upright: true },
-      { obstacle: "pillar", count: [4, 5], columns: [4, 7] },
+      { obstacle: "pillar", count: [2, 3], columns: [4, 7] },
+      { obstacle: "thorn-post", count: [2, 2], columns: [4, 7] },
       { obstacle: "barrel", count: [1, 1], columns: [5, 7] },
       { terrain: "dunes", count: [1, 2], size: [2, 4], columns: [5, 7] },
       { terrain: "spikes", count: [2, 2], size: [1, 3], columns: [4, 7] },
@@ -157,7 +158,7 @@ export const boards = [
     features: [
       { terrain: "abyss", count: [2, 2], size: [2, 3], columns: [6, 8] },
       { obstacle: "wall", count: [2, 2], size: [2, 2], columns: [4, 6], upright: true },
-      { obstacle: "pillar", count: [1, 2], columns: [4, 6] },
+      { obstacle: "thorn-post", count: [1, 2], columns: [4, 7] },
       { obstacle: "barrel", count: [2, 2], columns: [5, 7] },
       { terrain: "dunes", count: [1, 1], size: [2, 3], columns: [5, 7] },
       { terrain: "spikes", count: [1, 2], size: [2, 2], columns: [5, 8] },

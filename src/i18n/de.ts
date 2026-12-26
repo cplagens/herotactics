@@ -379,6 +379,8 @@ export const de = {
   "obstacle.roll": "Tritt es von nebenan bis zu {hexes} Hex weit",
   "obstacle.blast": "Explodiert bei Treffern: Angriff {attack}, Radius {radius}",
   "obstacle.breaks": "Eine Explosion zerstört es",
+  "obstacle.crash":
+    "Wer dagegen gestoßen oder gezogen wird, verliert {harm} Leben, auch wenn er schon daneben steht",
   "obstacle.lever": "Umlegen von nebenan, nur einmal: {one} und {other} tauschen auf dem ganzen Brett",
   "obstacle.loot": "Öffnen von nebenan, statt anzugreifen: {loot}, wenn deine Seite siegt",
   "obstacle.blocks": "Versperrt den Weg",
@@ -445,6 +447,7 @@ export const de = {
   "event.squadBurned": "{squad}: {damage} Schaden durch Feuer, noch {health}",
   "event.ringClosed": "Der Rand wird gefährlich: {terrain}",
   "event.pointWon": "{side}: ein Punkt für den Kreis, {points} von {needed}",
+  "event.squadCrashed": "{squad}: prallt gegen {obstacle}, {damage} Schaden, noch {health}",
   "event.squadHarmed": "{squad}: {damage} Schaden ({terrain}), noch {health}",
   "event.poisonHurt": "{squad}: {damage} Giftschaden, noch {health}",
   "event.squadRouted": "{squad}: aufgerieben",

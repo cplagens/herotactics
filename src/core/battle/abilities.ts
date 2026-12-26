@@ -2,20 +2,15 @@
 // Never answered by a counterattack. Only a blast depends on luck, all other effects are exact.
 import type { AbilityDef } from "../../story/types.ts";
 import type { BattleEvent, RuleError } from "../commands.ts";
-import { CLIFF } from "../ground.ts";
-import { distance, type Hex, hexKey, line, sameHex } from "../hex.ts";
-import { moveCostOf, type Rules, terrainDef, unitDef } from "../rules.ts";
+import { distance, type Hex, hexKey, sameHex } from "../hex.ts";
+import { moveCostOf, type Rules, unitDef } from "../rules.ts";
 import { blastDamageOf } from "./attack.ts";
 import { barrier } from "./barrier.ts";
-import { hurt, hurtByGround, isSlippery, routed } from "./effects.ts";
-import { arrive, farEnd } from "./gate.ts";
 import { evenLuck, type Luck } from "./luck.ts";
 import { explode, hexesAround } from "./obstacles.ts";
-import { type BattleState, changeSquad, heightAt, isBarred, isStanding, type Squad } from "./state.ts";
-import { isTrapped, setTrap } from "./trap.ts";
-
-/** Health lost per level of a fall. */
-const FALL_DAMAGE = 3;
+import { shove } from "./shove.ts";
+import { type BattleState, changeSquad, isStanding, type Squad } from "./state.ts";
+import { setTrap } from "./trap.ts";
 
 export type Effect = { readonly battle: BattleState; readonly events: readonly BattleEvent[] };
 type Use<Name extends AbilityDef["use"]> = Extract<AbilityDef, { use: Name }>;
@@ -93,82 +88,6 @@ export function hexesInRange(rules: Rules, battle: BattleState, squad: Squad, ab
   return Object.values(battle.board)
     .map(({ hex }) => hex)
     .filter((hex) => distance(squad.hex, hex) <= range);
-}
-
-/** Moves the target along the line between the two until something is in the way. A fall, a trap or a gate ends it. */
-function shove(
-  rules: Rules,
-  before: BattleState,
-  squad: Squad,
-  target: Squad,
-  ability: Use<"pull" | "push">,
-): Effect | RuleError {
-  const path: Hex[] = [target.hex];
-  let at = target.hex;
-  let drop = 0;
-  for (const next of shoveLine(squad.hex, target.hex, ability)) {
-    // Its force is spent: from here on only ice carries further
-    if (path.length > ability.distance && !isSlippery(rules, before, at)) break;
-    const field = before.board[hexKey(next)];
-    if (!field || before.obstacles[hexKey(next)]) break;
-    if (moveCostOf(rules, target.unit, field.terrain) === null) {
-      if (!terrainDef(rules, field.terrain).chasm) break;
-      path.push(next);
-      return plunge(before, squad, target, path);
-    }
-    if (isBarred(before, target.side, hexKey(next))) break;
-    if (before.squads.some((other) => isStanding(other) && sameHex(other.hex, next))) break;
-    const climb = field.height - heightAt(before, at);
-    if (climb >= CLIFF) break;
-    path.push(next);
-    at = next;
-    if (climb <= -CLIFF) {
-      drop = -climb;
-      break;
-    }
-    if (isTrapped(before, target.side, hexKey(next)) || farEnd(rules, before, next)) break;
-  }
-  if (path.length === 1) return "noEffect";
-
-  const battle = changeSquad(before, target.id, { hex: at });
-  const events: BattleEvent[] = [{ type: "squadShoved", squad: squad.id, target: target.id, path }];
-  const fall = drop > 0 ? hurt(battle, target.id, drop * FALL_DAMAGE) : null;
-  if (fall) {
-    events.push(
-      { type: "squadFell", squad: target.id, deep: false, ...fall.loss },
-      ...routed(fall.loss.health, target.id),
-    );
-  }
-  const caught = arrive(rules, fall?.battle ?? battle, target.id);
-  const landed = hurtByGround(rules, caught.battle, target.id);
-  return { battle: landed.battle, events: [...events, ...caught.events, ...landed.events] };
-}
-
-/** Over the edge: neither health nor shield help. */
-function plunge(before: BattleState, squad: Squad, target: Squad, path: readonly Hex[]): Effect {
-  const hex = path.at(-1) ?? target.hex;
-  const loss = { damage: target.health, absorbed: target.shield, health: 0 };
-  return {
-    battle: changeSquad(before, target.id, { hex, health: 0, shield: 0 }),
-    events: [
-      { type: "squadShoved", squad: squad.id, target: target.id, path },
-      { type: "squadFell", squad: target.id, deep: true, ...loss },
-      ...routed(0, target.id),
-    ],
-  };
-}
-
-/** Longer than any board: how far somebody can slide at most. */
-const SLIDE = 40;
-
-/** The hexes the target would pass, nearest first, also those that only a slide leads to. */
-function shoveLine(from: Hex, target: Hex, ability: Use<"pull" | "push">): Hex[] {
-  if (ability.use === "pull") return line(target, from).slice(1);
-  // Extended by whole multiples, so that the line passes exactly through the target
-  const factor = 1 + ability.distance + SLIDE;
-  const end = { q: from.q + (target.q - from.q) * factor, r: from.r + (target.r - from.r) * factor };
-  const start = distance(from, target) + 1;
-  return line(from, end).slice(start, start + ability.distance + SLIDE);
 }
 
 function changeTerrain(

@@ -318,6 +318,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         break;
       case "squadFell":
       case "squadHarmed":
+      case "squadCrashed":
       case "trapSprung":
       case "poisonHurt":
       case "sideRetreated":
@@ -329,6 +330,7 @@ export function frameOf(beat: Beat, time: number): Frame {
         if (event.type === "sideRetreated") {
           flag = { side: event.side, part: Math.min(1, time / FLAG_UP) };
         }
+        if (event.type === "squadCrashed" && event.by) cast(event.by, hexOf(before, event.squad));
         suffer(event.squad);
         if (landed) squads.set(event.squad, { at: shaken(centreOf(event.squad), time), alpha: 1 });
         break;

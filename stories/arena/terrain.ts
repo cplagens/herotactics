@@ -43,6 +43,8 @@ export const obstacles = [
   { id: "wall", shelter: 50 },
   { id: "crates", breaks: true },
   { id: "pillar", shelter: 25 },
+  // As much as a blow, and nobody needs to stand on the right side of a chasm for it
+  { id: "thorn-post", crash: 9 },
   { id: "spike-lever", lever: ["grate", "spikes"] },
   // Only where the tournament puts them (`treasure` in arenas.ts)
   { id: "chest", loot: { gems: 2 } },

@@ -111,6 +111,7 @@ export function tally(
       // Shoved, or caught by what somebody has set off. Whoever walks into it in their own turn has nobody to blame
       case "squadFell":
       case "squadHarmed":
+      case "squadCrashed":
         against(acting, event.squad, event.damage);
         break;
       case "squadRouted": {

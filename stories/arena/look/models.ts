@@ -518,6 +518,30 @@ export const models: ModelsLook = {
       ],
     },
     pillar: { thing: "pillar", size: [0.72, 0.6] },
+    // A thick post with spikes to all sides, three rows of them: dangerous from wherever one comes
+    "thorn-post": {
+      shines: true,
+      turn: 0,
+      extra: [
+        { shape: "limb", bone: "", paint: "#5a3a2c", from: [0, 0, 0], to: [0, 1.5, 0], width: [0.3, 0.24] },
+        { shape: "tube", bone: "", paint: "#737c81", from: [0, 1.4, 0], to: [0, 1.52, 0], width: [0.3, 0.3] },
+        ...[0.4, 0.8, 1.2].flatMap((up, row) =>
+          [0, 1, 2, 3, 4, 5].map((index) => {
+            const angle = ((index + row / 2) * Math.PI) / 3;
+            const [x, z] = [Math.cos(angle), Math.sin(angle)];
+            return {
+              ...{
+                shape: "limb" as const,
+                bone: "",
+                paint: "#d0d8db" as const,
+                width: [0.08, 0.01] as const,
+              },
+              ...{ from: [x * 0.22, up, z * 0.22] as const, to: [x * 0.66, up + 0.08, z * 0.66] as const },
+            };
+          }),
+        ),
+      ],
+    },
     // Not to be taken for a keg: dark violet, with gold on it and beside it
     chest: {
       ...{ thing: "chest_gold", size: 0.95, turn: 25, shines: true },

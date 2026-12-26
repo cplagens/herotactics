@@ -34,6 +34,7 @@ export function previewMarks(battle: BattleState, foreseen: readonly Foreseen[])
         break;
       }
       case "squadHarmed":
+      case "squadCrashed":
       case "trapSprung": {
         const [least, most] = span?.health ?? [event.health, event.health];
         const best = after.get(event.squad)?.[1] ?? healthOf(event.squad);

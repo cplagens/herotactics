@@ -286,6 +286,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
     reaches it. Hits friend and foe with its own attack value; armour, cover and defending count. In a chain each squad is hit once, by the strongest blast.
     If a chain takes the last squads of both sides, whoever set it off has won.
   - **Breaking** (crates): a blast sweeps it away.
+  - **Crashing** (`crash`, spiked posts): whoever is shoved or pulled against it loses health, past the armour but not past a shield, also from right beside it, without moving at all. It stays. So the line of a shove
+    matters, not only its end, and a place beside such a post is as bad as one beside a chasm.
   - **Levers:** any squad next to one can pull it instead of attacking. Two kinds of ground swap all over the board, for friend and foe. Whoever stands where it gets dangerous
     is hurt at once, and again if they are still there at the end of their turn. The lever breaks off with it: it is about the right moment, not about pulling it to and fro.
   - **Chests** (`loot`): any squad next to one can open it instead of attacking. What was inside counts for its side, and the chest is gone. A ladder can put some in the middle of the board (`treasure`):

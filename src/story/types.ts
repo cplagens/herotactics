@@ -88,6 +88,8 @@ export type ObstacleDef = {
   readonly blast?: { readonly radius: number; readonly attack: number; readonly burn?: BurnDef };
   // A blast sweeps it away
   readonly breaks?: true;
+  // Health that it costs whoever is shoved against it, also from right beside it. A shield helps, armour does not
+  readonly crash?: number;
   // Two terrains. Whoever stands next to it can pull it, once: everywhere on the board one becomes the other, and the other way
   // round. Both have to be ground that everybody can stand on
   readonly lever?: readonly [string, string];

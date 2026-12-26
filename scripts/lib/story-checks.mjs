@@ -224,20 +224,20 @@ function checkValues(pack) {
   return problems;
 }
 
-function checkObstacle({ id, shelter = 0, roll, blast, breaks, lever, loot }, terrain, resources) {
+function checkObstacle({ id, shelter = 0, roll, blast, breaks, crash, lever, loot }, terrain, resources) {
   const problems = [];
   const at = `obstacle.${id}`;
   if (!Number.isSafeInteger(shelter) || shelter < 0 || shelter > 100)
     problems.push(`${at}: shelter ${shelter} is not a percentage from 0 to 100`);
   const { burn, ...values } = blast ?? {};
   problems.push(...checkBurn(at, burn));
-  for (const [name, value] of Object.entries({ roll: roll ?? 1, ...values })) {
+  for (const [name, value] of Object.entries({ roll: roll ?? 1, crash: crash ?? 1, ...values })) {
     if (!Number.isSafeInteger(value) || value < 1)
       problems.push(`${at}: ${name} ${value} is not a positive integer`);
   }
   if (lever && (roll || blast)) problems.push(`${at}: a lever neither rolls nor goes off`);
   if (loot) {
-    if (roll || blast || breaks || lever) problems.push(`${at}: a chest does nothing else`);
+    if (roll || blast || breaks || crash || lever) problems.push(`${at}: a chest does nothing else`);
     if (Object.keys(loot).length === 0) problems.push(`${at}: the chest is empty`);
     problems.push(...checkAmounts(`${at}: loot`, loot, resources));
   }
@@ -1217,8 +1217,10 @@ function checkModels(pack, dir) {
     checkPaint(at, paint);
     checkMoves(at, moves);
   }
-  for (const [id, { thing, paint = [] }] of Object.entries(models.obstacles)) {
-    if (!kit.things.has(thing)) problems.push(`models.obstacles.${id}: unknown thing "${thing}"`);
+  for (const [id, { thing, extra = [], paint = [] }] of Object.entries(models.obstacles)) {
+    // Some are made of nothing but own additions
+    if (thing === undefined ? extra.length === 0 : !kit.things.has(thing))
+      problems.push(`models.obstacles.${id}: unknown thing "${thing}"`);
     checkPaint(`models.obstacles.${id}`, paint);
   }
   return [...problems, ...checkEffects(pack, kit)];

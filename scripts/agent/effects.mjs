@@ -4,7 +4,7 @@
 //
 // Usage:   npm run effects -- [hit shot barrel …] [--story arena] [--by humans.archmage.3] [--on orcs.brawler]
 //          [--times 0.2,0.36,0.5,0.75] [--terrain grass] [--place powder,yard] [--detail rich|plain] [--zoom 1.4] [--size 380x260] [--out tmp/effects.png]
-// Scenes:  hit block shot blast barrel heal shield poison rout walk surrender rest fire trap broken (--by a boss). Missing: hit shot barrel heal shield poison
+// Scenes:  hit block shot blast barrel heal shield poison rout walk surrender rest fire trap crash broken (--by a boss). Missing: hit shot barrel heal shield poison
 //          With --place: one row for each scene in the light and on the ground of each of these maps
 // Output:  path of the picture
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -103,6 +103,7 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
     const blow = { type: "squadHit", squad: "a1", target: "d1", counter: false, absorbed: 0 };
     const own = { squad: "a1", target: "a2", ability: 0 };
     const barrel = fromOffset(3, 2);
+    const spiked = pack.obstacles?.find(({ crash }) => crash);
     const events = {
       hit: [{ ...blow, damage: 6, health: 9 }],
       shot: [{ ...blow, damage: 6, health: 9 }],
@@ -124,6 +125,12 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
         { type: "battleEnded", winner: "attacker" },
       ],
       trap: [{ type: "trapSprung", squad: "d1", hex: goal, damage: 10, absorbed: 0, health: 5 }],
+      crash: [
+        {
+          ...{ type: "squadCrashed", squad: "d1", by: "a1", hex: fromOffset(4, 2) },
+          ...{ obstacle: spiked?.id, damage: 9, absorbed: 0, health: 6 },
+        },
+      ],
       broken: [
         {
           ...{
@@ -141,6 +148,7 @@ async function sheet({ story, by, on, rows, times, terrain, detail, zoom, width,
     const obstacle = pack.obstacles?.[0]?.id;
     const change = { a2: { shield: 4 }, d1: { poison: { damage: 2, turns: 2 } } };
     const obstacles = name === "barrel" || name === "rest" ? { [hexKey(barrel)]: obstacle } : {};
+    if (name === "crash" && spiked) obstacles[hexKey(fromOffset(4, 2))] = spiked.id;
     const squads =
       name === "rest" ? battle.squads.map((squad) => ({ ...squad, ...change[squad.id] })) : battle.squads;
     // d1 stands in it, a1 beside it

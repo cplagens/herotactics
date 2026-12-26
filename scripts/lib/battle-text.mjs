@@ -154,6 +154,8 @@ export function eventText(event) {
       return `${event.side} holds the circle: ${event.points} of ${event.needed}`;
     case "squadHarmed":
       return `${event.squad} is hurt by ${event.terrain ?? "fire"}: ${lossText(event)}`;
+    case "squadCrashed":
+      return `${event.squad} crashes into ${event.obstacle} on ${place(event.hex)}: ${lossText(event)}`;
     case "trapSet":
       return `${event.squad} sets a trap on ${place(event.hex)}: ${event.harm}`;
     case "trapSprung":

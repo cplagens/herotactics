@@ -162,6 +162,7 @@ Measured on 2026-12-25, strong AI against normal: battles 2 to 12 78 % won (188 
 | Crates | In the way until a blast sweeps them away |
 | Lever | Whoever stands next to it can pull it once: spike grates and spikes swap |
 | Pillar | In the way, 25 % less damage from shots |
+| Spiked post | 9 health for whoever is pushed or pulled against it, also from right beside it. On the ramparts, in the field of pillars and in the coliseum. Measured on 2026-12-26, battles 3 and 11, both sides "normal", 24 battles: 1.2 times in each |
 
 ## 3. Factions
 

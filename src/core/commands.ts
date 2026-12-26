@@ -223,6 +223,18 @@ export type BattleEvent =
       readonly absorbed: number;
       readonly health: number;
     }
+  /** Shoved against something that hurts. */
+  | {
+      readonly type: "squadCrashed";
+      readonly squad: SquadId;
+      /** Who has done it, if the squad was right beside it: then no way comes before. */
+      readonly by: SquadId | null;
+      readonly obstacle: string;
+      readonly hex: Hex;
+      readonly damage: number;
+      readonly absorbed: number;
+      readonly health: number;
+    }
   | {
       readonly type: "trapSet";
       readonly squad: SquadId;
