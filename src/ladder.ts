@@ -55,6 +55,8 @@ let news: {
 const START: CampPlace = { page: "fight", squad: null };
 /** Page of the camp that is open. */
 let place = START;
+/** Armies since the last battle, the oldest first: what was bought or let go can be taken back until the next one. */
+let before: readonly LadderState[] = [];
 /** Battles won in all games, by story and ladder. */
 let victories: Record<string, number> | null = null;
 
@@ -116,6 +118,7 @@ function winOne(story: StoryPack, def: LadderDef): number {
 
 function running(story: StoryPack, def: LadderDef): LadderState | null {
   if (kept?.story !== story.id) {
+    before = [];
     try {
       const stored: unknown = JSON.parse(readSetting("ladder") ?? "null");
       const { story: of, state } = (stored ?? {}) as { story?: unknown; state?: unknown };
@@ -148,6 +151,10 @@ export function openCamp(
     keep(story.id, next);
     redraw();
   };
+  const begin = (next: LadderState | null) => {
+    before = [];
+    change(next);
+  };
   if (!state) {
     const level = levelFrom(readSetting("opponent"));
     const history = {
@@ -161,10 +168,14 @@ export function openCamp(
       news = null;
       place = START;
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
-      change(startLadder(def, { faction: choice.faction, difficulty: choice.level, seed }));
+      begin(startLadder(def, { faction: choice.faction, difficulty: choice.level, seed }));
     });
   }
   const around = { news, victories: won, badges: badgesOf(story, def) };
+  const decide = (next: LadderState) => {
+    before = [...before, state];
+    change(next);
+  };
   return campScreen(story, def, state, around, place, picture, {
     onPage: (page) => {
       place = { page, squad: null };
@@ -174,27 +185,35 @@ export function openCamp(
       place = { page: "army", squad };
       redraw();
     },
-    onRecruit: (unit) => change(recruit(story, def, state, unit, won)),
-    onRise: (id, unit) => change(rise(story, state, id, unit)),
-    onDismiss: (id) => change(dismiss(story, def, state, id)),
-    onMerge: (ids, unit) => change(merge(story, def, state, won, ids, unit)),
-    onBuy: (item) => change(buy(story, def, state, item)),
-    onGive: (item, id) => change(give(story, state, item, id)),
-    onTrain: (id) => change(train(story, def, state, id)),
+    onRecruit: (unit) => decide(recruit(story, def, state, unit, won)),
+    onRise: (id, unit) => decide(rise(story, state, id, unit)),
+    onDismiss: (id) => decide(dismiss(story, def, state, id)),
+    onMerge: (ids, unit) => decide(merge(story, def, state, won, ids, unit)),
+    onBuy: (item) => decide(buy(story, def, state, item)),
+    onGive: (item, id) => decide(give(story, state, item, id)),
+    onTrain: (id) => decide(train(story, def, state, id)),
     onGoOn: () => {
       news = null;
       place = START;
-      change(nextDivision(def, state));
+      begin(nextDivision(def, state));
     },
-    onChallenge: (id) => change(challenge(story, def, state, id)),
-    onWay: (other) => change(takeWay(def, state, other)),
-    onOrder: (id) => change(takeOrder(story, def, state, id)),
-    onWager: (id) => change(stake(story, def, state, id)),
+    onChallenge: (id) => decide(challenge(story, def, state, id)),
+    onWay: (other) => decide(takeWay(def, state, other)),
+    onOrder: (id) => decide(takeOrder(story, def, state, id)),
+    onWager: (id) => decide(stake(story, def, state, id)),
     onRestart: () => {
       news = null;
       letGo(story, def, state);
-      change(null);
+      begin(null);
     },
+    onUndo:
+      before.length > 0
+        ? () => {
+            const last = before.at(-1) ?? state;
+            before = before.slice(0, -1);
+            change(last);
+          }
+        : null,
     recommend,
     music: musicChannel(story),
     sound: openSounds(story)?.channel() ?? null,
@@ -217,6 +236,8 @@ export function openFight(
   const state = running(story, def);
   const step = state && stepOf(def, state);
   if (!state || !step || state.squads.length === 0) return null;
+  // Whoever has seen the board has decided
+  before = [];
   const camp = ladderHash(story.id, def.id);
   const begun = ladderBattle(story, def, state);
   const called = new Map(

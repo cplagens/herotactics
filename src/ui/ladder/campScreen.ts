@@ -8,6 +8,7 @@ import type { BadgeDef, LadderDef, StoryPack } from "../../story/types.ts";
 import { button, sureButton } from "../button.ts";
 import { type Channel, channelRow } from "../channelRow.ts";
 import { el } from "../el.ts";
+import { withKey } from "../keys.ts";
 import { practiceLink, puzzlesLink } from "../practiceScreen.ts";
 import { fightHash, freeHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
@@ -57,6 +58,8 @@ export type OnCamp = OnSquad & {
   readonly onOrder: (id: string) => void;
   /** Null: on nothing. */
   readonly onWager: (id: string | null) => void;
+  /** Takes back the last decision. Null: there is none since the last battle. */
+  readonly onUndo: (() => void) | null;
   readonly onRestart: () => void;
   /** For the end, when everything is won. */
   readonly recommend: () => HTMLElement;
@@ -108,6 +111,7 @@ export function campScreen(
       { class: "camp-header" },
       ladderBack(story),
       el("h1", {}, storyText(story.texts, `ladder.${def.id}`)),
+      ...(on.onUndo ? [undo(on.onUndo)] : []),
       ...(step || def.division ? [el("p", { class: "ladder-purse" }, purseText(story, def, state))] : []),
       ...(step && state.squads.length > 0 ? [fight] : []),
     ),
@@ -118,6 +122,14 @@ export function campScreen(
       ...pages[page](),
     ),
   );
+}
+
+/** On narrow screens only its sign. */
+function undo(onUndo: () => void): HTMLElement {
+  const element = withKey(button("↶", onUndo), "Z");
+  element.setAttribute("aria-label", t("battle.undo"));
+  element.append(el("span", { class: "undo-text" }, t("battle.undo")));
+  return element;
 }
 
 function fightPage(

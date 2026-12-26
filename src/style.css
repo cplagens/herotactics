@@ -604,6 +604,10 @@ select {
   font-size: 1.4rem;
 }
 
+.undo-text {
+  margin-left: 0.375rem;
+}
+
 .camp-menu {
   gap: 0.375rem;
   padding-bottom: 0.5rem;
@@ -665,16 +669,20 @@ select {
 @media (orientation: portrait) {
   /* Purse and battle share a line below the title */
   .camp-header h1 {
-    flex-basis: 50%;
+    flex-basis: 30%;
   }
 
   .camp-header .ladder-purse {
-    flex: 1;
+    flex: 1 0 40%;
     font-size: 1.05rem;
   }
 
   .camp-entry {
     font-size: 0.95rem;
+  }
+
+  .undo-text {
+    display: none;
   }
 }
 
@@ -802,6 +810,15 @@ select {
 
 .city-text .button {
   margin-top: 0.5rem;
+}
+
+/* The longest name must not push it over the edge */
+.city-text {
+  min-width: 0;
+}
+
+.city-text select {
+  max-width: 100%;
 }
 
 .more-armies summary {
