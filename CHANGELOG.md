@@ -2,6 +2,19 @@
 
 What changes for players, newest version first.
 
+## 0.33.0 – 2026-12-26
+
+Two new places, three new plans of your enemies and three new laws. Herotactics is all about the Arena now.
+
+- The clockwork, a new place: spikes rise and sink by themselves every two rounds. The ground glows a round before it gets dangerous, so count along and shove somebody there.
+- The icy river, a new place: the water carries you onto the ice, and the ice carries you on.
+- Three more plans of your enemies: the storm troop strikes hard, the sappers bring powder kegs, and the fortress brings walls for its shooters.
+- Three more laws: weariness (everybody begins with a quarter less health), hush (no abilities in the first two turns) and palisades (more walls and spiked posts).
+- Figures move twice as fast on large screens, as they do on phones. If you have chosen a speed yourself, it stays: change it in the battle menu or with T.
+- The Great Ebb with its single battles and its practice is out of the game for now.
+- There is much less to load: the program itself is about 40 percent smaller.
+- A tournament you have begun goes on. Its next battles may take place somewhere else than before, and a league may get another law.
+
 ## 0.32.0 – 2026-12-26
 
 No two tournaments are the same any more, and there are two new ways for a battle to turn. The world map is gone for now.
