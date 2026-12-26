@@ -326,6 +326,8 @@ in a battle; it is the reason to miss somebody.
 Enemies can come back (`rivals`, `core/ladderRival.ts`): whoever has routed somebody of the player and still stands at the end becomes the **rival** of that faction, with a name. It is there
 the next time, after a defeat at once, with more shield each time it gets away, up to a limit. Whoever routs it gets a price for each level, also in a battle that is lost: a defeat leaves a reason to
 go back, and never only a harder battle. The camp shows the rival beforehand.
+**Badges** (`badges`, `core/ladderBadges.ts`): goals within one battle, such as three enemies in chasms or a victory without a loss. Each comes once for the device and brings nothing else: they
+show what is possible, and nobody has to have them. Only battles of the ladder count.
 A ladder can also offer **free battles** (`free`, `core/ladderFree.ts`): any faction against any other at any of its places, with the same roles on both sides, against the AI or for two
 people on one device. Everything is unlocked there and nothing can be won, so it never stands in for the ladder: it is for trying things out and for playing together.
 

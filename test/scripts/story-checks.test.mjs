@@ -32,6 +32,16 @@ const spawns = (changes) => (p) => {
 };
 const ladder = (change) => (p) => change(p.ladders[0]);
 const broken = {
+  "badges nobody can get": [
+    ladder(
+      (l) =>
+        (l.badges = [
+          { id: "one", goal: { of: "chasm", count: 0 } },
+          { id: "one", goal: { of: "rival" } },
+        ]),
+    ),
+    /badge one: count 0\n.*badge one twice\n.*nobody can get badge one/,
+  ],
   "rivals without names": [
     ladder((l) => (l.rivals = { shield: 0, most: 3, price: { pearls: 1 } })),
     /rivals need names\n.*rivals\.shield 0\n.*rivals names unknown resource "pearls"/,

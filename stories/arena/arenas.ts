@@ -222,6 +222,23 @@ export const ladder = {
       ],
     },
   ],
+  // From what happens by itself to what has to be planned. Each points at something the boards or the ladder offer
+  badges: [
+    { id: "deep-end", goal: { of: "chasm", count: 1 } },
+    { id: "clean-sweep", goal: { of: "chasm", count: 3 } },
+    { id: "powder-keg", goal: { of: "blast", count: 3 } },
+    { id: "leverage", goal: { of: "lever", count: 2 } },
+    { id: "hot-ground", goal: { of: "ground", count: 2 } },
+    { id: "ring-lord", goal: { of: "circle" } },
+    { id: "open-score", goal: { of: "rival" } },
+    { id: "kingbreaker", goal: { of: "leader" } },
+    { id: "all-home", goal: { of: "unhurt", foes: 5 } },
+    { id: "short-work", goal: { of: "fast", rounds: 6, foes: 5 } },
+    { id: "one-squad-army", goal: { of: "routed", count: 4 } },
+    { id: "against-the-tide", goal: { of: "outnumbered", by: 3 } },
+    { id: "champion", goal: { of: "finish", division: 0 } },
+    { id: "league-winner", goal: { of: "finish", division: 1 } },
+  ],
   // Enough to feel it, and worth a detour
   rivals: { shield: 4, most: 3, price: gems(2) },
   // Only for whoever is on the third rank: something to spend gems on in the leagues

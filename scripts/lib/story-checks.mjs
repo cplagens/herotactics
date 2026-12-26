@@ -57,6 +57,7 @@ export function contentIds(pack) {
     ladder: ids(pack.ladders ?? []),
     challenge: [...new Set((pack.ladders ?? []).flatMap(({ challenges }) => ids(challenges)))],
     free: [...new Set((pack.ladders ?? []).flatMap(({ free = [] }) => ids(free)))],
+    badge: [...new Set((pack.ladders ?? []).flatMap(({ badges = [] }) => ids(badges)))],
     item: ids(pack.items ?? []),
     talent: [...new Set(pack.units.flatMap(({ talent }) => talent ?? []))],
     building: ids(pack.buildings),
@@ -629,6 +630,22 @@ function checkLadder(ladder, pack) {
   const rewards = Object.fromEntries(steps.map(({ reward }, index) => [`battle ${index + 1}`, reward]));
   for (const [index, { reward }] of (division?.steps ?? []).entries())
     rewards[`division battle ${index + 1}`] = reward;
+  for (const [index, { id, goal }] of (ladder.badges ?? []).entries()) {
+    if (ladder.badges.findIndex((other) => other.id === id) !== index)
+      problems.push(`${at}: badge ${id} twice`);
+    for (const [name, value] of Object.entries(goal))
+      if (name !== "of" && !(Number.isSafeInteger(value) && value >= (name === "division" ? 0 : 1)))
+        problems.push(`${at}: badge ${id}: ${name} ${value}`);
+    const cannot = {
+      rival: !rivals,
+      leader: !ladder.bosses,
+      finish: goal.division > 0 && !division,
+      circle: ![...steps, ...(division?.steps ?? [])].some(
+        ({ map }) => pack.boards?.find((board) => board.id === map)?.circle,
+      ),
+    };
+    if (cannot[goal.of]) problems.push(`${at}: nobody can get badge ${id}`);
+  }
   if (rivals) {
     rewards.rivals = rivals.price;
     if (!ladder.names) problems.push(`${at}: rivals need names`);

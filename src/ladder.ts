@@ -1,6 +1,7 @@
 // A ladder on the screen: keeps the army between the battles and changes between camp and battle. Belongs to the entry
 // point, like battle.ts.
 
+import { badgesOf, keepBadges } from "./badges.ts";
 import type { OpenBattle } from "./battle.ts";
 import { unitLooks, unitPictures } from "./battleLooks.ts";
 import {
@@ -14,8 +15,10 @@ import {
   rosterOf,
   startLadder,
   stepOf,
+  stepsOf,
   train,
 } from "./core/ladder.ts";
+import { achievedIn, newBadges } from "./core/ladderBadges.ts";
 import { challenge, ladderBattle, rivalOf } from "./core/ladderBattle.ts";
 import { type PastArmy, readChronicle, writeDown } from "./core/ladderChronicle.ts";
 import { nameOf, tally } from "./core/ladderDeeds.ts";
@@ -30,7 +33,7 @@ import { readSetting, writeSetting } from "./platform/settings.ts";
 import { dateText, today } from "./platform/today.ts";
 import { recommend } from "./recommend.ts";
 import { playBattle } from "./singleBattle.ts";
-import type { LadderDef, StoryPack } from "./story/types.ts";
+import type { BadgeDef, LadderDef, StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
 import { battleText, campScreen } from "./ui/ladder/campScreen.ts";
@@ -41,7 +44,11 @@ import { levelFrom } from "./ui/world/worldSetup.ts";
 /** Also here, because a browser may forbid storage. */
 let kept: { readonly story: string; readonly state: LadderState | null } | null = null;
 /** Of the last battle, shown until the next one. `unlocked`: units that it has made available. */
-let news: { readonly report: LadderReport; readonly unlocked: readonly string[] } | null = null;
+let news: {
+  readonly report: LadderReport;
+  readonly unlocked: readonly string[];
+  readonly badges: readonly BadgeDef[];
+} | null = null;
 /** Battles won in all games, by story and ladder. */
 let victories: Record<string, number> | null = null;
 
@@ -140,6 +147,7 @@ export function openCamp(
     const history = {
       victories: won,
       chronicle: chronicleOf(story, def),
+      badges: badgesOf(story, def),
       dateOf: (day: number) => dateText(day, language()),
     };
     return ladderSetup(story, def, level, history, picture, (choice) => {
@@ -149,7 +157,7 @@ export function openCamp(
       change(startLadder(def, { faction: choice.faction, difficulty: choice.level, seed }));
     });
   }
-  return campScreen(story, def, state, { news, victories: won }, picture, {
+  return campScreen(story, def, state, { news, victories: won, badges: badgesOf(story, def) }, picture, {
     onRecruit: (unit) => change(recruit(story, def, state, unit, won)),
     onRise: (id, unit) => change(rise(story, state, id, unit)),
     onDismiss: (id) => change(dismiss(story, def, state, id)),
@@ -215,17 +223,17 @@ export function openFight(
     },
     (battle, events) => {
       // At once: whoever closes the page now has won all the same
-      const after = afterBattle(
-        story,
-        def,
-        state,
-        battle,
-        begun.battle ? tally(begun.battle, events, def) : new Map(),
-      );
+      const start = begun.battle ?? battle;
+      const feats = tally(start, events, def);
+      const after = afterBattle(story, def, state, battle, feats);
+      const around = { report: after.report, before: state, steps: stepsOf(def, state).length };
+      const done = achievedIn(start, battle, events, feats, around);
+      const badges = newBadges(def, badgesOf(story, def), done);
+      keepBadges(story, def, badges);
       const before = rosterOf(def, state.faction, wonSoFar(story, def)).open;
       const now = after.report.won ? winOne(story, def) : wonSoFar(story, def);
       const { open } = rosterOf(def, state.faction, now);
-      news = { report: after.report, unlocked: open.filter((unit) => !before.includes(unit)) };
+      news = { report: after.report, unlocked: open.filter((unit) => !before.includes(unit)), badges };
       keep(story.id, after.state);
     },
   );

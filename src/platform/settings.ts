@@ -14,6 +14,7 @@ export type Setting =
   | "free"
   | "daily"
   | "victories"
+  | "badges"
   | "sound"
   | "music"
   | "detail";

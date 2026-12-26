@@ -603,6 +603,36 @@ select {
   cursor: pointer;
 }
 
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.625rem;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.medal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px dashed var(--muted);
+  border-radius: 50%;
+}
+
+.has .medal {
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
 .talents summary {
   width: fit-content;
   cursor: pointer;

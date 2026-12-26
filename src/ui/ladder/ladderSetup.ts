@@ -1,5 +1,6 @@
 // Before a ladder: whom to lead, and how strong the AI is.
 import { rosterOf } from "../../core/ladder.ts";
+import type { Badges } from "../../core/ladderBadges.ts";
 import type { PastArmy } from "../../core/ladderChronicle.ts";
 import { DIFFICULTIES, type Difficulty, type FactionId } from "../../core/state.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
@@ -9,6 +10,7 @@ import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { freeHash, storyHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { badgeSection } from "./badgeCards.ts";
 import { chronicleSection, farthestText } from "./chronicle.ts";
 import { dailyLink } from "./dailyScreen.ts";
 import { freeLink } from "./freeSetup.ts";
@@ -38,11 +40,13 @@ export function ladderSetup(
   {
     victories,
     chronicle,
+    badges,
     dateOf,
   }: {
     /** Over all games. */
     readonly victories: number;
     readonly chronicle: readonly PastArmy[];
+    readonly badges: Badges;
     /** How a day is written. */
     readonly dateOf: (day: number) => string;
   },
@@ -88,6 +92,7 @@ export function ladderSetup(
     choiceCards("level", t("ladder.level"), levels, chosen, (level) => {
       choice = { ...choice, level };
     }),
+    ...badgeSection(story, def, badges),
     ...chronicleSection(story, def, chronicle, picture, dateOf),
   );
 }

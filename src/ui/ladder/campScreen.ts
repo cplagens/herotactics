@@ -10,9 +10,10 @@ import {
   stepOf,
   stepsOf,
 } from "../../core/ladder.ts";
+import type { Badges } from "../../core/ladderBadges.ts";
 import { nameOfRival, type RivalNews } from "../../core/ladderRival.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
-import type { LadderDef, StoryPack } from "../../story/types.ts";
+import type { BadgeDef, LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { button, sureButton } from "../button.ts";
 import { el } from "../el.ts";
@@ -20,6 +21,7 @@ import { type MusicSwitch, musicButton } from "../musicButton.ts";
 import { fightHash, freeHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { badgeSection, freshBadges } from "./badgeCards.ts";
 import { dailyLink } from "./dailyScreen.ts";
 import { foes } from "./foesSection.ts";
 import { freeLink } from "./freeSetup.ts";
@@ -30,16 +32,22 @@ import { calledText, priced, squadCard, unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
   /** What the last battle has brought. */
-  readonly news: { readonly report: LadderReport; readonly unlocked: readonly string[] } | null;
+  readonly news: {
+    readonly report: LadderReport;
+    readonly unlocked: readonly string[];
+    readonly badges: readonly BadgeDef[];
+  } | null;
   /** Battles won in all games. */
   readonly victories: number;
+  /** Of this device. */
+  readonly badges: Badges;
 };
 
 export function campScreen(
   story: StoryPack,
   def: LadderDef,
   state: LadderState,
-  { news, victories }: LadderNews,
+  { news, victories, badges }: LadderNews,
   picture: UnitPicture,
   on: {
     readonly onRecruit: (unit: string) => void;
@@ -96,7 +104,7 @@ export function campScreen(
     ),
     ...(step ? [] : finished(def, state, on)),
     ...(step || def.division ? [el("p", { class: "ladder-purse" }, purseText(story, def, state))] : []),
-    ...(news ? [reportOf(story, def, news.report, state)] : []),
+    ...(news ? [reportOf(story, def, news.report, state), ...freshBadges(story, news.badges)] : []),
     ...(news && news.unlocked.length > 0
       ? [
           section(
@@ -132,6 +140,7 @@ export function campScreen(
       : []),
     ...(step ? [foes(story, def, state, step.map, picture, on.onChallenge)] : []),
     ...locked(def, state, victories, picture),
+    ...badgeSection(story, def, badges),
     el(
       "div",
       { class: "camp-ways" },

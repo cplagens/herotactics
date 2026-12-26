@@ -211,6 +211,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Music, one piece for each faction (D63)
 - [x] Line-up: the player puts the own squads in place before a battle (GD §6, D64)
 - [x] Rivals: enemies with a name who come back (`docs/stories/arena.md` §1, D65)
+- [x] Badges: goals within one battle, kept by the device (`docs/stories/arena.md` §1, D66)
 - [x] Hills on the boards, and the heights (`docs/stories/arena.md` §2)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
