@@ -230,7 +230,8 @@ export const ladder = {
         reward: gems(11),
         foes: [
           ...foes(3, FIGHTER, SHOOTER),
-          ...foes(2, FIGHTER, SKIRMISHER, GUARD, CASTER, SPECIALIST, CHAMPION),
+          // As many as the player has: in the circle heads count
+          ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, GUARD, CASTER, SPECIALIST, CHAMPION),
         ],
       },
       {

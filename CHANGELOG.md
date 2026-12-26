@@ -2,6 +2,18 @@
 
 What changes for players, newest version first.
 
+## 0.26.0 – 2026-12-26
+
+Two new places with something to fight for, an edge that closes in, and a new battle every day.
+
+- Battle of the day: every day another battle, the same for everybody. Try as often as you like, collect up to three stars and challenge your friends with your result.
+- The stone circle: here not everybody has to fall. Whoever has more figures in the circle at the end of a round gets a point, and four points win.
+- The healing springs: whoever ends a turn there hurt gets health back, but each spring helps only once.
+- From round 8 on the edge of the board turns into lava, ring by ring. The hexes are marked one round before, so move inwards in time.
+- Earlier armies: if you begin anew, your old army stays in memory with how far it got and its three best fighters. Each faction shows what you have to beat.
+- Beginning anew now also asks in the first battle of a division whether you are sure.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.25.0 – 2026-12-26
 
 Your fighters have names now, the leaders tear up the ground, and there is a battle whenever you want one.
