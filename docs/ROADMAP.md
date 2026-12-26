@@ -214,6 +214,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Practice: six lessons for kegs, chasms, ice, levers, hills and hooks (`npm run lessons`)
 - [x] Badges: goals within one battle, kept by the device (`docs/stories/arena.md` §1, D66)
 - [x] Hills on the boards, and the heights (`docs/stories/arena.md` §2)
+- [x] Music and sounds each have a volume, in the camp and in the battle menu
 - [x] Ground that gives way, and the rotten walkways (GD §6, `docs/stories/arena.md` §2)
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look

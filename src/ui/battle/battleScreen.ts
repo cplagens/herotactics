@@ -10,11 +10,11 @@ import type { SessionView } from "../../session/session.ts";
 import type { StoryPack } from "../../story/types.ts";
 import { boardArea } from "../boardArea.ts";
 import { button, enable } from "../button.ts";
+import { type Channel, channelRow } from "../channelRow.ts";
 import { el } from "../el.ts";
 import { hudCard } from "../hudCard.ts";
 import { keyList, withKey } from "../keys.ts";
 import { menu } from "../menu.ts";
-import { type MusicSwitch, musicButton } from "../musicButton.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, commandsOf, sameAction } from "./choice.ts";
 import { circleBar } from "./circleBar.ts";
@@ -36,7 +36,6 @@ export type BattleHandlers = {
   readonly onDone: () => void;
   readonly onSpeed: (speed: Speed) => void;
   readonly onDetail: (detail: Detail) => void;
-  readonly onSound: (on: boolean) => void;
   /** The AI shall take over the own side, or give it back. */
   readonly onAutomatic: () => void;
   readonly onTurn: (by: Turn) => void;
@@ -74,8 +73,8 @@ export function battleScreen(
   /** `sound`, `music`: null if there is nothing to hear. `detail`: null if there is nothing to choose. */
   start: {
     readonly speed: Speed;
-    readonly sound: boolean | null;
-    readonly music: MusicSwitch | null;
+    readonly sound: Channel | null;
+    readonly music: Channel | null;
     readonly detail: Detail | null;
   },
   handlers: BattleHandlers,
@@ -123,14 +122,6 @@ export function battleScreen(
     pace.title = name;
   };
   drawPace();
-  const sound = button(t("battle.sound"), () => {
-    const on = sound.getAttribute("aria-pressed") !== "true";
-    sound.setAttribute("aria-pressed", String(on));
-    handlers.onSound(on);
-  });
-  withKey(sound, "M");
-  sound.setAttribute("aria-pressed", String(start.sound));
-  sound.hidden = start.sound === null;
   let detail = start.detail ?? "auto";
   const looks = button("", () => {
     detail = NEXT_DETAIL[detail];
@@ -146,8 +137,8 @@ export function battleScreen(
     "div",
     { class: "menu-items-stay", attrs: { "data-stay": true } },
     pace,
-    sound,
-    musicButton(start.music),
+    channelRow(start.sound, t("battle.sound"), "M"),
+    channelRow(start.music, t("music.title"), "J"),
     looks,
   );
   const buttons = el("div", { class: "battle-buttons" }, next, confirm, takeOver, undo, wait, end);

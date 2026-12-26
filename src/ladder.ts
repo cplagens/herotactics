@@ -27,11 +27,12 @@ import { merge } from "./core/ladderMerge.ts";
 import { readLadder } from "./core/ladderRead.ts";
 import { language, t } from "./i18n/i18n.ts";
 import type { Models } from "./models.ts";
-import { hasMusic, musicOn, playMusic, turnMusic } from "./music.ts";
+import { musicChannel, playMusic } from "./music.ts";
 import { readSetting, writeSetting } from "./platform/settings.ts";
 import { dateText, today } from "./platform/today.ts";
 import { recommend } from "./recommend.ts";
 import { playBattle } from "./singleBattle.ts";
+import { openSounds } from "./sounds.ts";
 import type { BadgeDef, LadderDef, StoryPack } from "./story/types.ts";
 import { unitLetters } from "./ui/battle/names.ts";
 import { el } from "./ui/el.ts";
@@ -175,7 +176,8 @@ export function openCamp(
       change(null);
     },
     recommend,
-    music: hasMusic(story) ? { on: musicOn(), turn: turnMusic } : null,
+    music: musicChannel(story),
+    sound: openSounds(story)?.channel() ?? null,
   });
 }
 

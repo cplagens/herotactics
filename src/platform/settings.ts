@@ -17,6 +17,8 @@ export type Setting =
   | "badges"
   | "sound"
   | "music"
+  | "soundVolume"
+  | "musicVolume"
   | "detail";
 
 // Browsers can forbid storage, and then the mere access throws
@@ -34,6 +36,13 @@ export function writeSetting(name: Setting, value: string): void {
   } catch {
     // Applies until the page is closed
   }
+}
+
+/** Percent, 100 = as the story asks for it. */
+export function chosenVolume(name: "soundVolume" | "musicVolume"): number {
+  const stored = readSetting(name);
+  const volume = stored === null || stored === "" ? Number.NaN : Number(stored);
+  return Number.isSafeInteger(volume) && volume >= 0 && volume <= 200 ? volume : 100;
 }
 
 /** How much the picture in three dimensions may cost. */

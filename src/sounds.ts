@@ -1,16 +1,17 @@
 // The sounds of a story, if it has any. Belongs to the entry point: the story says what sounds how, view/cues.ts when, and
 // platform/sound.ts plays it.
 
-import { readSetting, writeSetting } from "./platform/settings.ts";
+import { chosenVolume, readSetting, writeSetting } from "./platform/settings.ts";
 import { createMixer, type Mixer } from "./platform/sound.ts";
 import type { SoundCue, SoundDef } from "./story/sound.ts";
 import type { StoryPack } from "./story/types.ts";
+import type { Channel } from "./ui/channelRow.ts";
 import { type Beat, passedAt } from "./view/beats.ts";
 import { cuesOf } from "./view/cues.ts";
 
 export type Sounds = {
-  readonly on: () => boolean;
-  readonly turn: (on: boolean) => void;
+  /** For the menus. */
+  readonly channel: () => Channel;
   /** What is heard in a beat, played at this speed. */
   readonly beat: (beat: Beat, speed: number) => void;
   readonly play: (cue: SoundCue) => void;
@@ -39,7 +40,8 @@ export function openSounds(story: StoryPack): Sounds | null {
   const { sounds } = story.look;
   if (!sounds || !folders.has(story.id)) return null;
   mixer ??= createMixer();
-  const { play, prepare, hush } = mixer;
+  const { play, prepare, setVolume, hush } = mixer;
+  setVolume(chosenVolume("soundVolume") / 100);
   const urlOf = (file: string) => fileOf(story, file);
   const all = [sounds.cues, ...Object.values(sounds.units ?? {})].flatMap((defs) => Object.values(defs));
   let on = readSetting("sound") !== "0";
@@ -60,13 +62,23 @@ export function openSounds(story: StoryPack): Sounds | null {
     play(urlOf(file), { delay, loud: (def.loud ?? 100) / 100 });
   };
   return {
-    on: () => on,
-    turn(next) {
-      on = next;
-      writeSetting("sound", on ? "1" : "0");
-      if (on) load();
-      else hush();
-    },
+    channel: () => ({
+      on,
+      volume: chosenVolume("soundVolume"),
+      turn(next) {
+        on = next;
+        writeSetting("sound", on ? "1" : "0");
+        if (on) load();
+        else hush();
+      },
+      setVolume(volume) {
+        writeSetting("soundVolume", String(volume));
+        setVolume(volume / 100);
+        // Nobody can choose how loud without hearing it
+        hush();
+        sound("strike", null, 0);
+      },
+    }),
     beat(beat, speed) {
       for (const { cue, unit, at } of cuesOf(beat)) sound(cue, unit, passedAt(beat, at) / speed);
     },

@@ -6,6 +6,8 @@ export type Mixer = {
   readonly prepare: (url: string) => void;
   /** `delay` in milliseconds, `loud` 1 = as it is. Silent if it is not loaded yet: late is worse than never. */
   readonly play: (url: string, how: { readonly delay: number; readonly loud: number }) => void;
+  /** 1 = as it is. Also for what is heard now. */
+  readonly setVolume: (part: number) => void;
   /** Drops what has not begun yet. */
   readonly hush: () => void;
 };
@@ -20,7 +22,7 @@ type Playing = { readonly source: AudioBufferSourceNode; readonly begins: number
 
 export function createMixer(): Mixer {
   const context = audioContext();
-  let out: AudioNode | null = null;
+  let out: GainNode | null = null;
   const loaded = new Map<string, AudioBuffer>();
   const asked = new Set<string>();
   const playing = new Set<Playing>();
@@ -55,6 +57,9 @@ export function createMixer(): Mixer {
       source.addEventListener("ended", () => playing.delete(one));
       playing.add(one);
       source.start(begins);
+    },
+    setVolume(part) {
+      if (out) out.gain.value = VOLUME * part;
     },
     hush() {
       const now = context?.currentTime ?? 0;

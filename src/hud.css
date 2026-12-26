@@ -206,6 +206,30 @@
   gap: 0.375rem;
 }
 
+.channel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.channel[hidden] {
+  display: none;
+}
+
+.channel .button {
+  flex: 0 0 auto;
+  width: 7rem;
+}
+
+/* High enough for a thumb */
+.channel input {
+  flex: 1 1 7rem;
+  min-width: 0;
+  max-width: 14rem;
+  height: 2.75rem;
+  accent-color: var(--highlight);
+}
+
 /* Under the order of the squads, at the edge: the thumb reaches them, and the field is not covered */
 .battle-screen > .turn-buttons {
   top: calc(max(0.25rem, env(safe-area-inset-top)) + 3.625rem);

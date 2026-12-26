@@ -232,6 +232,8 @@ export const de = {
   "arrange.reset": "Zurücksetzen",
   "battle.sound": "Ton",
   "music.title": "Musik",
+  "volume.title": "Lautstärke: {name}",
+  "volume.value": "{volume} Prozent",
   "battle.automatic": "Auto",
   "battle.automaticOn": "Die KI führt deine Seite.",
   "battle.takeOver": "Selbst spielen",

@@ -44,6 +44,15 @@ export function createJukebox(player: Player): Jukebox {
   };
 }
 
+let part = 1;
+let master: GainNode | null = null;
+
+/** 1 = as it is. Also for the piece that is heard now. */
+export function setMusicVolume(next: number): void {
+  part = next;
+  if (master) master.gain.value = part;
+}
+
 /** Only the piece that is heard is in memory: unpacked, one takes about 25 MB. */
 export const webPlayer: Player = ({ url, loud }, onEnd) => {
   const context = audioContext();
@@ -55,7 +64,11 @@ export const webPlayer: Player = ({ url, loud }, onEnd) => {
     if (stopped) return;
     const source = new AudioBufferSourceNode(context, { buffer });
     const volume = new GainNode(context, { gain: VOLUME * loud });
-    source.connect(volume).connect(context.destination);
+    if (!master) {
+      master = new GainNode(context, { gain: part });
+      master.connect(context.destination);
+    }
+    source.connect(volume).connect(master);
     source.addEventListener("ended", () => {
       volume.disconnect();
       // Each has an ending of its own, which needs a moment of silence after it

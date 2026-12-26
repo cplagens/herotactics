@@ -15,8 +15,8 @@ import { storyText, t } from "../../i18n/i18n.ts";
 import type { BadgeDef, LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { button, sureButton } from "../button.ts";
+import { type Channel, channelRow } from "../channelRow.ts";
 import { el } from "../el.ts";
-import { type MusicSwitch, musicButton } from "../musicButton.ts";
 import { practiceLink } from "../practiceScreen.ts";
 import { fightHash, freeHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
@@ -64,7 +64,8 @@ export function campScreen(
     /** For the end, when everything is won. */
     readonly recommend: () => HTMLElement;
     /** Null if the story has none. */
-    readonly music: MusicSwitch | null;
+    readonly music: Channel | null;
+    readonly sound: Channel | null;
   },
 ): HTMLElement {
   const step = stepOf(def, state);
@@ -147,8 +148,13 @@ export function campScreen(
       ...dailyLink(story, def),
       ...freeLink(def, freeHash(story.id, def.id)),
       ...practiceLink(story),
-      musicButton(on.music),
       restart(state, on.onRestart),
+    ),
+    el(
+      "div",
+      { class: "camp-ways" },
+      channelRow(on.music, t("music.title"), "J"),
+      channelRow(on.sound, t("battle.sound"), "M"),
     ),
   );
 }

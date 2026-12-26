@@ -14,7 +14,7 @@ import { type Hex, sameHex } from "./core/hex.ts";
 import { flat } from "./flat.ts";
 import { knowsHow, movedByHand } from "./handHint.ts";
 import type { Models } from "./models.ts";
-import { hasMusic, musicOn, playMusic, stopMusic, turnMusic } from "./music.ts";
+import { musicChannel, playMusic, stopMusic } from "./music.ts";
 import { chosenDetail, chosenSpeed, writeSetting } from "./platform/settings.ts";
 import { createHistory } from "./session/history.ts";
 import type { Session } from "./session/session.ts";
@@ -307,8 +307,8 @@ export function openBattle(
     pictures,
     {
       speed,
-      sound: sounds?.on() ?? null,
-      music: hasMusic(story) ? { on: musicOn(), turn: turnMusic } : null,
+      sound: sounds?.channel() ?? null,
+      music: musicChannel(story),
       detail: models && chosenDetail(),
     },
     {
@@ -374,7 +374,6 @@ export function openBattle(
         writeSetting("detail", next);
         setDetail(next);
       },
-      onSound: (on) => sounds?.turn(on),
       // Only another view of the same moment: neither skips an animation nor drops a choice
       onTurn: (by) => turn(by),
     },
