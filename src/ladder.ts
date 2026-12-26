@@ -17,6 +17,7 @@ import {
   train,
 } from "./core/ladder.ts";
 import { challenge, ladderBattle } from "./core/ladderBattle.ts";
+import { nameOf, tally } from "./core/ladderDeeds.ts";
 import { buy, give } from "./core/ladderGear.ts";
 import { merge } from "./core/ladderMerge.ts";
 import { readLadder } from "./core/ladderRead.ts";
@@ -149,10 +150,18 @@ export function openFight(
   const step = state && stepOf(def, state);
   if (!state || !step || state.squads.length === 0) return null;
   const camp = ladderHash(story.id, def.id);
+  const begun = ladderBattle(story, def, state);
+  const called = new Map(
+    state.squads.flatMap((squad): [string, string][] => {
+      const name = nameOf(def, state, squad);
+      return name === null ? [] : [[squad.id, name]];
+    }),
+  );
   return playBattle(
     story,
-    ladderBattle(story, def, state),
+    begun,
     {
+      called,
       title: battleText(def, state),
       back: el("a", { class: "button", attrs: { href: camp } }, t("ladder.back")),
       done: t("ladder.done"),
@@ -163,9 +172,15 @@ export function openFight(
       place: step.map,
       onError,
     },
-    (battle) => {
+    (battle, events) => {
       // At once: whoever closes the page now has won all the same
-      const after = afterBattle(story, def, state, battle);
+      const after = afterBattle(
+        story,
+        def,
+        state,
+        battle,
+        begun.battle ? tally(begun.battle, events, def) : new Map(),
+      );
       const before = rosterOf(def, state.faction, wonSoFar(story, def)).open;
       const now = after.report.won ? winOne(story, def) : wonSoFar(story, def);
       const { open } = rosterOf(def, state.faction, now);

@@ -3,10 +3,7 @@ import type { Foreseen, Span } from "../../core/battle/foresee.ts";
 import type { BattleState } from "../../core/battle/state.ts";
 import type { BattleEvent } from "../../core/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
-import type { StoryPack } from "../../story/types.ts";
-import { squadName } from "./names.ts";
-
-type Names = Pick<StoryPack, "heroes" | "texts">;
+import { type Names, squadName } from "./names.ts";
 
 /** What may happen, with both ends where luck decides. */
 export function foreseenText(story: Names, battle: BattleState, { event, certain, span }: Foreseen): string {

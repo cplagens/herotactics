@@ -7,7 +7,7 @@ import { unitName } from "../battle/names.ts";
 import { tickCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
-import { levelText, priced, talentsOf, talentText, unitCard } from "./unitCards.ts";
+import { calledText, levelText, priced, talentsOf, talentText, unitCard } from "./unitCards.ts";
 
 export type OnMerge = (ids: readonly string[], unit: string) => void;
 
@@ -24,13 +24,14 @@ export function mergeSection(
   const squads = mergersOf(story, def, state, victories);
   const kind = merge && def.armies[state.faction]?.[merge.role];
   if (!merge || !kind || squads.length === 0) return [];
-  const cards = squads.map(({ id, unit, level }) => {
+  const cards = squads.map((squad) => {
+    const { id, unit, level } = squad;
     const talents = talentsOf(story, unit);
     const text = [
       ...(talents.length > 0 ? [t("ladder.talents", { talents: talents.join(", ") })] : []),
       ...(level ? [levelText(def, level)] : []),
     ].join(" · ");
-    return { value: id, title: unitName(story, unit), text };
+    return { value: id, title: calledText(story, def, state, squad), text };
   });
   const outcome = el("div", { class: "city-cards", attrs: { "aria-live": "polite" } });
   const show = (ids: readonly string[]) => {

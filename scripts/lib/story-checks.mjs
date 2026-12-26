@@ -662,6 +662,11 @@ function checkLadder(ladder, pack) {
       problems.push(`${at}: unknown faction "${faction}"`);
       continue;
     }
+    if (ladder.names) {
+      const names = ladder.names[faction] ?? [];
+      if (names.length < ladder.limit) problems.push(`${at}, ${faction}: fewer names than squads`);
+      if (new Set(names).size < names.length) problems.push(`${at}, ${faction}: a name is there twice`);
+    }
     try {
       let state = startLadder(ladder, { faction, difficulty: "normal", seed: 0 });
       const first = recruitsOf(ladder, state, 0).find((unit) => canPay(state.purse, costOf(pack, unit)));

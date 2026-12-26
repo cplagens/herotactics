@@ -8,7 +8,7 @@ import type { ItemDef, LadderDef, StoryPack } from "../../story/types.ts";
 import { unitName } from "../battle/names.ts";
 import { abilityText } from "../battle/squadText.ts";
 import { el } from "../el.ts";
-import { priced, valueTexts } from "./unitCards.ts";
+import { calledText, priced, valueTexts } from "./unitCards.ts";
 
 export type OnGear = {
   readonly onBuy: (item: string) => void;
@@ -42,7 +42,13 @@ function itemCard(story: StoryPack, item: ItemDef, action: Node): HTMLElement {
 }
 
 /** Two of the same unit are told apart by their place in the army. */
-function carrier(story: StoryPack, state: LadderState, item: ItemDef, { onGive }: OnGear): HTMLElement {
+function carrier(
+  story: StoryPack,
+  def: LadderDef,
+  state: LadderState,
+  item: ItemDef,
+  { onGive }: OnGear,
+): HTMLElement {
   const able = state.squads
     .map((squad, index) => ({ ...squad, place: index + 1 }))
     .filter(({ unit }) => canCarry(story, item.id, unit));
@@ -54,10 +60,11 @@ function carrier(story: StoryPack, state: LadderState, item: ItemDef, { onGive }
     "select",
     { attrs: { "aria-label": name } },
     option("", t("gear.nobody")),
-    ...able.map(({ id, unit, place }) => {
+    ...able.map((squad) => {
+      const { id, place } = squad;
       const other = gearOf(state, id);
       const busy = other && other !== item.id ? ` (${itemName(story, other)})` : "";
-      return option(id, `${place}. ${unitName(story, unit)}${busy}`);
+      return option(id, `${place}. ${calledText(story, def, state, squad)}${busy}`);
     }),
   );
   choice.addEventListener("change", () => onGive(item.id, choice.value || null));
@@ -78,7 +85,7 @@ export function gearSection(story: StoryPack, def: LadderDef, state: LadderState
       el(
         "div",
         { class: "city-cards" },
-        ...owned.map((item) => itemCard(story, item, carrier(story, state, item, on))),
+        ...owned.map((item) => itemCard(story, item, carrier(story, def, state, item, on))),
         ...wares.map((item) => {
           const label = t("gear.buyLabel", { item: itemName(story, item.id) });
           return itemCard(

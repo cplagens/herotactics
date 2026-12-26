@@ -12,7 +12,7 @@ import { describeField } from "../fieldPanel.ts";
 import { MORE } from "../hudCard.ts";
 import { type Action, healingOf } from "./choice.ts";
 import { foreseenText } from "./eventText.ts";
-import { unitName } from "./names.ts";
+import { fullName, type Names, unitName } from "./names.ts";
 import { type ReportEntry, reportText } from "./reportText.ts";
 import { abilityText, skillTexts, squadFacts } from "./squadText.ts";
 
@@ -52,7 +52,10 @@ export type Info =
   | { readonly kind: "advising" | "adviseEnd" | "adviseDefend" | "adviseWait" }
   | { readonly kind: "hex"; readonly hex: Hex; readonly refusal: Refusal | null };
 
-export function infoOf(story: StoryPack, battle: BattleState, action: Action, shown: Info): Node[] {
+/** A story in which some squads have a name of their own. */
+export type Told = StoryPack & Names;
+
+export function infoOf(story: Told, battle: BattleState, action: Action, shown: Info): Node[] {
   if (battle.winner) {
     const side = storyText(story.texts, `faction.${battle.sides[battle.winner]}`);
     const report = shown.kind === "ended" ? shown.report : null;
@@ -135,9 +138,9 @@ const facts = (list: readonly string[]): HTMLElement =>
   el("ul", { class: "facts" }, ...list.map((fact) => el("li", {}, fact)));
 
 /** Values, what it can do, and what the marks on the board mean. */
-function squadInfo(story: StoryPack, squad: Squad): Node[] {
+function squadInfo(story: Told, squad: Squad): Node[] {
   return [
-    el("p", {}, el("strong", {}, unitName(story, squad.unit))),
+    el("p", {}, el("strong", {}, fullName(story, squad))),
     facts(squadFacts(story, squad)),
     lines(skillTexts(story, squad.unit)),
     el("p", { class: `muted ${MORE}` }, t("squad.reach")),
@@ -161,7 +164,7 @@ function obstacleInfo(story: StoryPack, id: string): Node[] {
   ];
 }
 
-function hexInfo(story: StoryPack, battle: BattleState, hex: Hex): Node[] {
+function hexInfo(story: Told, battle: BattleState, hex: Hex): Node[] {
   const field = battle.board[hexKey(hex)];
   if (!field) return [];
   const ground = describeField(story, field);

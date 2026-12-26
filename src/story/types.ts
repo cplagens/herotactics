@@ -483,6 +483,9 @@ export type LadderDef = {
   readonly gear?: readonly { readonly item: string; readonly from: number }[];
   // What squads on the highest rank go on learning. Missing = nothing
   readonly levels?: LadderLevelsDef;
+  // By faction: proper names for the squads, the same in every language. Squads keep the position, so add only at the end.
+  // At least `limit` of them. With names squads also remember their deeds. Missing = squads are only what they are
+  readonly names?: Readonly<Record<string, readonly string[]>>;
   // What comes after the last battle, again and again with the same army. Missing = nothing
   readonly division?: LadderDivisionDef;
   // Battles outside of the ladder, by size: any faction against any other, everywhere the ladder leads. Missing = none

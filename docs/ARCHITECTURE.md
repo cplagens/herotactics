@@ -514,6 +514,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D56 | A boss is a unit like any other on one hex, with two values that any unit can have: `steady` and `fury`. The ladder names one for each faction (`bosses`) and the battles where it comes (`boss`) | Figures on several hexes would touch paths, shoves, distances, reach, both views and the AI. What makes a boss is that it takes long and changes on the way, and that needs only two values |
 | D57 | Of Phaser only the parts in use are built in (`scripts/lib/phaser.mjs`), and they are loaded once a screen needs them (`src/flat.ts`), like three.js for models | 685 → 468 KB of code, 93 instead of 514 KB until the title screen. Phaser has no such choice of its own; a test finds parts that are missing |
 | D58 | The ground that breaks around a boss is a value of the unit (`upheaval`, `core/battle/upheaval.ts`), worked out by comparing health before and after a command. Nothing of it is stored | No new field in the save, and the AI and the forecast see it without knowing about it |
+| D59 | Names of squads are positions in a list of the story (`names` of a ladder), deeds are counted from the events of a battle (`tally()`). Both are optional in the setting `ladder`; an army from before gets names when it is read | The battle knows nothing of it, so its state and the save stay as they are. The screens get the names by id (`called`) |
 
 ## 16. Open questions for the maintainer
 

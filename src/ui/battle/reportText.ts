@@ -3,10 +3,9 @@ import type { Foreseen } from "../../core/battle/foresee.ts";
 import type { BattleState, Side } from "../../core/battle/state.ts";
 import type { BattleEvent } from "../../core/commands.ts";
 import { storyText, t } from "../../i18n/i18n.ts";
-import type { StoryPack } from "../../story/types.ts";
 import { el } from "../el.ts";
 import { eventText, foreseenText } from "./eventText.ts";
-import { squadName } from "./names.ts";
+import { type Names, squadName } from "./names.ts";
 
 export type ReportEntry = {
   /** When the turn began. */
@@ -19,7 +18,7 @@ export type ReportEntry = {
   readonly instead: readonly Foreseen[] | null;
 };
 
-export function reportText(story: StoryPack, entries: readonly ReportEntry[]): Node[] {
+export function reportText(story: Names, entries: readonly ReportEntry[]): Node[] {
   if (entries.length === 0) return [el("p", { class: "muted" }, t("report.none"))];
   return [
     el("h3", {}, t("report.heading")),
@@ -27,7 +26,7 @@ export function reportText(story: StoryPack, entries: readonly ReportEntry[]): N
   ];
 }
 
-function entryText(story: StoryPack, { battle, events, side, swing, instead }: ReportEntry): Node[] {
+function entryText(story: Names, { battle, events, side, swing, instead }: ReportEntry): Node[] {
   const squad = squadName(story, battle, battle.active);
   const gained = swing >= 0 === (side === "attacker") ? "attacker" : "defender";
   const verdict = instead

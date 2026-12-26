@@ -2,6 +2,7 @@
 // each place what it is. Nothing lies in the three columns where the armies stand, and kegs keep one more away.
 import type { BoardDef, ItemDef, LadderDef } from "../../src/story/types.ts";
 import { bosses } from "./factions/bosses.ts";
+import { names } from "./factions/names.ts";
 import { armies } from "./factions/units.ts";
 
 export const boards = [
@@ -137,6 +138,7 @@ export const ladder = {
   ],
   armies,
   bosses: Object.fromEntries(Object.entries(bosses).map(([faction, { id }]) => [faction, id])),
+  names,
   // The last one only in a second tournament
   unlocks: [
     { role: SKIRMISHER, wins: 2, from: 3 },
@@ -161,7 +163,7 @@ export const ladder = {
   free: [
     { id: "skirmish", squads: foes(1, FIGHTER, SHOOTER, GUARD) },
     { id: "fray", squads: foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION) },
-    { id: "leaders", squads: foes(2, FIGHTER, SHOOTER, GUARD, CASTER), boss: true },
+    { id: "with-leaders", squads: foes(2, FIGHTER, SHOOTER, GUARD, CASTER), boss: true },
     {
       id: "great-battle",
       squads: [

@@ -25,7 +25,7 @@ import { freeLink } from "./freeSetup.ts";
 import { gearSection, type OnGear } from "./gearCards.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
 import { mergeSection, type OnMerge } from "./mergeCards.ts";
-import { levelText, priced, squadCard, unitCard } from "./unitCards.ts";
+import { calledText, levelText, priced, squadCard, unitCard } from "./unitCards.ts";
 
 export type LadderNews = {
   /** What the last battle has brought. */
@@ -254,16 +254,24 @@ function foes(
 function reportOf(
   story: StoryPack,
   def: LadderDef,
-  { won, earned, squads }: LadderReport,
+  { won, earned, best, squads }: LadderReport,
   state: LadderState,
 ): HTMLElement {
   // Not those that have risen since
   const waits = (id: string) =>
     state.squads.some((squad) => squad.id === id && risesOf(story, squad).length > 0);
+  // By now it may have left, or have another rank
+  const called = (id: string, unit: string) => {
+    const name = state.squads.find((squad) => squad.id === id)?.name;
+    return calledText(story, def, state, { unit, ...(name !== undefined && { name }) });
+  };
+  const hero = best && squads.find(({ id }) => id === best.id);
   const lines = [
     amountsText(story, earned, true),
+    ...(hero ? [t("ladder.best", { ...best, name: called(hero.id, hero.unit) })] : []),
+    ...(hero && best.leaders > 0 ? [t("ladder.bestLeader", { name: called(hero.id, hero.unit) })] : []),
     ...squads.flatMap(({ id, unit, ready }) =>
-      ready && waits(id) ? [t("ladder.canRise", { unit: unitName(story, unit) })] : [],
+      ready && waits(id) ? [t("ladder.canRise", { unit: called(id, unit) })] : [],
     ),
     ...(state.squads.some((squad) => canTrain(story, def, squad)) ? [t("ladder.canTrain")] : []),
   ].filter(Boolean);

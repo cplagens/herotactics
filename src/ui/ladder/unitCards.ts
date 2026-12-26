@@ -10,6 +10,7 @@ import {
   risesOf,
   shieldOf,
 } from "../../core/ladder.ts";
+import { nameOf } from "../../core/ladderDeeds.ts";
 import { armedUnit, gearOf } from "../../core/ladderGear.ts";
 import { kindOf, unitDef } from "../../core/rules.ts";
 import { canPay } from "../../core/world/economy.ts";
@@ -31,7 +32,8 @@ export function unitCard(
     more = [],
     below = [],
     actions = [],
-  }: Partial<Record<"more" | "below" | "actions", readonly Node[]>> = {},
+    title = unitName(story, unit),
+  }: Partial<Record<"more" | "below" | "actions", readonly Node[]>> & { readonly title?: string } = {},
 ): HTMLElement {
   return el(
     "div",
@@ -40,7 +42,7 @@ export function unitCard(
     el(
       "div",
       { class: "city-text" },
-      el("strong", {}, unitName(story, unit)),
+      el("strong", {}, title),
       ...more,
       el("span", { class: "muted" }, unitFacts(story, unit).join(" · ")),
       ...skillTexts(story, unit).map((text) => el("span", {}, text)),
@@ -67,6 +69,22 @@ export function priced(
   return element;
 }
 
+/** "Hanno, Swordsman", or only what it is in a ladder without names. */
+export function calledText(
+  story: StoryPack,
+  def: LadderDef,
+  state: Pick<LadderState, "faction">,
+  squad: Pick<LadderSquad, "name" | "unit">,
+): string {
+  const [name, unit] = [nameOf(def, state, squad), unitName(story, squad.unit)];
+  return name === null ? unit : t("ladder.called", { name, unit });
+}
+
+function deedsText({ deeds }: LadderSquad): string[] {
+  if (!deeds) return [];
+  return [t("ladder.deeds", deeds), ...(deeds.leaders > 0 ? [t("ladder.deedsLeaders", deeds)] : [])];
+}
+
 export function squadCard(
   story: StoryPack,
   def: LadderDef,
@@ -85,15 +103,17 @@ export function squadCard(
 ): HTMLElement {
   const talents = talentsOf(story, squad.unit);
   const item = gearOf(state, squad.id);
+  const called = calledText(story, def, state, squad);
   const facts = [
     experienceText(story, def, squad),
     ...(squad.level ? [levelText(def, squad.level)] : []),
     ...(item ? [t("squad.carries", { item: storyText(story.texts, `item.${item}`) })] : []),
     ...(talents.length > 0 ? [t("ladder.talents", { talents: talents.join(", ") })] : []),
+    ...deedsText(squad),
   ];
   const forms = risesOf(story, squad).map((unit) => {
     const label = t("ladder.riseLabel", {
-      unit: unitName(story, squad.unit),
+      unit: called,
       talent: talentText(story, unit),
     });
     return el(
@@ -116,11 +136,12 @@ export function squadCard(
         ]
       : [];
   return unitCard(story, armedUnit(state, squad), state.faction, picture, {
+    title: called,
     more: facts.map((text) => el("span", {}, text)),
     below: [
       ...rises,
       ...training(story, def, state, squad, onTrain),
-      ...(canDismiss(def, state) ? [leaving(story, def, squad, onDismiss)] : []),
+      ...(canDismiss(def, state) ? [leaving(story, def, squad, called, onDismiss)] : []),
     ],
   });
 }
@@ -129,11 +150,12 @@ function leaving(
   story: StoryPack,
   def: LadderDef,
   squad: LadderSquad,
+  called: string,
   onDismiss: (id: string) => void,
 ): HTMLElement {
   const back = amountsText(story, refundOf(story, def, squad), true);
   const text = [t("ladder.dismiss"), back].filter(Boolean).join(" · ");
-  const label = `${t("ladder.dismissLabel", { unit: unitName(story, squad.unit) })}, ${back}`;
+  const label = `${t("ladder.dismissLabel", { unit: called })}, ${back}`;
   return sureButton(text, t("ladder.dismissSure"), () => onDismiss(squad.id), { extra: "quiet", label });
 }
 
@@ -149,7 +171,7 @@ function training(
   onTrain: (id: string) => void,
 ): HTMLElement[] {
   if (!def.levels || !canTrain(story, def, squad)) return [];
-  const label = t("ladder.trainLabel", { unit: unitName(story, squad.unit) });
+  const label = t("ladder.trainLabel", { unit: calledText(story, def, state, squad) });
   const text = t("ladder.train", { shield: def.levels.shield });
   return [priced(story, state, def.levels.cost, text, label, () => onTrain(squad.id))];
 }

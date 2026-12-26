@@ -18,7 +18,7 @@ import { type Turn, turnButtons } from "../turnButtons.ts";
 import { type Action, commandsOf, sameAction } from "./choice.ts";
 import { eventText } from "./eventText.ts";
 import { type Info, infoOf } from "./infoText.ts";
-import { unitName } from "./names.ts";
+import { fullName, type Names } from "./names.ts";
 import { orderBar, type Portraits } from "./orderBar.ts";
 
 export type BattleHandlers = {
@@ -61,14 +61,19 @@ export type BattleScreen = {
 };
 
 export function battleScreen(
-  story: StoryPack,
-  frame: { readonly title: string; readonly back: HTMLElement; readonly done: string },
+  pack: StoryPack,
+  frame: Pick<Names, "called"> & {
+    readonly title: string;
+    readonly back: HTMLElement;
+    readonly done: string;
+  },
   letters: ReadonlyMap<string, string>,
   portraits: Portraits,
   /** `sound`: null if there is nothing to hear. `detail`: null if there is nothing to choose. */
   start: { readonly speed: Speed; readonly sound: boolean | null; readonly detail: Detail | null },
   handlers: BattleHandlers,
 ): BattleScreen {
+  const story = frame.called ? { ...pack, called: frame.called } : pack;
   const board = boardArea(t("battle.board"));
   const order = orderBar(story, letters, portraits, handlers.onInspect);
   const heading = el("h2");
@@ -189,7 +194,7 @@ export function battleScreen(
       order.update(battle);
       const active = findSquad(battle, battle.active);
       const round = t("battle.round", { round: battle.round });
-      heading.textContent = active && !battle.winner ? `${unitName(story, active.unit)} · ${round}` : round;
+      heading.textContent = active && !battle.winner ? `${fullName(story, active)} · ${round}` : round;
       drawActions(battle, latest.legal);
       if (battle.winner && !done.isConnected) {
         buttons.replaceChildren(done);

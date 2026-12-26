@@ -48,7 +48,7 @@ export const en = {
   "ladder.tournament": "The tournament",
   "free.skirmish": "Skirmish",
   "free.fray": "Fray",
-  "free.leaders": "With the leaders",
+  "free.with-leaders": "With the leaders",
   "free.great-battle": "Great battle",
   "challenge.even-match": "Even match",
   "challenge.long-odds": "Against the odds",

@@ -310,6 +310,8 @@ the highest rank goes on learning there, and experience and money buy levels (`l
 So an army grows and still loses one day; what counts is how far it gets.
 A squad can be let go for a part of what it has cost (`refund`), except the last one: it makes room for somebody else, and it always costs something.
 Two experienced squads of different roles can become one strong one (`merge`): that frees a place, and the player gives up two ways to fight for one that takes a lot.
+Squads have names (`names`) and remember their deeds: battles, damage, routed enemies and beaten leaders (`core/ladderDeeds.ts`). After each battle the camp names the best one. That changes nothing
+in a battle; it is the reason to miss somebody.
 A ladder can also offer **free battles** (`free`, `core/ladderFree.ts`): any faction against any other at any of its places, with the same roles on both sides, against the AI or for two
 people on one device. Everything is unlocked there and nothing can be won, so it never stands in for the ladder: it is for trying things out and for playing together.
 

@@ -50,7 +50,7 @@ export const de = {
   "ladder.tournament": "Das Turnier",
   "free.skirmish": "Geplänkel",
   "free.fray": "Gefecht",
-  "free.leaders": "Mit den Anführern",
+  "free.with-leaders": "Mit den Anführern",
   "free.great-battle": "Große Schlacht",
   "challenge.even-match": "Ebenbürtig",
   "challenge.long-odds": "Übermächtig",

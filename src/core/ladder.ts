@@ -2,6 +2,7 @@
 // decides whether somebody new joins or somebody experienced rises. The battles themselves know nothing of it.
 import type { Amounts, LadderChallengeDef, LadderDef, LadderStepDef } from "../story/types.ts";
 import type { BattleState } from "./battle/state.ts";
+import { addDeeds, bestOf, type Deeds, type Feat, freshName } from "./ladderDeeds.ts";
 import { putAway } from "./ladderGear.ts";
 import { type Rules, unitDef } from "./rules.ts";
 import type { Difficulty, FactionId } from "./state.ts";
@@ -13,6 +14,10 @@ export type LadderSquad = {
   readonly experience: number;
   /** Beyond the highest rank, missing = 0. */
   readonly level?: number;
+  /** Position in `names` of the ladder. Missing = none, or from before there were any. */
+  readonly name?: number;
+  /** Missing = none so far. */
+  readonly deeds?: Deeds;
 };
 
 /** Plain JSON: what is kept between two battles. */
@@ -40,6 +45,8 @@ export type LadderState = {
 export type LadderReport = {
   readonly won: boolean;
   readonly earned: Amounts;
+  /** Who has done most, null if nobody has. */
+  readonly best: (Feat & { readonly id: string }) | null;
   readonly squads: readonly {
     readonly id: string;
     readonly unit: string;
@@ -151,7 +158,7 @@ export function recruit(
   victories: number,
 ): LadderState {
   if (!recruitsOf(def, state, victories).includes(unit)) throw new Error(`"${unit}" cannot join now`);
-  const squad = { id: freeId(state), unit, experience: 0 };
+  const squad = { id: freeId(state), unit, experience: 0, ...freshName(def, state) };
   return { ...state, purse: pay(state, costOf(rules, unit), unit), squads: [...state.squads, squad] };
 }
 
@@ -236,11 +243,15 @@ export function afterBattle(
   def: LadderDef,
   state: LadderState,
   battle: BattleState,
+  /** From `tally()`. */
+  feats: ReadonlyMap<string, Feat> = new Map(),
 ): { readonly state: LadderState; readonly report: LadderReport } {
   if (!battle.winner) throw new Error("The battle is not decided");
   const won = battle.winner === "attacker";
   const stood = new Set(battle.squads.filter(({ health }) => health > 0).map(({ id }) => id));
-  const after = state.squads.map((squad) => {
+  const after = state.squads.map((before) => {
+    const feat = { ...feats.get(before.id), battles: 1 };
+    const squad = def.names ? { ...before, deeds: addDeeds(before.deeds, feat) } : before;
     const learned = won ? (stood.has(squad.id) ? def.experience.victory : 0) : def.experience.defeat;
     const needed = neededBy(rules, def, squad);
     if (needed === null) return { squad: { ...squad, experience: 0 }, learned: 0, ready: false };
@@ -261,6 +272,7 @@ export function afterBattle(
     report: {
       won,
       earned,
+      best: bestOf(state.squads, feats),
       squads: after.map(({ squad: { id, unit }, learned, ready }) => ({ id, unit, learned, ready })),
     },
   };
