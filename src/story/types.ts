@@ -59,6 +59,9 @@ export type TerrainDef = {
   // Heals whoever ends a turn here hurt, up to full health. That uses it up: it turns into `to`, which needs no `mends`. Not
   // while it burns, and not with moveCost null
   readonly mends?: { readonly amount: number; readonly to: string };
+  // Gives way under whoever ends a turn here or is shoved here: it turns into this terrain, and if that is a chasm, whoever
+  // stands here is lost. Not with moveCost null
+  readonly gives?: string;
 };
 
 // The ground that a blast has struck is on fire: it does the same harm as `harm` of a terrain, the higher one counts.

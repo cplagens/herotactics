@@ -139,6 +139,14 @@ function checkValues(pack) {
     if (!to || to.moveCost === null || to.mends)
       problems.push(`terrain.${id}: dries up to "${mends.to}", where nobody can stand or which heals again`);
   }
+  for (const { id, moveCost, mends, gives } of terrain) {
+    if (gives === undefined) continue;
+    if (moveCost === null || mends)
+      problems.push(`terrain.${id}: nobody comes to rest here, so it never gives way`);
+    const to = terrain.find((other) => other.id === gives);
+    if (!to || gives === id || (to.moveCost === null && !to.chasm))
+      problems.push(`terrain.${id}: gives way to "${gives}", where nobody can stand or fall`);
+  }
   for (const { id, moveCost, chasm } of terrain) {
     if (chasm && moveCost !== null) problems.push(`terrain.${id}: a chasm needs the moveCost null`);
   }

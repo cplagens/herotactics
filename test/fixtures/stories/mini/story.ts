@@ -20,6 +20,8 @@ export default {
     { id: "wires", moveCost: 1, harm: 4 },
     { id: "grease", moveCost: 1, slippery: true },
     { id: "pad", moveCost: 1, mends: { amount: 6, to: "deck" } },
+    { id: "hatch", moveCost: 1, gives: "loose" },
+    { id: "loose", moveCost: 1, gives: "shaft" },
   ],
   // One for each value of the catalogue
   obstacles: [
@@ -437,6 +439,8 @@ export default {
       "terrain.wires": "Live wires",
       "terrain.grease": "Grease",
       "terrain.pad": "Repair pad",
+      "terrain.hatch": "Floor hatch",
+      "terrain.loose": "Loose hatch",
       "obstacle.drum": "Fuel drum",
       "obstacle.canister": "Gas canister",
       "obstacle.slab": "Armour plate",
@@ -509,6 +513,8 @@ export default {
       "terrain.wires": "Blanke Kabel",
       "terrain.grease": "Schmierfett",
       "terrain.pad": "Werkstattmatte",
+      "terrain.hatch": "Bodenluke",
+      "terrain.loose": "Lose Luke",
       "obstacle.drum": "Treibstofffass",
       "obstacle.canister": "Gasflasche",
       "obstacle.slab": "Panzerplatte",

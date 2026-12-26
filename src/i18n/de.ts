@@ -97,6 +97,8 @@ export const de = {
     "Haltet den Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt, {needed} Punkte sind der Sieg.",
   "ladder.hills":
     "Hügel: Wer höher steht als sein Ziel, trifft {percent} % härter. Hinauf kostet einen Schritt mehr.",
+  "ladder.brittle":
+    "Brüchiger Boden: Er hält einmal, wenn dort jemand den Zug beendet. Wer danach stehen bleibt oder hineingestoßen wird, stürzt ab.",
   "badge.title": "Abzeichen: {count} von {all}",
   "badge.has": "erreicht",
   "badge.fresh": "Neue Abzeichen",
@@ -213,6 +215,7 @@ export const de = {
   "battle.closing": "Achtung, der Rand! In Runde {round} werden die markierten Felder zu: {terrain}.",
   "battle.mends": "Wer hier den Zug beendet, bekommt {amount} Leben zurück.",
   "battle.harm": "Achtung: Wer hier den Zug beendet, verliert {harm} Leben.",
+  "battle.drops": "Achtung: Dieser Boden hält nicht noch einmal. Wer hier den Zug beendet, stürzt ab.",
   "battle.hintHeal": "Heilen: Zieh die Figur auf einen verletzten Trupp (+), oder tippe ihn zweimal an.",
   "battle.pickTarget": "Tippe ein markiertes Ziel zweimal an.",
   "battle.noTarget": "Gerade ist kein Ziel in Reichweite.",
@@ -299,6 +302,9 @@ export const de = {
     "Heilt {amount} Leben, wer verletzt hier den Zug beendet, einmal. Danach ist die Quelle versiegt.",
   "field.circle":
     "Kreis: Wer am Ende einer Runde mehr Figuren darin hat, bekommt einen Punkt. {needed} Punkte sind der Sieg.",
+  "field.gives":
+    "Hält einmal: Wer hier den Zug beendet oder hierher gestoßen wird, bringt ihn zum Reißen. Der Nächste stürzt ab.",
+  "field.drops": "Rissig: Wer hier den Zug beendet oder hierher gestoßen wird, stürzt ab und ist verloren.",
   "field.slippery":
     "Glatt: Wer hierher gestoßen wird, rutscht weiter, bis der Boden wechselt oder etwas im Weg ist.",
   "field.high": "Von hier oben triffst du alles, was tiefer steht, {percent} % härter.",
@@ -340,6 +346,7 @@ export const de = {
   "event.squadFell": "Sturz {squad}: {damage} Schaden, noch {health}",
   "event.squadLost": "{squad} stürzt in den Abgrund",
   "event.terrainChanged": "{from} wird zu {to}",
+  "event.groundGave": "{from} gibt unter {squad} nach: {to}",
   "event.barrierRaised": "{squad}: sperrt {hexes} Hex bis Ende von Runde {round}",
   "event.barriersFell": "Sperren auf {hexes} Hex sind vergangen",
   "event.squadShielded": "{target}: Schild {shield}",

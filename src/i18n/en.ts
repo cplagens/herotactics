@@ -95,6 +95,8 @@ export const en = {
     "Hold the circle: whoever has more figures in it at the end of a round gets a point, {needed} points are the victory.",
   "ladder.hills":
     "Hills: whoever stands higher than the target hits {percent} % harder. Going up costs one step more.",
+  "ladder.brittle":
+    "Brittle ground: it holds whoever ends a turn there once. After that, whoever stays or is pushed there falls.",
   "badge.title": "Badges: {count} of {all}",
   "badge.has": "done",
   "badge.fresh": "New badges",
@@ -211,6 +213,7 @@ export const en = {
   "battle.closing": "Watch the edge! In round {round} the marked hexes turn into: {terrain}.",
   "battle.mends": "Ending the turn here heals {amount} health.",
   "battle.harm": "Careful: ending the turn here costs {harm} health.",
+  "battle.drops": "Careful: this ground will not hold again. Whoever ends the turn here falls.",
   "battle.hintHeal": "To heal: drag the figure onto a wounded squad (+), or tap that squad twice.",
   "battle.pickTarget": "Tap a marked target twice.",
   "battle.noTarget": "No target is in reach right now.",
@@ -296,6 +299,8 @@ export const en = {
     "Heals {amount} health of whoever is hurt and ends a turn here, once. Then the spring runs dry.",
   "field.circle":
     "Circle: whoever has more figures in it at the end of a round gets a point. {needed} points are the victory.",
+  "field.gives": "Holds once: whoever ends a turn here or is pushed here cracks it. The next one falls.",
+  "field.drops": "Cracked: whoever ends a turn here or is pushed here falls and is lost.",
   "field.slippery":
     "Slippery: whoever is pushed here slides on until the ground changes or something is in the way.",
   "field.high": "From up here you hit everything lower down {percent} % harder.",
@@ -337,6 +342,7 @@ export const en = {
   "event.squadFell": "Fall of {squad}: {damage} damage, {health} left",
   "event.squadLost": "{squad} falls into the chasm",
   "event.terrainChanged": "{from} becomes {to}",
+  "event.groundGave": "{from} gives way under {squad}: {to}",
   "event.barrierRaised": "{squad}: bars {hexes} hexes until the end of round {round}",
   "event.barriersFell": "Barriers on {hexes} hexes are gone",
   "event.squadShielded": "{target}: shield {shield}",

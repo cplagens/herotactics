@@ -270,6 +270,8 @@ Each faction is played by a person or by the AI, in any mix. Two ways to play to
   (`slippery`). Barrels roll on in the same way. Walking over it is nothing special.
 - **Ground that heals** (`mends`): whoever ends a turn on it hurt gets health back, up to the full amount. That uses the hex up: it turns into ordinary ground. So a spring is
   worth a race, but it cannot keep a battle going forever. Nothing heals where it burns, and passing through or waiting is not enough. The preview says so beforehand.
+- **Ground that gives way** (`gives`): holds whoever ends a turn on it or is shoved there once, and turns into something worse, step by step. If a chasm is below the last step, whoever comes to
+  rest there is lost. Passing through and waiting do nothing to it. So one can stand there for a moment, and whoever has stood there leaves a trap for both sides. The preview warns before the step that falls.
 - **Fire:** a blast can leave the ground it struck burning (`burn`) until the end of a later round. It hurts like ground that hurts, friend and foe; of several only the
   strongest counts. Whoever is caught in a blast has one turn to get out, or stays and pays. Nothing burns in a chasm. A barrel kicked into fire goes off there.
 - **Chasms:** whoever is shoved into one and cannot stand there is lost, whatever health and shield they have. Nobody walks in by themselves.

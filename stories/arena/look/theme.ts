@@ -29,6 +29,8 @@ export const theme = {
     moss: { fill: "#6f9a52", line: "#3f5c30" },
     heath: { fill: "#b7a552", line: "#6d5a34", texture: "reeds" },
     thicket: { fill: "#4f7d3c", line: "#2b4a22", texture: "branches" },
+    planks: { fill: "#a9793f", line: "#54371c", texture: "plates" },
+    splinters: { fill: "#6e4a2a", line: "#e2b878", texture: "branches" },
     lava: { fill: "#d9481c", line: "#ffc04a", texture: "cracks" },
     webs: { fill: "#6d6480", line: "#e4dcf2", texture: "branches" },
     graves: { fill: "#4f6b5c", line: "#a9d8c4", texture: "stones" },

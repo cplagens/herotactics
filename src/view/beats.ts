@@ -251,6 +251,9 @@ export function frameOf(beat: Beat, time: number): Frame {
       case "ringClosed":
         area.push(...event.hexes);
         break;
+      case "groundGave":
+        area.push(event.hex);
+        break;
       case "pointWon":
         area.push(...goalHexes(before));
         break;

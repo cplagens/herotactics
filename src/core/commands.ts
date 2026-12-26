@@ -75,6 +75,14 @@ export type BattleEvent =
       readonly from: string;
       readonly to: string;
     }
+  /** Under the squad that has come to rest there. A deep `squadFell` follows if nothing is left below it. */
+  | {
+      readonly type: "groundGave";
+      readonly squad: SquadId;
+      readonly hex: Hex;
+      readonly from: string;
+      readonly to: string;
+    }
   /** Nobody of the other side can enter `hexes` until the round `until` is over. */
   | {
       readonly type: "barrierRaised";

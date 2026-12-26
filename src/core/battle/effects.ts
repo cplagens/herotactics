@@ -2,6 +2,7 @@
 import type { BattleEvent } from "../commands.ts";
 import { type Hex, hexKey } from "../hex.ts";
 import { type Rules, terrainDef, unitDef } from "../rules.ts";
+import { cleared } from "./fire.ts";
 import { type BattleState, changeSquad, findSquad, isStanding, type Squad, type SquadId } from "./state.ts";
 
 export type Loss = { readonly damage: number; readonly absorbed: number; readonly health: number };
@@ -36,12 +37,40 @@ export function harmAt(rules: Rules, battle: BattleState, hex: Hex): number {
   return Math.max(ground, battle.fires[hexKey(hex)]?.harm ?? 0);
 }
 
-/** What the ground does to a squad that comes to rest on it. */
-export function hurtByGround(
-  rules: Rules,
-  battle: BattleState,
-  id: SquadId,
-): { battle: BattleState; events: BattleEvent[] } {
+type Step = { battle: BattleState; events: BattleEvent[] };
+
+/** What the ground does to a squad that comes to rest on it, and what the squad does to the ground. */
+export function hurtByGround(rules: Rules, before: BattleState, id: SquadId): Step {
+  const harmed = harmedByGround(rules, before, id);
+  const given = giveWay(rules, harmed.battle, id);
+  return { battle: given.battle, events: [...harmed.events, ...given.events] };
+}
+
+/** Whether whoever comes to rest on this hex falls. */
+export function dropsAt(rules: Rules, { board }: BattleState, hex: Hex): boolean {
+  const field = board[hexKey(hex)];
+  const below = field && terrainDef(rules, field.terrain).gives;
+  return below !== undefined && terrainDef(rules, below).chasm === true;
+}
+
+/** Ground that does not hold for long (GAME_DESIGN §6). */
+function giveWay(rules: Rules, battle: BattleState, id: SquadId): Step {
+  const squad = findSquad(battle, id);
+  const field = squad && isStanding(squad) ? battle.board[hexKey(squad.hex)] : undefined;
+  const to = field && terrainDef(rules, field.terrain).gives;
+  if (!squad || !field || to === undefined) return { battle, events: [] };
+  const { hex, terrain: from } = field;
+  const board = { ...battle.board, [hexKey(hex)]: { ...field, terrain: to } };
+  const gave: BattleEvent = { type: "groundGave", squad: id, hex, from, to };
+  if (!terrainDef(rules, to).chasm) return { battle: { ...battle, board }, events: [gave] };
+  const loss = { damage: squad.health, absorbed: squad.shield, health: 0 };
+  return {
+    battle: changeSquad(cleared({ ...battle, board }, hex), id, { health: 0, shield: 0 }),
+    events: [gave, { type: "squadFell", squad: id, deep: true, ...loss }, ...routed(0, id)],
+  };
+}
+
+function harmedByGround(rules: Rules, battle: BattleState, id: SquadId): Step {
   const squad = findSquad(battle, id);
   const field = squad && squad.health > 0 ? battle.board[hexKey(squad.hex)] : undefined;
   const harm = squad ? harmAt(rules, battle, squad.hex) : 0;
@@ -62,11 +91,7 @@ export function mendAt(rules: Rules, battle: BattleState, hex: Hex, { unit, heal
 }
 
 /** What the ground does to a squad that ends its turn on it: only whoever has the time to rest is healed. */
-export function restOnGround(
-  rules: Rules,
-  battle: BattleState,
-  id: SquadId,
-): { battle: BattleState; events: BattleEvent[] } {
+export function restOnGround(rules: Rules, battle: BattleState, id: SquadId): Step {
   const squad = findSquad(battle, id);
   if (!squad || !isStanding(squad)) return { battle, events: [] };
   const amount = mendAt(rules, battle, squad.hex, squad);

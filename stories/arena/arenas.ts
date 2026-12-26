@@ -64,6 +64,18 @@ export const boards = [
       { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
     ],
   },
+  // Rotten planks over the deep: a good place for a moment. Who has to stand there twice?
+  {
+    id: "walkways",
+    ...{ columns: 15, rows: 10, ground: "flagstone" },
+    features: [
+      { terrain: "planks", count: [2, 2], size: [3, 4], columns: [5, 7] },
+      { terrain: "abyss", count: [1, 1], size: [1, 2], columns: [5, 7] },
+      { obstacle: "barrel", count: [1, 1], columns: [4, 6] },
+      { obstacle: "crates", count: [1, 2], columns: [3, 5] },
+      { terrain: "rubble", count: [0, 1], size: [2, 3], columns: [3, 5] },
+    ],
+  },
   // Hills in the middle: from above everybody hits harder, but going up takes time, and there is room for few
   {
     id: "heights",
@@ -347,12 +359,12 @@ export const ladder = {
       ],
     },
     {
-      map: "powder",
+      map: "walkways",
       joins: [],
       reward: gems(12),
       foes: [
-        ...foes(2, FIGHTER, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION),
-        ...foes(1, GUARD, FAR_SHOOTER, SPECIALIST),
+        ...foes(2, FIGHTER, SKIRMISHER, SHOOTER, GUARD, CASTER, CHAMPION),
+        ...foes(1, FIGHTER, SHOOTER, FAR_SHOOTER),
       ],
     },
     {

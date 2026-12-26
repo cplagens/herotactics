@@ -83,6 +83,7 @@ Look at some: `npm run ladder -- --boards --faction orcs --steps 5 --games 3`.
 | The bridges | 14 × 10 | Narrow ways, and everyone wants to push |
 | The healing springs | 14 × 10 | Who comes first, and who needs it most? |
 | Powder store | 15 × 10 | One barrel sets off the next |
+| The rotten walkways | 15 × 10 | Good ground for one turn only. Who has to stand there twice? |
 | Field of pillars | 16 × 10 | Long ways, slow ground that gives cover |
 | The stone circle | 14 × 10 | Not everybody has to fall: four points for the middle win |
 | Coliseum | 17 × 10 | Everything at once |
@@ -98,6 +99,10 @@ easier for the player than the bridges were (43 of 48 won, 32 of 48 there), what
 
 **The heights** (battle 7, and in free battles): two hills for each side, one level high (`height` of a feature). High ground gives 15 %, going up costs a step more, kegs do not roll up. Measured on
 2026-12-26, battle 7, both sides "normal", 30 battles: 12 won after 8.4 rounds, on the ramparts before 13 after 9.7.
+
+**The rotten walkways** (battle 10, and in free battles): planks hold whoever comes to rest on them once, by themselves or by a shove, and break under the next one. Measured on
+2026-12-26, battle 10, both sides "normal", 30 battles each: 16 won in the powder store before. With twice as many planks 8 won, and 7.7 squads fell in each battle, nearly all of them shoved.
+With small patches and one enemy less 19 won, and 4.4 fell.
 
 **The stone circle** (battle 8, the second battle of each league, and in free battles): four points win. Measured on 2026-12-26, battle 8, both sides "normal", 30 battles each: with three points
 20 won after 4.9 rounds, most of them without a point for the other side; with four 16 won after 6.4 rounds. No battle ended with somebody giving up.

@@ -88,6 +88,10 @@ const broken = {
     /welder can become launcher or winch, but their talents do not differ/,
   ],
   "ladder with a loss as reward": [ladder((l) => (l.experience.defeat = -1)), /experience\.defeat -1/],
+  "ground that gives way to a wall": [
+    (p) => (p.terrain.find(({ id }) => id === "hatch").gives = "bulkhead"),
+    /terrain\.hatch: gives way to "bulkhead"/,
+  ],
   "find with one choice": [(p) => p.finds[1].choices.pop(), /find\.pod: 1 choices, allowed: 2–3/],
   "find only for the rich": [
     (p) => (p.finds[1].choices[1].cost = { credits: 1 }),

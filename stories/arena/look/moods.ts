@@ -67,6 +67,13 @@ const places = {
     sky: { above: "#a8dcd8", side: "#e4f4c8", below: "#3f5a40", strength: 110 },
     air: [pollen, { ...mist, thick: 6, colours: ["#d4f4e4", "#b8e4d0"] }],
   },
+  // An old mine below the mountain, lamps on one side and cold air from below
+  walkways: {
+    ...{ background: "#1c1a24", haze: "#7fb0c8" },
+    sun: { colour: "#ffd9a0", from: [16, 24, 12], strength: 100 },
+    sky: { above: "#98a4c0", side: "#e8b888", below: "#3c4450", strength: 120 },
+    air: [{ ...mist, thick: 6, colours: ["#a8c4d4", "#8098a8"] }],
+  },
   // Full moon over deep gorges
   bridges: {
     ...{ background: "#141d36", haze: "#6f92e8" },

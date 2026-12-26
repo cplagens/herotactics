@@ -17,6 +17,13 @@ export function withFire(fires: Fires, hexes: readonly Hex[], { harm, until }: F
   return { ...fires, ...Object.fromEntries(lit) };
 }
 
+/** Without what lies on this hex: it goes down with the ground. */
+export function cleared(battle: BattleState, hex: Hex): BattleState {
+  const { [hexKey(hex)]: _fire, ...fires } = battle.fires;
+  const { [hexKey(hex)]: _trap, ...traps } = battle.traps;
+  return { ...battle, fires, traps };
+}
+
 /** Only where somebody could stand: a chasm has nothing that burns. */
 export function ignite(rules: Rules, battle: BattleState, area: readonly Hex[], burn: BurnDef): Step {
   const hexes = area.filter((hex) => {

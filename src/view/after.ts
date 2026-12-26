@@ -1,6 +1,6 @@
 // What the events of a battle leave behind on the board, before the next state of the game has the last word.
 import { withTerrain } from "../core/battle/closing.ts";
-import { withFire } from "../core/battle/fire.ts";
+import { cleared, withFire } from "../core/battle/fire.ts";
 import { type BattleState, changeSquad, findSquad, type SquadId } from "../core/battle/state.ts";
 import type { BattleEvent } from "../core/commands.ts";
 import { distance, type Hex, hexKey } from "../core/hex.ts";
@@ -16,7 +16,10 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return changeSquad(battle, event.target, { hex: event.path.at(-1) as Hex });
     case "squadHit":
       return lose(battle, event.target, event);
-    case "squadFell":
+    case "squadFell": {
+      const hex = event.deep ? findSquad(battle, event.squad)?.hex : undefined;
+      return lose(hex ? cleared(battle, hex) : battle, event.squad, event);
+    }
     case "squadHarmed":
       return lose(battle, event.squad, event);
     case "poisonHurt": {
@@ -40,6 +43,8 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       if (!field) return battle;
       return { ...battle, board: { ...battle.board, [key]: { ...field, terrain: event.to } } };
     }
+    case "groundGave":
+      return { ...battle, board: withTerrain(battle.board, [event.hex], event.to) };
     case "groundBroke":
     case "ringClosed":
       if (event.to === null) return battle;

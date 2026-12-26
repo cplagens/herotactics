@@ -132,6 +132,9 @@ function tell(before: BattleState, after: BattleState, event: BattleEvent, add: 
     case "squadHealed":
       add("heal", IMPACT / 2, event.squad, hexOf(event.target));
       return;
+    case "groundGave":
+      add("break", IMPACT, null, event.hex);
+      return;
     case "ringClosed":
       // Three places are enough to hear and to see it
       for (const part of [0, 1, 2])

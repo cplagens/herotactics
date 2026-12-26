@@ -24,6 +24,9 @@ export const terrain = [
   // On the hills
   { id: "heath", moveCost: 1 },
   { id: "thicket", moveCost: 2, cover: 25 },
+  // Over a chasm, and rotten: they carry whoever ends a turn there once, and the next one falls
+  { id: "planks", moveCost: 1, gives: "splinters" },
+  { id: "splinters", moveCost: 1, gives: "abyss" },
   // Where the arena closes in (`closing` in arenas.ts)
   { id: "lava", moveCost: 1, harm: 7 },
   // Only around a leader who is nearly beaten (factions/bosses.ts)

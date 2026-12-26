@@ -5,7 +5,7 @@ import { looksInBattle, portraits, unitLooks } from "./battleLooks.ts";
 import { reportEntries } from "./battleReport.ts";
 import { legalCommands } from "./core/apply.ts";
 import { ringAt } from "./core/battle/closing.ts";
-import { harmAt, mendAt } from "./core/battle/effects.ts";
+import { dropsAt, harmAt, mendAt } from "./core/battle/effects.ts";
 import { type Foreseen, foresee } from "./core/battle/foresee.ts";
 import { reachOf } from "./core/battle/reach.ts";
 import { findSquad, isStanding, type Side } from "./core/battle/state.ts";
@@ -215,6 +215,7 @@ export function openBattle(
         ends,
         harm: command.type === "moveSquad" ? harmAt(story, battle, command.to) : 0,
         mends: goes ? mendAt(story, battle, goes.to, goes.squad) : 0,
+        drops: command.type === "moveSquad" && dropsAt(story, battle, command.to),
         by: carried ? "drop" : passing ? "click" : "tap",
       },
       picture: { ...picture, preview: previewMarks(battle, events) },

@@ -54,6 +54,12 @@ export function eventText(
     }
     case "terrainChanged":
       return t("event.terrainChanged", { from: terrain(event.from), to: terrain(event.to) });
+    case "groundGave":
+      return t("event.groundGave", {
+        squad: name(event.squad),
+        from: terrain(event.from),
+        to: terrain(event.to),
+      });
     case "barrierRaised":
       return t("event.barrierRaised", {
         squad: name(event.squad),
