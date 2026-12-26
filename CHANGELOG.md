@@ -2,6 +2,19 @@
 
 What changes for players, newest version first.
 
+## 0.28.0 – 2026-12-26
+
+More to decide before a battle, ground that breaks under your feet, and an army you put together yourself.
+
+- Volume: music and sounds each have their own, in the camp and in the battle menu.
+- The rotten walkways, a new place above a chasm. Each plank holds once: whoever ends a turn on it or is pushed onto it cracks it, and the next one falls.
+- Bets: from battle 3 on you can stake a gem before a battle on doing more than winning, for example pushing somebody into a chasm.
+- Two ways: from battle 5 on you can often choose between two places and two factions. The reward is the same.
+- A law for each division: frost, gunpowder, thorns and more change all its battles, for both sides alike. Free battles can have one too.
+- An army of your own in free battles: up to ten fighters for 60 gems. The enemies bring the same roles or surprise you.
+- Rivals are gone again. Enemies no longer come back for revenge.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.27.0 – 2026-12-26
 
 The Arena has music now, you choose where your fighters stand, and some enemies remember you.
