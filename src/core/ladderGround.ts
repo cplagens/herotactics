@@ -1,0 +1,70 @@
+// The place of a battle of a ladder: drawn anew if it is a board, always the same if it is a map.
+import type { BoardFeatureDef, ReservesDef, StrikesDef, WindDef } from "../story/types.ts";
+import { drawBoard, turned } from "./battle/board.ts";
+import type { Placement } from "./battle/state.ts";
+import type { LadderState } from "./ladder.ts";
+import { type FieldMap, readMap, readObstacles } from "./map.ts";
+import { createRng, seedRng } from "./rng.ts";
+import type { Rules } from "./rules.ts";
+import { deploy } from "./world/deploy.ts";
+
+export type Fresh = Parameters<typeof deploy>[3];
+
+/** What decides how a place looks. */
+export type Drawn = Pick<LadderState, "seed" | "fought">;
+
+/** What a law adds to a place that has nothing of the kind. */
+type Weather = {
+  readonly strikes?: StrikesDef;
+  readonly wind?: WindDef;
+  readonly reserves?: ReservesDef;
+};
+
+/** Nothing but the ground. */
+const PLAIN = {
+  goal: undefined,
+  strikes: undefined,
+  rhythm: undefined,
+  wind: undefined,
+  reserves: undefined,
+  captains: undefined,
+};
+
+/** `facing`: where the enemies stand. */
+export function groundOf(
+  rules: Rules,
+  place: string | undefined,
+  { seed, fought }: Drawn,
+  more: readonly BoardFeatureDef[] = [],
+  { strikes: stones, wind: gusts, reserves: riders }: Weather = {},
+) {
+  const found = rules.boards?.find(({ id }) => id === place);
+  if (found) {
+    const strikes = found.strikes ?? stones;
+    const wind = found.wind ?? gusts;
+    const features = [...found.features, ...more];
+    // The captain could be among those who come later
+    const reserves = found.reserves ?? (found.captains ? undefined : riders);
+    const def = {
+      ...{ ...found, features },
+      ...(strikes && { strikes }),
+      ...(wind && { wind }),
+      ...(reserves && { reserves }),
+    };
+    // After a defeat another one, but whoever leaves a battle halfway finds the same again
+    const drawn = drawBoard(rules, def, createRng(seedRng(seed, `ground ${fought}`)).int(2 ** 32));
+    // As if they came from the left as well, then turned: so equal armies stand equally
+    const facing = (free: FieldMap, army: Fresh): Placement[] =>
+      deploy(rules, free, "attacker", army).map((one) => ({ ...one, hex: turned(def, one.hex) }));
+    return { ...PLAIN, ...drawn, facing };
+  }
+  const map = rules.maps.find(({ id }) => id === place);
+  if (!map) throw new Error(`Unknown map "${place}"`);
+  const facing = (free: FieldMap, army: Fresh) => deploy(rules, free, "defender", army);
+  return {
+    board: readMap(map),
+    obstacles: readObstacles(map),
+    ...PLAIN,
+    facing,
+  };
+}

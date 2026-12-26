@@ -634,6 +634,14 @@ function checkRhythm({ rhythm, ground, features }, { terrain }) {
   ];
 }
 
+function checkReserves(reserves) {
+  if (!reserves) return [];
+  const { from, part } = reserves;
+  return [from, part].every((one) => Number.isSafeInteger(one) && one >= 2)
+    ? []
+    : [`one of ${part} comes in round ${from}`];
+}
+
 function checkWind(wind) {
   if (!wind) return [];
   const { every, force, blows } = wind;
@@ -669,13 +677,8 @@ function checkBoard(board, pack) {
     problems.push(`${at}: captains with shield ${board.captains.shield}`);
   problems.push(...checkStrikes(board.strikes, pack).map((problem) => `${at}: ${problem}`));
   problems.push(...checkRhythm(board, pack).map((problem) => `${at}: ${problem}`));
-  if (board.reserves) {
-    const { from, part } = board.reserves;
-    if (![from, part].every((one) => Number.isSafeInteger(one) && one >= 2) || board.captains)
-      problems.push(
-        `${at}: one of ${part} comes in round ${from}${board.captains ? ", besides captains" : ""}`,
-      );
-  }
+  problems.push(...checkReserves(board.reserves).map((problem) => `${at}: ${problem}`));
+  if (board.reserves && board.captains) problems.push(`${at}: captains could be among the reserves`);
   problems.push(...checkWind(board.wind).map((problem) => `${at}: ${problem}`));
   if (!cost(ground)) problems.push(`${at}: nobody can stand on "${ground}"`);
   const flowsOf = (id) => pack.terrain.find((terrain) => terrain.id === id)?.flows;
@@ -803,9 +806,12 @@ function checkLadder(ladder, pack) {
       if (!fits(pack, ladder, faction, [{ role: 0, rank: 1 }], first))
         problems.push(`${at}: onslaught: nobody of ${faction} comes for the first wave`);
   }
-  for (const { id, shield, orders, wounds, silence, closing, strikes, features } of ladder.laws ?? []) {
-    problems.push(...checkStrikes(strikes, pack).map((problem) => `${at}: law ${id}: ${problem}`));
-    if (!shield && !orders && !wounds && !silence && !closing && !strikes && !features?.length)
+  for (const law of ladder.laws ?? []) {
+    const { id, features, ...rules } = law;
+    const { shield, orders, wounds, silence, closing, strikes, wind, reserves } = rules;
+    const weather = [...checkStrikes(strikes, pack), ...checkWind(wind), ...checkReserves(reserves)];
+    problems.push(...weather.map((problem) => `${at}: law ${id}: ${problem}`));
+    if (!Object.values(rules).some(Boolean) && !features?.length)
       problems.push(`${at}: law ${id} changes nothing`);
     if (shield !== undefined && !(Number.isSafeInteger(shield) && shield > 0))
       problems.push(`${at}: law ${id}: shield ${shield}`);
@@ -828,7 +834,9 @@ function checkLadder(ladder, pack) {
       problems.push(`${at}: ${name} never come`);
   }
   if (ladder.twists && !ladder.laws?.length) problems.push(`${at}: twists without laws`);
-  for (const { id, roles, features } of ladder.doctrines?.kinds ?? []) {
+  for (const { id, roles, features, trade } of ladder.doctrines?.kinds ?? []) {
+    if (trade !== undefined && trade !== "numbers" && trade !== "ranks")
+      problems.push(`${at}: doctrine ${id}: trade ${trade}`);
     if (features?.length) problems.push(...checkBoard(roomFor(`doctrine ${id}`, features), pack));
     if (roles.length < 2) problems.push(`${at}: doctrine ${id} has fewer than two roles`);
     for (const [faction, army] of Object.entries(ladder.armies))

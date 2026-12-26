@@ -84,6 +84,23 @@ test("everybody can begin hurt, or without their abilities", () => {
   assert.ok(whole.squads.every(({ reload }) => reload.every((turns) => turns === 0)));
 });
 
+test("it can bring wind, and riders who come later, but not where there are captains", () => {
+  const wind = { every: 3, force: 1, blows: [1, 4] } as const;
+  const laws = [{ id: "rough", wind, reserves: { from: 3, part: 2 } }];
+  const squads = ["a1", "a2"].map((id) => ({ id, unit: "welder", experience: 0 }));
+  const on = (captains: boolean) => {
+    const boards = mini.boards?.map((one) => (captains ? { ...one, captains: { shield: 5 } } : one)) ?? [];
+    const state = { ...army(1), squads };
+    return ladderBattle({ ...mini, boards }, { ...def, laws }, state).battle ?? assert.fail();
+  };
+  assert.equal(on(false).wind?.every, 3);
+  assert.equal(
+    on(false).reserves?.squads.some(({ side }) => side === "attacker"),
+    true,
+  );
+  assert.equal(on(true).reserves, null);
+});
+
 test("a free battle can have one as well", () => {
   const choice = readFreeChoice(mini, def, { law: "padded" });
   assert.equal(choice.law, "padded");

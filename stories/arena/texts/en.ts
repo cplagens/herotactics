@@ -188,6 +188,12 @@ export const en = {
   "battle.riddle-driftwood": "Heavy driftwood",
   "battle.riddle-driftwood.lesson":
     "One of the three is too strong for any blow. Find the place from which it slides into the deep.",
+  "doctrine.trappers": "Trappers",
+  "doctrine.trappers.info": "They bring spikes and want to push you in. Keep away, or push first.",
+  "doctrine.swarm": "Swarm",
+  "doctrine.swarm.info": "More enemies than usual, but weaker ones. Use attacks that hit many at once.",
+  "doctrine.veterans": "Old guard",
+  "doctrine.veterans.info": "Fewer enemies than usual, but seasoned ones. Take them on one at a time.",
   "doctrine.volley": "Volley",
   "doctrine.volley.info": "Many shooters behind a few guards. Get close quickly, or use walls.",
   "doctrine.phalanx": "Phalanx",
@@ -228,6 +234,14 @@ export const en = {
   "law.gold-rush.info": "There are more chests on every board. Whoever wins keeps what is inside.",
   "law.falling-stars": "Falling stars",
   "law.falling-stars.info": "Stones come down everywhere. You see where a round before.",
+  "law.gale": "Gale",
+  "law.gale.info":
+    "After every third round a gust moves everybody one hex. Whoever defends or stands behind something stays.",
+  "law.late-riders": "Late riders",
+  "law.late-riders.info":
+    "The fastest of every four is missing at first and comes from the flank in round 3, on both sides.",
+  "law.hill-country": "Hill country",
+  "law.hill-country.info": "There are more hills everywhere. From above everybody hits harder.",
   "law.weariness": "Weariness",
   "law.weariness.info": "Everybody begins each battle with a quarter less health.",
   "law.hush": "Hush",

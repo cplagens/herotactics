@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findLadder, type LadderState, startLadder } from "../../src/core/ladder.ts";
 import { foesOf, ladderBattle, takeWay } from "../../src/core/ladderBattle.ts";
-import { doctrineOf, lawOf, lawsOf, twistOf } from "../../src/core/ladderChance.ts";
+import { doctrineOf, lawOf, lawsOf, rolesOf, twistOf } from "../../src/core/ladderChance.ts";
 import type { LadderDef, StoryPack } from "../../src/story/types.ts";
 import story from "../fixtures/stories/mini/story.ts";
 
@@ -65,6 +65,21 @@ test("a doctrine changes the roles of the enemies, not how many there are", () =
   assert.equal(new Set(planned).size, 2);
   assert.equal(doctrineOf(def, army({ won: 0 })), null);
   assert.equal(doctrineOf(def, army({ won: 2 })), null);
+});
+
+test("a plan can trade numbers for ranks, a quarter of the army at most", () => {
+  const ranks = (trade: "numbers" | "ranks", ...before: readonly number[]) => {
+    const kinds = [{ id: "ranged", roles: [1, 0], trade }];
+    const plan: LadderDef = { ...def, doctrines: { from: 2, chance: 100, kinds } };
+    const squads = before.map((rank) => ({ role: 0, rank }));
+    return rolesOf(plan, army(), squads).map(({ rank }) => rank);
+  };
+  assert.deepEqual(ranks("numbers", 1, 2, 3, 2, 1, 1, 1, 1), [2, 2, 1, 1, 1, 1, 1, 1, 1, 1]);
+  // Beginners have nothing to give
+  assert.deepEqual(ranks("numbers", 1, 1, 1, 1), [1, 1, 1, 1]);
+  assert.deepEqual(ranks("ranks", 1, 2, 3, 2, 1, 1, 1, 1), [3, 3, 3, 2, 2, 1]);
+  assert.deepEqual(ranks("ranks", 1, 1, 1, 1), [2, 2, 1]);
+  assert.deepEqual(ranks("ranks", 3, 3, 3, 3), [3, 3, 3]);
 });
 
 test("a doctrine can bring something onto the board", () => {

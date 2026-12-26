@@ -51,10 +51,14 @@ battles: 35 won, about as many as without laws. The last three on the same day, 
 opened instead of 2; war cries 11 of 15, 3.7 orders given.
 Since 0.33.0 also weariness (everybody begins with a quarter less health), hush (no abilities in the first two turns) and palisades (more walls and spiked posts). Measured on 2026-12-26, league 1, battles 3 and 5, both sides "normal":
 weariness 10 of 21 won, hush 14 of 22, palisades 8 of 10 after 8 rounds, 2.5 times somebody is shoved against a post. With up to two walls and two posts for each side these battles took 12 rounds, which was too long.
+Since 0.34.0 also gale (after every third round a gust of one hex), late riders (the fastest of every four comes in round 3) and hill country (more hills). Measured on 2026-12-26, league 1, battles 3 and 5, both sides "normal":
+gale 11 of 19 won, late riders 4 of 7, hill country 11 of 24.
 
 **Never the same tournament twice.** The maintainer asked on 2026-12-26 that battles do not become the same from some point on. Four things are drawn for each game, each league and each battle:
 - **Places** (`others` of a step): from battle 3 on and in the leagues each battle has two to five places it can be fought at. Measured on 2026-12-26, battles 3, 4, 5, 7, 9 and 11, both sides "normal": 27 of 36 won.
-- **Plans of the enemies** (`doctrines`): from battle 5 on in 60 of 100 battles, never against leaders: volley (shooters), phalanx (guards), hunt (fast ones), coven (casters), giants, and since 0.33.0 storm (hard fighters), sappers (they bring kegs) and fortress (shooters who bring walls). The camp names the plan beforehand,
+- **Plans of the enemies** (`doctrines`): from battle 5 on in 60 of 100 battles, never against leaders: volley (shooters), phalanx (guards), hunt (fast ones), coven (casters), giants, and since 0.33.0 storm (hard fighters), sappers (they bring kegs) and fortress (shooters who bring walls),
+  since 0.34.0 trappers (they bring spikes), swarm (a quarter comes a rank lower, and as many beginners with them) and old guard (a quarter stays at home, and twice as many come a rank higher). Measured on 2026-12-26, battles 7, 9 and 10, both sides "normal":
+  swarm 8 of 18 won, old guard 26 of 36; trappers, battles 8 and 9, 6 of 9. The camp names the plan beforehand,
   so that an army can be made ready for it.
 - **A law for one battle** (`twists`): from battle 4 on in 35 of 100 battles, one of the laws of the leagues. Plans and laws together, battles 5, 7, 9, 10 and 11, both sides "normal": 17 of 30 won.
 - **Another way to win**: circles, altars, and captains (§2).

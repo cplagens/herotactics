@@ -191,6 +191,14 @@ export const de = {
   "battle.riddle-driftwood": "Schweres Treibgut",
   "battle.riddle-driftwood.lesson":
     "Einer der drei ist zu stark für jeden Schlag. Such den Platz, von dem aus er in die Tiefe rutscht.",
+  "doctrine.trappers": "Fallensteller",
+  "doctrine.trappers.info":
+    "Sie bringen Stacheln mit und wollen dich hineinstoßen. Halte Abstand, oder stoß zuerst.",
+  "doctrine.swarm": "Schwarm",
+  "doctrine.swarm.info":
+    "Mehr Gegner als sonst, aber schwächere. Nutze Angriffe, die viele auf einmal treffen.",
+  "doctrine.veterans": "Alte Garde",
+  "doctrine.veterans.info": "Weniger Gegner als sonst, aber erfahrenere. Nimm sie dir einzeln vor.",
   "doctrine.volley": "Pfeilhagel",
   "doctrine.volley.info": "Viele Schützen hinter wenigen Wächtern. Komm schnell heran, oder nutze Mauern.",
   "doctrine.phalanx": "Bollwerk",
@@ -234,6 +242,14 @@ export const de = {
   "law.gold-rush.info": "Auf jedem Brett stehen mehr Truhen. Den Inhalt behält, wer siegt.",
   "law.falling-stars": "Sternschnuppen",
   "law.falling-stars.info": "Überall schlagen Steine ein. Wo, siehst du eine Runde vorher.",
+  "law.gale": "Sturm",
+  "law.gale.info":
+    "Nach jeder dritten Runde schiebt eine Böe alle ein Hex weit. Wer verteidigt oder im Windschatten steht, bleibt.",
+  "law.late-riders": "Nachzügler",
+  "law.late-riders.info":
+    "Der Schnellste von je vier fehlt am Anfang und kommt in Runde 3 von der Flanke, auf beiden Seiten.",
+  "law.hill-country": "Hügelland",
+  "law.hill-country.info": "Überall liegen mehr Hügel. Von oben schlägt man härter zu.",
   "law.weariness": "Erschöpfung",
   "law.weariness.info": "Alle beginnen jeden Kampf mit einem Viertel weniger Leben.",
   "law.hush": "Stille",

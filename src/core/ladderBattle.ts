@@ -6,17 +6,14 @@ import type {
   LadderDef,
   LadderLawDef,
   LadderStepDef,
-  StrikesDef,
-  WindDef,
 } from "../story/types.ts";
-import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle, type Waves } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, takeBack, usual } from "./ladder.ts";
 import { doctrineOf, lawsOf, rolesOf } from "./ladderChance.ts";
 import { armedUnit } from "./ladderGear.ts";
+import { type Drawn, type Fresh, groundOf } from "./ladderGround.ts";
 import { foeOrder, orderChoice, ordersIn } from "./ladderOrders.ts";
 import { otherWay, usualFoe } from "./ladderWays.ts";
-import { type FieldMap, readMap, readObstacles } from "./map.ts";
 import { createRng, seedRng } from "./rng.ts";
 import { type Rules, unitDef } from "./rules.ts";
 import type { Controller, Difficulty, FactionId, GameState } from "./state.ts";
@@ -130,52 +127,6 @@ export function challenge(rules: Rules, def: LadderDef, state: LadderState, id: 
   return { ...state, challenge: id };
 }
 
-type Fresh = Parameters<typeof deploy>[3];
-
-type Drawn = Pick<LadderState, "seed" | "fought">;
-
-/** Nothing but the ground. */
-const PLAIN = {
-  goal: undefined,
-  strikes: undefined,
-  rhythm: undefined,
-  wind: undefined,
-  reserves: undefined,
-  captains: undefined,
-};
-
-/** `facing`: where the enemies stand. */
-function groundOf(
-  rules: Rules,
-  place: string | undefined,
-  { seed, fought }: Drawn,
-  more: readonly BoardFeatureDef[] = [],
-  { strikes: stones, wind: gusts }: { readonly strikes?: StrikesDef; readonly wind?: WindDef } = {},
-) {
-  const found = rules.boards?.find(({ id }) => id === place);
-  if (found) {
-    const strikes = found.strikes ?? stones;
-    const wind = found.wind ?? gusts;
-    const features = [...found.features, ...more];
-    const def = { ...found, features, ...(strikes && { strikes }), ...(wind && { wind }) };
-    // After a defeat another one, but whoever leaves a battle halfway finds the same again
-    const drawn = drawBoard(rules, def, createRng(seedRng(seed, `ground ${fought}`)).int(2 ** 32));
-    // As if they came from the left as well, then turned: so equal armies stand equally
-    const facing = (free: FieldMap, army: Fresh): Placement[] =>
-      deploy(rules, free, "attacker", army).map((one) => ({ ...one, hex: turned(def, one.hex) }));
-    return { ...PLAIN, ...drawn, facing };
-  }
-  const map = rules.maps.find(({ id }) => id === place);
-  if (!map) throw new Error(`Unknown map "${place}"`);
-  const facing = (free: FieldMap, army: Fresh) => deploy(rules, free, "defender", army);
-  return {
-    board: readMap(map),
-    obstacles: readObstacles(map),
-    ...PLAIN,
-    facing,
-  };
-}
-
 type Army = {
   readonly faction: FactionId;
   /** `shield`: with which it begins. */
@@ -218,9 +169,11 @@ export function battleOn(
   const more = [...laws.flatMap(({ features = [] }) => features), ...planned, ...treasure];
   const [stones] = laws.flatMap((law) => law.strikes ?? []);
   const [gusts] = laws.flatMap((law) => law.wind ?? []);
+  const [riders] = laws.flatMap((law) => law.reserves ?? []);
   const { facing, ...ground } = groundOf(rules, place, drawn, more, {
     ...(stones && { strikes: stones }),
     ...(gusts && { wind: gusts }),
+    ...(riders && { reserves: riders }),
   });
   const { board, obstacles } = ground;
   // The earliest counts

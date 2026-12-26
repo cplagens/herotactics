@@ -404,6 +404,13 @@ export const ladder = {
         { obstacle: "thorn-post", count: [1, 2], columns: [4, 6] },
       ],
     },
+    // Up and down, as on the windy ridge, but weaker and less often
+    { id: "gale", wind: { every: 3, force: 1, blows: [1, 4, 2, 5] } },
+    { id: "late-riders", reserves: { from: 3, part: 4 } },
+    {
+      id: "hill-country",
+      features: [{ terrain: "heath", height: 1, count: [2, 3], size: [2, 4], columns: [3, 7] }],
+    },
     {
       id: "falling-stars",
       strikes: { from: 2, until: 12, count: [1, 2], size: [1, 3], harm: 8, to: "crater" },
@@ -431,6 +438,22 @@ export const ladder = {
         id: "fortress",
         roles: [GUARD, SHOOTER, FAR_SHOOTER, GUARD, CASTER, FIGHTER, GUARD],
         features: [{ obstacle: "wall", count: [1, 1], size: [2, 2], columns: [3, 4], upright: true }],
+      },
+      {
+        id: "trappers",
+        roles: [CHAMPION, SPECIALIST, SKIRMISHER, GUARD, CHAMPION, SHOOTER, SKIRMISHER],
+        features: [{ terrain: "spikes", count: [2, 2], size: [2, 3], columns: [4, 6] }],
+      },
+      // Two that come with more or with fewer than usual
+      {
+        id: "swarm",
+        roles: [FIGHTER, SKIRMISHER, SHOOTER, FIGHTER, CASTER, SKIRMISHER, GUARD],
+        trade: "numbers",
+      },
+      {
+        id: "veterans",
+        roles: [CHAMPION, GUARD, SHOOTER, FIGHTER, CASTER, CHAMPION, GUARD],
+        trade: "ranks",
       },
     ],
   },

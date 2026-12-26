@@ -48,9 +48,38 @@ export function doctrineOf(def: LadderDef, state: Place): LadderDoctrineDef | nu
   return rng.int(100) < doctrines.chance ? rng.pick(doctrines.kinds) : null;
 }
 
-/** As many as the step says and of the same ranks, but of other roles. The highest ranks go to what comes first. */
+/** One of so many is traded. With a third, more of them won nearly every battle (measured on 2026-12-26). */
+const PART = 4;
+/** The highest rank there is in a ladder. */
+const MASTER = 3;
+
+/** Of other roles than the step says, and with some plans fewer or more of them. The highest ranks go to what comes first. */
 export function rolesOf(def: LadderDef, state: Place, foes: LadderStepDef["foes"]): LadderStepDef["foes"] {
-  const roles = doctrineOf(def, state)?.roles;
-  if (!roles) return foes;
-  return foes.map(({ rank, role }, index) => ({ rank, role: roles[index % roles.length] ?? role }));
+  const doctrine = doctrineOf(def, state);
+  if (!doctrine) return foes;
+  const { roles, trade } = doctrine;
+  return traded(foes, trade).map(({ rank, role }, index) => ({
+    rank,
+    role: roles[index % roles.length] ?? role,
+  }));
+}
+
+function traded(foes: LadderStepDef["foes"], trade: LadderDoctrineDef["trade"]): LadderStepDef["foes"] {
+  if (!trade) return foes;
+  const some = Math.floor(foes.length / PART);
+  const sorted = foes.toSorted((a, b) => b.rank - a.rank);
+  if (trade === "ranks") {
+    const stay = sorted.slice(0, foes.length - some);
+    // Numbers are worth more than ranks: with only one for each who stays at home 27 of 30 battles were won against them
+    const rising = new Set(stay.filter(({ rank }) => rank < MASTER).slice(0, 2 * some));
+    return stay
+      .map((foe) => (rising.has(foe) ? { ...foe, rank: foe.rank + 1 } : foe))
+      .sort((a, b) => b.rank - a.rank);
+  }
+  // Beginners have nothing to give
+  const less = new Set(sorted.filter(({ rank }) => rank > 1).slice(0, some));
+  const more = [...less].map((foe) => ({ ...foe, rank: 1 }));
+  return [...sorted.map((foe) => (less.has(foe) ? { ...foe, rank: foe.rank - 1 } : foe)), ...more].sort(
+    (a, b) => b.rank - a.rank,
+  );
 }

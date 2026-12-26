@@ -692,6 +692,8 @@ export type LadderLawDef = {
   readonly strikes?: StrikesDef;
   // Not on boards that have a wind of their own
   readonly wind?: WindDef;
+  // Not on boards with captains or with reserves of their own
+  readonly reserves?: ReservesDef;
   readonly features?: readonly BoardFeatureDef[];
 };
 // Roles instead of those of the step, in turn and from the highest rank down: as many enemies, but another plan. Text:
@@ -701,6 +703,9 @@ export type LadderDoctrineDef = {
   readonly id: string;
   readonly roles: readonly number[];
   readonly features?: readonly BoardFeatureDef[];
+  // A quarter of the army for something else. numbers: they come a rank lower, and as many beginners with them. ranks: the lowest
+  // quarter stays at home, and twice as many of the others come a rank higher
+  readonly trade?: "numbers" | "ranks";
 };
 // Two squads of different roles, both at least on the rank `from`, become one of `role` on the rank `to`. Only where that
 // role can be recruited as well, and never with one that has it already
