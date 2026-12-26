@@ -235,6 +235,15 @@ export const de = {
   "doctrine.trappers": "Fallensteller",
   "doctrine.trappers.info":
     "Sie bringen Stacheln mit und wollen dich hineinstoßen. Halte Abstand, oder stoß zuerst.",
+  "doctrine.lookout": "Hochwacht",
+  "doctrine.lookout.info":
+    "Schützen, die auf Hügel wollen: Von dort schießen sie weiter und härter. Sei vor ihnen oben, oder komm so nah heran, dass die Höhe nichts nützt.",
+  "doctrine.raiders": "Plünderer",
+  "doctrine.raiders.info":
+    "Schnelle Kämpfer, die es auch auf zwei Truhen abgesehen haben. Öffne sie zuerst: Der Inhalt gehört dir, wenn du siegst.",
+  "doctrine.jailers": "Kerkermeister",
+  "doctrine.jailers.info":
+    "Wächter und Zauberer, zwischen euch zwei Käfige. Wer einen öffnet, hat einen Kämpfer mehr. Schnelle Figuren sind zuerst dort.",
   "doctrine.swarm": "Schwarm",
   "doctrine.swarm.info":
     "Mehr Gegner als sonst, aber schwächere. Nutze Angriffe, die viele auf einmal treffen.",
@@ -286,6 +295,15 @@ export const de = {
   "law.gale": "Sturm",
   "law.gale.info":
     "Nach jeder dritten Runde schiebt eine Böe alle ein Hex weit. Wer verteidigt oder im Windschatten steht, bleibt.",
+  "law.fog": "Nebel",
+  "law.fog.info":
+    "Nach zwei klaren Runden liegt zwei Runden lang Nebel, dann von vorn. Solange er liegt, trifft niemand weiter als 2 Hex.",
+  "law.prisoners": "Gefangene",
+  "law.prisoners.info":
+    "In der Mitte stehen zwei Käfige. Wer daneben steht, kann statt eines Angriffs einen Kämpfer seines Volkes befreien.",
+  "law.machinery": "Hebelwerk",
+  "law.machinery.info":
+    "Überall liegen Roste, und bei jeder Armee steht ein Hebel, der daraus Stacheln macht.",
   "law.late-riders": "Nachzügler",
   "law.late-riders.info":
     "Der Schnellste von je vier fehlt am Anfang und kommt in Runde 3 von der Flanke, auf beiden Seiten.",

@@ -230,6 +230,15 @@ export const en = {
     "The reaper is unhurt, but stands in a bad place. Each of your three takes another way.",
   "doctrine.trappers": "Trappers",
   "doctrine.trappers.info": "They bring spikes and want to push you in. Keep away, or push first.",
+  "doctrine.lookout": "Lookout",
+  "doctrine.lookout.info":
+    "Shooters who want the hills: from there they shoot further and hit harder. Be up there first, or get so close that height is of no use.",
+  "doctrine.raiders": "Raiders",
+  "doctrine.raiders.info":
+    "Fast fighters who are also after two chests. Open them first: what is inside is yours if you win.",
+  "doctrine.jailers": "Jailers",
+  "doctrine.jailers.info":
+    "Guards and casters, and two cages between you. Whoever opens one has one fighter more. Fast figures get there first.",
   "doctrine.swarm": "Swarm",
   "doctrine.swarm.info": "More enemies than usual, but weaker ones. Use attacks that hit many at once.",
   "doctrine.veterans": "Old guard",
@@ -277,6 +286,15 @@ export const en = {
   "law.gale": "Gale",
   "law.gale.info":
     "After every third round a gust moves everybody one hex. Whoever defends or stands behind something stays.",
+  "law.fog": "Fog",
+  "law.fog.info":
+    "After two clear rounds mist lies there for two, then all over again. While it does, nobody reaches further than 2 hexes.",
+  "law.prisoners": "Captives",
+  "law.prisoners.info":
+    "Two cages stand in the middle. Whoever is beside one can free a fighter of their people instead of attacking.",
+  "law.machinery": "Machinery",
+  "law.machinery.info":
+    "There are grates everywhere, and beside each army a lever that turns them into spikes.",
   "law.late-riders": "Late riders",
   "law.late-riders.info":
     "The fastest of every four is missing at first and comes from the flank in round 3, on both sides.",

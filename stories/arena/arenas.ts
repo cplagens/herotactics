@@ -436,6 +436,17 @@ export const ladder = {
       id: "hill-country",
       features: [{ terrain: "heath", height: 1, count: [2, 3], size: [2, 4], columns: [3, 7] }],
     },
+    // Two rounds for the archers, then two for everybody else
+    { id: "fog", mist: { every: 2, sight: 2 } },
+    { id: "prisoners", features: [{ obstacle: "cage", count: [1, 1], columns: [5, 6] }] },
+    // Something to pull everywhere, and enough to stand on at the wrong moment
+    {
+      id: "machinery",
+      features: [
+        { terrain: "grate", count: [2, 3], size: [2, 3], columns: [4, 7] },
+        { obstacle: "spike-lever", count: [1, 1], columns: [3, 6] },
+      ],
+    },
     {
       id: "falling-stars",
       strikes: { from: 2, until: 12, count: [1, 2], size: [1, 3], harm: 8, to: "crater" },
@@ -468,6 +479,23 @@ export const ladder = {
         id: "trappers",
         roles: [CHAMPION, SPECIALIST, SKIRMISHER, GUARD, CHAMPION, SHOOTER, SKIRMISHER],
         features: [{ terrain: "spikes", count: [2, 2], size: [2, 3], columns: [4, 6] }],
+      },
+      // From up there they shoot further. The hills are there for both sides
+      {
+        id: "lookout",
+        roles: [SHOOTER, GUARD, FAR_SHOOTER, FIGHTER, SHOOTER, GUARD, SKIRMISHER],
+        features: [{ terrain: "heath", height: 1, count: [1, 2], size: [3, 4], columns: [4, 6] }],
+      },
+      // Two that want something else besides the victory, and leave it to whoever is faster
+      {
+        id: "raiders",
+        roles: [SKIRMISHER, FIGHTER, SHOOTER, SKIRMISHER, CASTER, FIGHTER, CHAMPION],
+        features: [{ obstacle: "chest", count: [1, 1], columns: [4, 6] }],
+      },
+      {
+        id: "jailers",
+        roles: [GUARD, CASTER, SPECIALIST, FIGHTER, GUARD, SHOOTER, CASTER],
+        features: [{ obstacle: "cage", count: [1, 1], columns: [5, 6] }],
       },
       // Two that come with more or with fewer than usual
       {
