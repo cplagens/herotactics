@@ -24,6 +24,13 @@ test("shares where the browser can, and copies the link where it cannot", async 
   assert.equal(await passOn(data, browser(null, "works").sharer), "copied");
 });
 
+test("a text of its own can be copied instead of the link", async () => {
+  const copied: string[] = [];
+  const clipboard = { writeText: async (text: string) => void copied.push(text) };
+  assert.equal(await passOn({ ...data, copy: "Try it https://example.org/" }, { clipboard }), "copied");
+  assert.deepEqual(copied, ["Try it https://example.org/"]);
+});
+
 test("whoever changes their mind gets nothing copied", async () => {
   const { sharer, calls } = browser(new DOMException("", "AbortError"), "works");
   assert.equal(await passOn(data, sharer), "dismissed");

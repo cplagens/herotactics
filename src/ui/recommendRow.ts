@@ -6,7 +6,11 @@ import { el } from "./el.ts";
 /** The same as `PassedOn` in platform/passOn.ts, which ui does not know. */
 type Outcome = "shared" | "dismissed" | "copied" | "failed";
 
-export function recommendRow(link: string, onRecommend: () => Promise<Outcome>): HTMLElement {
+export function recommendRow(
+  link: string,
+  onRecommend: () => Promise<Outcome>,
+  label = t("recommend.button"),
+): HTMLElement {
   // Empty at first: a live region announces only what appears in it later
   const answer = el("span", { attrs: { role: "status" } });
   const press = async () => {
@@ -19,7 +23,7 @@ export function recommendRow(link: string, onRecommend: () => Promise<Outcome>):
   return el(
     "div",
     { class: "recommend" },
-    button(t("recommend.button"), () => void press()),
+    button(label, () => void press()),
     answer,
   );
 }

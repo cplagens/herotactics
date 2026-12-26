@@ -11,6 +11,7 @@ export type Setting =
   | "moved"
   | "ladder"
   | "free"
+  | "daily"
   | "victories"
   | "sound"
   | "detail";

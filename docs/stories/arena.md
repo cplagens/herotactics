@@ -49,6 +49,10 @@ colossus 82.
 leader of each faction, the only way to lead one oneself) and great battle (nine, four of them of the third rank). Units that are still locked in the tournament can be tried
 out here.
 
+**Battle of the day** (`src/core/ladderDaily.ts`): from the same places. The date draws both factions, the place and the size of a free battle, the enemy is always "normal". Everybody has the same one,
+luck included, as often as they like. One star for the victory, two if half of the army still stands, three if it also has half of its health. The device remembers the best result of the day and
+how many days in a row were won. "Challenge friends" passes on a text with the result.
+
 ## 2. Boards
 
 Asked for by the maintainer on 2026-12-25: every battle has a new board, fair for both sides. The place of a battle says what can lie there

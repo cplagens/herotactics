@@ -517,6 +517,7 @@ New decision = new line. Reversed ones stay and point to their replacement.
 | D59 | Names of squads are positions in a list of the story (`names` of a ladder), deeds are counted from the events of a battle (`tally()`). Both are optional in the setting `ladder`; an army from before gets names when it is read | The battle knows nothing of it, so its state and the save stay as they are. The screens get the names by id (`called`) |
 | D60 | A circle to hold is part of the battle (`BattleState.goal`: hexes, points, how many are needed), drawn by the board (`circle` of a `BoardDef`) and counted when a round begins (`core/battle/goal.ts`). Save version 11 | The points are nowhere else to be found. A goal on the board and not in the ladder also works in free battles, and `null` leaves every other battle as it was |
 | D61 | The edge that closes in changes the terrain of the board, ring by ring (`core/battle/closing.ts`). The battle carries only when it begins and what it becomes (`BattleState.closing`), in save version 11 | Burning ground (D52) would be fifty hexes full of particles. Terrain brings its harm, its look and its explanation with it, and the AI knows it already |
+| D62 | The battle of the day is a free battle whose seed is the date where the player is (`platform/today.ts`, days since 1970). Results stay in the setting `daily` | No server and no request, and still the same for everybody with the same version. New places or factions change what a date draws, which hurts nobody |
 
 ## 16. Open questions for the maintainer
 

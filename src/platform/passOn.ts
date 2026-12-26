@@ -10,12 +10,18 @@ export type Sharer = {
 export type PassedOn = "shared" | "dismissed" | "copied" | "failed";
 
 export async function passOn(
-  data: { readonly title: string; readonly text: string; readonly url: string },
+  /** `copy`: what lands in the clipboard if the browser cannot share, missing = only the link. */
+  data: {
+    readonly title: string;
+    readonly text: string;
+    readonly url: string;
+    readonly copy?: string;
+  },
   browser: Sharer = navigator,
 ): Promise<PassedOn> {
   if (browser.share) {
     try {
-      await browser.share(data);
+      await browser.share({ title: data.title, text: data.text, url: data.url });
       return "shared";
     } catch (error) {
       // Changed their mind: a copied link would be a surprise then. Anything else: copying may still work
@@ -24,7 +30,7 @@ export async function passOn(
   }
   if (!browser.clipboard) return "failed";
   try {
-    await browser.clipboard.writeText(data.url);
+    await browser.clipboard.writeText(data.copy ?? data.url);
     return "copied";
   } catch {
     return "failed";

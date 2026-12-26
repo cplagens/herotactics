@@ -8,6 +8,7 @@ import { choiceCards } from "../choiceCards.ts";
 import { el } from "../el.ts";
 import { freeHash, storyHash } from "../route.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
+import { dailyLink } from "./dailyScreen.ts";
 import { freeLink } from "./freeSetup.ts";
 
 export type LadderChoice = { readonly faction: FactionId; readonly level: Difficulty };
@@ -68,7 +69,7 @@ export function ladderSetup(
       el("button", { class: "button primary", attrs: { type: "submit" } }, t("ladder.start")),
     ),
     el("p", {}, storyText(story.texts, "story.intro")),
-    ...freeLink(def, freeHash(story.id, def.id)),
+    el("div", { class: "camp-ways" }, ...dailyLink(story, def), ...freeLink(def, freeHash(story.id, def.id))),
     ...(victories > 0 ? [el("p", { class: "muted" }, victoriesText(def, victories))] : []),
     choiceCards("faction", t("ladder.faction"), factions, choice.faction, (faction) => {
       choice = { ...choice, faction };

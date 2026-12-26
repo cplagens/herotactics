@@ -324,6 +324,9 @@ in a battle; it is the reason to miss somebody.
 A ladder can also offer **free battles** (`free`, `core/ladderFree.ts`): any faction against any other at any of its places, with the same roles on both sides, against the AI or for two
 people on one device. Everything is unlocked there and nothing can be won, so it never stands in for the ladder: it is for trying things out and for playing together.
 
+From the free battles also comes the **battle of the day** (`core/ladderDaily.ts`): the date is the seed, so it is the same for everybody without any server. The best result of the day counts, and a
+text with it can be passed on. The game itself sends nothing.
+
 A few battles are led by a boss (`boss`, `bosses`): one figure as strong as three, with two abilities and fewer others around it. Nobody can shove it (`steady`), so no chasm
 ends the battle early, and below half health it does more damage instead of less (`fury`): the end of such a battle is the hardest part. With the blow that takes it below half, the ground around it changes or burns as well
 (`upheaval`): friend and foe on it are hurt at once, the boss is not. Whoever knows that stands elsewhere by then, or strikes from afar. If it heals and falls below half again, it happens again. The camp shows everything it can do.

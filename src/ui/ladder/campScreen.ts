@@ -22,6 +22,7 @@ import { fightHash, freeHash } from "../route.ts";
 import { amountsText } from "../world/worldEventText.ts";
 import type { UnitPicture } from "../world/worldInfo.ts";
 import { circleInfo } from "./circleInfo.ts";
+import { dailyLink } from "./dailyScreen.ts";
 import { freeLink } from "./freeSetup.ts";
 import { gearSection, type OnGear } from "./gearCards.ts";
 import { ladderBack, victoriesText } from "./ladderSetup.ts";
@@ -133,6 +134,7 @@ export function campScreen(
     el(
       "div",
       { class: "camp-ways" },
+      ...dailyLink(story, def),
       ...freeLink(def, freeHash(story.id, def.id)),
       restart(state, on.onRestart),
     ),
