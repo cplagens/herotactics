@@ -157,6 +157,8 @@ export const en = {
   "law.none": "None",
   "law.noneText": "Everything as usual.",
   "law.now": "Law “{name}”: {info}",
+  "doctrine.now": "Tactics of the enemies, “{name}”: {info}",
+  "twist.now": "Only in this battle, “{name}”: {info}",
   "way.title": "Where to next?",
   "way.foe": "Enemies: {faction}",
   "wager.title": "Want to bet?",

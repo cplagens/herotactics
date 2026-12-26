@@ -1,6 +1,6 @@
 // What the last battle of a ladder has brought, and what comes after the last one of all.
 import { canTrain, type LadderReport, type LadderState, risesOf } from "../../core/ladder.ts";
-import { lawOf } from "../../core/ladderBattle.ts";
+import { lawOf } from "../../core/ladderChance.ts";
 import { t } from "../../i18n/i18n.ts";
 import type { LadderDef, StoryPack } from "../../story/types.ts";
 import { button } from "../button.ts";

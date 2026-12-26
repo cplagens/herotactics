@@ -10,6 +10,7 @@ import type {
 import { drawBoard, turned } from "./battle/board.ts";
 import { type Placement, startBattle, type Waves } from "./battle/state.ts";
 import { challengeOf, type LadderState, shieldOf, stepOf, takeBack, usual } from "./ladder.ts";
+import { lawsOf, rolesOf } from "./ladderChance.ts";
 import { armedUnit } from "./ladderGear.ts";
 import { foeOrder, orderChoice, ordersIn } from "./ladderOrders.ts";
 import { otherWay, usualFoe } from "./ladderWays.ts";
@@ -33,12 +34,6 @@ export function takeWay(def: LadderDef, state: LadderState, other: boolean): Lad
   return { ...usual, way: true };
 }
 
-/** What holds in all battles of this division, null before the first one. All of them come before one comes again. */
-export function lawOf({ laws = [] }: LadderDef, { seed, division = 0 }: LadderState): LadderLawDef | null {
-  if (division === 0 || laws.length === 0) return null;
-  return createRng(seedRng(seed, "laws")).shuffled(laws)[(division - 1) % laws.length] ?? null;
-}
-
 /** Who leads the enemies in the next battle, null in most of them. */
 export function bossOf(def: LadderDef, state: LadderState): string | null {
   return (stepOf(def, state)?.boss && def.bosses?.[foeOf(def, state)]) || null;
@@ -47,7 +42,7 @@ export function bossOf(def: LadderDef, state: LadderState): string | null {
 /** The boss is the last one. */
 export function foesOf(rules: Rules, def: LadderDef, state: LadderState): readonly string[] {
   const army = def.armies[foeOf(def, state)] ?? [];
-  const foes = (stepOf(def, state)?.foes ?? []).map(({ role, rank }) => {
+  const foes = rolesOf(def, state, stepOf(def, state)?.foes ?? []).map(({ role, rank }) => {
     return { rank, unit: unitOf(rules, army[role], rank) };
   });
   let raised = raisedBy(def, state);
@@ -178,7 +173,7 @@ export function battleOn(
     controllers,
     difficulty,
     closing: ordinary,
-    law,
+    laws = [],
     treasure = [],
     orders = 0,
     waves = null,
@@ -190,21 +185,25 @@ export function battleOn(
     readonly controllers: Readonly<Record<FactionId, Controller>>;
     readonly difficulty: Difficulty;
     readonly closing: ClosingDef | undefined;
-    readonly law?: LadderLawDef | null | undefined;
+    readonly laws?: readonly LadderLawDef[];
     readonly treasure?: readonly BoardFeatureDef[];
     readonly orders?: number;
     readonly waves?: Waves | null;
   },
 ): GameState {
   const { board, obstacles, goal, facing } = groundOf(rules, place, drawn, [
-    ...(law?.features ?? []),
+    ...laws.flatMap(({ features = [] }) => features),
     ...treasure,
   ]);
-  const closing = law?.closing ?? ordinary;
+  // The earliest counts
+  const [closing] = [ordinary, ...laws.map((law) => law.closing)]
+    .flatMap((one) => one ?? [])
+    .toSorted((a, b) => a.from - b.from);
+  const sum = (of: "shield" | "orders") => laws.reduce((all, law) => all + (law[of] ?? 0), 0);
   const free = new Map([...board].filter(([key]) => !Object.hasOwn(obstacles, key)));
   const stand = ({ faction, squads, order }: Army, put: (army: Fresh) => Placement[]) => {
     const fresh = squads.map(({ id, unit }) => ({ id, unit, health: unitDef(rules, unit).health }));
-    const shields = new Map(squads.map(({ id, shield = 0 }) => [id, shield + (law?.shield ?? 0)]));
+    const shields = new Map(squads.map(({ id, shield = 0 }) => [id, shield + sum("shield")]));
     const placed = put(fresh).map((squad) => {
       const shield = shields.get(squad.id) ?? 0;
       return shield > 0 ? { ...squad, shield } : squad;
@@ -212,7 +211,7 @@ export function battleOn(
     return { faction, squads: placed, order };
   };
   const battle = startBattle(rules, {
-    ...{ board, obstacles, goal, closing, waves, orders: orders > 0 ? orders + (law?.orders ?? 0) : 0 },
+    ...{ board, obstacles, goal, closing, waves, orders: orders > 0 ? orders + sum("orders") : 0 },
     sides: {
       attacker: stand(attacker, (army) => deploy(rules, free, "attacker", army)),
       defender: stand(defender, (army) => facing(free, army)),
@@ -233,7 +232,7 @@ export function ladderBattle(rules: Rules, def: LadderDef, state: LadderState): 
   const foe = foeOf(def, state);
   return battleOn(rules, {
     ...{ place: stepOf(def, state)?.map, seed: state.seed, fought: state.fought, closing: def.closing },
-    law: lawOf(def, state),
+    laws: lawsOf(def, state),
     treasure: treasureOf(def, state),
     orders: ordersIn(def, state),
     attacker: {

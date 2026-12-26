@@ -1,15 +1,8 @@
 // Whom the player meets in the next battle of a ladder, and where: enough to choose the right ones for it.
 import type { LadderState } from "../../core/ladder.ts";
 import { rewardOf } from "../../core/ladder.ts";
-import {
-  bossOf,
-  challengesOf,
-  foeLevelOf,
-  foeOf,
-  foesOf,
-  lawOf,
-  treasureOf,
-} from "../../core/ladderBattle.ts";
+import { bossOf, challengesOf, foeLevelOf, foeOf, foesOf, treasureOf } from "../../core/ladderBattle.ts";
+import { doctrineOf, lawOf, twistOf } from "../../core/ladderChance.ts";
 import { foeOrder, orderChoice, ordersIn } from "../../core/ladderOrders.ts";
 import { wagersOf } from "../../core/ladderWager.ts";
 import { otherWay, usualFoe, usualStep, type Way } from "../../core/ladderWays.ts";
@@ -58,7 +51,7 @@ export function foes(
     el("h2", {}, t("ladder.foes", { faction: storyText(story.texts, `faction.${faction}`) })),
     ...(foeLevelOf(def, state) > 0 ? [el("p", {}, levelText(def, foeLevelOf(def, state)))] : []),
     el("p", { class: "muted" }, t("ladder.place", { map: storyText(story.texts, `map.${map}`) })),
-    ...[lawOf(def, state)?.id ?? []].flat().map((id) => el("p", {}, el("strong", {}, lawText(story, id)))),
+    ...chances(story, def, state).map((text) => el("p", {}, el("strong", {}, text))),
     ...[...placeInfo(story, map), ...(treasureOf(def, state).length > 0 ? [t("ladder.treasure")] : [])].map(
       (text) => el("p", {}, el("strong", {}, text)),
     ),
@@ -98,6 +91,22 @@ export function foes(
       ),
     ),
   );
+}
+
+/** What is different this time. */
+function chances(story: StoryPack, def: LadderDef, state: LadderState): string[] {
+  const law = lawOf(def, state);
+  const twist = twistOf(def, state);
+  const doctrine = doctrineOf(def, state);
+  const told = (key: string) => ({
+    name: storyText(story.texts, key),
+    info: storyText(story.texts, `${key}.info`),
+  });
+  return [
+    ...(doctrine ? [t("doctrine.now", told(`doctrine.${doctrine.id}`))] : []),
+    ...(law ? [lawText(story, law.id)] : []),
+    ...(twist ? [t("twist.now", told(`law.${twist.id}`))] : []),
+  ];
 }
 
 /** Where to, and against whom. Nothing if there is only one way. */

@@ -44,7 +44,7 @@ export function freeBattle(rules: Rules, def: LadderDef, choice: FreeChoice, see
     unitsOf(rules, def, faction, those).map((unit, index) => ({ id: `${prefix}${index + 1}`, unit }));
   return battleOn(rules, {
     ...{ place, seed, fought: 0, closing: def.closing },
-    law: def.laws?.find(({ id }) => id === choice.law),
+    laws: def.laws?.filter(({ id }) => id === choice.law) ?? [],
     orders: def.orders ? 1 : 0,
     attacker: { faction: own, squads: squads(own, "a", army), order: choice.order },
     defender: {

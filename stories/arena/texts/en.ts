@@ -181,6 +181,19 @@ export const en = {
   "battle.riddle-driftwood": "Heavy driftwood",
   "battle.riddle-driftwood.lesson":
     "One of the three is too strong for any blow. Find the place from which it slides into the deep.",
+  "doctrine.volley": "Volley",
+  "doctrine.volley.info": "Many shooters behind a few guards. Get close quickly, or use walls.",
+  "doctrine.phalanx": "Phalanx",
+  "doctrine.phalanx.info":
+    "A firm line that is hard to hurt. Pull it apart, push them into chasms, use kegs.",
+  "doctrine.hunt": "Hunt",
+  "doctrine.hunt.info": "Fast and eager, but with little protection. Stay together and let them come.",
+  "doctrine.coven": "Coven",
+  "doctrine.coven.info":
+    "Many special abilities. Do not stand close together, and take out the casters first.",
+  "doctrine.giants": "Giants",
+  "doctrine.giants.info":
+    "Colossi can take a lot, but they are slow. Hit them from afar, and keep out of their way.",
   "law.frost": "Frost",
   "law.frost.info": "Every board has more ice. Whoever is pushed slides.",
   "law.gunpowder": "Powder days",

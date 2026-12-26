@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findLadder, type LadderState, startLadder } from "../../src/core/ladder.ts";
-import { ladderBattle, lawOf } from "../../src/core/ladderBattle.ts";
+import { ladderBattle } from "../../src/core/ladderBattle.ts";
+import { doctrineOf, lawOf, lawsOf, twistOf } from "../../src/core/ladderChance.ts";
 import { freeBattle, readFreeChoice } from "../../src/core/ladderFree.ts";
 import type { LadderDef, StoryPack } from "../../src/story/types.ts";
 import story from "../fixtures/stories/mini/story.ts";

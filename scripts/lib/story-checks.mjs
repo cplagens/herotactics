@@ -69,6 +69,7 @@ export function contentIds(pack) {
     ],
     badge: [...new Set((pack.ladders ?? []).flatMap(({ badges = [] }) => ids(badges)))],
     law: [...new Set((pack.ladders ?? []).flatMap(({ laws = [] }) => ids(laws)))],
+    doctrine: [...new Set((pack.ladders ?? []).flatMap(({ doctrines }) => ids(doctrines?.kinds ?? [])))],
     item: ids(pack.items ?? []),
     boon: ids(pack.boons ?? []),
     talent: [...new Set(pack.units.flatMap(({ talent }) => talent ?? []))],
@@ -760,6 +761,17 @@ function checkLadder(ladder, pack) {
       problems.push(...checkBoard(roomFor(`law ${id}`, features), pack));
     }
   }
+  for (const name of ["twists", "doctrines"]) {
+    const rule = ladder[name];
+    if (rule && !(rule.from >= 1 && rule.chance >= 1 && rule.chance <= 100))
+      problems.push(`${at}: ${name} never come`);
+  }
+  if (ladder.twists && !ladder.laws?.length) problems.push(`${at}: twists without laws`);
+  for (const { id, roles } of ladder.doctrines?.kinds ?? []) {
+    if (roles.length < 2) problems.push(`${at}: doctrine ${id} has fewer than two roles`);
+    for (const [faction, army] of Object.entries(ladder.armies))
+      if (roles.some((role) => !army[role])) problems.push(`${at}: doctrine ${id}: ${faction} lacks a role`);
+  }
   if (ladder.orders) {
     if (!(ladder.orders.choice >= ladder.orders.from))
       problems.push(`${at}: orders to choose from battle ${ladder.orders.choice}`);
@@ -1095,6 +1107,7 @@ function checkTexts(pack) {
     ...lessons,
     ...intros,
     ...contentIds(pack).law.map((id) => `law.${id}.info`),
+    ...contentIds(pack).doctrine.map((id) => `doctrine.${id}.info`),
   ];
   // Own names for the levels: all four or none, a mixture has no order anyone could see
   const levels = DIFFICULTIES.map((id) => `difficulty.${id}`);

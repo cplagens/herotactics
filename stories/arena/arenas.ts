@@ -310,6 +310,19 @@ export const ladder = {
     { id: "gold-rush", features: [{ obstacle: "chest", count: [1, 2], columns: [4, 6] }] },
     { id: "war-cries", orders: 1 },
   ],
+  // The laws once more, each for a single battle. After the first ones, in which the board is new enough
+  twists: { from: 4, chance: 35 },
+  // Whoever sees the plan can bring the right ones. The first roles get the highest ranks
+  doctrines: {
+    ...{ from: 5, chance: 60 },
+    kinds: [
+      { id: "volley", roles: [SHOOTER, GUARD, FAR_SHOOTER, SHOOTER, GUARD, SHOOTER, CASTER] },
+      { id: "phalanx", roles: [GUARD, CHAMPION, CASTER, GUARD, FIGHTER, GUARD, SHOOTER] },
+      { id: "hunt", roles: [SKIRMISHER, CHAMPION, FIGHTER, SKIRMISHER, FIGHTER, SKIRMISHER, SHOOTER] },
+      { id: "coven", roles: [CASTER, SPECIALIST, GUARD, CASTER, FIGHTER, SPECIALIST, GUARD] },
+      { id: "giants", roles: [COLOSSUS, FIGHTER, SHOOTER, COLOSSUS, SPECIALIST, FIGHTER, SHOOTER] },
+    ],
+  },
   // The same roles for both sides. Here everything is there from the start, also the leaders: nothing can be won
   free: [
     { id: "skirmish", squads: foes(1, FIGHTER, SHOOTER, GUARD) },

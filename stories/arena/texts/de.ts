@@ -184,6 +184,20 @@ export const de = {
   "battle.riddle-driftwood": "Schweres Treibgut",
   "battle.riddle-driftwood.lesson":
     "Einer der drei ist zu stark für jeden Schlag. Such den Platz, von dem aus er in die Tiefe rutscht.",
+  "doctrine.volley": "Pfeilhagel",
+  "doctrine.volley.info": "Viele Schützen hinter wenigen Wächtern. Komm schnell heran, oder nutze Mauern.",
+  "doctrine.phalanx": "Bollwerk",
+  "doctrine.phalanx.info":
+    "Eine feste Reihe, schwer zu verletzen. Zieh sie auseinander, stoß sie in Abgründe, nutze Fässer.",
+  "doctrine.hunt": "Treibjagd",
+  "doctrine.hunt.info":
+    "Schnell und angriffslustig, aber mit wenig Schutz. Bleib zusammen und lass sie kommen.",
+  "doctrine.coven": "Zirkel",
+  "doctrine.coven.info":
+    "Viele besondere Fähigkeiten. Stell dich nicht dicht zusammen, und schalte die Magier zuerst aus.",
+  "doctrine.giants": "Riesen",
+  "doctrine.giants.info":
+    "Kolosse halten viel aus, sind aber langsam. Triff sie aus der Ferne, und weich ihnen aus.",
   "law.frost": "Frost",
   "law.frost.info": "Auf jedem Brett liegt zusätzlich Eis. Wer gestoßen wird, rutscht.",
   "law.gunpowder": "Pulvertage",

@@ -571,6 +571,16 @@ export type LadderDef = {
   // What is different in all battles of a division, a law for each one in turn. They can be chosen in free battles too.
   // Text: "law.<id>" and "law.<id>.info". Missing = every division is like the others
   readonly laws?: readonly LadderLawDef[];
+  // One of the laws holds in a single battle, in so many of 100, from battle `from` on (1 = the first) and in every division, there
+  // besides the law of the division. Not where a boss is waiting. Missing = never
+  readonly twists?: { readonly from: number; readonly chance: number };
+  // How the enemies fight, for so many of 100 battles, from battle `from` on and in every division. Not where a boss is waiting.
+  // Missing = they always come as the step says
+  readonly doctrines?: {
+    readonly from: number;
+    readonly chance: number;
+    readonly kinds: readonly LadderDoctrineDef[];
+  };
   // Put on the board of a battle on top of its own things, from battle `from` on (1 = the first) and in every division, in so
   // many of 100 battles. features: obstacles with `loot`, for the purse of whoever wins the battle. Missing = never
   readonly treasure?: {
@@ -647,6 +657,9 @@ export type LadderLawDef = {
   readonly closing?: ClosingDef;
   readonly features?: readonly BoardFeatureDef[];
 };
+// Roles instead of those of the step, in turn and from the highest rank down: as many enemies, but another plan. Text:
+// "doctrine.<id>" and "doctrine.<id>.info", which says what helps against it
+export type LadderDoctrineDef = { readonly id: string; readonly roles: readonly number[] };
 // Two squads of different roles, both at least on the rank `from`, become one of `role` on the rank `to`. Only where that
 // role can be recruited as well, and never with one that has it already
 export type LadderMergeDef = {

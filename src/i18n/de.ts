@@ -162,6 +162,8 @@ export const de = {
   "law.none": "Keines",
   "law.noneText": "Alles wie gewohnt.",
   "law.now": "Gesetz „{name}“: {info}",
+  "doctrine.now": "Taktik der Gegner „{name}“: {info}",
+  "twist.now": "Nur in diesem Kampf „{name}“: {info}",
   "way.title": "Wohin als Nächstes?",
   "way.foe": "Gegner: {faction}",
   "wager.title": "Wetten, dass?",
