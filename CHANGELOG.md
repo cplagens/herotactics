@@ -2,6 +2,19 @@
 
 What changes for players, newest version first.
 
+## 0.31.0 – 2026-12-26
+
+The camp is tidy now: a menu instead of one long page, and a page for each fighter.
+
+- Camp: battle, army, recruiting, equipment and everything else each have a page of their own. Marks show where your gems are enough for something.
+- Fighters: tap somebody in your army to see their talents, those they have, those they can choose next and those that come after that. You hand out equipment there too.
+- Undo: whatever you buy, choose or let go in the camp can be taken back until the next battle begins.
+- The page no longer jumps to the top after each purchase.
+- The three altars, a new place. Three circles lie between the armies, and whoever holds more of them at the end of a round gets a point. You find it in free battles and in the leagues.
+- Three more laws for the leagues and free battles: flood, gold rush and war cries. A league you are in the middle of may get another law.
+- Six more puzzles, with a river and with rotten planks.
+- A tournament you have begun goes on, and your saved games too.
+
 ## 0.30.0 – 2026-12-26
 
 Puzzles, gifts between the waves, a second order for each faction, spiked posts and rapids.

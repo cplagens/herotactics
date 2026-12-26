@@ -49,6 +49,30 @@ const grounds = {
       "g0 g0 g0 g0 x0 g0 g0 g0",
     ],
   },
+  // Whoever is shoved into the water does not stay where the shove ends
+  river: {
+    legend: { g: "moss", d: "stream-down", e: "stream-east", u: "stream-up", x: "abyss", t: "thicket" },
+    rows: [
+      "g0 g0 g0 x0 d0 g0 g0 g0",
+      "g0 g0 g0 g0 d0 g0 u0 g0",
+      "g0 e0 e0 g0 d0 g0 u0 g0",
+      "g0 g0 g0 g0 d0 g0 u0 g0",
+      "g0 t0 g0 g0 x0 g0 g0 g0",
+      "g0 g0 g0 g0 g0 e0 e0 x0",
+    ],
+  },
+  // The first one cracks it, the next one falls
+  boards: {
+    legend: { f: "flagstone", p: "planks", s: "splinters", x: "abyss", r: "rubble" },
+    rows: [
+      "f0 f0 f0 p0 s0 f0 f0 f0",
+      "f0 f0 p0 p0 s0 s0 f0 f0",
+      "f0 r0 f0 f0 f0 p0 p0 f0",
+      "f0 f0 f0 s0 x0 f0 s0 f0",
+      "f0 f0 r0 p0 s0 f0 f0 f0",
+      "f0 f0 f0 f0 f0 p0 s0 f0",
+    ],
+  },
   powder: {
     legend: { a: "ash", c: "cinders" },
     rows: [
@@ -141,6 +165,36 @@ export const puzzleMaps = [
       obstacle("barrel", 5, 1),
       obstacle("wall", 5, 5),
     ],
+  },
+  {
+    id: "riddle-cracks-place",
+    ...grounds.boards,
+    obstacles: [obstacle("barrel", 5, 0), obstacle("thorn-post", 6, 4)],
+  },
+  {
+    id: "riddle-ferry-place",
+    ...grounds.river,
+    obstacles: [obstacle("thorn-post", 6, 2), obstacle("barrel", 4, 5)],
+  },
+  {
+    id: "riddle-planks-place",
+    ...grounds.boards,
+    obstacles: [obstacle("barrel", 3, 3), obstacle("thorn-post", 6, 0)],
+  },
+  {
+    id: "riddle-farewell-place",
+    ...grounds.river,
+    obstacles: [obstacle("thorn-post", 2, 5), obstacle("barrel", 6, 4)],
+  },
+  {
+    id: "riddle-flasks-place",
+    ...grounds.boards,
+    obstacles: [obstacle("barrel", 6, 3), obstacle("thorn-post", 3, 1)],
+  },
+  {
+    id: "riddle-driftwood-place",
+    ...grounds.river,
+    obstacles: [obstacle("thorn-post", 6, 5), obstacle("barrel", 5, 4)],
   },
 ] satisfies MapDef[];
 
@@ -268,5 +322,63 @@ export const puzzles = [
       squads: [at("dwarves.hookman", 1, 0), at("dwarves.bombardier", 0, 0), at("dwarves.axeman", 2, 5)],
     },
     defender: { faction: "orcs", squads: [hurt("orcs.berserker", 7, 3, 13), hurt("orcs.basher", 7, 2, 24)] },
+  },
+  // The last six have a river and rotten planks, and begin with an easy one again
+  {
+    ...{ id: "riddle-cracks", map: "riddle-cracks-place", puzzle: true },
+    attacker: { faction: "dwarves", squads: [at("dwarves.bombardier", 0, 5), at("dwarves.hookman", 2, 5)] },
+    defender: { faction: "demons", squads: [at("demons.lasher", 7, 2), hurt("demons.spitter", 3, 2, 9)] },
+  },
+  {
+    ...{ id: "riddle-ferry", map: "riddle-ferry-place", puzzle: true },
+    attacker: { faction: "darkelves", squads: [at("darkelves.warden", 1, 5), at("darkelves.witch", 2, 0)] },
+    defender: { faction: "demons", squads: [hurt("demons.fiend", 7, 0, 7), at("demons.warlock", 5, 2)] },
+  },
+  {
+    ...{ id: "riddle-planks", map: "riddle-planks-place", puzzle: true },
+    attacker: { faction: "darkelves", squads: [at("darkelves.witch", 2, 0), at("darkelves.warden", 0, 5)] },
+    defender: { faction: "orcs", squads: [at("orcs.shaman", 5, 5), at("orcs.hunter", 6, 4)] },
+  },
+  {
+    ...{ id: "riddle-farewell", map: "riddle-farewell-place", puzzle: true },
+    attacker: {
+      faction: "necromancers",
+      squads: [
+        at("necromancers.boneguard", 3, 5),
+        at("necromancers.caller", 2, 4),
+        at("necromancers.boneguard", 2, 1),
+      ],
+    },
+    defender: {
+      faction: "darkelves",
+      squads: [
+        at("darkelves.blade", 6, 5),
+        hurt("darkelves.witch", 7, 2, 7),
+        hurt("darkelves.knifer", 4, 1, 8),
+      ],
+    },
+  },
+  {
+    ...{ id: "riddle-flasks", map: "riddle-flasks-place", puzzle: true },
+    attacker: {
+      faction: "necromancers",
+      squads: [at("necromancers.plague", 1, 3), at("necromancers.plague", 1, 2)],
+    },
+    defender: {
+      faction: "humans",
+      squads: [
+        hurt("humans.lancer", 7, 4, 18),
+        hurt("humans.swordsman", 7, 5, 5),
+        hurt("humans.grenadier", 5, 3, 20),
+      ],
+    },
+  },
+  {
+    ...{ id: "riddle-driftwood", map: "riddle-driftwood-place", puzzle: true },
+    attacker: { faction: "demons", squads: [at("demons.spitter", 1, 2), at("demons.tormentor", 3, 1)] },
+    defender: {
+      faction: "orcs",
+      squads: [hurt("orcs.hurler", 6, 2, 8), hurt("orcs.basher", 7, 0, 7), at("orcs.basher", 5, 5)],
+    },
   },
 ] satisfies BattleDef[];

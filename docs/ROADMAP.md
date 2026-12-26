@@ -235,6 +235,7 @@ Asked for by the maintainer on 2026-12-24. The world map pauses: it stays playab
 - [x] Decisions in the camp can be taken back until the next battle (D82)
 - [x] The three altars: a place with three circles to hold (GD §6, D81)
 - [x] Three more laws for the leagues: flood, gold rush, war cries
+- [x] Six more puzzles, with a river and with rotten planks
 - [ ] More that only this mode can do (`docs/stories/arena.md` §5), after the maintainer has played it
 - [ ] The Great Ebb in three dimensions as well, if the maintainer likes the look
 

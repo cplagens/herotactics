@@ -163,6 +163,27 @@ export const de = {
   "battle.riddle-friend": "Freundlicher Schubs",
   "battle.riddle-friend.lesson":
     "Der Bombardier steht zu weit weg. Und wer sagt, dass man nur Gegner bewegen darf?",
+  "map.riddle-cracks-place": "Angeknackst",
+  "battle.riddle-cracks": "Angeknackst",
+  "battle.riddle-cracks.lesson": "Zieh, statt zu schlagen: Die Bretter halten nicht mehr viel aus.",
+  "map.riddle-ferry-place": "Flussfahrt",
+  "battle.riddle-ferry": "Flussfahrt",
+  "battle.riddle-ferry.lesson":
+    "Wer angreift und im Wasser steht, reist danach weiter. Und wohin reist, wen man hineinzieht?",
+  "map.riddle-planks-place": "Kein Schlag nötig",
+  "battle.riddle-planks": "Kein Schlag nötig",
+  "battle.riddle-planks.lesson":
+    "Für einen Schlag sind beide zu gesund. Aber worauf stehen sie, und was liegt daneben?",
+  "map.riddle-farewell-place": "Ohne Rückfahrt",
+  "battle.riddle-farewell": "Ohne Rückfahrt",
+  "battle.riddle-farewell.lesson": "Für einen Sieg müssen nicht alle zurückkommen.",
+  "map.riddle-flasks-place": "Zwei Flaschen Pest",
+  "battle.riddle-flasks": "Zwei Flaschen Pest",
+  "battle.riddle-flasks.lesson": "Zwei Würfe für drei Gegner. Was steht zwischen ihnen?",
+  "map.riddle-driftwood-place": "Schweres Treibgut",
+  "battle.riddle-driftwood": "Schweres Treibgut",
+  "battle.riddle-driftwood.lesson":
+    "Einer der drei ist zu stark für jeden Schlag. Such den Platz, von dem aus er in die Tiefe rutscht.",
   "law.frost": "Frost",
   "law.frost.info": "Auf jedem Brett liegt zusätzlich Eis. Wer gestoßen wird, rutscht.",
   "law.gunpowder": "Pulvertage",

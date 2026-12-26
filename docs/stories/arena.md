@@ -48,7 +48,7 @@ colossus 82.
 **Laws of the leagues** (`laws` in `arenas.ts`): frost (more ice), powder days (more kegs), iron skin (8 shield for everybody), closing in (lava from round 7 on), thorns (more spikes), wells (more
 springs), rot (planks that hold once), flood (currents), gold rush (one or two more pairs of chests), war cries (two orders for each side). To try out in free battles; the battle of the day has one on most days. Measured on 2026-12-26, league 1, battles 1, 3, 4 and 5, both sides "normal", 48
 battles: 35 won, about as many as without laws. The last three on the same day, battles 1, 3 and 5, 18 battles each (`--law`): flood 12 won, 20 times somebody is carried along in each; gold rush 13, 4.7 chests
-opened instead of 2; war cries 11, 3.7 orders given.
+opened instead of 2; war cries 11 of 15, 3.7 orders given.
 
 **Two ways** (`ways` in `arenas.ts`): from battle 5 on and in every league, except against leaders. Measured on 2026-12-26, battles 5, 7, 8, 9 and 11, both sides "normal", 60 battles each: 33 won
 on the usual way and 33 on the other (`npm run ladder -- --way`).
@@ -87,8 +87,8 @@ come with the same roles or as a surprise for the same price). Units that are st
 out here. Against drawn armies, 20 battles each, AI on both sides "normal": ten squads with few ranks win 12, drawn ones 8, three
 masters with four beginners 3. So numbers are worth more than ranks, as in the tournament itself; drawn armies have at least seven squads for that reason.
 
-**Puzzles** (`puzzles.ts`): twelve positions on five small grounds, two or three fighters each, from easy to hard. Found by a program that plays through everything a round can bring and then gives the enemies just as much health
-as that takes away (`npm run puzzles -- --find <map> --with squadFell`), chosen by hand. 2 to 53 ways to win, at most 11 % of the first turns are right. A test proves on every check that all can still be
+**Puzzles** (`puzzles.ts`): twelve positions on five small grounds, two or three fighters each, from easy to hard, and since 0.31.0 six more with a river and rotten planks, again from easy to hard. Found by a program that plays through everything a round can bring and then gives the enemies just as much health
+as that takes away (`npm run puzzles -- --find <map> --with squadFell`), chosen by hand. 2 to 53 ways to win, at most 11 % of the first turns are right (the last six: 3 to 215 ways, at most 8 %). A test proves on every check that all can still be
 solved: whoever changes a unit or a rule finds out there, and adapts the puzzle.
 
 **Onslaught** (`onslaught` in `arenas.ts`): from the same places. Eight waves on one of four large boards (ramparts, springs, heights, columns), the first for 12 gems, each further one for 4 more, the last one with a
