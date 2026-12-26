@@ -375,6 +375,10 @@ export function openBattle(
         choose(NOTHING);
         session.undo().catch(onError);
       },
+      onBoon(boon) {
+        const command = shown.legal.find((one) => one.type === "takeBoon" && one.boon === boon);
+        if (command && !skipped()) send(command);
+      },
       onPlain(wanted) {
         if (skipped()) return;
         const command = shown.legal.find(({ type }) => type === wanted);

@@ -18,7 +18,7 @@ export type OnGear = {
 
 export const itemName = ({ texts }: StoryPack, item: string): string => storyText(texts, `item.${item}`);
 
-function itemTexts(story: StoryPack, item: ItemDef): string[] {
+export function itemTexts(story: StoryPack, item: ItemDef): string[] {
   const { ability, far } = item;
   return [
     valueTexts(item).join(" · "),

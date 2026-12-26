@@ -1,4 +1,5 @@
 // What the events of a battle leave behind on the board, before the next state of the game has the last word.
+import { afterBoon } from "../core/battle/boons.ts";
 import { withTerrain } from "../core/battle/closing.ts";
 import { cleared, withFire } from "../core/battle/fire.ts";
 import { afterLoot } from "../core/battle/loot.ts";
@@ -71,6 +72,8 @@ export function afterEvent(battle: BattleState, event: BattleEvent): BattleState
       return afterOrder(battle, event);
     case "waveCame":
       return afterWave(battle, event);
+    case "boonTaken":
+      return afterBoon(battle, event);
     case "barrierRaised": {
       const { side, until } = event;
       const raised = event.hexes.map((hex) => [hexKey(hex), { side, until }]);

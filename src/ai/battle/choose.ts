@@ -6,6 +6,7 @@ import type { BattleCommand } from "../../core/commands.ts";
 import { hexKey } from "../../core/hex.ts";
 import { createRng, type Rng, type RngState } from "../../core/rng.ts";
 import { obstacleDef, type Rules } from "../../core/rules.ts";
+import { boonNow } from "./boon.ts";
 import { distancesOf } from "./distances.ts";
 import { ordersNow } from "./order.ts";
 import { rate } from "./rate.ts";
@@ -38,6 +39,8 @@ export function chooseBattleCommand(
   { budget, mistakes, ahead = 1 }: Skill,
   random: RngState,
 ): BattleCommand {
+  const boon = boonNow(rules, now);
+  if (boon) return boon;
   if (ordersNow(rules, now)) return { type: "giveOrder", squad: now.active };
   // Whoever is still to come does not count: to beat those who are here is always right, and to place a wave in every
   // branch of the search would take seconds

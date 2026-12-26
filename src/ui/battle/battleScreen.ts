@@ -17,6 +17,7 @@ import { hudCard } from "../hudCard.ts";
 import { keyList, withKey } from "../keys.ts";
 import { menu } from "../menu.ts";
 import { type Turn, turnButtons } from "../turnButtons.ts";
+import { boonPanel } from "./boonPanel.ts";
 import { type Action, commandsOf, sameAction } from "./choice.ts";
 import { circleBar } from "./circleBar.ts";
 import { eventText } from "./eventText.ts";
@@ -32,6 +33,8 @@ export type BattleHandlers = {
   readonly onAdvise: () => void;
   readonly onConfirm: () => void;
   readonly onUndo: () => void;
+  /** Something that an army gets between two waves. */
+  readonly onBoon: (boon: string) => void;
   /** Sends one of the commands that need no target. */
   readonly onPlain: (type: "wait" | "endTurn" | "retreat") => void;
   /** The battle is decided, and the player has seen enough. */
@@ -87,6 +90,7 @@ export function battleScreen(
   const order = orderBar(story, letters, portraits, handlers.onInspect);
   const circle = circleBar(story);
   const wave = waveBar();
+  const boons = boonPanel(story, handlers.onBoon);
   const heading = el("h2");
   const card = hudCard(heading);
   const next = withKey(button(t("battle.next"), handlers.onNext, "by-key"), "N");
@@ -159,6 +163,7 @@ export function battleScreen(
     ),
     circle.element,
     wave.element,
+    boons.element,
     // In sight: figures hide each other, so this is needed all the time
     turnButtons(handlers.onTurn),
     el("div", { class: "hud-bottom" }, card.element, buttons),
@@ -260,6 +265,7 @@ export function battleScreen(
       end.textContent = t(battle.moved ? "battle.endTurn" : "battle.defend");
       retreat.offer(can("retreat"));
       card.show(...infoOf(story, battle, action, shown));
+      boons.update(view, busy);
     },
   };
 }

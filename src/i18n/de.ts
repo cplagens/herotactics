@@ -400,6 +400,15 @@ export const de = {
   "order.repel":
     "Befehl: Jeder Gegner neben einem eigenen Kämpfer wird {hexes} Hex weggestoßen, auch in Abgründe und gegen Stacheln.",
   "order.title": "Dein Befehl, einmal im Kampf",
+  "boon.title": "Welle geschafft! Wähle eine Gabe",
+  "boon.later": "Erst umsehen",
+  "boon.notNow": "Gerade nicht möglich",
+  "boon.shield": "Alle eigenen Kämpfer bekommen Schild {amount}.",
+  "boon.heal": "Alle eigenen Kämpfer bekommen {percent} % ihres Lebens zurück.",
+  "boon.revive":
+    "Der stärkste Gefallene kehrt mit {percent} % seines Lebens zurück, neben den, der dran ist.",
+  "boon.orders": "Du kannst deinen Befehl öfter geben: +{count}.",
+  "boon.item": "Für {name}: {info}",
   "order.nobody": "Gerade hätte niemand etwas davon.",
   "ability.pull": "Heranziehen",
   "ability.push": "Wegstoßen",
@@ -448,6 +457,7 @@ export const de = {
   "event.lootTaken": "{squad} öffnet {obstacle}: {loot}",
   "event.waveCame": "Welle {number}! Neue Gegner: {count}",
   "event.orderGiven": "Befehl: {order}!",
+  "event.boonTaken": "{squad} nimmt die Gabe: {boon}",
   "event.squadCarried": "{squad} treibt {steps} Hex weit",
   "event.squadPassed": "{squad} geht durch das Tor",
   "event.fireSpread": "{hexes} Hex brennen bis Ende von Runde {round}",

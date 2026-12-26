@@ -355,6 +355,9 @@ One size can be an **army of the own** (`custom`, `core/ladderCustom.ts`): the p
 The **onslaught** (`onslaught`, `core/ladderOnslaught.ts`, `core/battle/waves.ts`) is one battle with such an army against wave after wave, each worth more than the last, and the question is how far
 it gets. When nobody of a wave is left the next one stands at its edge, and after some rounds it comes in any case, so nobody can hide behind a last enemy. Whoever has cleared the field gets some health back and can give the
 order again. Those who have just come act from the next round on. The device keeps the best result of each faction.
+**Boons** (`boons`, `core/battle/boons.ts`): whoever has cleared the field also picks one of several, drawn before the battle: a shield or health for everybody, the strongest who has fallen, one
+more order, or something to carry for the squad whose turn it is. Taking one costs no turn. What is on offer stays until the next field is cleared, so it can wait for the right squad. Mend or become
+stronger is the question, and a wave that comes by itself brings nothing: another reason to be quick.
 
 From the free battles also comes the **battle of the day** (`core/ladderDaily.ts`): the date is the seed, so it is the same for everybody without any server. The best result of the day counts, and a
 text with it can be passed on. The game itself sends nothing.

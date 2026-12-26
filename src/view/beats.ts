@@ -149,7 +149,8 @@ function belongsTo(lead: BattleEvent, next: BattleEvent | undefined): boolean {
   // A spring that has healed somebody dries up
   if (lead.type === "squadHealed") return next?.type === "terrainChanged";
   if (lead.type === "waveCame") return next?.type === "squadHealed";
-  if (lead.type === "orderGiven") return next !== undefined && OF_ORDERS.has(next.type);
+  if (lead.type === "orderGiven" || lead.type === "boonTaken")
+    return next !== undefined && OF_ORDERS.has(next.type);
   if (lead.type === "leverPulled") return next?.type === "squadHarmed";
   if (lead.type === "groundBroke") return next?.type === "squadHarmed" || next?.type === "fireSpread";
   if (lead.type !== "areaStruck" && lead.type !== "obstacleBurst") return false;
@@ -175,6 +176,7 @@ function durationOf(event: BattleEvent): number {
     case "groundBroke":
     case "orderGiven":
     case "waveCame":
+    case "boonTaken":
       return BLAST;
     case "sideRetreated":
       return SURRENDER;
@@ -236,7 +238,7 @@ export function frameOf(beat: Beat, time: number): Frame {
     squads.set(id, { at: between(start, end, 0.25 * out), alpha: 1 });
   };
 
-  const ordered = events[0]?.type === "orderGiven" || events[0]?.type === "waveCame";
+  const ordered = ["orderGiven", "waveCame", "boonTaken"].includes(events[0]?.type ?? "");
   for (const event of events) {
     switch (event.type) {
       case "orderGiven": {
@@ -254,6 +256,13 @@ export function frameOf(beat: Beat, time: number): Frame {
         squads.set(event.target, { at: along(event.path.map(placeOf), 1 - (1 - time) ** 2), alpha: 1 });
         cast(event.squad, hexOf(before, event.target));
         acts.set(event.target, { clip: "hurt", time, towards: null });
+        break;
+      case "boonTaken":
+        acts.set(event.squad, { clip: "win", time, towards: null });
+        area.push(...event.changed.map(({ hex }) => hex));
+        if (landed)
+          for (const { id, hex } of event.changed)
+            if (hexOf(before, id) !== hex) squads.set(id, { at: placeOf(hex), alpha: since });
         break;
       case "squadCarried":
         squads.set(event.squad, { at: along(event.path.map(placeOf), time), alpha: 1 });

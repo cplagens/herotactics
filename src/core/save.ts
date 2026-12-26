@@ -202,10 +202,12 @@ function withSpoils(state: Json): Json {
   return { ...state, battle: { ...battle, spoils: both({}), orders: both(0), waves: null } };
 }
 
-/** 12 → 13: a faction has more than one order, and a battle knows which one each side has brought. */
+/** 12 → 13: a battle knows which order each side has brought, and there are boons between two waves. */
 function withCalls(state: Json): Json {
   const battle = state.battle as Json | null;
-  return battle ? { ...state, battle: { ...battle, calls: { attacker: null, defender: null } } } : state;
+  if (!battle) return state;
+  const waves = battle.waves ? { ...(battle.waves as Json), boons: [], offer: [] } : null;
+  return { ...state, battle: { ...battle, calls: { attacker: null, defender: null }, waves } };
 }
 
 const isObject = (value: unknown): value is Json =>

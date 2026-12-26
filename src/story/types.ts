@@ -27,6 +27,8 @@ export type StoryPack = {
   // Series of battles with an army that grows. Missing = none
   // What squads of a ladder can carry
   readonly items?: readonly ItemDef[];
+  // What an army can get between two waves of an onslaught. Missing = nothing
+  readonly boons?: readonly BoonDef[];
   readonly ladders?: readonly LadderDef[];
   readonly outposts: readonly OutpostDef[];
   readonly buildings: readonly BuildingDef[];
@@ -114,6 +116,16 @@ export type OrderDef = { readonly id: string } & (
   | { readonly use: "strike"; readonly harm: number }
   | { readonly use: "poison"; readonly amount: number; readonly turns: number }
   | ({ readonly use: "burn" } & BurnDef)
+);
+
+// For whoever has cleared the field, one of several on offer. Text: "boon.<id>". shield: for everybody. heal: percent of full
+// health, for everybody. revive: the strongest who has fallen comes back with so many percent. orders: so many more to give.
+// item: for the squad whose turn it is, if it carries nothing yet
+export type BoonDef = { readonly id: string } & (
+  | { readonly use: "shield"; readonly amount: number }
+  | { readonly use: "heal" | "revive"; readonly percent: number }
+  | { readonly use: "orders"; readonly count: number }
+  | { readonly use: "item"; readonly item: string }
 );
 
 export type FactionDef = {
@@ -566,6 +578,8 @@ export type LadderDef = {
     readonly first: Amounts;
     readonly more: Amounts;
     readonly boss: number;
+    // Boons to choose one from after each cleared wave, drawn from all of the story. Missing = none
+    readonly boons?: number;
     readonly places: readonly string[];
   };
   // Factions can give their orders, once in each battle, from battle `from` on (1 = the first), in every division and in free

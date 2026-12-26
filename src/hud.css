@@ -330,6 +330,70 @@
   border-left: 0.25rem solid var(--faction, var(--muted));
 }
 
+/* What an army can take after a wave: over the board, but the board stays in sight */
+.boons {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 0.625rem;
+  justify-items: center;
+  box-sizing: border-box;
+  width: min(46rem, calc(100% - 1rem));
+  max-height: calc(100% - 1rem);
+  padding: 0.75rem;
+  overflow-y: auto;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.boons[hidden] {
+  display: none;
+}
+
+.boons h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.boon-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.boon {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: var(--touch);
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.boon:hover:enabled,
+.boon:focus-visible {
+  border-color: var(--accent);
+}
+
+.boon:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* Order of the squads */
 .order-bar {
   flex: 0 1 auto;

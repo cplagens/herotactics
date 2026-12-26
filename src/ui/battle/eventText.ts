@@ -105,6 +105,11 @@ export function eventText(
       });
     case "waveCame":
       return t("event.waveCame", { number: event.number, count: event.squads.length });
+    case "boonTaken":
+      return t("event.boonTaken", {
+        squad: name(event.squad),
+        boon: storyText(story.texts, `boon.${event.boon}`),
+      });
     case "orderGiven":
       return t("event.orderGiven", {
         order: storyText(story.texts, `order.${orderOf(story, battle, event.side)?.id}`),

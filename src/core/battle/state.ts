@@ -65,6 +65,9 @@ export type Waves = {
   /** For whoever has cleared the field: health for each squad, and how many orders they can give then. */
   readonly rest: number;
   readonly orders: number;
+  /** Ids of boons: what will be on offer whenever the field is cleared again, and what is on offer now. */
+  readonly boons: readonly (readonly string[])[];
+  readonly offer: readonly string[];
   readonly coming: readonly (readonly { readonly id: SquadId; readonly unit: string }[])[];
 };
 

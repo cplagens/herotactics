@@ -26,6 +26,8 @@ export type BattleCommand =
     }
   /** The one of its faction. The turn of the squad goes on. */
   | { readonly type: "giveOrder"; readonly squad: SquadId }
+  /** One of those on offer. The turn goes on as well. */
+  | { readonly type: "takeBoon"; readonly squad: SquadId; readonly boon: string }
   /** Lets the others of this round go first. Only before the move, and once per round. */
   | { readonly type: "wait"; readonly squad: SquadId }
   /** Without a move before it, the squad defends itself. */
@@ -222,6 +224,18 @@ export type BattleEvent =
       readonly damage: number;
       readonly absorbed: number;
       readonly health: number;
+    }
+  /**
+   * `orders`: how many more its side can give. `changed`: whole squads that have come back or carry something now. Shields and
+   * health of others follow as events of their own.
+   */
+  | {
+      readonly type: "boonTaken";
+      readonly squad: SquadId;
+      readonly side: Side;
+      readonly boon: string;
+      readonly orders: number;
+      readonly changed: readonly Squad[];
     }
   /** By a current. */
   | { readonly type: "squadCarried"; readonly squad: SquadId; readonly path: readonly Hex[] }

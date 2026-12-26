@@ -89,6 +89,8 @@ masters with four beginners 3. So numbers are worth more than ranks, as in the t
 **Onslaught** (`onslaught` in `arenas.ts`): from the same places. Eight waves on one of four large boards (ramparts, springs, heights, columns), the first for 12 gems, each further one for 4 more, the last one with a
 leader; every six rounds at the latest; 16 health back for a cleared field. The factions take turns, but all come in the colours of the first. Measured on 2026-12-26 with `npm run onslaught`, the
 army one begins with (46 of 60 gems), player "hard", three battles each: humans, orcs 6 to 7, necromancers 5 to 6, dark elves 4 to 7, demons, dwarves 4 to 5. With a leader in wave 4 every army ended there or one later.
+After each cleared wave three of nine boons are on offer (`boons` in `arenas.ts`): aegis (shield 12), feast (60 % health), second life (60 %), war horn (one more order), or one of five pieces of equipment.
+With them, two battles each: orcs 7 to 8, necromancers 7, humans, dark elves 6 to 7, demons 6, dwarves 4 to 5. Nobody beat the leader of wave 8 yet.
 
 **Battle of the day** (`src/core/ladderDaily.ts`): from the same places. The date draws both factions, the place and the size of a free battle, the enemy is always "normal". Everybody has the same one,
 luck included, as often as they like. One star for the victory, two if half of the army still stands, three if it also has half of its health. The device remembers the best result of the day and

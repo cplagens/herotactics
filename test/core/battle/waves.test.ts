@@ -13,7 +13,16 @@ import { at, battleOf, rules } from "../../fixtures/battle.ts";
 
 const second = [{ id: "d2.1", unit: "welder" }];
 const third = [{ id: "d3.1", unit: "slinger" }];
-const waves: Waves = { all: 3, every: 3, since: 1, rest: 5, orders: 1, coming: [second, third] };
+const waves: Waves = {
+  all: 3,
+  every: 3,
+  since: 1,
+  rest: 5,
+  orders: 1,
+  boons: [],
+  offer: [],
+  coming: [second, third],
+};
 
 /** a1 stands beside d1, and it is the turn of a1. */
 function start(change: Readonly<Record<string, Partial<Squad>>> = {}, more: Partial<Waves> = {}): GameState {

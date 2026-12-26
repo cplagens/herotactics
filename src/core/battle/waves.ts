@@ -82,7 +82,11 @@ export function afterWave(
   return {
     ...battle,
     squads: [...battle.squads, ...squads],
-    waves: { ...waves, since: battle.round, coming: waves.coming.slice(1) },
+    waves: {
+      ...{ ...waves, since: battle.round, coming: waves.coming.slice(1) },
+      // Whoever has not taken anything from the last offer gets a new one
+      ...(orders !== null && waves.boons[0] && { offer: waves.boons[0], boons: waves.boons.slice(1) }),
+    },
     orders: orders === null ? battle.orders : { ...battle.orders, [other]: orders },
   };
 }

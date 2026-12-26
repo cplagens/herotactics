@@ -69,6 +69,7 @@ export function contentIds(pack) {
     badge: [...new Set((pack.ladders ?? []).flatMap(({ badges = [] }) => ids(badges)))],
     law: [...new Set((pack.ladders ?? []).flatMap(({ laws = [] }) => ids(laws)))],
     item: ids(pack.items ?? []),
+    boon: ids(pack.boons ?? []),
     talent: [...new Set(pack.units.flatMap(({ talent }) => talent ?? []))],
     building: ids(pack.buildings),
     outpost: ids(pack.outposts),
@@ -213,6 +214,12 @@ function checkValues(pack) {
   for (const building of pack.buildings) problems.push(...checkBuilding(building, pack));
   for (const { id, income } of pack.outposts) {
     problems.push(...checkAmounts(`outpost.${id}: income`, income, resources));
+  }
+  for (const { id, use, item, ...values } of pack.boons ?? []) {
+    if (use === "item" && !pack.items?.some((one) => one.id === item))
+      problems.push(`boon.${id}: unknown item "${item}"`);
+    for (const [name, value] of Object.entries(values))
+      if (!Number.isSafeInteger(value) || value < 1) problems.push(`boon.${id}: ${name} ${value}`);
   }
   for (const spell of pack.spells) {
     const at = `spell.${spell.id}`;
@@ -722,7 +729,8 @@ function checkLadder(ladder, pack) {
     }
   }
   if (ladder.onslaught) {
-    const { waves, every, rest, first, more, boss, places } = ladder.onslaught;
+    const { waves, every, rest, first, more, boss, places, boons = 0 } = ladder.onslaught;
+    if (boons > (pack.boons ?? []).length) problems.push(`${at}: onslaught: ${boons} boons on offer`);
     rewards["onslaught.first"] = first;
     rewards["onslaught.more"] = more;
     if (!ladder.custom || !ladder.bosses) problems.push(`${at}: onslaught without custom or bosses`);

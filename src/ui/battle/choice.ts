@@ -45,6 +45,7 @@ export function targetHex(battle: BattleState, command: BattleCommand): Hex | nu
     case "endTurn":
     case "retreat":
     case "giveOrder":
+    case "takeBoon":
       return null;
   }
 }
@@ -139,7 +140,7 @@ function endAt(
 
 /** The end of the turn, if nothing else is left to do. An order keeps for the next squad: nobody shall have to say no to it. */
 export function onlyEnd(legal: readonly Command[]): BattleCommand | null {
-  const [first, ...others] = legal.filter(({ type }) => type !== "giveOrder");
+  const [first, ...others] = legal.filter(({ type }) => type !== "giveOrder" && type !== "takeBoon");
   return others.length === 0 && first?.type === "endTurn" ? first : null;
 }
 

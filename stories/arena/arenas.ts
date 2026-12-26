@@ -1,6 +1,6 @@
 // The boards and the tournament. A board is drawn anew for each battle, the same for both sides; here stands what makes
 // each place what it is. Nothing lies in the three columns where the armies stand, and kegs keep one more away.
-import type { BoardDef, ItemDef, LadderDef } from "../../src/story/types.ts";
+import type { BoardDef, BoonDef, ItemDef, LadderDef } from "../../src/story/types.ts";
 import { bosses } from "./factions/bosses.ts";
 import { names } from "./factions/names.ts";
 import { armies } from "./factions/units.ts";
@@ -217,6 +217,19 @@ export const items = [
   { id: "crown", cost: seals(2), health: 15, attack: 4, armour: 1 },
 ] satisfies ItemDef[];
 
+/** After each wave of the onslaught three of them, for one to be chosen: mend what is there, or become stronger? */
+export const boons = [
+  { id: "aegis", use: "shield", amount: 12 },
+  { id: "feast", use: "heal", percent: 60 },
+  { id: "second-life", use: "revive", percent: 60 },
+  { id: "war-horn", use: "orders", count: 1 },
+  { id: "gift-blade", use: "item", item: "blade" },
+  { id: "gift-boots", use: "item", item: "boots" },
+  { id: "gift-heartstone", use: "item", item: "heartstone" },
+  { id: "gift-runestone", use: "item", item: "runestone" },
+  { id: "gift-emberheart", use: "item", item: "emberheart" },
+] satisfies BoonDef[];
+
 export const ladder = {
   id: "tournament",
   experience: { victory: 45, defeat: 20 },
@@ -288,7 +301,7 @@ export const ladder = {
   },
   // For the 60 gems of one's own army. Both edges must have room when a wave comes while the last one still stands
   onslaught: {
-    ...{ waves: 8, every: 6, rest: 16, first: gems(12), more: gems(4), boss: 8 },
+    ...{ waves: 8, every: 6, rest: 16, first: gems(12), more: gems(4), boss: 8, boons: 3 },
     places: ["ramparts", "springs", "heights", "columns"],
   },
   // From what happens by itself to what has to be planned. Each points at something the boards or the ladder offer

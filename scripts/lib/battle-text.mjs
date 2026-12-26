@@ -154,6 +154,8 @@ export function eventText(event) {
       return `${event.side} holds the circle: ${event.points} of ${event.needed}`;
     case "squadHarmed":
       return `${event.squad} is hurt by ${event.terrain ?? "fire"}: ${lossText(event)}`;
+    case "boonTaken":
+      return `${event.squad} takes ${event.boon}`;
     case "squadCarried":
       return `${event.squad} is carried along: ${event.path.map(place).join(" > ")}`;
     case "squadCrashed":

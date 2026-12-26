@@ -4,6 +4,7 @@ import type { Rules } from "../rules.ts";
 import { abilityTargets, applyAbility } from "./abilities.ts";
 import { attackTargets, canReach, strike } from "./attack.ts";
 import { endBarriers } from "./barrier.ts";
+import { boonsNow, takeBoon } from "./boons.ts";
 import { closeRing } from "./closing.ts";
 import { endOnGround } from "./current.ts";
 import { startTurn } from "./effects.ts";
@@ -105,6 +106,12 @@ export function applyBattle(
       if (!findSquad(after, squad.id)?.health) return nextTurn(rules, after, after, events);
       return { ok: true, battle: after, events };
     }
+    case "takeBoon": {
+      const taken = takeBoon(rules, battle, squad, command.boon);
+      return typeof taken === "string"
+        ? illegal(taken)
+        : { ok: true, battle: taken.battle, events: taken.events };
+    }
     case "wait": {
       const reason = waitRefusal(rules, battle, squad);
       if (reason) return illegal(reason);
@@ -146,6 +153,9 @@ export function legalBattleCommands(rules: Rules, battle: BattleState): BattleCo
       (cast): BattleCommand => ({ type: "castSpell", squad: squad.id, ...cast }),
     ),
     ...(orderRefusal(rules, battle, squad.side) ? [] : [{ type: "giveOrder", squad: squad.id } as const]),
+    ...boonsNow(rules, battle, squad).map(
+      ({ id }): BattleCommand => ({ type: "takeBoon", squad: squad.id, boon: id }),
+    ),
     { type: "endTurn", squad: squad.id },
     ...(waitRefusal(rules, battle, squad) ? [] : [{ type: "wait", squad: squad.id } as const]),
     ...(retreatRefusal(battle) ? [] : [{ type: "retreat", squad: squad.id } as const]),

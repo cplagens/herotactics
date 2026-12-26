@@ -42,6 +42,15 @@ export function wavesOf(rules: Rules, def: LadderDef, own: FactionId, seed: numb
   });
 }
 
+/** Drawn beforehand: the battle itself has no chance but the luck of a blow. */
+function boonsFor(rules: Rules, { onslaught }: LadderDef, waves: number, seed: number): string[][] {
+  const { boons: count = 0 } = onslaught ?? {};
+  if (count === 0) return [];
+  const rng = createRng(seedRng(seed, "boons"));
+  const all = (rules.boons ?? []).map(({ id }) => id);
+  return Array.from({ length: waves }, () => rng.shuffled(all).slice(0, count));
+}
+
 export function onslaughtBattle(
   rules: Rules,
   def: LadderDef,
@@ -60,7 +69,10 @@ export function onslaughtBattle(
     },
     // All of them come in the colours of the first
     defender: { ...first, order: drawnOrder(rules, first.faction, seed) },
-    waves: { all, every, rest, orders, since: 1, coming: others.map(({ squads }) => squads) },
+    waves: {
+      ...{ all, every, rest, orders, since: 1, coming: others.map(({ squads }) => squads) },
+      ...{ boons: boonsFor(rules, def, others.length, seed), offer: [] },
+    },
     controllers: { [own]: "human", [first.faction]: "ai" },
     // Always the same, or results could not be compared
     difficulty: "normal",
